@@ -895,7 +895,9 @@ public func CBClip(s: String, n: Int32) -> String {
 // A hunt should start because of something V did, not because a clock said so. Killing a hostile gang's people where
 // somebody sees it provokes that gang: their next crew comes now rather than at the next slot on the day's timetable.
 public func CBProvoke(sys: ref<CyberbaneSystem>, game: GameInstance, faction: CName) -> Void {
-  if !IsDefined(sys) || Equals(faction, n"") || !CBFactionFieldsSquads(faction) {
+  // Paid to stay away (Economy/Protection.reds): nothing V does short of killing one of theirs, which ends the deal first
+  // (Model/Reputation.reds), sets them moving.
+  if !IsDefined(sys) || Equals(faction, n"") || !CBFactionFieldsSquads(faction) || CBPaidToStayAway(game, faction) {
     return;
   }
   let score = sys.GetScore();
@@ -1230,6 +1232,132 @@ public func CBCombatReleaseTick(sys: ref<CyberbaneSystem>, game: GameInstance) -
   // Anyone handed to the orphan sweep because they were still in view when their encounter ended is still alive and may
   // still be in combat with V, and the sweep only runs on the slow tick.
   CBReleaseTag(sys, game, des, player, n"CB_Orphan", false);
+  // And whoever else Cyberbane set against V, by the game's own list of who is fighting V.
+  CBReleaseHeldThreats(sys, game, des, player);
+}
+
+// ---- Nobody holds V in a fight that is over ----------------------------------------------------------------------
+//
+// The game keeps V in combat while anybody on V's own list of hostile threats is still in combat with V: the list the
+// optical camo empties to end a fight (PlayerPuppet, ExitCombatOnOpticalCamoActivatedEvent). The tag lists above only
+// reach whoever they name, beyond 45 m. Bounty hunters, people at a Rival's place and guards were never named, and a
+// ganger the Director turned on V on sight carries no tag at all: one shut in a building after a chase, or left behind a
+// wall, held V in combat for good, and only switching the mod off and on (which undoes the Director's hostility) ended
+// it. So the last word is the game's list. Of the people on it, Cyberbane lets go of those it set against V once neither
+// side can see the other and they are either far off or nobody has hurt anybody for a while: what they know of V is
+// cleared the way the game ends a fight (MemoryWipe's ClearThreats, the stand-down's ResetDetection), and hostility
+// Cyberbane gave them goes back.
+
+@addField(ScriptedPuppet)
+public let cbHeldTicks: Int32;
+
+@addField(ScriptedPuppet)
+public let cbHeldAway: Float;
+
+// Let go of a fight they were holding V in; not turned on V again by the Director until V hurts them.
+@addField(ScriptedPuppet)
+public let cbLetGo: Bool;
+
+// The last time V hurt somebody or was hurt, by the engine's clock (Spawn/Killable.reds, the hit hook).
+@addField(PlayerPuppet)
+public let cbLastExchangeAt: Float;
+
+// Written onto V from the hit itself; nothing shared is touched (hit events run on worker threads).
+public func CBNoteExchange(hitEvent: ref<gameHitEvent>) -> Void {
+  let v = hitEvent.target as PlayerPuppet;
+  if !IsDefined(v) && IsDefined(hitEvent.attackData) {
+    v = hitEvent.attackData.GetInstigator() as PlayerPuppet;
+  }
+  if IsDefined(v) {
+    v.cbLastExchangeAt = CBSimNow(v.GetGame());
+  }
+}
+
+// Somebody Cyberbane set against V and no other release reaches: sent by us (not V's own side, not a spar under way),
+// turned on sight or in talk, or set against V's crew. The hunt's own people (a Rival, a crew, an apex squad, their
+// escorts and scouts) are left to the release above and the cut-off (CBCutOffTick), which already judge them, so V does
+// not shake a Rival by hiding for half a minute. Never somebody the story owns (the Safety Gate).
+func CBSetAgainstVByUs(des: ref<DynamicEntitySystem>, p: ref<ScriptedPuppet>) -> Bool {
+  let id = p.GetEntityID();
+  if des.IsTagged(id, n"CB_Rival") || des.IsTagged(id, n"CB_Apex") || des.IsTagged(id, n"CB_Squad")
+     || des.IsTagged(id, n"CB_Escort") || des.IsTagged(id, n"CB_Scout") {
+    return false;
+  }
+  if p.cbHostileByCyberbane || p.cbCrewPaired {
+    return CBSafetyGate.CanAffect(p);
+  }
+  if !des.IsTagged(id, n"Cyberbane") || des.IsTagged(id, n"CB_Spar") {
+    return false;
+  }
+  return !des.IsTagged(id, n"CB_Own") || des.IsTagged(id, n"CB_Turned");
+}
+
+func CBReleaseHeldThreats(sys: ref<CyberbaneSystem>, game: GameInstance, des: ref<DynamicEntitySystem>,
+                          player: ref<PlayerPuppet>) -> Void {
+  let ttc = player.GetTargetTrackerComponent();
+  if !IsDefined(ttc) {
+    return;
+  }
+  let threats = ttc.GetHostileThreats(false);
+  let count = ArraySize(threats);
+  let ppos = player.GetWorldPosition();
+  // A fight still on: anybody on the list, ours or the game's, who can see V or whom V can see, near enough to matter.
+  let i = 0;
+  while i < count {
+    let p = threats[i].entity as ScriptedPuppet;
+    i += 1;
+    if CBNpcSafe(sys, p) && CBStillStanding(p)
+       && Vector4.Distance(p.GetWorldPosition(), ppos) <= CBConfig.HeldReleaseSightRange()
+       && (CBWitnessCanSee(p, player) || !CBOutOfView(game, p.GetWorldPosition())) {
+      return;
+    }
+  }
+  let quiet = CBSimNow(game) - player.cbLastExchangeAt >= CBConfig.HeldReleaseQuietSeconds();
+  i = 0;
+  while i < count {
+    let p = threats[i].entity as ScriptedPuppet;
+    i += 1;
+    if CBNpcSafe(sys, p) && CBStillStanding(p) && CBSetAgainstVByUs(des, p) {
+      let away = Vector4.Distance(p.GetWorldPosition(), ppos);
+      // Somebody getting closer is on their way back into the fight.
+      let closing = p.cbHeldAway > 0.0 && away < p.cbHeldAway - CBConfig.CombatReleaseClosing();
+      p.cbHeldAway = away;
+      let out = (away > CBConfig.CombatReleaseDistance() || quiet) && !closing && CBNpcInCombat(p);
+      if out {
+        p.cbHeldTicks += 2;
+        if p.cbHeldTicks >= CBConfig.CombatReleaseTicks() {
+          CBLetGoOfFight(game, player, p);
+          CBLog.Info(n"Spawn", s"Somebody Cyberbane set against you was holding you in a fight from \(RoundF(away)) m without fighting; they have let it go.");
+        }
+      } else {
+        p.cbHeldTicks = 0;
+      }
+    }
+  }
+}
+
+func CBLetGoOfFight(game: GameInstance, player: ref<PlayerPuppet>, p: ref<ScriptedPuppet>) -> Void {
+  p.cbHeldTicks = 0;
+  p.cbHeldAway = 0.0;
+  p.cbLetGo = true;
+  if p.cbHostileByCyberbane {
+    let agent = p.GetAttitudeAgent();
+    let pagent = player.GetAttitudeAgent();
+    if IsDefined(agent) && IsDefined(pagent) {
+      CBTrace("attitude: world NPC holding V in a fight that is over; back to neutral");
+      agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Neutral);
+    }
+    p.cbHostileByCyberbane = false;
+  }
+  let ttc = p.GetTargetTrackerComponent();
+  if IsDefined(ttc) {
+    CBTrace("threats: one of ours forgets a fight that is over");
+    ttc.ClearThreats();
+  }
+  let senses = p.GetSensesComponent();
+  if IsDefined(senses) {
+    senses.ResetDetection(player.GetEntityID());
+  }
 }
 
 // The street's own people (Spawn/LivingStreet.reds): a bagman and their lookout, a favour's lookout, the people at a

@@ -1484,6 +1484,19 @@ public abstract class CBConfig {
   public static func PeaceVendettaMult() -> Float = 2.0
   public static func PeaceMaxCost() -> Int32 = 40000
 
+  // ---- Protection money (Economy/Protection.reds) ----
+  // Each payment is this share of what peace would cost, rounded to fifty, and never under the floor.
+  public static func PaidOffShare() -> Float = 0.15
+  public static func PaidOffMin() -> Int32 = 500
+  // Game days a payment covers.
+  public static func PaidOffDays() -> Float = 3.0
+  // What each payment costs V's name, in Renown points (a corporation's contract earns 6).
+  public static func PaidOffRenownCost() -> Float = 3.0
+  // Standing lost with them when the deal is broken by V coming up short.
+  public static func PaidOffBreakStanding() -> Float = 8.0
+  // Short on a payment: the chance they want a job done instead.
+  public static func PaidOffWorkChance() -> Float = 0.6
+
   // ---- On-screen messages ----
   // Percent of the requested duration, used before settings have loaded.
   public static func MessageHoldDefault() -> Int32 = 175
@@ -1912,6 +1925,11 @@ public abstract class CBConfig {
   public static func CombatReleaseTicks() -> Int32 = 30
   // Metres closer since the last two-second pass that counts as still coming.
   public static func CombatReleaseClosing() -> Float = 2.0
+  // Anybody on V's list of hostile threats seeing V, or in V's view, this close means the fight is still on; and with
+  // nobody hurt for this many seconds, somebody of ours out of sight holding V in it is let go however close
+  // (Spawn/Hunt.reds, CBReleaseHeldThreats).
+  public static func HeldReleaseSightRange() -> Float = 60.0
+  public static func HeldReleaseQuietSeconds() -> Float = 30.0
   // Somebody cut off from V (Spawn/Hunt.reds, CBCutOffTick).
   public static func CutOffPassTicks() -> Int32 = 3
   public static func CutOffRoam() -> Float = 6.0
@@ -2229,6 +2247,9 @@ public abstract class CBConfig {
   public static func OverheardGapQuiet() -> Float = 150.0
   public static func FavourGangRestHours() -> Float = 3.0
   public static func FavourDebtLifeTicks() -> Int32 = 2400
+  // A debt or contract handed back after a load keeps at least this long, so one saved with a minute left is not over
+  // before V can get anywhere (Spawn/StreetCarry.reds).
+  public static func FavourCarryMinTicks() -> Int32 = 600
   public static func FavourDebtMinDistance() -> Float = 120.0
   public static func FavourPayBase() -> Float = 0.35
   public static func FavourPayMenace() -> Float = 0.45

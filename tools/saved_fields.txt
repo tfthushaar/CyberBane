@@ -254,6 +254,13 @@ class CBPeaceDeal
   at: Float
   cost: Int32
 
+class CBProtectionBook
+  m_gang: array<CName>
+  m_price: array<Int32>
+  m_paidUntil: array<Float>
+  m_paid: array<Int32>
+  m_working: array<Bool>
+
 class CBCrewTurfBook
   m_foot: array<Float>
   m_footAt: array<Float>
@@ -477,6 +484,11 @@ class CBCrewKitBook
   m_name: array<Int32>
   m_warsWon: Int32
   m_earnDay: Int32
+
+class CBCrewGunBook
+  m_member: array<Int32>
+  m_tier: array<Int32>
+  m_upgrades: array<Int32>
 
 class CBCrewLifeBook
   m_killId: array<Int32>
@@ -754,6 +766,38 @@ class CBPayoutBook
 class CBPlaceAreaBook
   m_point: array<TweakDBID>
   m_area: array<TweakDBID>
+
+class CBCarryBook
+  m_evOn: Bool
+  m_evKind: CName
+  m_evA: CName
+  m_evB: CName
+  m_evX: Float
+  m_evY: Float
+  m_evZ: Float
+  m_evFrom: Float
+  m_evUntil: Float
+  m_evDistrict: CName
+  m_evReason: Int32
+  m_evInvitedBy: CName
+  m_evByV: Bool
+  m_evInformant: Bool
+  m_evInformantRival: Int32
+  m_evLate: Int32
+  m_favOn: Bool
+  m_favKind: Int32
+  m_favFaction: CName
+  m_favX: Float
+  m_favY: Float
+  m_favZ: Float
+  m_favDistrict: CName
+  m_favMark: CName
+  m_favPay: Int32
+  m_favChain: Int32
+  m_favTicksLeft: Int32
+  m_favProtection: Bool
+  m_tollGang: array<CName>
+  m_tollUntil: array<Float>
 
 class CBGangLifeBook
   m_gang: CName

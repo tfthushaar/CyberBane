@@ -310,6 +310,10 @@ public class CBStreetLife {
   private let m_favMark: CName;
   private let m_contractPay: Int32;
   private let m_contractNext: Int32;
+  // A debt to collect that a gang V pays to stay away gave V in place of a payment (Economy/Protection.reds).
+  private let m_favProtection: Bool;
+  // What the street had going before a load has been handed back (Spawn/StreetCarry.reds).
+  private let m_carried: Bool;
   // The sit-down and the rest of gang life's events (Spawn/StreetEvents.reds).
   private let m_events: ref<CBEventEngine>;
   // While you were out.
@@ -330,6 +334,11 @@ public class CBStreetLife {
     let des = GameInstance.GetDynamicEntitySystem();
     if !IsDefined(sys) || !IsDefined(player) || !IsDefined(des) || !CBWorldStable(game) {
       return;
+    }
+    // The jobs the street had going when the save was made, first: nothing is placed by this, only remembered.
+    if !this.m_carried {
+      this.m_carried = true;
+      this.CarryBack(sys, game);
     }
     // Nobody of the street's own until the world round V has filled in after a load: a bagman put down two seconds in
     // stood in front of V, where the out-of-sight test had nothing loaded to test against.
@@ -361,6 +370,119 @@ public class CBStreetLife {
     this.Events().Tick(sys, game, des, player, busy);
     this.Surrenders(sys, game, player, now);
     this.Claim(sys, game, des, player, now, busy);
+    this.CarryKeep(sys, game);
+  }
+
+  public func Carried() -> Bool {
+    return this.m_carried;
+  }
+
+  // A save was loaded (CyberbaneSystem.OnRestored). This object can outlive a load, and the event and favour it held
+  // belong to the world the load threw away: their people and pins went with it, and a pin still counted as up was never
+  // put back. Dropped quietly, nothing said or scored, and handed back from the save on the first steady tick (CarryBack).
+  public func NewSession() -> Void {
+    this.m_carried = false;
+    this.Events().ForgetForLoad();
+    this.m_favFaction = n"";
+    this.m_favKind = 0;
+    this.m_favTarget = null;
+    let none: EntityID;
+    this.m_favBody = none;
+    this.m_favPinned = false;
+    this.m_favPinText = "";
+    this.m_favPlaced = false;
+    this.m_favFight = 0;
+    this.m_favProtection = false;
+  }
+
+  // What the street has going now, into the save (Spawn/StreetCarry.reds). Every tick, so a save from the menu holds
+  // what the last tick left.
+  private func CarryKeep(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
+    let book = CBCarryBook.Get(game);
+    if !IsDefined(book) {
+      return;
+    }
+    book.KeepEvent(this.Events().Live());
+    if this.FavourOpen() && (this.m_favKind == 2 || this.m_favKind == 3) {
+      book.KeepFavour(this.m_favKind, this.m_favFaction, this.m_favAt, this.m_favDistrict, this.m_favMark, this.m_contractPay,
+                      this.m_favChain, this.m_favUntil - sys.GetTickCount(), this.m_favProtection);
+    } else {
+      book.ClearFavour();
+    }
+    sys.KeepTollsIn(book, CBGameSeconds(game));
+  }
+
+  // Handed back after a load: the event V was told of, the debt or contract V took, the passage V paid for. Their people
+  // are placed again when V comes to the place, as the first time.
+  private func CarryBack(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
+    let book = CBCarryBook.Get(game);
+    if !IsDefined(book) {
+      return;
+    }
+    let now = CBGameSeconds(game);
+    let ev = book.TakeEvent();
+    if IsDefined(ev) && CBEventKindOn(ev.kind) && this.Events().Restore(game, ev) {
+      CBLog.Info(n"Street", s"The \(NameToString(ev.kind)) the street was waiting for is still on after the load.");
+    }
+    if book.HasFavour() && !this.FavourOpen() {
+      this.m_favFaction = book.FavFaction();
+      this.m_favKind = book.FavKind();
+      this.m_favAt = book.FavAt();
+      this.m_favDistrict = book.FavDistrict();
+      this.m_favMark = book.FavMark();
+      this.m_contractPay = book.FavPay();
+      this.m_favChain = book.FavChain();
+      this.m_favUntil = sys.GetTickCount() + Max(book.FavTicksLeft(), CBConfig.FavourCarryMinTicks());
+      this.m_favPlaced = false;
+      this.m_favFight = 0;
+      this.m_favLeaned = false;
+      this.m_favTarget = null;
+      let pb = CBProtectionBook.Get(game);
+      this.m_favProtection = book.FavProtection() && IsDefined(pb) && pb.Working(this.m_favFaction);
+      let place = NotEquals(this.m_favDistrict, n"") && NotEquals(this.m_favDistrict, sys.GetCurrentDistrict())
+                ? CBDistrictLabel(this.m_favDistrict) : CBT(n"Cyberbane-Allies-AFewBlocksOver");
+      if this.m_favKind == 3 {
+        this.FavourPin(game, this.m_favAt, CBTf(n"Cyberbane-Contracts-Pin", [CBFactionLabel(this.m_favFaction), CBFactionLabel(this.m_favMark)]));
+      } else {
+        this.FavourPin(game, this.m_favAt, CBTf(n"Cyberbane-LivingStreet-AFavourForCollectADebt", [s"\(CBFactionLabel(this.m_favFaction))", s"\(place)"]));
+      }
+      this.RestGang(game, this.m_favFaction);
+      CBLog.Info(n"Street", s"A favour for \(NameToString(this.m_favFaction)) is still open after the load.");
+    }
+    let i = 0;
+    while i < book.TollCount() {
+      if book.TollUntil(i) > now {
+        sys.AddToll(book.TollGang(i), book.TollUntil(i));
+      }
+      i += 1;
+    }
+  }
+
+  // ---- Work for protection (Economy/Protection.reds) ----
+
+  // A debt of theirs to collect, in place of a payment V could not make. The place's name, or "" when none could be given.
+  public func StartProtectionWork(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>, gang: CName) -> String {
+    if this.FavourOpen() {
+      return "";
+    }
+    let place = this.StartDebt(sys, game, player, gang, sys.GetTickCount());
+    if StrLen(place) > 0 {
+      this.m_favChain = 2;   // no names given up down a chain: one job squares one payment
+      this.m_favProtection = true;
+    }
+    return place;
+  }
+
+  public func HasProtectionWork(gang: CName) -> Bool {
+    return this.m_favProtection && Equals(this.m_favFaction, gang);
+  }
+
+  // The deal is gone (V stopped paying, or squared it some other way): so is the job it came with, quietly.
+  public func DropProtectionWork(game: GameInstance, gang: CName) -> Void {
+    if this.HasProtectionWork(gang) {
+      this.m_favProtection = false;
+      this.FavourEnd(game);
+    }
   }
 
   // Start over (CyberbaneSystem.HardReset): whatever the street had going belonged to the old playthrough.
@@ -368,7 +490,12 @@ public class CBStreetLife {
     this.m_bagFaction = n"";
     this.m_bagDone = false;
     this.BagUnpin(game);
+    this.m_favProtection = false;
     this.FavourEnd(game);
+    let carry = CBCarryBook.Get(game);
+    if IsDefined(carry) {
+      carry.Clear();
+    }
     this.m_favLeaned = false;
     this.Events().Reset(game);
     let i = 0;
@@ -878,7 +1005,7 @@ public class CBStreetLife {
             this.FavourLost(game, CBT(n"Cyberbane-LivingStreet-ForgetItSomebodyGotToThem"));
             return;
           }
-          if CBMessagesOn() {
+          if CBMessagesOn() && !this.m_favProtection {
             CBPhoneFromAlly(game, this.m_favFaction, CBT(n"Cyberbane-LivingStreet-YouKilledThemNobodyPaysFrom"));
           }
           this.FavourEnd(game);
@@ -900,7 +1027,7 @@ public class CBStreetLife {
             let hp = CBSamplePlayerHp(game, player);
             if hp >= 0.0 && hp < CBConfig.WannabeLoseHealth() {
               CBWannabeStandDown(game, debtor);
-              if CBMessagesOn() {
+              if CBMessagesOn() && !this.m_favProtection {
                 CBPhoneFromAlly(game, this.m_favFaction, CBT(n"Cyberbane-LivingStreet-HeardTheyPutYouOnThe"));
               }
               this.FavourEnd(game);
@@ -909,7 +1036,7 @@ public class CBStreetLife {
             if now - this.m_favFightTick > 3
                && Vector4.Distance(player.GetWorldPosition(), debtor.GetWorldPosition()) > CBConfig.WannabeWalkAwayDistance() {
               CBWannabeStandDown(game, debtor);
-              if CBMessagesOn() {
+              if CBMessagesOn() && !this.m_favProtection {
                 CBPhoneFromAlly(game, this.m_favFaction, CBT(n"Cyberbane-LivingStreet-TheyReStillNotPayingForget"));
               }
               this.FavourEnd(game);
@@ -924,7 +1051,7 @@ public class CBStreetLife {
       return;
     }
     if now >= this.m_favUntil {
-      if CBMessagesOn() {
+      if CBMessagesOn() && !this.m_favProtection {
         // What happened, for each kind: "somebody else handled it" fit neither a debt nor a lookout plainly.
         CBPhoneFromAlly(game, this.m_favFaction, this.m_favKind == 2 ? CBT(n"Cyberbane-LivingStreet-ForgetItTheyPaidUpBefore")
                                                                      : CBT(n"Cyberbane-LivingStreet-ForgetItTheLookoutSGone"));
@@ -935,6 +1062,13 @@ public class CBStreetLife {
 
   private func FavourDone(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>) -> Void {
     let faction = this.m_favFaction;
+    // A job in place of a protection payment: nothing paid, the payment squared.
+    if this.m_favProtection {
+      this.m_favProtection = false;
+      this.FavourEnd(game);
+      CBProtectionWorked(sys, game, faction);
+      return;
+    }
     let pay = CBConfig.FavourPay() + RandRange(0, CBConfig.FavourPay() / 2 + 1);
     if this.m_favKind == 2 {
       pay += CBConfig.FavourPay();   // the debt, less their cut, for a trip across town
@@ -1257,6 +1391,14 @@ public class CBStreetLife {
   // Over through nobody's fault of V's: said, and the gang can be asked again straight away. Its rest is for a favour
   // given, and this one was taken away.
   private func FavourLost(game: GameInstance, line: String) -> Void {
+    // A protection job taken off V's hands by somebody else is V's payment made.
+    if this.m_favProtection {
+      let gang = this.m_favFaction;
+      this.m_favProtection = false;
+      this.FavourEnd(game);
+      CBProtectionWorked(CyberbaneSystem.Get(game), game, gang);
+      return;
+    }
     if CBMessagesOn() && StrLen(line) > 0 {
       CBPhoneFromAlly(game, this.m_favFaction, line);
     }
@@ -1294,6 +1436,11 @@ public class CBStreetLife {
   }
 
   private func FavourEnd(game: GameInstance) -> Void {
+    // A job given in place of a protection payment, over without being done: the deal goes with it.
+    if this.m_favProtection {
+      this.m_favProtection = false;
+      CBProtectionBreak(CyberbaneSystem.Get(game), game, this.m_favFaction, "the job they gave was not done");
+    }
     this.FavourUnpin(game);
     let target = this.m_favTarget;
     if IsDefined(target) {

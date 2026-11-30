@@ -153,6 +153,10 @@ public func CBApplyKill(sys: ref<CyberbaneSystem>, info: ref<CBKillInfo>) -> Voi
     if info.lethal && info.witnessed && CBCodeEverybodysEnemy(info.faction) {
       CBCreditEverybody(sys, info.faction);
     }
+    // Killing their people while paying them to stay away ends the deal (Economy/Protection.reds), seen or not.
+    if info.lethal && CBPaidToStayAway(GetGameInstance(), info.faction) {
+      CBProtectionBreak(sys, GetGameInstance(), info.faction, "V killed one of theirs", true);
+    }
     // Killing a hostile gang's people where somebody sees it is what sends their next crew.
     // When only people off the street saw it, one of them has to carry it to the gang first (Reactions/Witnesses.reds).
     if info.lethal && info.witnessed && !CBWitnessCarries(sys, GetGameInstance(), info) {

@@ -288,6 +288,7 @@ public let cbInvulnCut: Bool;           // the record's own invulnerability has 
 private func PreProcess(hitEvent: ref<gameHitEvent>, cache: ref<CacheData>) -> Bool {
   if IsDefined(hitEvent) {
     CBKeepHittable(hitEvent);
+    CBNoteExchange(hitEvent);   // V in a fight that is still going (Spawn/Hunt.reds)
   }
   return wrappedMethod(hitEvent, cache);
 }

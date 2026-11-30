@@ -115,7 +115,10 @@ public func CBSetUpPatrol(sys: ref<CyberbaneSystem>, game: GameInstance, puppet:
   let posture = IsDefined(score) ? score.GetPosture(faction) : ECBPosture.Neutral;
   // At odds with V, and they place V: a mask or their colours walks past them, as it does past anybody.
   let knows = IsDefined(score) && CBRecognizes(sys, score, puppet, faction, sys.GetCurrentDistrict());
-  if (Equals(posture, ECBPosture.Hostile) || Equals(posture, ECBPosture.Vendetta)) && knows {
+  // Passage V bought from their street people, or their gang paid to stay away (CyberbaneSystem.TollActive), holds for a
+  // patrol as it does for everybody else of theirs: it used to set them on V regardless.
+  let passage = sys.TollActive(faction, CBGameSeconds(game));
+  if (Equals(posture, ECBPosture.Hostile) || Equals(posture, ECBPosture.Vendetta)) && knows && !passage {
     // The flag the game's attitude change checks for; a ganger made from a crowd record has none.
     CBGrantAbility(puppet as NPCPuppet, t"Ability.IsAggressive");
     CBMakeHostileToPlayer(game, puppet);

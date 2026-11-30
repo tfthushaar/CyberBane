@@ -166,6 +166,36 @@ public class CBCrewKitBook extends ScriptableSystem {
     }
   }
 
+  // Start over: what V lent the crew comes home before the crew is forgotten. The weapons and chrome are V's, not the
+  // old playthrough's, and the reset wiped them with the kits.
+  public func HandBackAll(game: GameInstance) -> Void {
+    let player = GetPlayer(game);
+    let ts = GameInstance.GetTransactionSystem(game);
+    if !IsDefined(player) || !IsDefined(ts) {
+      return;
+    }
+    let back = 0;
+    for k in this.m_kits {
+      if IsDefined(k) {
+        if k.hasWeapon && CBCrewReturnWeapon(game, k) {
+          back += 1;
+        }
+        let i = 0;
+        while i < CBCrewChromeSlots() {
+          let rec = k.ChromeAt(i);
+          if TDBID.IsValid(rec) && k.TakeChromeOut(rec) {
+            ts.GiveItem(player, ItemID.FromTDBID(rec), 1);
+            back += 1;
+          }
+          i += 1;
+        }
+      }
+    }
+    if back > 0 {
+      CBLog.Info(n"Crew", s"Start over: \(back) of V's things came back from the crew.");
+    }
+  }
+
   public func Clear() -> Void {
     ArrayClear(this.m_kits);
     ArrayClear(this.m_name);
@@ -261,6 +291,107 @@ public class CBCrewKitBook extends ScriptableSystem {
       }
       i += 1;
     }
+  }
+}
+
+// The grade of a weapon V handed over, so it comes back as it went. A weapon's tier lives on the item's own stats
+// (Quality and IsItemPlus, which its damage curves read), not its ID, and a gun made again from the ID alone came back
+// Tier 1. Its own book: a field on CBCrewKit would wipe every saved kit.
+public class CBCrewGunBook extends ScriptableSystem {
+  private persistent let m_member: array<Int32>;
+  private persistent let m_tier: array<Int32>;       // Quality x 2 + IsItemPlus, the game's combined value, one up
+  private persistent let m_upgrades: array<Int32>;   // WasItemUpgraded, what the crafting bench has done to it
+
+  public static func Get(game: GameInstance) -> ref<CBCrewGunBook> {
+    let c = GameInstance.GetScriptableSystemsContainer(game);
+    return IsDefined(c) ? c.Get(n"CBCrewGunBook") as CBCrewGunBook : null;
+  }
+
+  private func Count() -> Int32 {
+    return Min(ArraySize(this.m_member), Min(ArraySize(this.m_tier), ArraySize(this.m_upgrades)));
+  }
+
+  private func IndexOf(id: Int32) -> Int32 {
+    let i = 0;
+    while i < this.Count() {
+      if this.m_member[i] == id {
+        return i;
+      }
+      i += 1;
+    }
+    return -1;
+  }
+
+  public func Keep(id: Int32, tier: Int32, upgrades: Int32) -> Void {
+    this.Release(id);
+    ArrayPush(this.m_member, id);
+    ArrayPush(this.m_tier, tier + 1);
+    ArrayPush(this.m_upgrades, upgrades);
+  }
+
+  // The combined value, or -1 for a weapon handed over before this book kept them.
+  public func TierOf(id: Int32) -> Int32 {
+    let i = this.IndexOf(id);
+    return i >= 0 ? this.m_tier[i] - 1 : -1;
+  }
+
+  public func UpgradesOf(id: Int32) -> Int32 {
+    let i = this.IndexOf(id);
+    return i >= 0 ? this.m_upgrades[i] : 0;
+  }
+
+  public func Release(id: Int32) -> Void {
+    let i = this.IndexOf(id);
+    if i >= 0 {
+      ArrayErase(this.m_member, i);
+      ArrayErase(this.m_tier, i);
+      ArrayErase(this.m_upgrades, i);
+    }
+  }
+
+  public func Clear() -> Void {
+    ArrayClear(this.m_member);
+    ArrayClear(this.m_tier);
+    ArrayClear(this.m_upgrades);
+  }
+}
+
+// A weapon's tier as the game counts it: Quality x 2 + IsItemPlus, 0 (Tier 1) to 10 (Tier 5++).
+public func CBItemTierValue(data: wref<gameItemData>) -> Int32 {
+  if !IsDefined(data) {
+    return 0;
+  }
+  return RoundF(data.GetStatValueByType(gamedataStatType.Quality) * 2.0 + data.GetStatValueByType(gamedataStatType.IsItemPlus));
+}
+
+// The weapon back in V's bag as it went: the crafting bench's count first, then the tier through the game's own
+// RPGManager.ForceItemTier, the call a vendor uses to set what it sells. A weapon handed over before the book kept
+// grades comes back at least at the grade the crew page knew (CBCrewKit.weaponTier, without its "Plus").
+func CBCrewGunRestore(game: GameInstance, player: ref<GameObject>, k: ref<CBCrewKit>) -> Void {
+  let ts = GameInstance.GetTransactionSystem(game);
+  let stats = GameInstance.GetStatsSystem(game);
+  let data = IsDefined(ts) ? ts.GetItemData(player, k.weapon) : null;
+  if !IsDefined(data) || !IsDefined(stats) {
+    return;
+  }
+  let gb = CBCrewGunBook.Get(game);
+  let tier = IsDefined(gb) ? gb.TierOf(k.id) : -1;
+  if tier < 0 {
+    tier = Clamp(k.weaponTier, 0, 4) * 2;
+  }
+  let upgrades = IsDefined(gb) ? gb.UpgradesOf(k.id) : 0;
+  if upgrades > 0 && RoundF(data.GetStatValueByType(gamedataStatType.WasItemUpgraded)) != upgrades {
+    stats.RemoveAllModifiers(data.GetStatsObjectID(), gamedataStatType.WasItemUpgraded, true);
+    stats.AddSavedModifier(data.GetStatsObjectID(), RPGManager.CreateStatModifier(gamedataStatType.WasItemUpgraded, gameStatModifierType.Additive, Cast<Float>(upgrades)));
+  }
+  let now = CBItemTierValue(data);
+  if tier > now {
+    let q = RPGManager.ConvertCombinedValueToQuality(Clamp(tier, 0, 10));
+    RPGManager.ForceItemTier(player, data, EnumValueToName(n"gamedataQuality", Cast<Int64>(EnumInt(q))));
+  }
+  CBLog.Info(n"Crew", s"A weapon came back to V at grade \(CBItemTierValue(data)) of 10 (it went at \(tier)).");
+  if IsDefined(gb) {
+    gb.Release(k.id);
   }
 }
 
@@ -385,13 +516,24 @@ public func CBCrewSeatForWeapon(t: gamedataItemType) -> Int32 {
   return -1;
 }
 
-// 0 common.. 4 legendary or iconic, read off the quality's name so every "Plus" lands with its own.
+// 0 common.. 4 legendary or iconic, every "Plus" with its own.
 public func CBCrewTierOf(q: gamedataQuality) -> Int32 {
-  let n = EnumValueToString(CBT(n"Cyberbane-CrewKit-GamedataQuality"), Cast<Int64>(EnumInt(q)));
-  if StrContains(n, "Legendary") || StrContains(n, "Iconic") { return 4; }
-  if StrContains(n, "Epic") { return 3; }
-  if StrContains(n, "Rare") { return 2; }
-  if StrContains(n, "Uncommon") { return 1; }
+  switch q {
+    case gamedataQuality.Legendary:
+    case gamedataQuality.LegendaryPlus:
+    case gamedataQuality.LegendaryPlusPlus:
+    case gamedataQuality.Iconic:
+      return 4;
+    case gamedataQuality.Epic:
+    case gamedataQuality.EpicPlus:
+      return 3;
+    case gamedataQuality.Rare:
+    case gamedataQuality.RarePlus:
+      return 2;
+    case gamedataQuality.Uncommon:
+    case gamedataQuality.UncommonPlus:
+      return 1;
+  }
   return 0;
 }
 
@@ -437,9 +579,13 @@ public func CBCrewWeaponChoices(game: GameInstance) -> array<ItemID> {
   return out;
 }
 
-// Is V wearing this, whichever slot it is in: the game's own answer looks only in the slot the item's record names, and a
-// mod that moves cyberware into a slot of its own (CyberwareEx) left installed chrome on the list, so V handed over
-// what V still had in, and lost it at the next ripperdoc.
+// Is V wearing this? The one rule every hand-over goes through: nothing V has equipped, weapon or chrome, leaves V.
+//
+// Two ways it hid before. The game's own answer looks only in the area the item's record names, so chrome a mod put in
+// a slot of its own (CyberwareEx) read as spare. And with the Tech perk that powers up skeleton chrome
+// (Tech_Central_Milestone_3 at 3), the game puts a copy made from the implant's sideUpgradeItem in the slot and the
+// implant itself back in the bag (PowerUpCyberwareEffector), so a worn Rara Avis or Kinetic Frame looked spare by its
+// own ID. V handed it over and lost it when the copy went.
 public func CBVWears(game: GameInstance, item: ItemID) -> Bool {
   let player = GetPlayer(game);
   if !IsDefined(player) || !ItemID.IsValid(item) {
@@ -448,30 +594,60 @@ public func CBVWears(game: GameInstance, item: ItemID) -> Bool {
   if RPGManager.IsItemEquipped(player, item) {
     return true;
   }
-  let es = CBGetSystem(game, n"EquipmentSystem") as EquipmentSystem;
-  let data = IsDefined(es) ? es.GetPlayerData(player) : null;
+  let data = EquipmentSystem.GetData(player);
   if !IsDefined(data) {
     return false;
   }
-  let areas = [
-    gamedataEquipmentArea.AbilityCW, gamedataEquipmentArea.ArmsCW, gamedataEquipmentArea.CardiovascularSystemCW,
-    gamedataEquipmentArea.EyesCW, gamedataEquipmentArea.FaceCW, gamedataEquipmentArea.FrontalCortexCW,
-    gamedataEquipmentArea.HandsCW, gamedataEquipmentArea.ImmuneSystemCW, gamedataEquipmentArea.IntegumentarySystemCW,
-    gamedataEquipmentArea.LegsCW, gamedataEquipmentArea.MusculoskeletalSystemCW, gamedataEquipmentArea.NervousSystemCW,
-    gamedataEquipmentArea.SystemReplacementCW, gamedataEquipmentArea.PersonalLink, gamedataEquipmentArea.Weapon,
-    gamedataEquipmentArea.WeaponHeavy, gamedataEquipmentArea.WeaponLeft
-  ];
-  for area in areas {
-    let n = data.GetNumberOfSlots(area, true);
-    let i = 0;
-    while i < n {
-      if data.GetItemInEquipSlot(area, i) == item {
-        return true;
+  let rec = TweakDBInterface.GetItemRecord(ItemID.GetTDBID(item));
+  let side = IsDefined(rec) ? rec.SideUpgradeItem() : null;
+  let standIn = IsDefined(side) ? side.GetID() : TDBID.None();
+  // Every slot V really has, however many a mod added: the item itself, or the stand-ins for its record.
+  let standIns = 0;
+  let loadout = data.GetEquipment();
+  let areas = loadout.equipAreas;
+  let a = 0;
+  while a < ArraySize(areas) {
+    let slots = areas[a].equipSlots;
+    let s = 0;
+    while s < ArraySize(slots) {
+      let worn = slots[s].itemID;
+      if ItemID.IsValid(worn) {
+        if worn == item {
+          return true;
+        }
+        if TDBID.IsValid(standIn) && ItemID.GetTDBID(worn) == standIn {
+          standIns += 1;
+        }
       }
-      i += 1;
+      s += 1;
+    }
+    a += 1;
+  }
+  if standIns == 0 {
+    return false;
+  }
+  // As many of V's copies of that implant as there are stand-ins in slots are the worn ones; the game takes any of
+  // them back when the perk goes. Counted in the bag's own order so the same ones are worn every time, and a true
+  // spare can still go to the crew.
+  let ts = GameInstance.GetTransactionSystem(game);
+  if !IsDefined(ts) {
+    return true;
+  }
+  let bag: array<wref<gameItemData>>;
+  ts.GetItemList(player, bag);
+  let before = 0;
+  for d in bag {
+    if IsDefined(d) {
+      let id = d.GetID();
+      if id == item {
+        return before < standIns;
+      }
+      if ItemID.GetTDBID(id) == ItemID.GetTDBID(item) && !RPGManager.IsItemEquipped(player, id) {
+        before += 1;
+      }
     }
   }
-  return false;
+  return true;
 }
 
 // Chrome V owns and is not wearing, that would do something for one of the crew in a fight (CBCrewChromeRead).
@@ -999,6 +1175,10 @@ public func CBCrewArmedFell(game: GameInstance, puppet: ref<ScriptedPuppet>, m: 
   }
   k.hasWeapon = false;
   k.weaponTier = 0;
+  let gb = CBCrewGunBook.Get(game);
+  if IsDefined(gb) {
+    gb.Release(m.id);
+  }
   return true;
 }
 
@@ -1498,6 +1678,7 @@ public func CBCrewReturnWeapon(game: GameInstance, k: ref<CBCrewKit>) -> Bool {
     return true;
   }
   ts.GiveItem(player, k.weapon, 1);
+  CBCrewGunRestore(game, player, k);
   k.hasWeapon = false;
   k.weaponTier = 0;
   return true;
@@ -1955,8 +2136,14 @@ func CBCrewGiveWeapon(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<CBC
     ts.RemovePart(player, item, s);
   }
   let tier = CBCrewTierOf(RPGManager.GetItemQuality(data));
+  let grade = CBItemTierValue(data);
+  let upgrades = RoundF(data.GetStatValueByType(gamedataStatType.WasItemUpgraded));
   if !ts.RemoveItem(player, item, 1) {
     return;
+  }
+  let gb = CBCrewGunBook.Get(game);
+  if IsDefined(gb) {
+    gb.Keep(m.id, grade, upgrades);
   }
   k.hasWeapon = true;
   k.weapon = item;

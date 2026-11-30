@@ -58,6 +58,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.DefineGigBonus();
     this.DefinePeace();
     this.DefineTribute();
+    this.DefineProtection();
     this.DefineWar();
     this.DefineDeedEngine();
     this.DefineEncounter();
@@ -962,6 +963,57 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Tribute-EbNoStringsWeWouldRather", "{0} eddies. No strings. We would rather pay you than fight you, and there's more where that came from.");
     // {0} amount
     this.Text("Cyberbane-Tribute-EbAsAgreedWeWouldRather", "{0} eddies, as agreed. We would rather pay you than fight you.");
+  }
+
+  // ---- Protection money (Economy/Protection.reds) ----------------------------------------------------------
+  protected func DefineProtection() -> Void {
+    // Texts from the gang. {0} eddies each time, {1} how many days between payments
+    this.Text("Cyberbane-Protection-Deal1", "{0} eddies every {1} days, same as everybody else on our streets. Pay it and our people leave you be.");
+    // {0} eddies each time, {1} how many days between payments
+    this.Text("Cyberbane-Protection-Deal2", "Smart. {0} every {1} days and nobody of ours lays a finger on you. Miss one and we'll know.");
+    // {0} eddies taken
+    this.Text("Cyberbane-Protection-Collected1", "Collection day. {0} eddies, like always.");
+    // {0} eddies taken, {1} how many days until the next
+    this.Text("Cyberbane-Protection-Collected2", "Took our {0}. See you in {1} days.");
+    // {0} eddies taken
+    this.Text("Cyberbane-Protection-Collected3", "{0} eddies. Keep your head down and we'll keep ours.");
+    // {0} the district or "a few blocks over"
+    this.Text("Cyberbane-Protection-Work1", "You're short this time. Somebody in {0} owes us. Get it out of them and we're square.");
+    // {0} the district or "a few blocks over"
+    this.Text("Cyberbane-Protection-Work2", "No money? Then you work it off. There's a debt waiting in {0}. Marked it for you.");
+    this.Text("Cyberbane-Protection-Worked1", "Heard you got it done. We're square till next time.");
+    this.Text("Cyberbane-Protection-Worked2", "Job's done, so this one's covered. Have the money ready next time.");
+    this.Text("Cyberbane-Protection-Broken1", "No money, no deal. Our people know your face again.");
+    this.Text("Cyberbane-Protection-Broken2", "You let us down. Nobody does that twice. Watch yourself.");
+    this.Text("Cyberbane-Protection-Killed1", "Your money doesn't cover killing one of ours. Deal's off.");
+    this.Text("Cyberbane-Protection-Killed2", "Paying us doesn't buy you the right to put our people in the ground. We're done.");
+    this.Text("Cyberbane-Protection-Stopped1", "Your call. Don't come crying when our people find you.");
+    this.Text("Cyberbane-Protection-Stopped2", "Stopped paying? Bold. We'll see how long that lasts.");
+    // The Hub, a gang's page. {0} eddies each time, {1} how many days between payments
+    this.Text("Cyberbane-Protection-HubPaying", "You pay them {0} eddies every {1} days to keep their people off you.");
+    this.Text("Cyberbane-Protection-HubWorking", "You came up short, so they want a debt collected instead.");
+    // {0} how many days
+    this.Text("Cyberbane-Protection-HubNextIn", "The next payment is due in about {0} days.");
+    this.Text("Cyberbane-Protection-HubNextSoon", "The next payment is due within a day.");
+    // {0} eddies each time, {1} how many days between payments
+    this.Text("Cyberbane-Protection-HubOffer", "Or pay them {0} eddies every {1} days to keep their people off you, without settling anything.");
+    // {0} eddies each time, {1} how many days between payments
+    this.Text("Cyberbane-Protection-HubPay", "Pay {0} eddies every {1} days");
+    // {0} eddies now
+    this.Text("Cyberbane-Protection-HubPayConfirm", "Click again to pay {0} eddies now");
+    this.Text("Cyberbane-Protection-HubAsked", "Paying (click to take it back)");
+    this.Text("Cyberbane-Protection-HubStop", "Stop paying them");
+    this.Text("Cyberbane-Protection-HubStopConfirm", "Click again to stop paying");
+    this.Text("Cyberbane-Protection-HubStopping", "Stopping (click to take it back)");
+    this.Text("Cyberbane-Protection-HubHelpPay", "Their crews, their Rivals and their people on the street leave you alone while you pay. The money makes them stronger and the street thinks less of you.");
+    this.Text("Cyberbane-Protection-HubHelpStop", "They come after you again once you stop.");
+    // History. {0} the gang (lower case where the language has it), {1} eddies
+    this.Text("Cyberbane-Protection-LogPaid", "You paid {0} {1} eddies to keep their people off you.");
+    // {0} eddies
+    this.Text("Cyberbane-Protection-LogPaidSomebody", "You paid {0} eddies to keep a gang off you.");
+    // {0} the gang, first letter capitalised
+    this.Text("Cyberbane-Protection-LogBroken", "{0} called off your deal: you didn't pay.");
+    this.Text("Cyberbane-Protection-LogBrokenSomebody", "A gang called off your deal: you didn't pay.");
   }
 
   // ---- War -------------------------------------------------------------------------------------------------
@@ -2494,7 +2546,6 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewKit-Veteran", "Veteran");
     this.Text("Cyberbane-CrewKit-Soldier", "Soldier");
     this.Text("Cyberbane-CrewKit-Rookie", "Rookie");
-    this.Text("Cyberbane-CrewKit-GamedataQuality", "gamedataQuality");
     this.Text("Cyberbane-CrewKit-Legendary", "legendary");
     this.Text("Cyberbane-CrewKit-Epic", "epic");
     this.Text("Cyberbane-CrewKit-Rare", "rare");
@@ -4191,6 +4242,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-HubWeb-BACKED", "BACKED");
     this.Text("Cyberbane-HubWeb-SAFEPASSAGE", "SAFE PASSAGE");
     this.Text("Cyberbane-HubWeb-PEACEPAID", "PEACE PAID");
+    this.Text("Cyberbane-HubWeb-PAIDOFF", "YOU PAY THEM");
     this.Text("Cyberbane-HubWeb-OFF", "OFF");
     // {0} name
     this.Text("Cyberbane-HubWeb-FoughtInTheStreetToday", "Fought {0} in the street today.");

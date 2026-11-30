@@ -6,7 +6,7 @@ with names and grudges.
 
 **Download:** [Nexus Mods](https://www.nexusmods.com/cyberpunk2077/mods/35847)
 
-**Version 2.8.5.** Works on Cyberpunk 2077 **2.5** and **2.31** with the same download.
+**Version 2.8.7.** Works on Cyberpunk 2077 **2.5** and **2.31** with the same download.
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
@@ -21,7 +21,8 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   and you are **The People's Merc**.
 - **Gangs pick a side.** Help a gang's enemies and they warm to you: better prices on their turf and
   warnings when their enemies come for you. Keep hurting them and they send a crew, then their apex
-  squad, by car or on foot. You can pay them off, and each gang haggles in its own voice.
+  squad, by car or on foot. You can pay them off, and each gang haggles in its own voice. Or pay them a smaller sum
+  every few days to stay away, which settles nothing and makes them stronger.
 - **Rivals.** Enemies who escape you, or whom you beat and leave alive, come back later with a name,
   a rank, scars from how you hurt them, and their own people. Spare them, kill them, or let them climb.
 - **Turf wars.** A gang you keep hurting loses its streets to the gang at war with it. Small outfits like the Mox
@@ -41,7 +42,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   and where your name carries), your Rivals, your crew, your titles and a history of what you did, as cards you can
   read at a glance, and explains why the city treats you the way it does.
 
-### New in 2.0
+### Talking and the living street
 
 - **Talk to anybody.** Walk up to someone with empty hands and press F. Ask questions, buy a Rival's
   hiding place, pay for safe passage, or talk down a ganger who is about to draw. They answer in their own game voice,
@@ -51,11 +52,15 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - **Rivals with a life.** Catchphrases, family who take a fallen Rival's place, call-outs to a place
   they name, bodyguards, and mercy as your choice.
 - **A living street.** Bagmen to rob, favours for friendly gangs, and sit-downs between gangs at war
-  that you can crash (now under **Gang life** in Mod Settings).
+  that you can crash (under **Gang life** in Mod Settings).
 
-### New in 2.8
+### Wars and your gang
 
-- **Wars you fight (2.8.5).** Go to war on a gang from the Crew page's **War** view. The war has a front, and both sides
+- **Pay them to stay away.** On a gang's Hub page, pay a smaller sum every three days instead of buying peace.
+  Their people leave you alone, but the gang grows stronger and the street thinks less of you.
+- **Plans survive a load.** Street events, debts, contracts and safe passage you bought are still there after
+  loading.
+- **Wars you fight.** Go to war on a gang from the Crew page's **War** view. The war has a front, and both sides
   tire as it drags on. It runs at any hour: pick an order (hit their corners, raid a stash, go after a lieutenant, scout
   them, or hold) and who goes, then **Lead it yourself** (the crew waits for you at the place, near you on the gang's
   streets) or **Send them** (they go in within the hour; join them if you get there first). The gang hits back every
@@ -63,116 +68,115 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   you ahead; otherwise you hear as it starts. Be at either and it happens in front of you, in waves, with your crew and a
   few of your squads' people at your side, and what they had on them is yours. The enemy brings what it really has: its
   people, its money, its Rivals and its friends. Wars can be lost.
-- **Ending a war (2.8.5).** A beaten gang asks for terms: tribute, its streets, a lieutenant handed over, or the gang
+- **Ending a war.** A beaten gang asks for terms: tribute, its streets, a lieutenant handed over, or the gang
   working for you. Refuse and the last move is storming their boss with your crew. A winning gang demands terms of you.
   Your people can be taken alive: pay, trade one of theirs you hold, or go and get them. Lieutenants you take can be sold
   back or turned. Every war gets a name and a page in History, and the beaten remember.
-- **Squads (2.8.5).** From Lieutenant, a member gathers people of their own: up to four, twelve at Legend, growing from
+- **Squads.** From Lieutenant, a member gathers people of their own: up to four, twelve at Legend, growing from
   the streets your crew holds. Each squad has one job: **fighters**, **lookouts**, **hitters**, **hustlers**, **guards**
   or **medics**, and a new one takes a job the crew still lacks. In a war they work together and a few of them fight
   beside you; between wars each has work of its own. They cost wages from the crew fund, except hustlers.
-- **The crew as a gang (2.8.5).** Put a Lieutenant in charge of each district your crew holds, make a cleared gig place
+- **The crew as a gang.** Put a Lieutenant in charge of each district your crew holds, make a cleared gig place
   your crew's own, and spend the crew fund on a training room, an armoury, a second car or a safehouse. Your crew grows from
   a few friends to a power in the city, and veterans can retire alive.
-- **Streets by neighbourhood (2.8.5).** A war takes the gang's neighbourhoods one at a time, and gangs clash where their
+- **Streets by neighbourhood.** A war takes the gang's neighbourhoods one at a time, and gangs clash where their
   people really meet.
-- **Hunting while hunted (2.8.5).** A Rival at their place no longer stays away because somebody else is after you.
+- **Hunting while hunted.** A Rival keeps to their place for you to find, even while somebody else is hunting you.
 
-### New in 2.7
+### Your crew, your Rivals and the city
 
-- **Your crew, as people (2.7.7).** Each member has a temperament, a story (where they joined, their scars, their ranks,
+- **Your crew, as people.** Each member has a temperament, a story (where they joined, their scars, their ranks,
   how many they've put down) and asks you for things now and then: a better gun, a day off, a cut, revenge on the Rival
   who hurt them. Make one your second to speak for the crew and lead its wars. When one dies, the crew buries them the
   next evening in their home district, and remembers who came. The Crew page has Roster, Member and Crew views: real
   numbers, weapon and chrome slots, the climb to the next rank, and a line of help for every button.
-- **Chrome and weapons that do what they say (2.7.7).** Chrome shows what it adds before it goes in, arm chrome makes a
+- **Chrome and weapons that do what they say.** Chrome shows what it adds before it goes in, arm chrome makes a
   member a blade, a brawler or a heavy, and a weapon you hand over says how they'll fight with it (or, with an
   experimental setting on, they carry it).
-- **Your crew's streets (2.7.7).** Shopkeepers in your districts pay the street tax to you in person, the gang that lost a
+- **Your crew's streets.** Shopkeepers in your districts pay the street tax to you in person, the gang that lost a
   district tells you when it's coming back so you can be there, your kills count in your crew's wars, and members hang
   out on the corners you hold.
-- **Rivals and gangs (2.7.7).** Calling cards, a history with every Rival on the Hub, humiliated Rivals who turn, and
+- **Rivals and gangs.** Calling cards, a history with every Rival on the Hub, humiliated Rivals who turn, and
   Rivals who hunt your crew. Gangs have named bosses who invite you to their sit-downs; crashing a gang's business has
   consequences. Crews losing badly pull back and send more, and bagmen run when you come for them.
-- **Pick a side (2.7.7).** At a sit-down, a deal or a street fight, tell either side "I'm with you" (or open fire on the
+- **Pick a side.** At a sit-down, a deal or a street fight, tell either side "I'm with you" (or open fire on the
   other side when the gang you like invited you). They fight beside you as companions until it's over: your crew leaves
   them alone and your stray shots don't turn them on you.
-- **Work for the corporations (2.7.7).** A corporation that doesn't hate you texts contracts now and then: one of its
+- **Work for the corporations.** A corporation that doesn't hate you texts contracts now and then: one of its
   rivals' people on your map, with two bodyguards. Put them down for good pay and a lot of standing with that
   corporation. **Work for the corporations** in Mod Settings turns them off.
-- **Sounds (2.7.7).** Your crew calls out what's coming, hunters shout as they arrive and their cars honk, and loot, pins
+- **Sounds.** Your crew calls out what's coming, hunters shout as they arrive and their cars honk, and loot, pins
   and promotions have their own sounds. **Sounds** in Mod Settings turns them off.
-- **Your crew at war, and on the map (2.7.6).** Plan a war: pick the gang and who goes, see the odds, and win by
+- **Your crew at war, and on the map.** Plan a war: pick the gang and who goes, see the odds, and win by
   strength rather than luck. A win pays: the crew fund gets their money, their war chest and the district's own hidden
   stashes go on your map, and your crew gains a hold on their streets. Hold enough and your crew takes the district,
   takes a daily street tax and is talked about everywhere. **Chippin' In**: in an apex fight, one of your crew may get
   you back up from a killing blow. Call or send home one member at a time, rename them, and read each one's own thread
   beside the crew's group chat.
-- **Fenix Rebirth, and fairer fights (2.7.6).** With Fenix Rebirth, being brought back counts as dying: your killer
-  becomes a Rival and the fight ends where you fell. Nobody appears out of thin air behind you any more, Rivals no longer
-  stand frozen in a heap, people you put down stay until you're done with them, and your crew take a seat each in your
-  car and get out when sent home.
-- **Much Better Contracts, side by side (2.7.5).** Detected on its own. Its contracts are jobs to Cyberbane, it sends
+- **Fenix Rebirth, and fairer fights.** With Fenix Rebirth, being brought back counts as dying: your killer
+  becomes a Rival and the fight ends where you fell. Nobody appears out of thin air behind you, people you put down stay
+  until you're done with them, and your crew take a seat each in your car and get out when sent home.
+- **Much Better Contracts, side by side.** Detected on its own. Its contracts are jobs to Cyberbane, it sends
   nobody into a fight while one is running, and each contract you are paid for counts as a finished job. A car you took
   from a gang is never deleted with you in it.
-- **Your crew, as you know them (2.7.4).** Each of your crew keeps the look they turned up in, pick lists scroll past ten,
+- **Your crew, as you know them.** Each of your crew keeps the look they turned up in, pick lists scroll past ten,
   and you can talk to somebody down at your feet while crouched. The Aldecaldos and the Wraiths come in their own painted
-  cars, and the Wraiths keep to the Badlands. Translations no longer crash the game.
-- **On time, and on their way (2.7.3).** A gang event's time is given to the minute and it starts when it says; turn up
+  cars, and the Wraiths keep to the Badlands.
+- **On time, and on their way.** A gang event's time is given to the minute and it starts when it says; turn up
   early and you are told when they are due. Crews and your own crew find their way to you in tight streets, people on
   foot come in ahead of you while you drive, and ordinary crew members leave their loot on their bodies, not in your
   pockets.
-- **Nobody is unkillable (2.7.2).** However tough a Rival, an apex squad or a hunter gets, Cyberbane keeps them within
+- **Nobody is unkillable.** However tough a Rival, an apex squad or a hunter gets, Cyberbane keeps them within
   reach of your own weapons, counting their armour, and nothing it sends heals while you are hurting it.
-- **Places to find a gang (2.7.2).** The Mox at Lizzie's Bar, Maelstrom at Totentanz, the Valentinos at El Coyote Cojo,
+- **Places to find a gang.** The Mox at Lizzie's Bar, Maelstrom at Totentanz, the Valentinos at El Coyote Cojo,
   the Tyger Claws at Wakako's, the Voodoo Boys at their chapel and the Animals at the Grand Imperial Mall. The first time
   you are there it goes on your map, and when you come by and none of them are about, a few are there to talk to.
   Anybody of theirs will tell you where it is.
-- **The crew at home (2.7.2).** Put up to three of your crew on **Watch the house** and they stand at your building's
+- **The crew at home.** Put up to three of your crew on **Watch the house** and they stand at your building's
   door and car park while you are home. Near your stash, you can give one of them a gun from it, and it stays in the
   stash with all its mods. Talk to any of your crew to ask how they are holding up, what their old gang was like, and
   whether they know anything about a Rival from it.
-- **Crew jobs and the crew fund (2.7.2).** Send one of your crew on a hit on one of your Rivals or after a gang's bag,
+- **Crew jobs and the crew fund.** Send one of your crew on a hit on one of your Rivals or after a gang's bag,
   with their chance shown before you pick. What the crew brings in goes into the crew fund, which pays their cut; take
   it out or put your own money in at home or at your crew's place, or have one of them run it to your place. The Tyger Claws and the Valentinos sometimes challenge your crew,
   one of theirs against one of yours, and a robbed bag can hold goods to sell to another gang.
-- **Rivals worth their names (2.7.2).** A Rival who climbs comes back as one of their gang's signature fighters: mantis
+- **Rivals worth their names.** A Rival who climbs comes back as one of their gang's signature fighters: mantis
   blades, gorilla arms, a heavy machine gun, a netrunner's deck. A top Rival may take over a place you cleared on a gig,
   with lieutenants and a squad, and wait there for you; kill them and the gang loses it, and what they kept there is on
   the floor to go through.
-- **Meetings you can watch (2.7.2).** Turn up early to a sit-down or a deal and watch: they walk in from further out
+- **Meetings you can watch.** Turn up early to a sit-down or a deal and watch: they walk in from further out
   now, and if they spot you watching, the street tells you.
-- **Home ground (2.7.1).** The building around each of your apartments counts as home: the lobby, the corridors and the
+- **Home ground.** The building around each of your apartments counts as home: the lobby, the corridors and the
   car park. Nobody Cyberbane sends comes for you there, people already looking for you don't find you there, and no
   bagmen, gang events or street fights start there. A fight that followed you in carries on. Cyberbane learns each home
   the first time you are inside it or sleep there; a house from another mod you mark yourself (see Settings). **Home
   ground** under **How often they come** sets it, and can let a gang at Vendetta through.
-- **A moment of peace (2.7.1).** After any fight, everybody rests: no Rival, crew or apex squad is lined up until the
+- **A moment of peace.** After any fight, everybody rests: no Rival, crew or apex squad is lined up until the
   breather is over, and **Minutes between encounters** now goes up to 120. A night in your own bed buys a few quiet
   hours as well.
-- **Lose them before they get there (2.7.1).** Once a gang has sent people, changing how you look, putting a mask on,
+- **Lose them before they get there.** Once a gang has sent people, changing how you look, putting a mask on,
   leaving the district, riding the metro or going home breaks the trail. One of those and they come in looking in the
   wrong place; two or more and they may lose you before they set off. A gang at Vendetta, one with a tracker on you,
   one you have just hurt and one whose streets you are standing on still know where you are.
-- **What your mask does (2.7.1).** The Standing page says what a mask or a gang's colours are doing for you. It works
+- **What your mask does.** The Standing page says what a mask or a gang's colours are doing for you. It works
   with or without They Will Remember.
-- **Ready to translate (2.7.1).** Every line Cyberbane shows is in one file, and a translation installs as a download of
+- **Ready to translate.** Every line Cyberbane shows is in one file, and a translation installs as a download of
   its own. See [Translating](#translating).
 
-### New in 2.6
+### Grudges and your crew
 
-- **Grudges, not a timetable (2.6.5).** Each gang comes for you by how it stands with you: a fresh wound brings them sooner,
+- **Grudges, not a timetable.** Each gang comes for you by how it stands with you: a fresh wound brings them sooner,
   a gang you have broken barely comes at all, and distance, their own wars, your mask and the hour all count. The Hub's
   Standing page says whose grudge runs out next.
-- **A street with stories (2.6.5).** A bagman walking the take to his gang's drop, debts that lead to more debts, somebody
+- **A street with stories.** A bagman walking the take to his gang's drop, debts that lead to more debts, somebody
   who saw your Rival met on the way there, wannabes with friends watching, ransoms paid at a drop (or not), and gang
   sit-downs held over something.
-- **Dogtown's Scrappers (2.6.4).** The scavengers of Dogtown's ruins are a gang of their own, with a code, a voice, names
+- **Dogtown's Scrappers.** The scavengers of Dogtown's ruins are a gang of their own, with a code, a voice, names
   and a card on the Hub. They share Dogtown with Barghest. Needs Phantom Liberty.
-- **A crew that comes when you call (2.6.3).** Call them from the phone, the Hub or a key of your own, to gigs, side
+- **A crew that comes when you call.** Call them from the phone, the Hub or a key of your own, to gigs, side
   jobs and gang turf, and with nothing to fight they walk with you until you send them home. When they can't come,
   they say exactly why.
-- **Words you can read (2.6.3).** Conversations and messages stay up as long as they take to read, one after another,
+- **Words you can read.** Conversations and messages stay up as long as they take to read, one after another,
   and **How long words stay on screen** stretches them all. A weapon in your hand shows **Holster to talk** where Talk
   would be.
 - **Enemies measured against you.** Apex squads, Rivals and bounty hunters read your level, attributes, armour, best
@@ -189,9 +193,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - **Your crew as a crew.** Give it a name and colours. It has its own standing with every gang, a card of its own on
   the Gangs page, and a memorial for the ones who died, with what they carried.
 
-### New in 2.5
-
-Everything added since 2.3.0, in one place. The major changes in each update are in [CHANGELOG.md](CHANGELOG.md).
+### In detail
 
 **The street**
 - **The street reads you.** Witnesses run to tell the gang unless you stop them. Night, rain and your own
@@ -296,9 +298,9 @@ knockouts too. **Netrunner**: quickhacks. **Chromed**: fighting with a Sandevist
 - **The Hub:** open the game menu (Inventory, Map, Character...) and pick the **Cyberbane** tab, after
   Journal. With the game's radial menu, open Character and it is beside it. Can't find it? Turn on
   **Hub in the pause menu** (Mod Settings > Cyberbane > Messages and HUD) and it is under Escape instead.
-  Click a gang to pay them off, click a Rival to read their file, buy where they are hiding, call them out or forget
-  them, and run your crew. The buttons on a page act on what you picked. **Streets** reads the map two ways: who holds
-  each district, and where your name carries. The Crew page has five views: **Roster** (pick one of your crew: the first
+  Click a gang to pay them off or pay them to stay away, click a Rival to read their file, buy where they are hiding,
+  call them out or forget them, and run your crew. The buttons on a page act on what you picked. **Streets** reads the
+  map two ways: who holds each district, and where your name carries. The Crew page has five views: **Roster** (pick one of your crew: the first
   button calls just them, **Orders for** them kits them out, trains, renames or retires them, and **Call your crew**
   calls everybody), **Member** (their numbers, slots and story), **War** (your wars, the crew's orders, terms and anybody
   taken alive), **Squads**, and **Crew** (the cut, the crew fund and what it buys, who runs your streets, your crew's place,
@@ -421,7 +423,7 @@ Each playthrough keeps its own record, and nothing one character does reaches an
 
 ## For mod authors
 
-Cyberbane has an extension API (2.7.4), so an add-on can use it without calling Cyberbane's internals, which change
+Cyberbane has an extension API, so an add-on can use it without calling Cyberbane's internals, which change
 between releases. Everything is on the `CyberbaneAPI` class; guard each call with `@if(ModuleExists("Cyberbane.Api"))`.
 A later level adds its own marker module (`Cyberbane.Api2`, ...), so an add-on built for a newer level compiles to nothing
 on an older Cyberbane instead of breaking every script mod on the install.
@@ -517,10 +519,11 @@ on an older Cyberbane instead of breaking every script mod on the install.
   in another language. When V speaks a language other than English, V's English recordings in conversations stay
   silent, and V's own voice lines come out in V's language. The people you talk to answer in the language Cosmopolitan
   Night City gives them, with Cyberbane's words in the subtitles.
-- **Night City Allies:** detected automatically, nothing to install or set. A companion with you gets **Join my crew** in
-  Night City Allies' own menu. They leave its squad and become one of your crew in Cyberbane, with their name, their look
-  and how much they like you. Without Night City Allies the file Cyberbane puts in its folder does nothing (CET notes
-  the folder once in its own log).
+- **Night City Allies:** detected automatically, nothing to install or set. Any companion of yours, with you or waiting
+  at home, gets **Join my crew** in Night City Allies' own menu, and says why when they can't join. They leave Night City
+  Allies with your weapons handed back, and become one of your crew in Cyberbane, with their name, their look and how
+  much they like you. Without Night City Allies the file Cyberbane puts in its folder does nothing (CET notes the folder
+  once in its own log).
 - **Combat Evolved:** works alongside. Its damage multipliers count when Cyberbane sizes up how hard you hit, so the
   people it builds to last against you still do, and your crew's strength next to yours stays true. It needs its own
   requirements up to date (DigitalVixenCore and RedLogger); an old one stops every script mod from loading, Cyberbane

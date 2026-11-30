@@ -399,6 +399,11 @@ public class CBReactionDirector {
        || npc.cbTruceHeld || (npc.cbTalkPartner && !npc.cbHostileByCyberbane) {
       return false;
     }
+    // Let go of a fight they held V in from out of reach (Spawn/Hunt.reds, CBReleaseHeldThreats): turned again only by V
+    // hurting them, or the same stuck fight starts over.
+    if npc.cbLetGo && !npc.cbDamagedByPlayer {
+      return false;
+    }
     if CBTwrActive() {
       return false;   // They Will Remember owns hostility-on-sight in compat mode (spec §17)
     }

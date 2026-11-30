@@ -178,6 +178,9 @@ public func CBWebVWord(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CNam
   if IsDefined(war) && CBBackingOn() && Equals(war.Backed(), gang) {
     return CBT(n"Cyberbane-HubWeb-BACKED");
   }
+  if CBPaidToStayAway(game, gang) {
+    return CBT(n"Cyberbane-HubWeb-PAIDOFF");
+  }
   if sys.TollActive(gang, now) {
     return CBT(n"Cyberbane-HubWeb-SAFEPASSAGE");
   }

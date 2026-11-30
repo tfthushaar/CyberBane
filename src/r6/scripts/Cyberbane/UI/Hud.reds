@@ -609,6 +609,7 @@ public class CBHud {
   private let m_findArmed: Int32;          // buying a Rival's whereabouts asks twice: the Rival it is armed for
   private let m_forgetArmed: Int32;        // forgetting one Rival asks twice too
   private let m_payArmed: CName;           // paying a gang off asks twice too: the gang it is armed for
+  private let m_protectArmed: CName;       // and starting or stopping protection money (Economy/Protection.reds)
   // A list longer than the page scrolls (ListWindow): which entry is in the top row, how long the
   // list is, how many rows it gets, the line saying so, and the stick's latch.
   private let m_listTop: Int32;
@@ -2582,6 +2583,77 @@ public class CBHud {
 
   // The buttons under the first. Only the Rivals have them: forget this one, and forget them all.
   // Neither is carried out from here, for the reason given above ActionClicked.
+  private func ProtectionClicked(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName) -> Void {
+    let pb = CBProtectionBook.Get(game);
+    if !IsDefined(pb) {
+      return;
+    }
+    if Equals(pb.askStart, gang) || Equals(pb.askStop, gang) {
+      pb.askStart = n"";
+      pb.askStop = n"";
+      this.m_protectArmed = n"";
+      return;
+    }
+    if !Equals(this.m_protectArmed, gang) {
+      this.m_protectArmed = gang;
+      this.m_payArmed = n"";
+      return;
+    }
+    this.m_protectArmed = n"";
+    if pb.Has(gang) {
+      pb.askStop = gang;
+      CBLog.Info(n"UI", s"Stopping protection money to \(NameToString(gang)), chosen on the Hub.");
+    } else {
+      if CBProtectionPrice(sys, game, gang) >= 0 {
+        pb.askStart = gang;
+        CBLog.Info(n"UI", s"Protection money to \(NameToString(gang)), chosen on the Hub.");
+      }
+    }
+  }
+
+  // Protection money on a gang's page: what the deal is, and the button under the pay-off.
+  private func ProtectionLines(sys: ref<CyberbaneSystem>, game: GameInstance, id: CName, money: Int32) -> String {
+    let pb = CBProtectionBook.Get(game);
+    if !IsDefined(pb) {
+      return "";
+    }
+    let days = s"\(RoundF(CBProtectionDays()))";
+    if pb.Has(id) {
+      let out = "\n" + CBTf(n"Cyberbane-Protection-HubPaying", [s"\(pb.PriceOf(id))", days]);
+      if pb.Working(id) {
+        out += " " + CBT(n"Cyberbane-Protection-HubWorking");
+      } else {
+        let daysLeft = (pb.PaidUntil(id) - CBGameSeconds(game)) / CBConfig.SecondsPerDay();
+        if daysLeft >= 1.5 {
+          let shown = RoundF(daysLeft);
+          out += " " + CBTf(n"Cyberbane-Protection-HubNextIn", [s"\(shown)"]);
+        } else {
+          out += " " + CBT(n"Cyberbane-Protection-HubNextSoon");
+        }
+      }
+      if Equals(pb.askStop, id) {
+        this.SetExtra(1, CBT(n"Cyberbane-Protection-HubStopping"), true, CBT(n"Cyberbane-Protection-HubHelpStop"));
+      } else {
+        let stopLabel = Equals(this.m_protectArmed, id) ? CBT(n"Cyberbane-Protection-HubStopConfirm") : CBT(n"Cyberbane-Protection-HubStop");
+        this.SetExtra(1, stopLabel, true, CBT(n"Cyberbane-Protection-HubHelpStop"));
+      }
+      return out;
+    }
+    let price = CBProtectionPrice(sys, game, id);
+    if price < 0 {
+      return "";
+    }
+    let offer = "\n" + CBTf(n"Cyberbane-Protection-HubOffer", [s"\(price)", days]);
+    if Equals(pb.askStart, id) {
+      this.SetExtra(1, CBT(n"Cyberbane-Protection-HubAsked"), true, CBT(n"Cyberbane-Protection-HubHelpPay"));
+    } else {
+      let payLabel = Equals(this.m_protectArmed, id) ? CBTf(n"Cyberbane-Protection-HubPayConfirm", [s"\(price)"])
+                                                     : CBTf(n"Cyberbane-Protection-HubPay", [s"\(price)", days]);
+      this.SetExtra(1, payLabel, money >= price, CBT(n"Cyberbane-Protection-HubHelpPay"));
+    }
+    return offer;
+  }
+
   private func ExtraClicked(sys: ref<CyberbaneSystem>, game: GameInstance, slot: Int32) -> Void {
     // The first page's skip: asked here, made once the game is back (Core/SkipTime.reds).
     if this.m_tab == CBHudStandingTab() && slot == 1 {
@@ -2595,6 +2667,14 @@ public class CBHud {
     if this.m_tab == CBHudTurfTab() && slot == 1 {
       this.m_streetsName = !this.m_streetsName;
       this.m_pickDistrict = n"";
+      this.Render(sys, game);
+      return;
+    }
+    // Protection money on a gang's page (Economy/Protection.reds): asks twice, and what was asked can be taken back in
+    // one. Carried out once the game is back.
+    if this.m_tab == CBHudFactionsTab() && slot == 1 && NotEquals(this.m_pickFaction, n"")
+       && !IsDefined(CBApiCardOfRowId(game, this.m_pickFaction)) {
+      this.ProtectionClicked(sys, game, this.m_pickFaction);
       this.Render(sys, game);
       return;
     }
@@ -3730,6 +3810,7 @@ public class CBHud {
         this.SetAction("", false);
       }
     }
+    out += this.ProtectionLines(sys, game, id, money);
     // Below the price, so the page can only ever lose these to its line limit, never the price: what the street knows V
     // by (Model/StreetBook.reds), and their code as V has learnt it (Data/GangCodes.reds).
     let knownBy = CBKnownByLine(game);
@@ -6201,7 +6282,6 @@ public class CBHud {
   private func RenderRunners(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBCrewBook>) -> Void {
     this.PlaceRows(CBHudLayoutCrew());
     let held = CBCrewHeldDistricts(sys, game);
-    let gb = CBCrewGangBook.Get(game);
     let row = 0;
     let k = 0;
     while k < ArraySize(held) && row < CBHudListRows() {
@@ -6225,7 +6305,6 @@ public class CBHud {
     this.PlaceRows(CBHudLayoutCrew());
     let choices = CBCrewPlaceChoices(sys, game);
     let bases = CBBaseBook.Get(game);
-    let gb = CBCrewGangBook.Get(game);
     let here: Vector4;
     let has = CBCrewPlaceAt(game, here);
     let row = 0;
@@ -8237,6 +8316,13 @@ func CBHudTalkLogLine(sys: ref<CyberbaneSystem>, e: ref<CBLogEntry>, gang: Strin
   }
   if Equals(e.kind, n"ProtectionRefused") {
     return CBT(n"Cyberbane-Hud-YouDidnTPayTheClaws");
+  }
+  // Paying a gang to stay away (Economy/Protection.reds).
+  if Equals(e.kind, n"PaidOff") {
+    return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Protection-LogPaid", [gang, s"\(RoundF(e.value))"]) : CBTf(n"Cyberbane-Protection-LogPaidSomebody", [s"\(RoundF(e.value))"]);
+  }
+  if Equals(e.kind, n"PaidOffBroken") {
+    return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Protection-LogBroken", [CBCapFirst(gang)]) : CBT(n"Cyberbane-Protection-LogBrokenSomebody");
   }
   // the fights.
   if Equals(e.kind, n"Executed") {

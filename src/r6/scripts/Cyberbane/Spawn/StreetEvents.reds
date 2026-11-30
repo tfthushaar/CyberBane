@@ -197,6 +197,21 @@ public class CBEventEngine {
     return true;
   }
 
+  // A load: the live event belonged to the old world (CBStreetLife.NewSession). Its pin and people went with it.
+  public func ForgetForLoad() -> Void {
+    this.m_ev = null;
+  }
+
+  // A street event kept in the save, handed back after a load (Spawn/StreetCarry.reds): as it was announced, nobody placed.
+  public func Restore(game: GameInstance, ev: ref<CBStreetEvent>) -> Bool {
+    if IsDefined(this.m_ev) || !IsDefined(ev) {
+      return false;
+    }
+    this.m_ev = ev;
+    CBApiTurnSet(game, n"Cyberbane");
+    return true;
+  }
+
   public func OweFuneral(gang: CName, now: Float, byV: Bool) -> Void {
     if CBFactionFieldsSquads(gang) {
       this.m_funeralFor = gang;

@@ -511,8 +511,6 @@ public class CyberbaneSystem extends ScriptableSystem {
     this.m_pendingFind = 0;
     this.m_pendingFindPrice = 0;
     this.m_pendingWord = 0;
-    ArrayClear(this.m_tollFaction);
-    ArrayClear(this.m_tollUntil);
     ArrayClear(this.m_formerBodyIds);
     ArrayClear(this.m_formerBodyRivals);
     ArrayClear(this.m_packIds);
@@ -1040,6 +1038,7 @@ public class CyberbaneSystem extends ScriptableSystem {
     // What the player chose on the Hub while the game was paused. Same reasoning again. After the
     // check above on purpose: a payment comes out of the player's pocket, and the player has to be V.
     this.ServiceHubActions(game);
+    CBProtectionTick(this, game);   // protection asked for on the Hub, and each deal's collections (Economy/Protection.reds)
 
     this.m_tickCount += 1;
     // Safe-area check every tick, not on the slow sample: you can walk into a bar or a
@@ -2192,9 +2191,21 @@ public class CyberbaneSystem extends ScriptableSystem {
     ArrayPush(this.m_tollUntil, until);
   }
 
+  // A gang's people let V pass: safe passage bought from one of them, or the gang paid to stay away
+  // (Economy/Protection.reds).
   public func TollActive(faction: CName, now: Float) -> Bool {
     let i = ArrayFindFirst(this.m_tollFaction, faction);
-    return i >= 0 && now < this.m_tollUntil[i];
+    if i >= 0 && i < ArraySize(this.m_tollUntil) && now < this.m_tollUntil[i] {
+      return true;
+    }
+    return CBPaidToStayAway(this.GetGameInstance(), faction);
+  }
+
+  // Bought passage, into the save (Spawn/StreetCarry.reds).
+  public func KeepTollsIn(book: ref<CBCarryBook>, now: Float) -> Void {
+    if IsDefined(book) {
+      book.KeepTolls(this.m_tollFaction, this.m_tollUntil, now);
+    }
   }
 
   // Carry out what was chosen on the Hub while the game was paused.
@@ -3811,7 +3822,20 @@ public class CyberbaneSystem extends ScriptableSystem {
     }
     let kitBook = CBCrewKitBook.Get(game);
     if IsDefined(kitBook) {
+      kitBook.HandBackAll(game);   // what V lent them comes home first
       kitBook.Clear();    // nor carries anything of V's, nor has a name
+    }
+    let gunBook = CBCrewGunBook.Get(game);
+    if IsDefined(gunBook) {
+      gunBook.Clear();
+    }
+    let protection = CBProtectionBook.Get(game);
+    if IsDefined(protection) {
+      protection.Clear();   // and nobody is paid to stay away
+    }
+    let carry = CBCarryBook.Get(game);
+    if IsDefined(carry) {
+      carry.Clear();        // nor is the street waiting on anything the old name had going
     }
     let statBook = CBCrewStatBook.Get(game);
     if IsDefined(statBook) {
@@ -4146,6 +4170,14 @@ public class CyberbaneSystem extends ScriptableSystem {
   private func OnRestored(saveVersion: Int32, gameVersion: Int32) -> Void {
     CBLog.Verbose(n"Core", s"Restored (saveVersion=\(saveVersion), gameVersion=\(gameVersion)).");
     this.Initialize();
+    // The street's jobs and bought passage come back from the save (Spawn/StreetCarry.reds), never from what this object
+    // still held. Here, on a load, and not at session start: that also comes when V's body changes (playing Johnny), and
+    // passage bought minutes ago was lost with it.
+    ArrayClear(this.m_tollFaction);
+    ArrayClear(this.m_tollUntil);
+    if IsDefined(this.m_talk) {
+      this.m_talk.GetLife().NewSession();
+    }
   }
 
   private func OnDetach() -> Void {

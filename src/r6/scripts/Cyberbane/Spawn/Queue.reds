@@ -828,6 +828,10 @@ public func CBGangMaySend(sys: ref<CyberbaneSystem>, faction: CName) -> Bool {
   if !IsDefined(score) {
     return false;
   }
+  // Paid to stay away (Economy/Protection.reds): nobody of theirs is sent, whatever they think of V.
+  if CBPaidToStayAway(sys.GetGameInstance(), faction) {
+    return false;
+  }
   let posture = score.GetPosture(faction);
   return Equals(posture, ECBPosture.Hostile) || Equals(posture, ECBPosture.Vendetta) || CBCrewWarOn(sys.GetGameInstance(), faction);
 }
@@ -1003,7 +1007,8 @@ public func CBTurfWatchTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
   let turf = CBTurfGangsHere(sys);
   for id in turf {
     let posture = score.GetPosture(id);
-    if CBFactionFieldsSquads(id)
+    // Not a gang whose people let V pass: passage bought, or paid to stay away (CyberbaneSystem.TollActive).
+    if CBFactionFieldsSquads(id) && !sys.TollActive(id, CBGameSeconds(game))
        && (Equals(posture, ECBPosture.Hostile) || Equals(posture, ECBPosture.Vendetta)) {
       let st = score.GetStanding(id);
       if Equals(owner, n"") || st < worst {

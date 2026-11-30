@@ -85,6 +85,16 @@ public class CBCrewDoor extends ScriptableSystem {
     return CBCrewJoinBlocked(this.GetGameInstance(), record);
   }
 
+  // The answer to the choice when they cannot come, on screen: the choice stays in the other mod's menu so V can find
+  // it, and says why when it cannot be taken.
+  public func SayWhyNot(record: TweakDBID) -> Void {
+    let why = CBCrewJoinBlocked(this.GetGameInstance(), record);
+    if StrLen(why) > 0 {
+      CBMenuNote(this.GetGameInstance(), why, 4.0);
+      CBLog.Info(n"Crew", s"A companion from another mod could not join the crew: \(why)");
+    }
+  }
+
   public func Join(record: TweakDBID, look: CName, name: String, source: CName, loyalty: Int32) -> Int32 {
     return CBCrewJoinFrom(this.GetGameInstance(), record, look, name, source, loyalty);
   }

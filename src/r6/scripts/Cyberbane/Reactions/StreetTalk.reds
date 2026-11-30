@@ -182,8 +182,12 @@ protected cb func OnInteractionActivated(evt: ref<InteractionActivationEvent>) -
     if Equals(evt.layerData.tag, n"ReturnTalk") {
       this.cbOwnReturnLive = on;
     }
-    if this.cbTalkPartner || this.cbTalkHushedTalk || this.cbReturnHushed {
-      CBLog.Info(n"Talk", s"Their prompt layer \(NameToString(evt.layerData.tag)) \(on ? "came up" : "went down").");
+    // Only the layers talk reads: the game flips its grab prompt several times a second while V crouches beside
+    // somebody, and every flip was a line in the log.
+    let talkLayer = Equals(evt.layerData.tag, n"GenericTalk") || Equals(evt.layerData.tag, n"ReturnTalk");
+    if talkLayer && (this.cbTalkPartner || this.cbTalkHushedTalk || this.cbReturnHushed) {
+      let how = on ? "came up" : "went down";
+      CBLog.Info(n"Talk", s"Their prompt layer \(NameToString(evt.layerData.tag)) \(how).");
     }
   }
   return true;

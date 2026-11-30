@@ -6,6 +6,22 @@ The major changes in each version, newest first. Your progress always carries ov
 
 ## 2.8
 
+### 2.8.7 (30 November 2026)
+**New**
+- **Pay a gang to stay away.** On a gang's Hub page, pay a smaller sum every three days instead of buying peace. Their
+  people leave you alone, but the gang grows stronger and the street thinks less of you.
+- **Plans survive a load.** Street events, debts, contracts and safe passage you bought are still there after loading.
+- **Night City Allies.** **Join my crew** now shows on every companion of yours, and says why when they can't join.
+
+**Fixed**
+- Equipped weapons and cyberware (like Rara Avis or Kinetic Frame) can no longer be given to your crew.
+- Weapons you take back from your crew keep their tier.
+- You're no longer stuck in combat after a chase or a Rival fight.
+- Safe passage you bought now covers that gang's patrols too.
+- Starting over gives back anything your crew was carrying for you.
+
+**Translators:** new lines for paying a gang to stay away.
+
 ### 2.8.6 (29 November 2026)
 **New**
 - **The game's boss bar for Rivals.** A Rival you're fighting gets the long bar across the top of the screen.
