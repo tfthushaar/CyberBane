@@ -624,7 +624,10 @@ func CBOnPuppetDeath(puppet: ref<ScriptedPuppet>) -> Void {
     CBOweFuneral(game, info.faction, true);   // past the gate above: V's kill
     CBTerrorDeed(sys, CBConfig.TerrorBoss());
     CBCreateRumor(sys, game, n"BossKill", 15.0, info.district, info.faction, info.witnessed);
-    CBRememberPlace(sys, game, n"BossKill", info.faction, info.district, info.position);
+    // A boss the story wrote (Oda, Royce) dies where the story put them: not a street corner to remember.
+    if !info.victimIsUnique {
+      CBRememberPlace(sys, game, n"BossKill", info.faction, info.district, info.position);
+    }
     if info.witnessed {
       CBFileLog(sys, n"BossKill", info.at, info.district, info.faction, 0.0);
     }

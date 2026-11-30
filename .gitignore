@@ -24,3 +24,6 @@ desktop.ini
 *.redscripts.bk
 *.redscripts.ts
 r6/cache/
+
+# Working task list
+tasks.md

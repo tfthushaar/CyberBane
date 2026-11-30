@@ -302,10 +302,14 @@ public func CBKnownByCarAndGunOn() -> Bool {
 // ---- Places, read ------------------------------------------------------------------------------------
 
 // A deed big enough to be remembered where it happened. From the kill handler and the deed paths, which
-// already decide what is big.
+// already decide what is big. Never a story fight's: a place remembered is somewhere Cyberbane later sends people, and
+// Oda's arena, remembered for his death, got a corporation's contract put behind glass V could never get through.
 public func CBRememberPlace(sys: ref<CyberbaneSystem>, game: GameInstance, kind: CName, gang: CName,
                             district: CName, at: Vector4) -> Void {
   if !CBPlacesRememberOn() || !IsDefined(sys) || Equals(district, n"") {
+    return;
+  }
+  if sys.GetStoryHold() != CBStoryNone() || sys.IsInQuestArea() || sys.IsOnJob() || sys.NearQuestPins(at, CBConfig.QuestSpawnClearance()) {
     return;
   }
   let book = CBStreetBook.Get(game);

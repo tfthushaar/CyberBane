@@ -18,11 +18,21 @@ public class CBThreatBar {
   // One line above the bars while a hunt is on: who is after V and what they know
   // (Spawn/Hunt.reds, CBHuntStatusLine). The game shows the police the same way.
   private let m_status: ref<inkText>;
+  // The line is the game's icon for whoever it is about, then the words, centred together (CBHuntLineIcon).
+  private let m_line: ref<inkHorizontalPanel>;
+  private let m_icon: ref<inkImage>;
+  private let m_iconRec: TweakDBID;
   // Parallel arrays rather than one struct per entry, for the same reason the rest of the mod
   // does it: nothing here is ever nested inside a persistent class.
   private let m_targets: array<wref<ScriptedPuppet>>;
   private let m_ids: array<EntityID>;
   private let m_labels: array<String>;
+  // In the fight yet: a bar goes up once they are, the way the game raises its boss bar, and stays up after.
+  private let m_fought: array<Bool>;
+  // The Rival on the game's own boss bar (UI/BossBar.reds): asked for, and taken by the bar. Only a Rival the bar took
+  // leaves Cyberbane's rows, so one it never took (a HUD without it, a boss of the game's own on it) keeps theirs.
+  private let m_gameBarId: EntityID;
+  private let m_gameBarAck: EntityID;
   // Kept so Build can measure the screen. Build is reached from Track, which has no
   // GameInstance of its own, and Update sets this before anything can need it.
   private let m_game: GameInstance;
@@ -49,7 +59,8 @@ public class CBThreatBar {
 
   private func Build(win: wref<inkCompoundWidget>) -> Void {
     // The line and bars an earlier session left on the HUD layer, first.
-    let strays = CBHideStrayHudWidgets(win, n"cyberbaneHuntStatus", n"cyberbaneThreatRow");
+    let strays = CBHideStrayHudWidgets(win, n"cyberbaneHuntStatus", n"cyberbaneThreatRow")
+               + CBHideStrayHudWidgets(win, n"cyberbaneHuntLine", n"cyberbaneHuntLine");
     if strays > 0 {
       CBLog.Info(n"UI", s"Took \(strays) hunt lines and bars left over from an earlier session off the screen.");
     }
@@ -68,22 +79,36 @@ public class CBThreatBar {
       return;
     }
 
+    let line = new inkHorizontalPanel();
+    line.SetName(n"cyberbaneHuntLine");
+    line.SetAnchor(inkEAnchor.TopCenter);
+    line.SetAnchorPoint(new Vector2(0.5, 0.0));
+    line.SetFitToContent(true);
+    line.SetMargin(new inkMargin(0.0, MaxF(CBConfig.ThreatBarTopMargin() - 34.0, 8.0) * scale, 0.0, 0.0));
+    line.SetRenderTransformPivot(new Vector2(0.5, 0.0));
+    line.SetScale(new Vector2(scale, scale));
+    line.SetVisible(false);
+    let icon = new inkImage();
+    icon.SetName(n"cyberbaneHuntIcon");
+    icon.SetSize(new Vector2(CBConfig.HuntIconSize(), CBConfig.HuntIconSize()));
+    icon.SetVAlign(inkEVerticalAlign.Center);
+    icon.SetMargin(new inkMargin(0.0, 0.0, 8.0, 0.0));
+    icon.SetTintColor(new HDRColor(0.88, 0.26, 0.29, 1.0));
+    icon.Reparent(line);
     let status = new inkText();
     status.SetName(n"cyberbaneHuntStatus");
     status.SetFontFamily(font);
     status.SetFontStyle(n"Medium");
     status.SetFontSize(20);
     status.SetLetterCase(textLetterCase.UpperCase);
-    status.SetAnchor(inkEAnchor.TopCenter);
-    status.SetAnchorPoint(new Vector2(0.5, 0.0));
-    status.SetHorizontalAlignment(textHorizontalAlignment.Center);
-    status.SetMargin(new inkMargin(0.0, MaxF(CBConfig.ThreatBarTopMargin() - 34.0, 8.0) * scale, 0.0, 0.0));
-    status.SetRenderTransformPivot(new Vector2(0.5, 0.0));
-    status.SetScale(new Vector2(scale, scale));
+    status.SetVAlign(inkEVerticalAlign.Center);
     status.SetTintColor(new HDRColor(0.88, 0.26, 0.29, 1.0));
     status.SetText("");
-    status.SetVisible(false);
-    status.Reparent(win);
+    status.Reparent(line);
+    line.Reparent(win);
+    this.m_line = line;
+    this.m_icon = icon;
+    this.m_iconRec = TDBID.None();
     this.m_status = status;
 
     let i = 0;
@@ -138,15 +163,18 @@ public class CBThreatBar {
   // The line and bars of an earlier session, still on the HUD layer, made ours again: the shape Build makes (a canvas
   // per row holding its text, track and fill, in that order), laid out again for this screen.
   private func Adopt(win: wref<inkCompoundWidget>, scale: Float, stride: Float, width: Float) -> Bool {
-    let status: ref<inkText>;
+    let line: ref<inkHorizontalPanel>;
     let roots: array<ref<inkCanvas>>;
     let count = win.GetNumChildren();
     let i = 0;
     while i < count {
       let child = win.GetWidgetByIndex(i);
       if IsDefined(child) {
-        if !IsDefined(status) && Equals(child.GetName(), n"cyberbaneHuntStatus") {
-          status = child as inkText;
+        if !IsDefined(line) && Equals(child.GetName(), n"cyberbaneHuntLine") {
+          let panel = child as inkHorizontalPanel;
+          if IsDefined(panel) && panel.GetNumChildren() >= 2 {
+            line = panel;
+          }
         }
         if ArraySize(roots) < CBConfig.ThreatBarRows() && Equals(child.GetName(), n"cyberbaneThreatRow") {
           let canvas = child as inkCanvas;
@@ -157,7 +185,9 @@ public class CBThreatBar {
       }
       i += 1;
     }
-    if !IsDefined(status) || ArraySize(roots) < CBConfig.ThreatBarRows() {
+    let icon = IsDefined(line) ? line.GetWidgetByIndex(0) as inkImage : null;
+    let status = IsDefined(line) ? line.GetWidgetByIndex(1) as inkText : null;
+    if !IsDefined(icon) || !IsDefined(status) || ArraySize(roots) < CBConfig.ThreatBarRows() {
       return false;
     }
     let rows: array<ref<CBThreatRow>>;
@@ -176,10 +206,13 @@ public class CBThreatBar {
       ArrayPush(rows, row);
       r += 1;
     }
-    status.SetMargin(new inkMargin(0.0, MaxF(CBConfig.ThreatBarTopMargin() - 34.0, 8.0) * scale, 0.0, 0.0));
-    status.SetScale(new Vector2(scale, scale));
+    line.SetMargin(new inkMargin(0.0, MaxF(CBConfig.ThreatBarTopMargin() - 34.0, 8.0) * scale, 0.0, 0.0));
+    line.SetScale(new Vector2(scale, scale));
+    line.SetVisible(false);
     status.SetText("");
-    status.SetVisible(false);
+    this.m_line = line;
+    this.m_icon = icon;
+    this.m_iconRec = TDBID.None();
     this.m_status = status;
     r = 0;
     while r < ArraySize(rows) {
@@ -225,21 +258,23 @@ public class CBThreatBar {
     ArrayPush(this.m_targets, puppet);
     ArrayPush(this.m_ids, id);
     ArrayPush(this.m_labels, label);
+    ArrayPush(this.m_fought, false);
     CBLog.Info(n"UI", s"Threat bar tracking \(label).");
   }
 
   public func Hide() -> Void {
-    if IsDefined(this.m_status) {
-      this.m_status.SetVisible(false);
+    if IsDefined(this.m_line) {
+      this.m_line.SetVisible(false);
     }
     this.DropBars();
   }
 
   // The line and the bars off the screen, keeping who is on the stack.
   public func Conceal() -> Void {
-    if IsDefined(this.m_status) {
-      this.m_status.SetVisible(false);
+    if IsDefined(this.m_line) {
+      this.m_line.SetVisible(false);
     }
+    this.LetGameBarGo();
     let i = 0;
     while i < ArraySize(this.m_rows) {
       if IsDefined(this.m_rows[i].root) {
@@ -251,9 +286,11 @@ public class CBThreatBar {
 
   // The bars only, leaving the hunt line alone. The two have separate switches.
   private func DropBars() -> Void {
+    this.LetGameBarGo();
     ArrayClear(this.m_targets);
     ArrayClear(this.m_ids);
     ArrayClear(this.m_labels);
+    ArrayClear(this.m_fought);
     let i = 0;
     while i < ArraySize(this.m_rows) {
       if IsDefined(this.m_rows[i].root) {
@@ -263,6 +300,49 @@ public class CBThreatBar {
     }
   }
 
+  // The icon from the game's own record for it, set only when it changes.
+  private func SetIcon(rec: TweakDBID) -> Void {
+    if !IsDefined(this.m_icon) || rec == this.m_iconRec {
+      return;
+    }
+    let icon = TweakDBInterface.GetUIIconRecord(rec);
+    if !IsDefined(icon) {
+      this.m_icon.SetVisible(false);
+      return;
+    }
+    this.m_icon.SetAtlasResource(icon.AtlasResourcePath());
+    this.m_icon.SetTexturePart(icon.AtlasPartName());
+    this.m_icon.SetVisible(true);
+    this.m_iconRec = rec;
+  }
+
+  private func AskGameBar(target: wref<ScriptedPuppet>, id: EntityID, name: String, show: Bool) -> Void {
+    CBAskGameBossBar(this.m_game, target, id, name, show);
+  }
+
+  // Nobody of Cyberbane's on the game's boss bar any more.
+  private func LetGameBarGo() -> Void {
+    if !EntityID.IsDefined(this.m_gameBarId) {
+      return;
+    }
+    let none: EntityID;
+    CBAskGameBossBar(this.m_game, null, this.m_gameBarId, "", false);
+    this.m_gameBarId = none;
+    this.m_gameBarAck = none;
+  }
+
+  // The game's bar's answer (UI/BossBar.reds): it has this Rival, or would not take them.
+  public func GameBarSays(id: EntityID, took: Bool) -> Void {
+    let none: EntityID;
+    if !Equals(id, this.m_gameBarId) {
+      return;
+    }
+    if took && !Equals(this.m_gameBarAck, id) {
+      CBLog.Info(n"UI", "The game's boss bar has the Rival.");
+    }
+    this.m_gameBarAck = took ? id : none;
+  }
+
   // Once per fast tick, whatever the settings say. Drops anyone who is gone, then redraws the
   // rows that are left.
   public func Update(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
@@ -270,8 +350,15 @@ public class CBThreatBar {
     // The hunt line first, since it shows while they are still on their way and nobody is on
     // the stack yet.
     let rt = CyberbaneRuntime.Get();
+    // V's line and V's enemies, so nothing of it while the player is somebody else (Johnny, in a flashback): the price on
+    // V's head stayed on the screen through Never Fade Away.
+    if sys.GetStoryHold() == CBStoryNotV() {
+      this.Conceal();
+      return;
+    }
     let modOn = IsDefined(rt) && rt.IsEnabled() && rt.HasSettings();
     let line = modOn ? CBHuntStatusLine(sys, game) : "";
+    let hunt = StrLen(line) > 0;
     // Nobody is after V: the same line says where V stands here instead. One widget doing two
     // jobs rather than two widgets, which is what keeps the screen quiet (Spawn/Hunt.reds).
     if modOn && StrLen(line) == 0 {
@@ -287,7 +374,10 @@ public class CBThreatBar {
         // One line, never wider than the screen: the parts are kept short where they are built
         // (Spawn/Hunt.reds) and this is the hard limit behind that.
         this.m_status.SetText(CBClip(line, CBConfig.HudLineMaxChars()));
-        this.m_status.SetVisible(StrLen(line) > 0 && !sys.IsHubOpen());
+        this.SetIcon(CBHuntLineIcon(sys, game, hunt));
+        if IsDefined(this.m_line) {
+          this.m_line.SetVisible(StrLen(line) > 0 && !sys.IsHubOpen());
+        }
       }
     }
     // The bars have a switch of their own, and off means off now rather than frozen as they were.
@@ -320,27 +410,65 @@ public class CBThreatBar {
         ArrayErase(this.m_targets, i);
         ArrayErase(this.m_ids, i);
         ArrayErase(this.m_labels, i);
+        ArrayErase(this.m_fought, i);
+      } else {
+        if !this.m_fought[i] && CBNpcSafe(sys, target) && CBInFightWithV(game, target) {
+          this.m_fought[i] = true;
+        }
       }
       i -= 1;
     }
+    // The first Rival in the fight goes on the game's own boss bar, with their name.
+    let boss = -1;
+    if CBRivalsOnGameBar() && IsDefined(des) {
+      let b = 0;
+      while b < ArraySize(this.m_targets) && boss < 0 {
+        if this.m_fought[b] && (des.IsTagged(this.m_ids[b], n"CB_Rival") || des.IsTagged(this.m_ids[b], n"CB_Lair")) {
+          boss = b;
+        }
+        b += 1;
+      }
+    }
+    if boss >= 0 {
+      if !Equals(this.m_gameBarId, this.m_ids[boss]) {
+        this.LetGameBarGo();
+        this.m_gameBarId = this.m_ids[boss];
+      }
+      let who = CBFindRivalByBody(sys, this.m_ids[boss]);
+      let name = IsDefined(who) ? CBRivalDisplayName(sys.GetContent(), who) : this.m_targets[boss].GetDisplayName();
+      this.AskGameBar(this.m_targets[boss], this.m_ids[boss], name, true);   // every tick: a boss of the game's own can take it and give it back
+    } else {
+      this.LetGameBarGo();
+    }
 
+    // Cyberbane's rows: everybody in the fight but the Rival the game's bar has.
+    let rowOf: array<Int32>;
+    let t = 0;
+    while t < ArraySize(this.m_targets) {
+      let onGameBar = EntityID.IsDefined(this.m_gameBarAck) && Equals(this.m_ids[t], this.m_gameBarAck);
+      if this.m_fought[t] && !onGameBar {
+        ArrayPush(rowOf, t);
+      }
+      t += 1;
+    }
     let width = CBConfig.ThreatBarWidth();
-    let shown = ArraySize(this.m_targets);
+    let shown = ArraySize(rowOf);
     let r = 0;
     while r < ArraySize(this.m_rows) {
       let row = this.m_rows[r];
       if r < shown {
+        let k = rowOf[r];
         // Full until they have settled, and read from their stat pool after that.
         let frac = 1.0;
-        if CBNpcSafe(sys, this.m_targets[r]) {
+        if CBNpcSafe(sys, this.m_targets[k]) {
           // true for a percentage. This was hit points, so a bar stayed full until they were
           // down to their last hundred and then fell off a cliff.
-          let pct = pools.GetStatPoolValue(Cast<StatsObjectID>(this.m_ids[r]),
+          let pct = pools.GetStatPoolValue(Cast<StatsObjectID>(this.m_ids[k]),
                                            gamedataStatPoolType.Health, true);
           frac = ClampF(pct / 100.0, 0.0, 1.0);
         }
         if IsDefined(row.text) {
-          row.text.SetText(this.m_labels[r]);
+          row.text.SetText(this.m_labels[k]);
         }
         if IsDefined(row.fill) {
           row.fill.SetSize(new Vector2(width * frac, 6.0));
@@ -356,6 +484,50 @@ public class CBThreatBar {
       r += 1;
     }
   }
+}
+
+// The game's boss bar, asked through an event on V, which is how the game itself reaches it (BossCombatNotifier).
+public func CBAskGameBossBar(game: GameInstance, target: wref<ScriptedPuppet>, id: EntityID, name: String, show: Bool) -> Void {
+  let player = GetPlayer(game);
+  if !IsDefined(player) {
+    return;
+  }
+  let evt = new CBBossBarEvent();
+  evt.target = target as NPCPuppet;
+  evt.id = id;
+  evt.name = name;
+  evt.show = show;
+  player.QueueEvent(evt);
+}
+
+// The game's icon for what the line is about, from its own records: a Rival hunting V, a bounty hunter, or a gang (their
+// people, or V's standing on their streets).
+public func CBHuntLineIcon(sys: ref<CyberbaneSystem>, game: GameInstance, hunt: Bool) -> TweakDBID {
+  if !hunt {
+    return t"ChoiceIcons.GangWatchIcon";
+  }
+  let rivalComing = CBRivalsWarnFirst() && sys.GetRivalWarned() > 0 && sys.GetLaneRivalId(CBLaneRival()) == sys.GetRivalWarned();
+  if CBLiveTaggedPresent(game, n"CB_Rival") || rivalComing {
+    return t"ChoiceIcons.HuntForPsychoIcon";
+  }
+  if CBLiveTaggedPresent(game, n"CB_Bounty") || CBBountyComingTicks(game) > 0 {
+    return t"ChoiceIcons.BountyHuntIcon";
+  }
+  return t"ChoiceIcons.GangWatchIcon";
+}
+
+// In the fight with V: hostile to V and fighting, or already hurt. The game's own test for raising a boss bar.
+public func CBInFightWithV(game: GameInstance, p: wref<ScriptedPuppet>) -> Bool {
+  let player = GetPlayer(game);
+  if !IsDefined(p) || !IsDefined(player) || !CBStillStanding(p) {
+    return false;
+  }
+  let agent = p.GetAttitudeAgent();
+  let vAgent = player.GetAttitudeAgent();
+  if !IsDefined(agent) || !IsDefined(vAgent) || !Equals(agent.GetAttitudeTowards(vAgent), EAIAttitude.AIA_Hostile) {
+    return false;
+  }
+  return CBNpcInCombat(p) || CBHealthPercent(game, p) < CBConfig.BarHurtPercent();
 }
 
 // Hide every visible child of the HUD layer with either name. Returns how many.
@@ -388,4 +560,10 @@ public func CBBarStillOnV(des: ref<DynamicEntitySystem>, id: EntityID) -> Bool {
 public func CBThreatBarOn() -> Bool {
   let rt = CyberbaneRuntime.Get();
   return IsDefined(rt) && rt.IsEnabled() && rt.HasSettings() && rt.GetSettings().apexBossBar;
+}
+
+// A Rival on the game's own boss bar rather than one of Cyberbane's rows.
+public func CBRivalsOnGameBar() -> Bool {
+  let rt = CyberbaneRuntime.Get();
+  return CBThreatBarOn() && rt.GetSettings().rivalGameBossBar;
 }

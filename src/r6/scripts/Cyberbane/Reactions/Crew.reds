@@ -146,6 +146,9 @@ public class CBCrewBook extends ScriptableSystem {
   public let offerSender: String;
   public let offerHaggled: Bool;
   public let offerUntil: Float;
+  // One of a friendly gang's own, asking to ride with V (CBCrewFriendOffer): the gang, for the offer with this seed.
+  public let offerGang: CName;
+  public let offerGangSeed: Int32;
   // Asked for on the Hub, which is a paused menu: carried out on the first tick back in the game (CBCrewServiceHub),
   // the way every other Hub action is. Asked again before then, taken back.
   public let reqCall: Bool;
@@ -202,6 +205,8 @@ public class CBCrewBook extends ScriptableSystem {
     this.offerSender = "";
     this.offerHaggled = false;
     this.offerUntil = 0.0;
+    this.offerGang = n"";
+    this.offerGangSeed = 0;
     this.reqCall = false;
     this.reqHome = false;
     this.reqPay = false;
@@ -1100,6 +1105,10 @@ func CBCrewMercOffer(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CB
     return;
   }
   let seed = RandRange(1, 1000000);
+  // Somebody of a gang that likes V, wanting to ride with V's crew, now and then instead of a broker's solo.
+  if !IsDefined(recruiter) && CBCrewFriendOffer(sys, game, book, seed, now) {
+    return;
+  }
   if !TDBID.IsValid(CBHunterRecord(seed, n"")) {
     return;
   }
@@ -1139,6 +1148,73 @@ func CBCrewMercOffer(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CB
   CBLog.Info(n"Crew", "A broker offered V a solo for the crew.");
 }
 
+// A gang V is Friendly or Allied with puts one of its own forward: they asked to ride with V. Cheaper than a solo, they
+// come with the gang's look and names, and are V's own once hired. True when it was offered.
+func CBCrewFriendOffer(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBCrewBook>, seed: Int32, now: Float) -> Bool {
+  let score = sys.GetScore();
+  let content = sys.GetContent();
+  if !IsDefined(score) || !IsDefined(content) || RandF() >= CBConfig.CrewFriendOfferShare() {
+    return false;
+  }
+  let friends: array<CName>;
+  for f in content.GetFactions() {
+    if IsDefined(f) && f.isGang && CBFactionOn(f.id) && !CBGangBroken(sys, f.id) {
+      let posture = score.GetPosture(f.id);
+      if (Equals(posture, ECBPosture.Friendly) || Equals(posture, ECBPosture.Allied)) && CBHunterRecordFit(CBCrewFriendRecord(f.id, seed)) {
+        ArrayPush(friends, f.id);
+      }
+    }
+  }
+  if ArraySize(friends) == 0 {
+    return false;
+  }
+  let gang = friends[RandRange(0, ArraySize(friends))];
+  book.offerSeed = seed;
+  book.offerGang = gang;
+  book.offerGangSeed = seed;
+  book.offerPrice = RoundF(Cast<Float>(CBConfig.MyCrewMercBase() + CBConfig.MyCrewMercPerTier() * EnumInt(score.GetTier()))
+                           * CBConfig.CrewFriendOfferPrice());
+  book.offerHaggled = false;
+  book.offerUntil = now + CBConfig.SecondsPerDay();
+  book.offerSender = CBPhoneGangSender(gang);
+  let bb = CBCrewBannerBook.Get(game);
+  if IsDefined(bb) {
+    bb.offerWins = 0;
+  }
+  let who = CBCrewOfferName(sys, game, book);
+  let seat = CBCrewSeatWord(CBCrewSeatOf(CBCrewOfferRecord(book), seed));
+  CBPhoneSendTinted(game, book.offerSender, CBLineOf([
+    CBTf(n"Cyberbane-Crew-FriendWantsToRide", [who, seat, s"\(book.offerPrice)"]),
+    CBTf(n"Cyberbane-Crew-FriendWantsIn", [who, seat, s"\(book.offerPrice)"])]), CBHudCyan());
+  CBLog.Info(n"Crew", s"\(NameToString(gang)), friendly with V, put one of theirs forward for the crew.");
+  return true;
+}
+
+// One of a gang's own fighters, the same one for the same offer.
+func CBCrewFriendRecord(gang: CName, seed: Int32) -> TweakDBID {
+  return CBApexRosterRecord(gang, seed % 4, seed / 4 + 1);
+}
+
+// The gang behind the offer on the table, or none for a broker's solo.
+public func CBCrewOfferGang(book: ref<CBCrewBook>) -> CName {
+  return IsDefined(book) && book.offerSeed != 0 && book.offerGangSeed == book.offerSeed ? book.offerGang : n"";
+}
+
+// The record of whoever is on offer: a friendly gang's fighter, or the broker's solo.
+public func CBCrewOfferRecord(book: ref<CBCrewBook>) -> TweakDBID {
+  if !IsDefined(book) || book.offerSeed == 0 {
+    return TDBID.None();
+  }
+  let gang = CBCrewOfferGang(book);
+  if NotEquals(gang, n"") {
+    let rec = CBCrewFriendRecord(gang, book.offerSeed);
+    if CBHunterRecordFit(rec) {
+      return rec;
+    }
+  }
+  return CBHunterRecord(book.offerSeed, n"");
+}
+
 // V takes the solo on: paid now, on the roster.
 public func CBCrewHire(sys: ref<CyberbaneSystem>, game: GameInstance) -> String {
   let book = CBCrewBook.Get(game);
@@ -1153,9 +1229,10 @@ public func CBCrewHire(sys: ref<CyberbaneSystem>, game: GameInstance) -> String 
   if !CBTalkTakeMoney(game, player, book.offerPrice) {
     return CBTf(n"Cyberbane-Crew-ComeBackWithEb", [s"\(book.offerPrice)"]);
   }
-  let record = CBHunterRecord(book.offerSeed, n"");
+  let record = CBCrewOfferRecord(book);
+  let gang = CBCrewOfferGang(book);
   let bb = CBCrewBannerBook.Get(game);
-  let m = book.Add(CBCrewPaid(), record, n"", n"", 0, CBConfig.MyCrewLoyaltyPaid(), CBEventDistrict(sys, game), now, 0);
+  let m = book.Add(CBCrewPaid(), record, n"", gang, 0, CBConfig.MyCrewLoyaltyPaid(), CBEventDistrict(sys, game), now, 0);
   if IsDefined(m) {
     m.seed = book.offerSeed;   // the name on the offer is the name they go by
     m.seat = CBCrewSeatOf(record, m.seed);
@@ -1185,8 +1262,8 @@ public func CBCrewOfferName(sys: ref<CyberbaneSystem>, game: GameInstance, book:
   }
   let bb = CBCrewBannerBook.Get(game);
   let wins = IsDefined(bb) ? bb.offerWins : 0;
-  let seat = CBCrewSeatOf(CBHunterRecord(book.offerSeed, n""), book.offerSeed);
-  return CBCrewFullName(sys, CBCrewPaid(), n"", 0, book.offerSeed, wins, seat);
+  let seat = CBCrewSeatOf(CBCrewOfferRecord(book), book.offerSeed);
+  return CBCrewFullName(sys, CBCrewPaid(), CBCrewOfferGang(book), 0, book.offerSeed, wins, seat);
 }
 
 // ---- Calling them ([C5]) ------------------------------------------------------------------------------------------
@@ -2009,8 +2086,10 @@ func CBCrewHostilityTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: re
   }
   let ppos = player.GetWorldPosition();
   let vFighting = player.IsInCombat();
+  // Somebody the crew was set against who is down now, alive, is stood down from them too: the pair was only ever undone
+  // for people on their feet, so the crew went on shooting a Rival V had put down to spare, and V stayed in the fight.
   for p in reg.GetAll() {
-    if CBNpcSafe(sys, p) && !p.IsDead() && CBStillStanding(p)
+    if CBNpcSafe(sys, p) && !p.IsDead() && (CBStillStanding(p) || p.cbCrewPaired)
        && Vector4.Distance(p.GetWorldPosition(), ppos) <= CBConfig.MyCrewFightRange()
        && !ScriptedPuppet.IsPlayerCompanion(p) && !des.IsTagged(p.GetEntityID(), n"CB_Own") && !ArrayContains(crew, p) {
       let agent = p.GetAttitudeAgent();
@@ -2019,8 +2098,8 @@ func CBCrewHostilityTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: re
         // the crew at a sit-down's Tyger Claws, hostile to V on their own turf but sitting at a table, and the meeting
         // went up with V's crew in the middle of it.
         let calmStreet = CBStreetPersonTag(des, p.GetEntityID()) && !CBNpcInCombat(p);
-        let enemy = Equals(agent.GetAttitudeTowards(pagent), EAIAttitude.AIA_Hostile) && (vFighting || CBNpcInCombat(p))
-                 && !calmStreet && !p.cbSidedWithV;
+        let enemy = CBStillStanding(p) && Equals(agent.GetAttitudeTowards(pagent), EAIAttitude.AIA_Hostile)
+                 && (vFighting || CBNpcInCombat(p)) && !calmStreet && !p.cbSidedWithV;
         if enemy || p.cbCrewPaired {
           // Somebody new fighting V: the crew calls out what they are, in their own voices.
           if enemy && !p.cbCrewPaired {
@@ -3040,6 +3119,19 @@ public func CBCrewPhoneReply(sys: ref<CyberbaneSystem>, game: GameInstance, stor
 
 // ---- For the Hub ([C10]) -------------------------------------------------------------------------------------------
 
+// Their health right now in percent, while they are out with V and standing in the world; -1 otherwise.
+public func CBCrewHealthNow(game: GameInstance, book: ref<CBCrewBook>, m: ref<CBCrewMember>) -> Float {
+  let i = IsDefined(book) && IsDefined(m) ? book.OutIndexOfMember(m.id) : -1;
+  if i < 0 || book.outDown[i] {
+    return -1.0;
+  }
+  let p = GameInstance.FindEntityByID(game, book.outBody[i]) as ScriptedPuppet;
+  if !CBNpcSafe(CyberbaneSystem.Get(game), p) || !CBStillStanding(p) {
+    return -1.0;
+  }
+  return CBHealthPercent(game, p);
+}
+
 // One line about a member's state: out, hurt, restless, ready. The state words the Crew page colours by, one function
 // each so the colour asks the same word the page shows.
 public func CBCrewWordWithYou() -> String {
@@ -3067,8 +3159,10 @@ public func CBCrewStateWord(book: ref<CBCrewBook>, m: ref<CBCrewMember>, now: Fl
   if IsDefined(fb) && IsDefined(fb.FindCaptive(m.id)) {
     return CBT(n"Cyberbane-HubWar-HELD");
   }
+  // Out with V: with how they are holding up, while they are in the world to ask.
   if book.IsOut(m.id) {
-    return CBCrewWordWithYou();
+    let health = CBCrewHealthNow(GetGameInstance(), book, m);
+    return health >= 0.0 ? CBTf(n"Cyberbane-Crew-WithYouHealth", [CBCrewWordWithYou(), s"\(RoundF(health))"]) : CBCrewWordWithYou();
   }
   let away = CBCrewAwayWord(GetGameInstance(), m.id, now);
   if StrLen(away) > 0 {
@@ -3306,7 +3400,7 @@ public func CBCrewFile(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<
   let now = CBGameSeconds(game);
   if offer && IsDefined(book) && book.offerSeed != 0 {
     let solo = CBCrewOfferName(sys, game, book);
-    let seat = CBCrewSeatWord(CBCrewSeatOf(CBHunterRecord(book.offerSeed, n""), book.offerSeed));
+    let seat = CBCrewSeatWord(CBCrewSeatOf(CBCrewOfferRecord(book), book.offerSeed));
     let bbOffer = CBCrewBannerBook.Get(game);
     let found = IsDefined(bbOffer) && bbOffer.offerWins > 0
       ? CBTf(n"Cyberbane-Crew-YourRecruiterFoundThemTheyCome", [s"\(StrLower(CBCrewRankWord(CBCrewRank(bbOffer.offerWins))))"]) : "";

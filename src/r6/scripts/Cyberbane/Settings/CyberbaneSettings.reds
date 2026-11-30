@@ -322,6 +322,14 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.step", "5")
   public let rivalStrength: Int32 = 55;
 
+  // Whether a Rival tells V they are coming (Spawn/Hunt.reds, CBRivalsWarnFirst). Off, they turn up without a word.
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Rivals")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-RivalsWarnFirst")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-RivalsWarnFirst-Desc")
+  public let rivalsWarnFirst: Bool = true;
+
   // Two or three Rivals of one gang coming for V together (Spawn/RivalEncounter.reds). On by default.
   @runtimeProperty("ModSettings.mod", "Cyberbane")
   @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Rivals")
@@ -1588,6 +1596,14 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-ApexBossBar")
   @runtimeProperty("ModSettings.description", "Cyberbane-Settings-ApexBossBar-Desc")
   public let apexBossBar: Bool = true;
+
+  // A Rival on the game's own boss bar (UI/BossBar.reds), with the bars above on.
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-UI")
+  @runtimeProperty("ModSettings.category.order", "15")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-RivalGameBossBar")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-RivalGameBossBar-Desc")
+  public let rivalGameBossBar: Bool = true;
 
   @runtimeProperty("ModSettings.mod", "Cyberbane")
   @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-UI")

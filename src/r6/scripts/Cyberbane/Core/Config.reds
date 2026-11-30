@@ -960,6 +960,10 @@ public abstract class CBConfig {
   public static func MyCrewCutPerRank() -> Int32 = 100
   public static func MyCrewMercBase() -> Int32 = 1000
   public static func MyCrewMercPerTier() -> Int32 = 400
+  // Of the offers, this share comes from a gang V is Friendly or Allied with when there is one, at this share of a solo's
+  // price.
+  public static func CrewFriendOfferShare() -> Float = 0.5
+  public static func CrewFriendOfferPrice() -> Float = 0.6
   public static func MyCrewOfferChance() -> Float = 0.35   // a solo on offer, a day (0.15 was one in twenty hours)
   public static func MyCrewRecruitBase() -> Float = 0.8
   public static func MyCrewRenown() -> Float = 5.0
@@ -1343,6 +1347,10 @@ public abstract class CBConfig {
   //
   // The card is authored in 1080p units and scaled by the same fit the Hub uses.
   public static func PhoneCardRows() -> Int32 = 3
+  // With the stack full, this many cards wait for a row; the oldest card up is let go once it has been up this long
+  // (times How long words stay on screen).
+  public static func PhoneCardsWaiting() -> Int32 = 8
+  public static func PhoneCardMinShown() -> Float = 4.0
   public static func PhoneCardWidth() -> Float = 580.0
   public static func PhoneCardHeight() -> Float = 118.0
   public static func PhoneCardGap() -> Float = 10.0
@@ -1572,7 +1580,10 @@ public abstract class CBConfig {
   // steady fire at a middling strength (half again at 100, half at 0), answers this share of V's armour, and never
   // passes these ceilings.
   public static func ApexMatchSeconds() -> Float = 6.0
-  public static func RivalMatchSeconds() -> Float = 10.0
+  public static func RivalMatchSecondsLow() -> Float = 6.0
+  public static func RivalMatchSecondsTop() -> Float = 20.0
+  // From this far up the ladder a Rival fights like a cyberpsycho (CBApplyApexBuild).
+  public static func RivalBossGrade() -> Float = 0.75
   // ICE an enemy brings against a netrunner V, at a full answer.
   public static func CounterIce() -> Float = 30.0
   // Evasion (the share of hits that do nothing at all, which the game rolls for every target, damageSystem.script
@@ -1866,6 +1877,25 @@ public abstract class CBConfig {
   // Safe places the engine's test does not know (Core/SafeSpots.reds): a spot kept every so many metres V walks in one,
   // nobody placed within this many metres of one, and this many kept.
   public static func SafeSpotSpacing() -> Float = 15.0
+  // Somebody on their feet and not out for V is only taken out of the world this far from V, as well as out of sight.
+  public static func RemoveUnseenNearDistance() -> Float = 35.0
+  // The street's own people wait this many ticks after a load's world first settles.
+  public static func StreetSettleTicks() -> Int32 = 30
+  // Hurt below this (percent of health), somebody is in the fight even before they have drawn on V.
+  public static func BarHurtPercent() -> Float = 99.5
+  // The game's icon in front of the hunt line, in 1080p units.
+  public static func HuntIconSize() -> Float = 26.0
+  // What one click of Put in puts into the crew fund (all V has, when less).
+  public static func KittyPutInSmall() -> Int32 = 1000
+  public static func KittyPutInLarge() -> Int32 = 10000
+  // A whisper said out loud by whoever says it, at most this often (seconds).
+  public static func WhisperVoiceSeconds() -> Float = 20.0
+  // A gang the crew stands this low with, or lower, is the one a member says to hit next.
+  public static func CrewNextGrudge() -> Int32 = -25
+  // A gathering at a data terminal is held this far off it, on open ground: a place within this of a terminal is on it.
+  public static func EventTerminalNear() -> Float = 6.0
+  public static func EventOffTerminalMin() -> Float = 10.0
+  public static func EventOffTerminalMax() -> Float = 22.0
   public static func SafeSpotRadius() -> Float = 30.0
   public static func SafeSpotsKept() -> Int32 = 96
   public static func MaxLiveSpawnsPolice() -> Int32 = 18

@@ -732,9 +732,30 @@ public func CBWhispersOn() -> Bool {
   return !IsDefined(rt) || !rt.HasSettings() || rt.GetSettings().whispers;
 }
 
+// `speaker`, when given, is the one saying it: they say something of the same mind out loud, in their own voice, the
+// way the game's own people do (their voiceset; the words are theirs, the meaning the line's).
 public func CBShowWhisper(sys: ref<CyberbaneSystem>, game: GameInstance,
-                          faction: CName, mood: CName, topic: CName) -> Void {
+                          faction: CName, mood: CName, topic: CName, opt speaker: wref<ScriptedPuppet>) -> Void {
   CBOverheard(game, CBWhisperSpeaker(faction), CBWhisperLine(sys, game, faction, mood, topic));
+  if IsDefined(speaker) {
+    CBVoice(sys, game, speaker, CBWhisperVoice(mood, topic), n"Whisper", CBConfig.WhisperVoiceSeconds());
+  }
+}
+
+// The voiceset entry that means what a whisper of this mood means, on every voice that has it: a gang's warning is
+// their last one, a grudge tells V to leave, fear asks to be left alone, respect says hello. A voice without the entry
+// stays quiet.
+public func CBWhisperVoice(mood: CName, topic: CName) -> CName {
+  if Equals(topic, n"warning") {
+    return n"rep_final_warning";
+  }
+  if Equals(mood, n"hate") {
+    return n"rep_ask_to_leave";
+  }
+  if Equals(mood, n"fear") || Equals(mood, n"broken") {
+    return n"fear_foll";
+  }
+  return n"greeting";
 }
 
 // The first name of one of V's crew walking with V now, for the street to say; "" when none is.

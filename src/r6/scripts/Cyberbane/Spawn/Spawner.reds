@@ -385,6 +385,17 @@ func CBSpawnDistanceScale(attempt: Int32) -> Float {
   return CBConfig.SpawnNearestShare();
 }
 
+// Turned toward V from where they stand: everybody Cyberbane puts down for V comes looking at V, not the way V happened to
+// be facing (which, for somebody put ahead of V or to the side, was away from V). `otherwise` when V is right on top.
+public func CBFacing(at: Vector4, vAt: Vector4, otherwise: Quaternion) -> Quaternion {
+  let dx = vAt.X - at.X;
+  let dy = vAt.Y - at.Y;
+  if AbsF(dx) < 0.05 && AbsF(dy) < 0.05 {
+    return otherwise;
+  }
+  return Quaternion.BuildFromDirectionVector(new Vector4(dx, dy, 0.0, 0.0));
+}
+
 // Queue one NPC. Split out so the placement loop stays readable.
 func CBCreateSpawn(des: ref<DynamicEntitySystem>, record: TweakDBID, appearance: CName,
                    pos: Vector4, orient: Quaternion, squadTag: CName, out created: EntityID,
@@ -685,7 +696,7 @@ public func CBSpawnGroup(game: GameInstance, record: TweakDBID, appearance: CNam
          && CBPointIsFree(used, standing) && !CBSafeAreaBlocksSpawn(game, standing, side)
          && ((side && ArraySize(used) > 0) || CBArrivalUnseen(game, ppos, fwd, standing, side, inSightOk, minAway))
          && CBPointArrivable(game, standing, used, ppos, openAir) {
-        if CBCreateSpawn(des, record, appearance, standing, orient, squadTag, lastSpawned, extraTag) {
+        if CBCreateSpawn(des, record, appearance, standing, CBFacing(standing, ppos, orient), squadTag, lastSpawned, extraTag) {
           spawned += 1;
           ArrayPush(used, standing);
         }
@@ -723,7 +734,7 @@ public func CBSpawnGroup(game: GameInstance, record: TweakDBID, appearance: CNam
             if !CBPointIsFree(used, stand) || !CBPointArrivable(game, stand, used, ppos, openAir) {
               CBNoteSpawnBlock(!CBPointIsFree(used, stand) ? CBBlockNoGround() : CBBlockNoPath());
             } else {
-              if CBCreateSpawn(des, record, appearance, stand, orient, squadTag, lastSpawned, extraTag) {
+              if CBCreateSpawn(des, record, appearance, stand, CBFacing(stand, ppos, orient), squadTag, lastSpawned, extraTag) {
                 spawned += 1;
                 ArrayPush(used, stand);
               } else {
@@ -758,7 +769,7 @@ public func CBSpawnGroup(game: GameInstance, record: TweakDBID, appearance: CNam
               if !CBPointArrivable(game, fallback, used, ppos, false) {
                 CBNoteSpawnBlock(CBBlockNoPath());
               } else {
-                if CBCreateSpawn(des, record, appearance, fallback, orient, squadTag, lastSpawned, extraTag) {
+                if CBCreateSpawn(des, record, appearance, fallback, CBFacing(fallback, ppos, orient), squadTag, lastSpawned, extraTag) {
                   spawned += 1;
                   ArrayPush(used, fallback);
                 } else {
@@ -949,8 +960,8 @@ func CBRemoveOne(game: GameInstance, des: ref<DynamicEntitySystem>, id: EntityID
     return false;
   }
   let ent = GameInstance.FindEntityByID(game, id);
-  // Asked to be discreet and V can still see them: leave them to the sweep.
-  if unseenOnly && IsDefined(ent) && !CBOutOfView(game, ent.GetWorldPosition()) {
+  // Asked to be discreet and V would notice: leave them to the sweep.
+  if unseenOnly && IsDefined(ent) && !CBRemovalHidden(game, ent) {
     return false;
   }
   if IsDefined(ent as VehicleObject) {
@@ -1036,12 +1047,34 @@ public func CBSweepOrphans(game: GameInstance) -> Void {
       CBUnmountOnce(game, seated);
       CBUnmountStuck(game, seated);
     } else {
-      if !IsDefined(ent) || CBOutOfView(game, ent.GetWorldPosition()) {
+      if !IsDefined(ent) || CBRemovalHidden(game, ent) {
         CBRemoveOne(game, des, ids[i], crewSeated);
       }
     }
     i += 1;
   }
+}
+
+// Can this be taken out of the world without V noticing: out of V's sight, and, for somebody on their feet who is not
+// out for V, far enough off not to blink out a few steps behind V. Anybody hostile to V goes the moment V can't see them.
+public func CBRemovalHidden(game: GameInstance, ent: ref<Entity>) -> Bool {
+  if !IsDefined(ent) {
+    return true;
+  }
+  if !CBOutOfView(game, ent.GetWorldPosition()) {
+    return false;
+  }
+  let p = ent as ScriptedPuppet;
+  let player = GetPlayer(game);
+  if !IsDefined(p) || !IsDefined(player) || !CBNpcSafe(CyberbaneSystem.Get(game), p) || !CBStillStanding(p) {
+    return true;
+  }
+  let agent = p.GetAttitudeAgent();
+  let pagent = player.GetAttitudeAgent();
+  if IsDefined(agent) && IsDefined(pagent) && Equals(agent.GetAttitudeTowards(pagent), EAIAttitude.AIA_Hostile) {
+    return true;
+  }
+  return Vector4.Distance(player.GetWorldPosition(), p.GetWorldPosition()) >= CBConfig.RemoveUnseenNearDistance();
 }
 
 // Is somebody lying at `at` still V's to come back to? Within RemainsSweepDistance of V, or, while V is still in a

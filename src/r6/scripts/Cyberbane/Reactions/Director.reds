@@ -427,7 +427,7 @@ public class CBReactionDirector {
       if this.m_whisperCooldownTicks <= 0 && this.WarnLineDue(faction, CBGameSeconds(player.GetGame())) {
         this.m_whisperCooldownTicks = this.WhisperCooldownTicks();
         CBShowWhisper(CyberbaneSystem.Get(player.GetGame()), player.GetGame(),
-                      faction, n"hate", n"warning");
+                      faction, n"hate", n"warning", npc);
       }
       return true;
     }
@@ -710,7 +710,7 @@ public class CBReactionDirector {
 
     npc.cbWhispered = true;
     this.m_whisperCooldownTicks = this.WhisperCooldownTicks();
-    CBShowWhisper(sys, game, faction, mood, topic);
+    CBShowWhisper(sys, game, faction, mood, topic, npc);
   }
 
   // Has this gang said its warning to V lately? Marks it said when not.

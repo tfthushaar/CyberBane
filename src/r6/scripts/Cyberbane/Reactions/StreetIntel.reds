@@ -901,7 +901,11 @@ public class CBStreetIntel {
                  && Vector4.Distance(ppos, o.GetWorldPosition()) <= 40.0 && o.cbTalkTimes == 0
                  && IsDefined(CBTalkRivalForFaction(sys, game, CBClassifyFaction(o)));
       if !keep {
+        // Taken off already if they left the world (UI/Tracking.reds, CBDropPinsOf); taking it off twice is harmless.
         ms.UnregisterMappin(this.m_bubblePin[i]);
+        if IsDefined(o) {
+          o.cbBubbled = false;
+        }
         ArrayErase(this.m_bubblePin, i);
         ArrayErase(this.m_bubbleOwner, i);
       }
@@ -967,6 +971,8 @@ public class CBStreetIntel {
     data.visibleThroughWalls = false;
     data.scriptData = look;
     let id = ms.RegisterMappinWithObject(data, p, p.GetRoleMappinSlotName());
+    p.cbBubblePin = id;
+    p.cbBubbled = true;   // so it comes off with them if they leave the world first (CBDropPinsOf)
     ArrayPush(this.m_bubbleOwner, p);
     ArrayPush(this.m_bubblePin, id);
   }
@@ -977,6 +983,11 @@ public class CBStreetIntel {
     if IsDefined(ms) {
       for id in this.m_bubblePin {
         ms.UnregisterMappin(id);
+      }
+    }
+    for o in this.m_bubbleOwner {
+      if IsDefined(o) {
+        o.cbBubbled = false;
       }
     }
     ArrayClear(this.m_bubblePin);

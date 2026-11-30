@@ -112,8 +112,11 @@ public func CBHuntersOut(sys: ref<CyberbaneSystem>, game: GameInstance) -> Bool 
       || CBLiveTaggedPresent(game, n"CB_Scout");
 }
 
-public func CBHuntPending(sys: ref<CyberbaneSystem>) -> Bool {
-  let rivalComing = sys.GetRivalWarned() > 0 && sys.GetLaneRivalId(CBLaneRival()) == sys.GetRivalWarned();
+// `toV`: as far as V can know, for what is said to V. A Rival who comes without a word (CBRivalsWarnFirst) still holds the
+// street back for their arrival, and is nothing the crew can tell V of.
+public func CBHuntPending(sys: ref<CyberbaneSystem>, opt toV: Bool) -> Bool {
+  let rivalComing = sys.GetRivalWarned() > 0 && sys.GetLaneRivalId(CBLaneRival()) == sys.GetRivalWarned()
+                 && (!toV || CBRivalsWarnFirst());
   // A car on its way counts too: its crew are in the world only once the car has arrived.
   return NotEquals(sys.GetScoutFaction(), n"")
       || NotEquals(sys.GetPendingSquadFaction(), n"") || NotEquals(sys.GetPendingApexFaction(), n"")
@@ -804,7 +807,7 @@ public func CBHuntStatusLine(sys: ref<CyberbaneSystem>, game: GameInstance) -> S
       who = CBBarFactionLabel(sys.GetPendingApexFaction());
     }
   }
-  if sys.GetRivalWarned() > 0 && sys.GetLaneRivalId(CBLaneRival()) == sys.GetRivalWarned()
+  if CBRivalsWarnFirst() && sys.GetRivalWarned() > 0 && sys.GetLaneRivalId(CBLaneRival()) == sys.GetRivalWarned()
      && sys.GetLaneTicks(CBLaneRival()) > 0 {
     if eta < 0 || sys.GetLaneTicks(CBLaneRival()) < eta {
       eta = sys.GetLaneTicks(CBLaneRival());
@@ -869,7 +872,7 @@ func CBTrackedBy(sys: ref<CyberbaneSystem>) -> String {
   }
   let rid = sys.GetLaneRivalId(CBLaneRival());
   let rivalTicks = sys.GetLaneTicks(CBLaneRival());
-  if rid > 0 && sys.GetRivalWarned() != rid && rivalTicks > 0 && rivalTicks <= near
+  if CBRivalsWarnFirst() && rid > 0 && sys.GetRivalWarned() != rid && rivalTicks > 0 && rivalTicks <= near
      && !(resting && CBLaneRestLeft(sys, CBLaneRival()) > 0) {
     let r = sys.FindRivalById(rid);
     if IsDefined(r) {
@@ -973,6 +976,11 @@ public func CBRivalWarning(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref
   if !IsDefined(content) {
     return;
   }
+  // Rivals who come without a word: only somebody V set to watch (a paid lookout, the crew's Lookouts) sees them coming.
+  if !CBRivalsWarnFirst() {
+    CBWatcherTipOff(sys, game, CBRivalDisplayName(content, r));
+    return;
+  }
   let where = CBHuntWhereLine(sys, game);
   let line = CBLineOf([CBTf(n"Cyberbane-Hunt-HeardYouAreInIAm", [where]), CBTf(n"Cyberbane-Hunt-HeardYouAreIn2", [where]),
                         CBTf(n"Cyberbane-Hunt-HeardYouAreIn3", [CBCapFirst(where)])]);
@@ -992,6 +1000,14 @@ public func CBRivalWarning(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref
   if !CBWatcherTipOff(sys, game, CBRivalDisplayName(content, r)) {
     CBPhoneSendUrgent(game, CBRivalDisplayName(content, r), line, CBHudRed());   // on V now
   }
+}
+
+// Does a Rival say they are coming before they do? The setting covers everything that would tell V of their own accord:
+// their text, the top line's count down to them and its word that they are asking around. What V goes and looks up
+// (the Hub, a ganger's word, a lookout V paid) still tells.
+public func CBRivalsWarnFirst() -> Bool {
+  let rt = CyberbaneRuntime.Get();
+  return !IsDefined(rt) || !rt.HasSettings() || rt.GetSettings().rivalsWarnFirst;
 }
 
 // ---- Scouts --------------------------------------------------------------------

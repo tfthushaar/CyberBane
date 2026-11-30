@@ -70,6 +70,7 @@ public class CyberbaneSystem extends ScriptableSystem {
   // nothing reads what V has fitted or is wearing (WornReady).
   private let m_wornDue: Bool;
   private let m_wornReady: Bool;
+  private let m_settledSince: Int32;          // the tick a load's world first settled (SettledTicks)
   // The pins of every active objective that is not the tracked one (CBRefreshJobPins), and whether V is on a job: near
   // a pin or in a scene, which unlike the quest area leaves out the hostile zones (CBComputeOnJob). Session only.
   private let m_jobPins: array<Vector4>;
@@ -901,8 +902,8 @@ public class CyberbaneSystem extends ScriptableSystem {
       }
       // V is down: take Cyberbane's line and bars off the screen. The tick stands still until V is up or the load comes,
       // so whatever they showed froze there, and the HUD layer keeps it through the load.
-      if CBVDown(game) {
-        this.GetThreatBar().Conceal();
+      if CBVDown(game) || !CBGameHasVHere(game) {
+        this.GetThreatBar().Conceal();   // and while the player is somebody else, through any scene of theirs
       }
       // The message cards stand back through any of it, and keep the rest of their time for after: they froze on screen
       // through every scene, menu and workspot.
@@ -1026,6 +1027,7 @@ public class CyberbaneSystem extends ScriptableSystem {
     if this.m_wornDue {
       this.m_wornDue = false;
       this.m_wornReady = true;
+      this.m_settledSince = this.m_tickCount;
       CBTwrRefreshHostility(game);
       CBUpdateChrome(this, game);
       CBUpdateLook(this, game);
@@ -2006,6 +2008,11 @@ public class CyberbaneSystem extends ScriptableSystem {
   }
 
   // May V's equipment be read yet? Not between a session starting and its first settled tick.
+  // How long since the world first settled after the load, in ticks; 0 before it has.
+  public func SettledTicks() -> Int32 {
+    return this.m_wornReady ? this.m_tickCount - this.m_settledSince : 0;
+  }
+
   public func WornReady() -> Bool {
     return this.m_wornReady;
   }

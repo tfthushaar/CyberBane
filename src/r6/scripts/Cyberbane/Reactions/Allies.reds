@@ -64,6 +64,10 @@ public func CBMakeFollower(npc: ref<ScriptedPuppet>, player: ref<PlayerPuppet>) 
   AIHumanComponent.SetCurrentRole(npc, role);
 }
 
+// Off the follower role. Their own group's attitude comes back with it, and for a gang hostile to V that turned V's own
+// side on V on the spot: the squads' people after a war fight (in the look of V's crew), the side V stood with at a
+// sit-down, a friendly gang's lent people. So nobody who stood with V leaves hostile to V; whoever is meant to turn on V
+// is set so after this (a crew member who betrays V), and V's crew are set friendly again (CBCrewFriendlyToV).
 public func CBEndFollower(npc: ref<ScriptedPuppet>) -> Void {
   if !IsDefined(npc) || !npc.IsAttached() {
     return;
@@ -72,6 +76,12 @@ public func CBEndFollower(npc: ref<ScriptedPuppet>) -> Void {
   CBRiderLeaves(npc.GetGame(), npc);
   CBTrace("role: a follower goes back to their own");
   AIHumanComponent.SetCurrentRole(npc, new AINoRole());
+  let player = GetPlayer(npc.GetGame());
+  let agent = npc.GetAttitudeAgent();
+  let pagent = IsDefined(player) ? player.GetAttitudeAgent() : null;
+  if IsDefined(agent) && IsDefined(pagent) {
+    agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Neutral);
+  }
 }
 
 // From spawn setup (Spawn/Spawner.reds): one of V's crew for the hour.

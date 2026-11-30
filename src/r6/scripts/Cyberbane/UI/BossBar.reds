@@ -76,3 +76,98 @@ public func CBShowThreatBar(npc: ref<ScriptedPuppet>) -> Void {
 func CBBarFactionLabel(id: CName) -> String {
   return StrUpper(CBFactionName(id));
 }
+
+// ---- The game's own boss bar for a Rival -----------------------------------------------------------------------------
+//
+// The game raises its boss bar only for a boss or MaxTac by rarity, and a Rival is neither: that rarity would take away
+// what a Rival is (going down to be spared, takedowns, ragdolls), so the Rival stays as they are and Cyberbane hands
+// them to the bar itself, through the bar's own register and fold. A boss of the game's own on the bar keeps it.
+
+public class CBBossBarEvent extends Event {
+  public let target: wref<NPCPuppet>;
+  public let id: EntityID;
+  public let name: String;
+  public let show: Bool;
+}
+
+@addField(BossHealthBarGameController)
+private let cbShownId: EntityID;
+
+@addMethod(BossHealthBarGameController)
+protected cb func OnCBBossBar(evt: ref<CBBossBarEvent>) -> Bool {
+  if !IsDefined(evt) {
+    return false;
+  }
+  let took = this.CBTakeRival(evt);
+  let sys = CyberbaneSystem.Get(GetGameInstance());
+  if IsDefined(sys) {
+    sys.GetThreatBar().GameBarSays(evt.id, took);
+  }
+  return true;
+}
+
+@addMethod(BossHealthBarGameController)
+private func CBTakeRival(evt: ref<CBBossBarEvent>) -> Bool {
+  let none: EntityID;
+  let target = evt.target;
+  if !evt.show || !IsDefined(target) || !target.IsAttached() || !ScriptedPuppet.IsAlive(target) {
+    this.CBLetRivalGo(evt.id);
+    return false;
+  }
+  let id = target.GetEntityID();
+  if IsDefined(this.m_boss) {
+    let onBar = this.m_boss.GetEntityID();
+    if Equals(onBar, id) {
+      inkTextRef.SetText(this.m_bossName, evt.name);
+      return true;
+    }
+    // Somebody else's on it: one of the game's own bosses keeps it.
+    if !Equals(onBar, this.cbShownId) {
+      this.cbShownId = none;
+      return false;
+    }
+  }
+  let unfold = !IsDefined(this.m_boss);
+  this.UnregisterPreviousBoss();
+  this.RegisterToNewBoss(target, false);
+  inkTextRef.SetText(this.m_bossName, evt.name);
+  this.cbShownId = id;
+  this.m_root.SetVisible(true);
+  if unfold {
+    if IsDefined(this.m_foldAnimation) && this.m_foldAnimation.IsPlaying() {
+      this.m_foldAnimation.UnregisterFromAllCallbacks(inkanimEventType.OnFinish);
+      this.m_foldAnimation.Stop();
+    }
+    if !IsDefined(this.m_unfoldAnimation) || !this.m_unfoldAnimation.IsPlaying() {
+      this.m_unfoldAnimation = this.PlayLibraryAnimation(n"unfold");
+    }
+  }
+  return true;
+}
+
+@addMethod(BossHealthBarGameController)
+private func CBLetRivalGo(id: EntityID) -> Void {
+  let none: EntityID;
+  if !EntityID.IsDefined(this.cbShownId) || !Equals(this.cbShownId, id) {
+    return;
+  }
+  this.cbShownId = none;
+  if IsDefined(this.m_boss) {
+    if Equals(this.m_boss.GetEntityID(), id) {
+      // Back to a boss of the game's own waiting for the bar, or folded away.
+      if ArraySize(this.m_bossPuppets) > 0 && IsDefined(this.m_bossPuppets[0]) {
+        this.ShowBossHealthBar(this.m_bossPuppets[0], true);
+      } else {
+        this.HideBossHealthBar();
+      }
+    }
+    return;
+  }
+  // Gone from the world with the bar still on them: their health listener is let go by their id, as the bar's own
+  // unregister has nobody left to ask.
+  let pools = GameInstance.GetStatPoolsSystem(GetGameInstance());
+  if IsDefined(pools) {
+    pools.RequestUnregisteringListener(Cast<StatsObjectID>(id), gamedataStatPoolType.Health, this.m_statListener);
+  }
+  this.HideBossHealthBar();
+}

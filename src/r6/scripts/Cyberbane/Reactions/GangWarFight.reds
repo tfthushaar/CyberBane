@@ -378,8 +378,9 @@ public func CBWarSquadsJoin(sys: ref<CyberbaneSystem>, game: GameInstance, wf: r
   }
 }
 
-// What a squad's people look like: their leader's old gang's people, else their leader's own kind; never the gang being
-// fought, so nobody on V's side wears the enemy's colours.
+// What a squad's people look like: their leader's old gang's people, else another crew member's old gang's; never the
+// gang being fought, so nobody on V's side wears the enemy's colours, and never a crew member's own body (a solo
+// leader's squad came out as copies of that member, and read as V's crew turning on V once the fight was over).
 func CBSquadFighterRecord(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBCrewBook>, s: ref<CBSquad>, enemy: CName) -> TweakDBID {
   let m = book.Find(s.leader);
   if IsDefined(m) && IsNameValid(m.faction) && NotEquals(m.faction, enemy) {
@@ -387,9 +388,6 @@ func CBSquadFighterRecord(sys: ref<CyberbaneSystem>, game: GameInstance, book: r
     if TDBID.IsValid(t) {
       return t;
     }
-  }
-  if IsDefined(m) && TDBID.IsValid(m.record) && CBRecordIsPerson(m.record) && (!IsNameValid(m.faction) || NotEquals(m.faction, enemy)) {
-    return m.record;
   }
   // Somebody else on the roster from a gang that is not this one.
   let j = 0;

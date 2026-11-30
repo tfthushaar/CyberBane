@@ -70,9 +70,9 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - **Squads (2.8.5).** From Lieutenant, a member gathers people of their own: up to four, twelve at Legend, growing from
   the streets your crew holds. Each squad has one job: **fighters**, **lookouts**, **hitters**, **hustlers**, **guards**
   or **medics**, and a new one takes a job the crew still lacks. In a war they work together and a few of them fight
-  beside you; between wars each has work of its own. They cost wages from the kitty, except hustlers.
+  beside you; between wars each has work of its own. They cost wages from the crew fund, except hustlers.
 - **The crew as a gang (2.8.5).** Put a Lieutenant in charge of each district your crew holds, make a cleared gig place
-  your crew's own, and spend the kitty on a training room, an armoury, a second car or a safehouse. Your crew grows from
+  your crew's own, and spend the crew fund on a training room, an armoury, a second car or a safehouse. Your crew grows from
   a few friends to a power in the city, and veterans can retire alive.
 - **Streets by neighbourhood (2.8.5).** A war takes the gang's neighbourhoods one at a time, and gangs clash where their
   people really meet.
@@ -103,7 +103,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - **Sounds (2.7.7).** Your crew calls out what's coming, hunters shout as they arrive and their cars honk, and loot, pins
   and promotions have their own sounds. **Sounds** in Mod Settings turns them off.
 - **Your crew at war, and on the map (2.7.6).** Plan a war: pick the gang and who goes, see the odds, and win by
-  strength rather than luck. A win pays: the kitty gets their money, their war chest and the district's own hidden
+  strength rather than luck. A win pays: the crew fund gets their money, their war chest and the district's own hidden
   stashes go on your map, and your crew gains a hold on their streets. Hold enough and your crew takes the district,
   takes a daily street tax and is talked about everywhere. **Chippin' In**: in an apex fight, one of your crew may get
   you back up from a killing blow. Call or send home one member at a time, rename them, and read each one's own thread
@@ -132,9 +132,9 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   door and car park while you are home. Near your stash, you can give one of them a gun from it, and it stays in the
   stash with all its mods. Talk to any of your crew to ask how they are holding up, what their old gang was like, and
   whether they know anything about a Rival from it.
-- **Crew jobs and the kitty (2.7.2).** Send one of your crew on a hit on one of your Rivals or after a gang's bag, with
-  their chance shown before you pick. What the crew brings in goes into a kitty that pays their cut; take it when you
-  are home, or have one of them run it to your place. The Tyger Claws and the Valentinos sometimes challenge your crew,
+- **Crew jobs and the crew fund (2.7.2).** Send one of your crew on a hit on one of your Rivals or after a gang's bag,
+  with their chance shown before you pick. What the crew brings in goes into the crew fund, which pays their cut; take
+  it out or put your own money in at home or at your crew's place, or have one of them run it to your place. The Tyger Claws and the Valentinos sometimes challenge your crew,
   one of theirs against one of yours, and a robbed bag can hold goods to sell to another gang.
 - **Rivals worth their names (2.7.2).** A Rival who climbs comes back as one of their gang's signature fighters: mantis
   blades, gorilla arms, a heavy machine gun, a netrunner's deck. A top Rival may take over a place you cleared on a gig,
@@ -183,7 +183,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   to yours.
 - **Pick a side** in a street fight between two gangs, find a gang's people at their **hangouts**, and news that takes
   time to get round.
-- **Your crew, kitted out.** Hand them a weapon from your bag, have spare chrome put in, send them to train, spar with
+- **Your crew, kitted out.** Hand them a weapon from your bag, have spare chrome put in (or taken out), send them to train, spar with
   them, put them to work earning or recruiting, and send a senior one to start a war on a gang. All from the Hub's Crew
   page.
 - **Your crew as a crew.** Give it a name and colours. It has its own standing with every gang, a card of its own on
@@ -301,7 +301,7 @@ knockouts too. **Netrunner**: quickhacks. **Chromed**: fighting with a Sandevist
   each district, and where your name carries. The Crew page has five views: **Roster** (pick one of your crew: the first
   button calls just them, **Orders for** them kits them out, trains, renames or retires them, and **Call your crew**
   calls everybody), **Member** (their numbers, slots and story), **War** (your wars, the crew's orders, terms and anybody
-  taken alive), **Squads**, and **Crew** (the cut, the kitty and what it buys, who runs your streets, your crew's place,
+  taken alive), **Squads**, and **Crew** (the cut, the crew fund and what it buys, who runs your streets, your crew's place,
   its name, colours, home and the fallen). **Show as a list** on a page turns its cards into a list.
 - **Skipping time:** when something you came for happens at a set hour and you are there early, a note says when. The
   **Skip to** button on the Hub's first page jumps straight to it, or set a key for it (Mod Settings > Cyberbane >
@@ -333,11 +333,12 @@ knockouts too. **Netrunner**: quickhacks. **Chromed**: fighting with a Sandevist
   house**. Members on watch stand at your building's door and car park while you are on home ground: once you have gone
   in and out of the apartment and parked there, they know where. Stand near your stash and **Give them a weapon** lists
   its guns too. Talk to one of your crew (look at them, press F) for **Hangin' in there?**, **Tell me about** their
-  old gang and **Heard anything?**
-- **Jobs, the kitty and challenges:** on a member's **Orders**, **Send them on a job** lists the Rivals they can go
-  after (from Veteran) and the gangs whose bag they can take (from Soldier), each with their chance. The kitty, and a
-  challenge waiting for an answer, are on the Crew page's **Crew** view; the kitty is taken at home or at your crew's
-  place. **Running the money** is a kind of work on the Work row. Goods from a robbed bag are sold by
+  old gang, **Heard anything?** and what they think the crew should do next, and answer to their face what they asked
+  you for.
+- **Jobs, the crew fund and challenges:** on a member's **Orders**, **Send them on a job** lists the Rivals they can
+  go after (from Veteran) and the gangs whose bag they can take (from Soldier), each with their chance. The crew fund,
+  and a challenge waiting for an answer, are on the Crew page's **Crew** view; money goes in or out at home or at your
+  crew's place. **Running the money** is a kind of work on the Work row. Goods from a robbed bag are sold by
   talking to somebody of another gang.
 - **Finding a gang:** ask one of theirs **Where do your people hang out?**, or just go. A gang's home goes on the map
   the first time you are there, hidden while that gang is hostile to you.
@@ -387,9 +388,12 @@ at the top of the screen, and map markers. The pages after it go deeper, one sub
 - **Your crew at war and on the street:** **Chippin' In** (the chance in each apex fight; 0 is off), **Your crew takes
   streets** and **Your second runs the wars** are under **Your crew**. Wars themselves are on the Hub's Crew page,
   **War** view.
-- **Crew jobs, Rivals' chrome and strongholds:** **Crew jobs and the kitty** and **Challenges to your crew** are under
+- **Crew jobs, Rivals' chrome and strongholds:** **Crew jobs and the crew fund** and **Challenges to your crew** are under
   **Your crew**, **Goods in stolen bags** under **Gang life**, and **Signature chrome** and **Strongholds** under
   **Rivals**. All are on by default.
+- **Rivals without warning, and the boss bar:** turn off **Rivals warn you first** (under **Rivals**) and a Rival turns
+  up without a text or a count down. **Rivals on the game's boss bar** (Messages and HUD) puts a Rival you are fighting
+  on the game's own boss bar; off, they get one of Cyberbane's bars.
 - **A house from another mod:** stand inside it and turn on **Make where I stand a home** under **How often they
   come**. It becomes home ground like your apartments. **Forget the home I stand in** undoes it. Turn the switch off
   again before you use it somewhere else.

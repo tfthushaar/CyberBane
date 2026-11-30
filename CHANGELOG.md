@@ -6,6 +6,29 @@ The major changes in each version, newest first. Your progress always carries ov
 
 ## 2.8
 
+### 2.8.6 (29 November 2026)
+**New**
+- **The game's boss bar for Rivals.** A Rival you're fighting gets the long bar across the top of the screen.
+- **Rivals without warning.** Turn off the new **Rivals warn you first** setting and a Rival just turns up.
+- **Tougher bosses.** A gang's boss lasts about twice as long and fights like a cyberpsycho, straight at you.
+- **Chrome comes out again.** Click a filled chrome slot on a crew member's page to get it back.
+- **Arm chrome changes how your crew fight.** Mantis Blades or a Monowire make anyone fight with blades.
+- **The crew fund.** The kitty is now the crew fund, and you can put your own money in.
+- **People who like you ask to join.** Friendly gangs sometimes put one of their own forward for your crew.
+- **Talk it over with your crew.** Answer their requests face to face and see how hurt everyone with you is.
+- **Gangers say it out loud.** What you overhear a ganger say, you now hear in their own voice.
+
+**Fixed**
+- A crash when leaving a fight.
+- Your squads and allies no longer turn on you after a fight or when you call your crew.
+- Your crew no longer shoots a Rival you've put down, and you're no longer stuck in combat afterwards.
+- Cyberware installed through CyberwareEx is no longer offered to your crew.
+- Gang meetings no longer gather on top of a fast travel terminal.
+- No bagmen right in front of you after loading, and no contracts inside story arenas.
+- Texts that arrive together no longer wipe each other off.
+
+**Translators:** "kitty" is now "crew fund" everywhere, plus new lines for the new features.
+
 ### 2.8.5 (27 November 2026)
 - **Wars you fight yourself, at any hour.** Going to war on a gang opens a war that lasts until one side takes terms
   or is broken. It has a front, and both sides tire as it drags on. Give your crew an order whenever they are ready (hit

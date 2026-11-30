@@ -130,6 +130,10 @@ public class CBPhone {
   private let m_accent: array<HDRColor>;
   private let m_left: array<Float>;    // seconds of life remaining
   private let m_shown: array<Float>;   // seconds on screen, for the slide-in
+  // Cards waiting for a row while the stack is full, oldest first: a card was never thrown away unread to make room.
+  private let m_waitSender: array<String>;
+  private let m_waitBody: array<String>;
+  private let m_waitAccent: array<HDRColor>;
 
   // The threads, one per sender, in the order they first got in touch. A thread's index is
   // also its contact in the phone (CBPhoneThreadHash), so threads are never removed during a
@@ -1209,6 +1213,20 @@ public class CBPhone {
       }
       i -= 1;
     }
+    // A row free: the next card waiting takes it, and the one above it is let go in turn once read.
+    while ArraySize(this.m_waitSender) > 0 && ArraySize(this.m_sender) < CBConfig.PhoneCardRows() {
+      let ws = this.m_waitSender[0];
+      let wb = this.m_waitBody[0];
+      let wa = this.m_waitAccent[0];
+      ArrayErase(this.m_waitSender, 0);
+      ArrayErase(this.m_waitBody, 0);
+      ArrayErase(this.m_waitAccent, 0);
+      this.ShowCard(this.m_game, ws, wb, wa, false);
+    }
+    if ArraySize(this.m_waitSender) > 0 && ArraySize(this.m_shown) > 0
+       && this.m_shown[0] >= CBConfig.PhoneCardMinShown() * CBMessageHold() && this.m_left[0] > CBConfig.PhoneFadeSeconds() {
+      this.m_left[0] = CBConfig.PhoneFadeSeconds();
+    }
 
     let shown = hubOpen ? 0 : ArraySize(this.m_sender);
     if shown > 0 && (AbsF(this.m_laidSize - CBMessageSize()) > 0.001 || AbsF(this.m_laidScale - CBHudScale(this.m_game)) > 0.001) {
@@ -1435,23 +1453,34 @@ public class CBPhone {
   // Put a card on screen. The fallback surface, and the whole surface in Cards mode.
   private func ShowCard(game: GameInstance, sender: String, body: String, accent: HDRColor,
                         sound: Bool) -> Void {
-    // On screen, oldest first so the newest card is at the bottom, the way a thread reads.
-    // When the stack is full the oldest card goes rather than the newest being dropped: the
-    // thing that just happened is the thing the player needs.
+    // On screen, oldest first so the newest card is at the bottom, the way a thread reads. A full stack makes room in
+    // turn: the oldest card, once it has been up long enough to read, is brought to its end and the new one waits for
+    // its row. It used to be erased at once, so a few texts landing together wiped each other off unread.
+    if ArraySize(this.m_sender) >= CBConfig.PhoneCardRows() {
+      if ArraySize(this.m_waitSender) < CBConfig.PhoneCardsWaiting() {
+        ArrayPush(this.m_waitSender, sender);
+        ArrayPush(this.m_waitBody, body);
+        ArrayPush(this.m_waitAccent, accent);
+      }
+      let readFor = CBConfig.PhoneCardMinShown() * CBMessageHold();
+      if ArraySize(this.m_shown) > 0 && this.m_shown[0] >= readFor && this.m_left[0] > CBConfig.PhoneFadeSeconds() {
+        this.m_left[0] = CBConfig.PhoneFadeSeconds();
+      }
+      if sound {
+        let audioW = GameInstance.GetAudioSystem(game);
+        if IsDefined(audioW) {
+          audioW.Play(n"ui_phone_sms");
+        }
+      }
+      return;
+    }
+    let trimmed = CBHudTrim(body, CBConfig.PhoneBodyMaxChars());
     ArrayPush(this.m_sender, sender);
-    ArrayPush(this.m_body, CBHudTrim(body, CBConfig.PhoneBodyMaxChars()));
+    ArrayPush(this.m_body, trimmed);
     ArrayPush(this.m_stamp, CBPhoneStamp(game));
     ArrayPush(this.m_accent, accent);
-    ArrayPush(this.m_left, CBPhoneHoldSeconds());
+    ArrayPush(this.m_left, CBPhoneCardSeconds(sender, trimmed));
     ArrayPush(this.m_shown, 0.0);
-    while ArraySize(this.m_sender) > CBConfig.PhoneCardRows() {
-      ArrayErase(this.m_sender, 0);
-      ArrayErase(this.m_body, 0);
-      ArrayErase(this.m_stamp, 0);
-      ArrayErase(this.m_accent, 0);
-      ArrayErase(this.m_left, 0);
-      ArrayErase(this.m_shown, 0);
-    }
     // Start the clock here rather than letting Update discover a stale one. Update returns on
     // its first card check while nothing is on screen, so without this the first delta after a
     // quiet stretch is the length of that stretch.
@@ -1473,6 +1502,9 @@ public class CBPhone {
   // Take everything off the screen and out of the phone. Called after a hard reset, when the
   // messages describe a reputation that no longer exists.
   public func Clear() -> Void {
+    ArrayClear(this.m_waitSender);
+    ArrayClear(this.m_waitBody);
+    ArrayClear(this.m_waitAccent);
     ArrayClear(this.m_sender);
     ArrayClear(this.m_body);
     ArrayClear(this.m_stamp);
@@ -1562,6 +1594,13 @@ func CBPhonePad(n: Int32) -> String {
 // How long a card stays, scaled by the same reading-speed setting the old channel used.
 public func CBPhoneHoldSeconds() -> Float {
   return MaxF(CBConfig.PhoneHoldSeconds() * CBMessageHold(), CBConfig.PhoneHoldFloor());
+}
+
+// A card's own time: as long as its words take to read, never less than any card's, times How long words stay on
+// screen. A long card had no more time than a short one.
+public func CBPhoneCardSeconds(sender: String, body: String) -> Float {
+  let read = CBConfig.ReadSecondsBase() + Cast<Float>(StrLen(sender) + StrLen(body)) * CBConfig.ReadSecondsPerChar();
+  return MaxF(CBPhoneHoldSeconds(), read * CBMessageHold());
 }
 
 // ---- The game's subtitles -------------------------------------

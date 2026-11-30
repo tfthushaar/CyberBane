@@ -5,6 +5,9 @@
 public func CBTalkActCrewHolding() -> Int32 = 62
 public func CBTalkActCrewGang() -> Int32 = 63
 public func CBTalkActCrewHeard() -> Int32 = 64
+public func CBTalkActCrewAskYes() -> Int32 = 70
+public func CBTalkActCrewAskNo() -> Int32 = 71
+public func CBTalkActCrewNext() -> Int32 = 72
 
 public func CBCrewWorkGuard() -> Int32 = 3
 
@@ -634,6 +637,20 @@ public func CBCrewTalkLines(sys: ref<CyberbaneSystem>, game: GameInstance, t: re
     w.said = CBTalkDid(t.npc, CBTalkActCrewHeard());
     ArrayPush(out, w);
   }
+  // What they asked V for, answered to their face: it could only be answered by text or on the Hub.
+  let lb = CBCrewLifeBook.Get(game);
+  let asked = IsDefined(lb) && lb.AskId() == m.id ? CBCrewAskWords(sys, game, lb) : "";
+  if StrLen(asked) > 0 {
+    let kind = lb.AskKind();
+    if kind == CBAskDayOff() || kind == CBAskCut() || kind == CBAskRipper() {
+      ArrayPush(out, CBTalkMakeLine(CBTf(n"Cyberbane-CrewHome-AskYes", [asked]), CBTalkActCrewAskYes(), t"ChoiceCaptionParts.TalkIcon"));
+    }
+    ArrayPush(out, CBTalkMakeLine(CBTf(n"Cyberbane-CrewHome-AskNo", [asked]), CBTalkActCrewAskNo(), t"ChoiceCaptionParts.TalkIcon"));
+  }
+  // What they think the crew should do next.
+  let next = CBTalkMakeLine(CBT(n"Cyberbane-CrewHome-AskWhatNext"), CBTalkActCrewNext(), t"ChoiceCaptionParts.TalkIcon");
+  next.said = CBTalkDid(t.npc, CBTalkActCrewNext());
+  ArrayPush(out, next);
   // One of the others, and what they make of them (Reactions/TalkMore.reds).
   let other = CBCrewOtherLine(sys, game, t, m);
   if IsDefined(other) {
@@ -660,7 +677,63 @@ public func CBCrewTalkAnswer(sys: ref<CyberbaneSystem>, game: GameInstance, t: r
     // One weak spot per talk: asking again straight away does not empty their head of every one they know.
     return CBTalkSay(again ? CBT(n"Cyberbane-TalkTopics-SameAsFiveMinutesAgo") : CBCrewHeardLine(sys, game, m), n"");
   }
+  if choice == CBTalkActCrewAskYes() || choice == CBTalkActCrewAskNo() {
+    let lb = CBCrewLifeBook.Get(game);
+    if !IsDefined(lb) || lb.AskId() != m.id {
+      return CBTalkSay(CBT(n"Cyberbane-CrewHome-AskAlreadySettled"), n"");
+    }
+    let yes = choice == CBTalkActCrewAskYes();
+    CBCrewAnswerAsk(sys, game, m, yes, false);
+    return CBTalkSay(yes ? CBLineOf([CBT(n"Cyberbane-CrewHome-AskThanks1"), CBT(n"Cyberbane-CrewHome-AskThanks2")])
+                         : CBLineOf([CBT(n"Cyberbane-CrewHome-AskShrug1"), CBT(n"Cyberbane-CrewHome-AskShrug2")]), n"");
+  }
+  if choice == CBTalkActCrewNext() {
+    return CBTalkSay(CBCrewNextLine(sys, game, m), n"");
+  }
   return null;
+}
+
+// What the crew should do next, as they see it: the gang leaning on the crew hardest, a Rival V knows how to take, what
+// the fund could buy, else keep going. Each points at something V can do.
+func CBCrewNextLine(sys: ref<CyberbaneSystem>, game: GameInstance, m: ref<CBCrewMember>) -> String {
+  let book = CBCrewBook.Get(game);
+  if IsDefined(book) && book.CutOwed() > 0 {
+    return CBT(n"Cyberbane-CrewHome-NextPayUs");
+  }
+  let bb = CBCrewBannerBook.Get(game);
+  let worst = n"";
+  let worstValue = CBConfig.CrewNextGrudge();
+  let i = 0;
+  while IsDefined(bb) && i < bb.StandCount() {
+    let gang = bb.StandGangAt(i);
+    if bb.StandValueAt(i) < worstValue && CBFactionOn(gang) && !CBGangBroken(sys, gang) {
+      worstValue = bb.StandValueAt(i);
+      worst = gang;
+    }
+    i += 1;
+  }
+  if NotEquals(worst, n"") {
+    return CBTf(n"Cyberbane-CrewHome-NextHitThem", [CBCapFirst(CBFactionLabel(worst))]);
+  }
+  let intel = CBIntelBook.Get(game);
+  for r in sys.GetRivals() {
+    if IsDefined(r) && IsDefined(intel) && intel.KnowsFlaw(r.id) && r.id != m.rival
+       && (r.state == EnumInt(ECBRivalState.Active) || r.state == EnumInt(ECBRivalState.Dormant)) {
+      return CBTf(n"Cyberbane-CrewHome-NextTakeRival", [CBRivalDisplayName(sys.GetContent(), r)]);
+    }
+  }
+  let jb = CBCrewJobBook.Get(game);
+  let spare = IsDefined(jb) ? jb.Kitty() - CBSquadWagesWeek(game) : 0;
+  let bits: array<Int32> = [1, 2, 4, 8];
+  for bit in bits {
+    if !CBCrewHas(game, bit) && spare >= CBUpgradePrice(bit) {
+      if bit == CBUpgradeTraining() { return CBT(n"Cyberbane-CrewHome-NextBuyTraining"); }
+      if bit == CBUpgradeArmoury() { return CBT(n"Cyberbane-CrewHome-NextBuyArmoury"); }
+      if bit == CBUpgradeCar() { return CBT(n"Cyberbane-CrewHome-NextBuyCar"); }
+      return CBT(n"Cyberbane-CrewHome-NextBuySafehouse");
+    }
+  }
+  return CBLineOf([CBT(n"Cyberbane-CrewHome-NextKeepGoing1"), CBT(n"Cyberbane-CrewHome-NextKeepGoing2")]);
 }
 
 // Loyalty in their own words, what last cost it, and the cut.

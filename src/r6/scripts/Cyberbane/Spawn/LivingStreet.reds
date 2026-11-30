@@ -331,6 +331,11 @@ public class CBStreetLife {
     if !IsDefined(sys) || !IsDefined(player) || !IsDefined(des) || !CBWorldStable(game) {
       return;
     }
+    // Nobody of the street's own until the world round V has filled in after a load: a bagman put down two seconds in
+    // stood in front of V, where the out-of-sight test had nothing loaded to test against.
+    if sys.SettledTicks() < CBConfig.StreetSettleTicks() {
+      return;
+    }
     let now = sys.GetTickCount();
     // V got somewhere safe: whoever of the street's people is fighting V loses V at the door, the way the
     // people sent after V do (Spawn/Sanctuary.reds). The hunt holds only its own, and patrols hold theirs.
@@ -767,17 +772,7 @@ public class CBStreetLife {
     if !TDBID.IsValid(record) {
       return;
     }
-    // No way in to the place (Spawn/StreetStories.reds, CBDropWayIn): they wait just outside instead, and the pin moves
-    // with them.
-    let outside: Vector4;
-    if CBDropWayIn(sys, game, player, center, outside) {
-      center = outside;
-      this.m_favAt = outside;
-      if StrLen(this.m_favPinText) > 0 {
-        this.FavourPin(game, outside, this.m_favPinText);
-      }
-      CBLog.Info(n"Street", "The debtor's place had no way in; they wait just outside.");
-    }
+    center = this.FavourWayIn(sys, game, player, center);
     let fwd = player.GetWorldForward();
     let k = 0;
     while k < 13 {
@@ -1107,6 +1102,22 @@ public class CBStreetLife {
 
   // The mark and their guards put round the place once V is close, out of V's sight, the way the one who owes is
   // (DebtorArrive): on foot and calm, every third tick, all of them in one go.
+  // No way in to a favour's place, a debtor's or a contract's (Spawn/StreetStories.reds, CBDropWayIn): its people wait just
+  // outside instead, and the pin moves with them. A contract never asked, and one put inside a quest's arena could not
+  // be reached at all.
+  private func FavourWayIn(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>, center: Vector4) -> Vector4 {
+    let outside: Vector4;
+    if !CBDropWayIn(sys, game, player, center, outside) {
+      return center;
+    }
+    this.m_favAt = outside;
+    if StrLen(this.m_favPinText) > 0 {
+      this.FavourPin(game, outside, this.m_favPinText);
+    }
+    CBLog.Info(n"Street", "The favour's place had no way in; its people wait just outside.");
+    return outside;
+  }
+
   private func ContractArrive(sys: ref<CyberbaneSystem>, game: GameInstance, des: ref<DynamicEntitySystem>,
                               player: ref<PlayerPuppet>, now: Int32) -> Void {
     let ppos = player.GetWorldPosition();
@@ -1121,6 +1132,7 @@ public class CBStreetLife {
     if !TDBID.IsValid(markRec) {
       return;
     }
+    center = this.FavourWayIn(sys, game, player, center);
     let fwd = player.GetWorldForward();
     let placed = 0;
     let k = 0;

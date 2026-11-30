@@ -255,7 +255,9 @@ public func CBApplyApexBuild(sys: ref<CyberbaneSystem>, game: GameInstance,
     measure = CBMeasureV(game);
     let npcId = Cast<StatsObjectID>(matchId);
     let level = ClampF(strength, 0.0, 1.0);
-    let seconds = (isRival ? CBConfig.RivalMatchSeconds() : CBConfig.ApexMatchSeconds()) * (0.5 + level);
+    // A Rival lasts longer the further up their gang's ladder they are: the top of it, the gang's boss, went down as fast
+    // as a Rival barely made, and a boss fight was over in seconds.
+    let seconds = (isRival ? CBRivalMatchSeconds(grade) : CBConfig.ApexMatchSeconds()) * (0.5 + level);
     let matchHp = CBMatchHealthMult(measure, stats.GetStatValue(npcId, gamedataStatType.Health), seconds);
     let matchDmg = CBMatchDamageMult(measure, CBConfig.ApexArmourAnswer() * (isRival ? ClampF(grade, 0.4, 1.0) : 1.0));
     // Read from the game at this one's power level, which in the open world follows V's own, and a share of it given to
@@ -287,6 +289,16 @@ public func CBApplyApexBuild(sys: ref<CyberbaneSystem>, game: GameInstance,
       CBGrantAbility(puppet as NPCPuppet, t"Ability.HasExtendedHitReactionImmunity");
       CBGrantAbility(puppet as NPCPuppet, t"Ability.HasMeleeHitReactionAndTakedownResistance");
       counters += "Smasher's footing ";
+    }
+    // The top of the ladder fights the way the game's cyberpsychos do: no cover, straight at V, up close (the game's own
+    // IsReckless, the flag its AI reads for that; behaviour only, crash rule 6). Not a netrunner, whose fight is at range.
+    if isRival && grade >= CBConfig.RivalBossGrade() {
+      let role: ECBApexRole;
+      let netrunner = CBArchetypeRole(CBRecordArchetype(puppet.GetRecordID()), role) && Equals(role, ECBApexRole.Netrunner);
+      if !netrunner {
+        CBGrantAbility(puppet as NPCPuppet, t"Ability.IsReckless");
+        counters += "a cyberpsycho's rush ";
+      }
     }
     CBLog.Info(n"Spawn", s"Measured you for this one: level \(measure.level), best weapon \(measure.bestDps) DPS (\(measure.Dps()) with crits), armour \(measure.armour), health \(measure.health); you fight as \(measure.Styles()); they bring \(counters). Their power level \(stats.GetStatValue(npcId, gamedataStatType.PowerLevel)); Smasher there: health x\(sm.X), damage x\(sm.Y); their share \(share) of it, x\(progress) for how far you are into the game: health x\(hpMult), NPC damage x\(npcDamageMult), no more than \(hitCap)% a hit.");
   }
@@ -468,6 +480,12 @@ func CBAddFlat(stats: ref<StatsSystem>, id: StatsObjectID, stat: gamedataStatTyp
 }
 
 // Where on the ladder is this Rival?
+// How many seconds of V's best weapon a Rival's health is matched to, by how far up the ladder they are (times the
+// strength slider's half-to-one-and-a-half): a new Rival as before, the gang's boss three times that.
+public func CBRivalMatchSeconds(grade: Float) -> Float {
+  return CBConfig.RivalMatchSecondsLow() + (CBConfig.RivalMatchSecondsTop() - CBConfig.RivalMatchSecondsLow()) * ClampF(grade, 0.0, 1.0);
+}
+
 public func CBRivalGrade(r: ref<CBRival>) -> Float {
   if !IsDefined(r) {
     return 0.0;

@@ -1540,7 +1540,8 @@ public class CBStreetTalk {
     if choice == CBTalkActSellGoods() {
       return CBGoodsSell(sys, game, t);
     }
-    if choice == CBTalkActCrewHolding() || choice == CBTalkActCrewGang() || choice == CBTalkActCrewHeard() {
+    if choice == CBTalkActCrewHolding() || choice == CBTalkActCrewGang() || choice == CBTalkActCrewHeard()
+       || choice == CBTalkActCrewAskYes() || choice == CBTalkActCrewAskNo() || choice == CBTalkActCrewNext() {
       return CBCrewTalkAnswer(sys, game, t, choice, again);
     }
     if choice == CBTalkActAskRival() {

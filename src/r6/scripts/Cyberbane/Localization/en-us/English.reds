@@ -281,6 +281,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-MaxRivals-Desc", "How many Rivals you carry at once. At the limit nobody new takes against you, and the ones you have close in faster.");
     this.Text("Cyberbane-Settings-DeathsRemembered-Desc", "Whether whoever kills you can come back as a Rival.");
     this.Text("Cyberbane-Settings-RivalHideouts-Desc", "Gangs and the street sometimes text you where a Rival was last seen. Go there on foot and they may be waiting, not expecting you.");
+    this.Text("Cyberbane-Settings-RivalsWarnFirst-Desc", "On: a Rival texts you before they come for you, and the line at the top of the screen counts down to them. Off: they turn up without a word. A lookout you paid, or your crew's lookouts, can still see them coming.");
     this.Text("Cyberbane-Settings-RivalTeamUps-Desc", "Now and then, a Rival who comes for you brings other Rivals of the same gang, more often when the one leading runs a crew. Each fights, falls, runs or is spared on their own. Off, Rivals always come one at a time.");
     this.Text("Cyberbane-Settings-RivalTeamSize-Desc", "How many Rivals one team-up can be, counting the one leading it.");
     this.Text("Cyberbane-Settings-PsychoBreaks-Desc", "A top-rank Rival who keeps losing to you may push their chrome too far and come back a cyberpsycho: relentless, harder to put down, but never unkillable.");
@@ -304,7 +305,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-TurfWars-Desc", "Hurting a gang weakens it, most of all on its own streets. A broken gang loses its districts to its enemies next door, and they stay taken until somebody takes them back. Off keeps every gang on its own streets.");
     this.Text("Cyberbane-Settings-VendettaApexSquad-Desc", "Every crew a gang sends is led by its apex squad: a heavy, a shooter, a blade and a netrunner. Off sends the crew alone.");
     this.Text("Cyberbane-Settings-ApexArrivalSound-Desc", "Plays the game's own MaxTac descent horn when a gang sends its apex squad.");
-    this.Text("Cyberbane-Settings-ApexBossBar-Desc", "The name and health bars at the top of the screen: one for a Rival, one for each apex. The line of text above them is a setting of its own: Hunt line on the HUD, under General.");
+    this.Text("Cyberbane-Settings-ApexBossBar-Desc", "The name and health bars at the top of the screen: one for a Rival, one for each apex. Each comes up once that person is in the fight. The line of text above them is a setting of its own: Hunt line on the HUD, under General.");
+    this.Text("Cyberbane-Settings-RivalGameBossBar-Desc", "A Rival you are fighting gets the game's own boss bar, the long one across the top of the screen, with their name on it. Off: they get one of Cyberbane's bars, like an apex. Either way only with Rival and apex bars on.");
     this.Text("Cyberbane-Settings-VendettaSquads-Desc", "A gang at vendetta simply comes for you rather than rolling dice. The Hub shows how long until they arrive.");
     this.Text("Cyberbane-Settings-VendettaSquadSize-Desc", "How many a vendetta sends at full menace. Lower it if the frame rate dips when a crew arrives.");
     this.Text("Cyberbane-Settings-VehicleArrivals-Desc", "Rivals, crews and apex squads drive to you whenever a car can be sent, and give chase if you are driving. If a car cannot get through, they come on foot.");
@@ -318,7 +320,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-ShowCountdowns-Desc", "Show exact times on the Hub and the HUD line. Off says soon, any moment or later instead.");
     this.Text("Cyberbane-Settings-Bounties-Desc", "Putting down a Rival, a crew or an apex squad earns you eddies, paid by a gang at war with theirs a few in-game hours later, once word has reached them. This is a reward to you, not the price on your head (that is A price on your head, under Being hunted).");
     this.Text("Cyberbane-Settings-MoneyMult", "How much Cyberbane pays");
-    this.Text("Cyberbane-Settings-MoneyMult-Desc", "Scales the money Cyberbane gives you: bounties, contracts, jobs, tribute, sales and the cash its people carry. Lower it if you play with an economy mod. Money already in your crew's kitty is not changed.");
+    this.Text("Cyberbane-Settings-MoneyMult-Desc", "Scales the money Cyberbane gives you: bounties, contracts, jobs, tribute, sales and the cash its people carry. Lower it if you play with an economy mod. Money already in your crew fund is not changed.");
     this.Text("Cyberbane-Settings-ApexTraits-Desc", "Each apex gets two traits of its own, so no two fight the same way. Stands down on its own when New Game Plus is installed.");
     this.Text("Cyberbane-Settings-TwrCompat-Desc", "Auto or On: They Will Remember or Night City Remembers decides who is hostile to you, and Cyberbane follows it: every gang it has hostile is hostile here, hostility on sight is left to it, and nobody it has hostile offers you a word. They Will Remember also takes over crews and disguises. Night City Remembers sends nobody after you, so Cyberbane's crews still come. Off: Cyberbane decides; turn hostility off in the other mod's own settings so the two do not disagree.");
     this.Text("Cyberbane-Settings-LogLevel-Desc", "How much Cyberbane writes to its log. Only worth raising for a bug report.");
@@ -495,6 +497,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-DeathsRemembered", "Night City remembers your deaths");
     this.Text("Cyberbane-Settings-RivalHideouts", "Tips on where Rivals are");
     this.Text("Cyberbane-Settings-RivalTeamUps", "Rivals team up");
+    this.Text("Cyberbane-Settings-RivalsWarnFirst", "Rivals warn you first");
     this.Text("Cyberbane-Settings-RivalTeamSize", "Rivals per team-up");
     this.Text("Cyberbane-Settings-PsychoBreaks", "Cyberpsychotic breaks");
     this.Text("Cyberbane-Settings-RivalFreq", "How eager Rivals are");
@@ -523,6 +526,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-RivalStrength", "Rival strength");
     this.Text("Cyberbane-Settings-ApexTraits", "Apex traits");
     this.Text("Cyberbane-Settings-ApexBossBar", "Rival and apex bars");
+    this.Text("Cyberbane-Settings-RivalGameBossBar", "Rivals on the game's boss bar");
     this.Text("Cyberbane-Settings-ApexArrivalSound", "Apex squad arrival horn");
     this.Text("Cyberbane-Settings-VendettaApexSquad", "Crews bring the apex squad");
     this.Text("Cyberbane-Settings-TurfWars", "Turf wars");
@@ -2122,6 +2126,9 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} CBCrewFirst(sys, recruiter), {1} solo, {2} seat, {3} book.offerPrice
     this.Text("Cyberbane-Crew-YourVouchesForThisOneFights", "Your {0} vouches for this one: {1}, {2}, fights behind them. {3} eddies to sign. Say the word.");
     // {0} solo, {1} seat, {2} book.offerPrice
+    // A friendly gang puts one of its own forward. {0} their name, {1} what they do in a fight, {2} eddies
+    this.Text("Cyberbane-Crew-FriendWantsToRide", "One of ours keeps asking about you. {0}, a {1}. Wants to ride with your crew. {2} eddies and they go with our blessing.");
+    this.Text("Cyberbane-Crew-FriendWantsIn", "{0} wants in with you. A good {1}, been with us a while. {2} eddies squares it with us, and they're yours.");
     this.Text("Cyberbane-Crew-GotASoloLookingForSteady", "Got a solo looking for steady work: {0}, a {1}. Wants {2} eddies up front, then the weekly cut. Interested?");
     // {0} solo, {1} seat, {2} book.offerPrice
     this.Text("Cyberbane-Crew-WordSOutYouReBuilding", "Word's out you're building a crew. {0} wants in: {1}, clean record, {2} eddies to sign. Say the word.");
@@ -2555,7 +2562,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} CBCrewName(sys, m)
     this.Text("Cyberbane-CrewKit-HandedYourWeaponBack", "{0} handed your weapon back.");
     // {0} CBCrewName(sys, m)
-    this.Text("Cyberbane-CrewKit-HasNoRoomForMoreChrome", "{0} has no room for more chrome.");
+    this.Text("Cyberbane-CrewKit-HasNoRoomForMoreChrome", "{0} has no room for more chrome. Have something taken out on their page first.");
     this.Text("Cyberbane-CrewKit-ThatImplantWouldDoNothingFor", "that implant would do nothing for them in a fight.");
     this.Text("Cyberbane-CrewKit-ThatImplantIsNotInYour", "that implant is not in your bag any more.");
     // {0} CBCrewItemName(rec), {1} CBCapFirst(what)
@@ -4457,7 +4464,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-NothingOfYours", "nothing of yours");
     this.Text("Cyberbane-Hud-ChromeOnItsWay", "Chrome on its way...");
     this.Text("Cyberbane-Hud-HaveChromePutIn", "Have chrome put in");
-    this.Text("Cyberbane-Hud-NoRoomForMoreChrome", "No room for more chrome");
+    this.Text("Cyberbane-Hud-NoRoomForMoreChrome", "No room: take some out first");
     // {0} chrome, {1} CBCrewChromeSlots
     this.Text("Cyberbane-Hud-OfFitted", "{0} of {1} fitted");
     this.Text("Cyberbane-Hud-FullyTrained", "Fully trained");
@@ -4509,6 +4516,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-THEFALLENTheOnesWhoDied", "THE FALLEN\nPick a name to read what is remembered of them.");
     this.Text("Cyberbane-Hud-THEFALLENNobodyFromYourCrew", "THE FALLEN\nNobody from your crew has died yet.");
     this.Text("Cyberbane-Hud-ASoloOnOffer", "a solo on offer");
+    // {0} the gang
+    this.Text("Cyberbane-Hud-PutForwardBy", "put forward by {0}");
     // {0} book.Count, {1} CBConfig.MyCrewRoster
     this.Text("Cyberbane-Hud-YOURCREWOF", "YOUR CREW  ({0} OF {1})");
     // {0} StrUpper(book.offerSender)
@@ -5577,7 +5586,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} the districts, a list
     this.Text("Cyberbane-CrewTurf-HoldsLine", "Its streets: {0}.\n");
     // The group chat. {0} eddies, {1} the districts
-    this.Text("Cyberbane-CrewTurf-TaxIsIn", "Street tax is in: {0} eddies from {1}. It's in the kitty.");
+    this.Text("Cyberbane-CrewTurf-TaxIsIn", "Street tax is in: {0} eddies from {1}. It's in the crew fund.");
     // {0} the gang, {1} the district
     this.Text("Cyberbane-CrewTurf-HitOurCorners", "{0} came at our corners in {1} last night. We held, but they'll keep coming. Hurt them and they'll think twice.");
     // {0} the district, {1} the gang that lost it
@@ -5612,8 +5621,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewWar-NightTwoEven", "Back and forth all night. Could go either way.");
     this.Text("Cyberbane-CrewWar-NightTwoBad", "This is going wrong. If we come home, it won't be all of us.");
     // How it ended. {0} the gang, {1} the district, {2} eddies into the kitty
-    this.Text("Cyberbane-CrewWar-ResultDecisive", "It's over. We broke {0} in {1}, clean. Their corners are ours, and {2} eddies of their money is in the kitty.");
-    this.Text("Cyberbane-CrewWar-ResultWon", "We won. {0} gave up ground in {1}, and paid for it: {2} eddies in the kitty.");
+    this.Text("Cyberbane-CrewWar-ResultDecisive", "It's over. We broke {0} in {1}, clean. Their corners are ours, and {2} eddies of their money is in the crew fund.");
+    this.Text("Cyberbane-CrewWar-ResultWon", "We won. {0} gave up ground in {1}, and paid for it: {2} eddies in the crew fund.");
     // {0} the gang, {1} the district
     this.Text("Cyberbane-CrewWar-ResultStalemate", "Nobody won in {1}. {0} are bleeding, so are we. We're coming home.");
     this.Text("Cyberbane-CrewWar-ResultLost", "We lost. {0} held {1} and threw us out. We'll be a while patching up.");
@@ -5688,19 +5697,19 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Whispers-HeardTheyRunACrew", "Heard they run a whole crew now. Took somebody's streets off them.");
     // The setting
     this.Text("Cyberbane-Settings-CrewTurf", "Your crew takes streets");
-    this.Text("Cyberbane-Settings-CrewTurf-Desc", "Your crew counts for something on the street, and the more it counts for the more seriously people take you. Wars it wins give it a hold on that gang's streets; with enough of one it takes the district on the turf map, the beaten gang runs sooner there, people tell you your crew runs it, and the kitty takes a street tax every day. The gang that lost it comes back at it. Off, and the crew never takes a district (wars still pay).");
+    this.Text("Cyberbane-Settings-CrewTurf-Desc", "Your crew counts for something on the street, and the more it counts for the more seriously people take you. Wars it wins give it a hold on that gang's streets; with enough of one it takes the district on the turf map, the beaten gang runs sooner there, people tell you your crew runs it, and the crew fund takes a street tax every day. The gang that lost it comes back at it. Off, and the crew never takes a district (wars still pay).");
   }
 
   protected func DefineCrewJobs() -> Void {
-    this.Text("Cyberbane-Settings-CrewJobs", "Crew jobs and the kitty");
-    this.Text("Cyberbane-Settings-CrewJobs-Desc", "Send one of your crew on a job from their Orders: a hit on one of your Rivals (from Veteran up) or a gang's bag (from Soldier up). They are away a few hours and the odds decide how it goes, shown before you pick. What the crew brings in, from work and jobs, goes into the kitty: it pays their weekly cut by itself, you can take it from the Hub when you are home, and a member running the money drops it at your place every couple of days. Off: no jobs, and earnings come straight to you as before.");
+    this.Text("Cyberbane-Settings-CrewJobs", "Crew jobs and the crew fund");
+    this.Text("Cyberbane-Settings-CrewJobs-Desc", "Send one of your crew on a job from their Orders: a hit on one of your Rivals (from Veteran up) or a gang's bag (from Soldier up). They are away a few hours and the odds decide how it goes, shown before you pick. What the crew brings in, from work and jobs, goes into the crew fund: it pays their weekly cut by itself, you can take it from the Hub when you are home, and a member running the money drops it at your place every couple of days. Off: no jobs, and earnings come straight to you as before.");
     this.Text("Cyberbane-Settings-CrewDuels", "Challenges to your crew");
     this.Text("Cyberbane-Settings-CrewDuels-Desc", "Now and then the Tyger Claws or the Valentinos send a challenge: one of theirs against one of yours. Pick somebody on the Hub's Crew view to win respect and fear, or turn it down and lose face with them.");
     this.Text("Cyberbane-Settings-BagGoods", "Goods in stolen bags");
     this.Text("Cyberbane-Settings-BagGoods-Desc", "Now and then a bagman's bag holds the gang's goods instead of cash. Sell them to somebody of another gang (their enemies pay best and the owners hear of it), or back to the owners for less. Goods go stale in a few days.");
     // Orders and the Hub.
     this.Text("Cyberbane-CrewJobs-SendThemOnAJob", "Send them on a job");
-    this.Text("Cyberbane-CrewJobs-JobsOff", "Off in Mod Settings (Crew jobs and the kitty)");
+    this.Text("Cyberbane-CrewJobs-JobsOff", "Off in Mod Settings (Crew jobs and the crew fund)");
     this.Text("Cyberbane-CrewJobs-OnAJob", "On a job");
     this.Text("Cyberbane-CrewJobs-AHitOrABag", "A Rival's hit, or a gang's bag");
     // The card, upper case like the others. {0} is hours.
@@ -5713,20 +5722,54 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewJobs-RunningTheMoney", "running the money");
     this.Text("Cyberbane-CrewJobs-PutThemOnTheMoney", "Put them on running the money");
     this.Text("Cyberbane-CrewHome-PutThemOnWatch", "Put them on watching the house");
-    this.Text("Cyberbane-CrewJobs-TakeTheKitty", "Take the kitty");
+    this.Text("Cyberbane-CrewJobs-TakeTheKitty", "Take it all");
     this.Text("Cyberbane-CrewJobs-KittyEmpty", "empty");
-    this.Text("Cyberbane-CrewJobs-AtHomeOnly", "when you are home");
+    this.Text("Cyberbane-CrewKit-StyleNoBody", "Feels good. Hits harder. But I'm not changing how I fight now.");
+    // Talking to your crew. {0} what they asked for: "a day off", "a cut of 500 eddies"
+    this.Text("Cyberbane-CrewHome-AskYes", "You asked for {0}. You've got it.");
+    this.Text("Cyberbane-CrewHome-AskNo", "You asked for {0}. Not now.");
+    this.Text("Cyberbane-CrewHome-AskAlreadySettled", "We already settled that.");
+    this.Text("Cyberbane-CrewHome-AskThanks1", "Appreciate it. I won't forget.");
+    this.Text("Cyberbane-CrewHome-AskThanks2", "Knew I could count on you.");
+    this.Text("Cyberbane-CrewHome-AskShrug1", "Your call. Doesn't mean I like it.");
+    this.Text("Cyberbane-CrewHome-AskShrug2", "Fine. I'll live.");
+    this.Text("Cyberbane-CrewHome-AskWhatNext", "What do you think we should do next?");
+    this.Text("Cyberbane-CrewHome-NextPayUs", "Honestly? Pay us what we're owed. Then we talk about what's next.");
+    // {0} the gang
+    this.Text("Cyberbane-CrewHome-NextHitThem", "{0} have been leaning on us. We hit them before they hit us. Start a war from the crew page and we're ready.");
+    // {0} a Rival's name
+    this.Text("Cyberbane-CrewHome-NextTakeRival", "We know where {0} is weak. Let's go and finish it.");
+    this.Text("Cyberbane-CrewHome-NextBuyTraining", "There's enough in the crew fund for a training room. Would make a difference.");
+    this.Text("Cyberbane-CrewHome-NextBuyArmoury", "There's enough in the crew fund for an armoury. Would make a difference.");
+    this.Text("Cyberbane-CrewHome-NextBuyCar", "There's enough in the crew fund for a second car. Would make a difference.");
+    this.Text("Cyberbane-CrewHome-NextBuySafehouse", "There's enough in the crew fund for a safehouse. Would make a difference.");
+    this.Text("Cyberbane-CrewHome-NextKeepGoing1", "Keep doing what we're doing. People are starting to say our name.");
+    this.Text("Cyberbane-CrewHome-NextKeepGoing2", "Nothing burning right now. Enjoy it while it lasts.");
+    // {0} the word WITH YOU, {1} their health in percent
+    this.Text("Cyberbane-Crew-WithYouHealth", "{0}  {1}%");
+    this.Text("Cyberbane-Hud-ChromeTakeOut", "Take it out");
+    this.Text("Cyberbane-Hud-HelpChromeOut", "Click to have it taken out: it goes back in your bag, and the slot is free for something else. An upgrade you crafted onto it does not come back.");
+    // {0} the crew member, {1} the implant
+    this.Text("Cyberbane-CrewKit-ChromeTakenOut", "{0} had {1} taken out. It's back in your bag.");
+    this.Text("Cyberbane-CrewJobs-CrewFund", "The crew fund");
+    this.Text("Cyberbane-CrewJobs-HelpCrewFund", "Take the money out, or put some of your own in.");
+    // {0} eddies
+    this.Text("Cyberbane-CrewJobs-PutIn", "Put in {0} eddies");
+    this.Text("Cyberbane-CrewJobs-YouPutIn", "you put {0} eddies into the crew fund.");
+    // {0} eddies in the fund, {1} eddies V has
+    this.Text("Cyberbane-CrewJobs-FundIntro", "The crew fund holds {0} eddies, and you have {1}. What the crew earns goes in here: street tax, jobs, what it takes in a war. It pays the crew's cut and the squads' wages, and buys what the crew needs. Put your own money in to keep it going between jobs. You can only take money out or put it in at home or at your crew's place.");
+    this.Text("Cyberbane-CrewJobs-AtHomeOnly", "at home or your crew's place");
     // {0} is the gang's, possessive (the Valentinos').
     this.Text("Cyberbane-CrewJobs-AnswerChallenge", "Answer {0} challenge");
     this.Text("Cyberbane-CrewJobs-ChallengeHoursLeft", "{0}h to answer");
     this.Text("Cyberbane-CrewJobs-TurnItDown", "Turn it down");
     this.Text("Cyberbane-CrewJobs-TheyWillSayYouAreScared", "they'll say your crew is scared of them");
-    this.Text("Cyberbane-CrewJobs-YouTookTheKitty", "you took {0} eddies out of the kitty.");
+    this.Text("Cyberbane-CrewJobs-YouTookTheKitty", "you took {0} eddies out of the crew fund.");
     this.Text("Cyberbane-CrewJobs-NoChallenge", "Nobody is challenging your crew right now.");
     this.Text("Cyberbane-CrewJobs-NobodyToSend", "Nobody to send: everybody is out with you, away, hurt or on watch.");
     this.Text("Cyberbane-CrewJobs-PickForTheChallenge", "Pick who fights for your crew against one of {0}. The number is their chance. A win earns respect and fear; a loss and they crow about it.");
     // Added to the crew summary; each starts with a space.
-    this.Text("Cyberbane-CrewJobs-KittyLine", " The kitty holds {0} eddies.");
+    this.Text("Cyberbane-CrewJobs-KittyLine", " The crew fund holds {0} eddies.");
     this.Text("Cyberbane-CrewJobs-GoodsLine", " You are holding goods from {0} bag(s), worth about {1} eddies.");
     this.Text("Cyberbane-Hud-OneName", "1 name");
     this.Text("Cyberbane-Hud-Names", "{0} names");
@@ -5744,8 +5787,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewJobs-HitKilledMember", "Your {0} came for me. Your {0} is not coming home.");
     this.Text("Cyberbane-CrewJobs-HitFailed", "{0} was ready for me. I got out, barely. They'll be worse now.");
     // {0} is the gang's, possessive; {1} eddies; {2} the gang.
-    this.Text("Cyberbane-CrewJobs-BagDoneKnown", "Took {0} bag. {1} in the kitty. Somebody saw me, so {2} know it was us.");
-    this.Text("Cyberbane-CrewJobs-BagDone", "Took {0} bag. {1} in the kitty, and nobody saw a thing.");
+    this.Text("Cyberbane-CrewJobs-BagDoneKnown", "Took {0} bag. {1} in the crew fund. Somebody saw me, so {2} know it was us.");
+    this.Text("Cyberbane-CrewJobs-BagDone", "Took {0} bag. {1} in the crew fund, and nobody saw a thing.");
     // Sent from the gang. {0} is your crew member.
     this.Text("Cyberbane-CrewJobs-BagKilledMember", "{0} came for our money. {0} is not coming back.");
     this.Text("Cyberbane-CrewJobs-BagFailed", "{0} were waiting. Had to run for it. I'll heal.");
@@ -5760,11 +5803,11 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewJobs-ChallengeRefused", "Nobody to send? We thought so.");
     this.Text("Cyberbane-CrewJobs-ChallengeIgnored", "No answer. Your crew's scared of us, and now everybody knows.");
     // {0} is eddies.
-    this.Text("Cyberbane-CrewJobs-KittyPaidTheCut", "Paid the crew's cut out of the kitty: {0}. Everybody's square.");
-    this.Text("Cyberbane-CrewJobs-WorkIntoTheKitty", "The crew's work brought in {0} eddies today. It's in the kitty.");
-    this.Text("Cyberbane-CrewJobs-IllRunTheMoney", "I'll run the kitty to your place every couple of days.");
+    this.Text("Cyberbane-CrewJobs-KittyPaidTheCut", "Paid the crew's cut out of the crew fund: {0}. Everybody's square.");
+    this.Text("Cyberbane-CrewJobs-WorkIntoTheKitty", "The crew's work brought in {0} eddies today. It's in the crew fund.");
+    this.Text("Cyberbane-CrewJobs-IllRunTheMoney", "I'll run the money to your place every couple of days.");
     // {0} is the gang, {1} eddies.
-    this.Text("Cyberbane-CrewJobs-RunJumped", "{0} jumped me on the way to your place. Lost {1}. The rest is still in the kitty.");
+    this.Text("Cyberbane-CrewJobs-RunJumped", "{0} jumped me on the way to your place. Lost {1}. The rest is still in the crew fund.");
     this.Text("Cyberbane-CrewJobs-RunDelivered", "Dropped {0} at your place. Count it if you like.");
     // A note. {0} is the gang's, possessive; {1} eddies.
     this.Text("Cyberbane-CrewJobs-BagWasGoods", "the bag isn't cash: it's {0} goods, worth about {1} eddies. Another gang will pay for them, or the owners will buy them back for less.");
@@ -6282,8 +6325,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-GangWar-OrderHold", "Hold");
     this.Text("Cyberbane-GangWar-OrderStorm", "Storm their boss");
     this.Text("Cyberbane-GangWar-OrderNone", "No order yet");
-    this.Text("Cyberbane-GangWar-HelpCorners", "Take their corners: the front moves, and their takings go in the kitty.");
-    this.Text("Cyberbane-GangWar-HelpStash", "Hit one of their stashes: their money and people drop, and the loot goes in the kitty. Their losses stay lost for the rest of the war.");
+    this.Text("Cyberbane-GangWar-HelpCorners", "Take their corners: the front moves, and their takings go into the crew fund.");
+    this.Text("Cyberbane-GangWar-HelpStash", "Hit one of their stashes: their money and people drop, and the loot goes into the crew fund. Their losses stay lost for the rest of the war.");
     this.Text("Cyberbane-GangWar-HelpLieutenant", "Go after one of their Rivals where they were last seen. Win and they are dead or taken; lose and one of yours may be hurt or taken.");
     this.Text("Cyberbane-GangWar-HelpScout", "Watch them: their real strength, their next move and where one of their Rivals sleeps. No fighting.");
     this.Text("Cyberbane-GangWar-HelpHold", "No attack. Their next move meets the crew at full strength.");
@@ -6306,10 +6349,10 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-GangWar-HurtTonight", "{0} got hurt.");
     // {0} a gang, {1} eddies
     this.Text("Cyberbane-GangWar-CornersWon", "{0} lost their corners to us.");
-    this.Text("Cyberbane-GangWar-CornersWonPaid", "{0} lost their corners to us, and {1} eddies with them. It's in the kitty.");
+    this.Text("Cyberbane-GangWar-CornersWonPaid", "{0} lost their corners to us, and {1} eddies with them. It's in the crew fund.");
     this.Text("Cyberbane-GangWar-CornersEven", "{0} held their corners. Nobody gave an inch.");
     this.Text("Cyberbane-GangWar-CornersLost", "{0} threw us back off their corners.");
-    this.Text("Cyberbane-GangWar-StashWon", "{0} are a stash short. {1} eddies of it went in the kitty, and their money's tight now.");
+    this.Text("Cyberbane-GangWar-StashWon", "{0} are a stash short. {1} eddies of it went into the crew fund, and their money's tight now.");
     this.Text("Cyberbane-GangWar-StashLost", "{0} had their stash guarded better than we thought. We came back with nothing.");
     this.Text("Cyberbane-GangWar-LieutenantWon", "{0} are a lieutenant short.");
     this.Text("Cyberbane-GangWar-LieutenantLost", "{0} kept their lieutenant. We came back with nothing.");
@@ -6347,7 +6390,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-GangWar-MoveAmbushHurt", "{0} jumped {1} on a job. They're hurt.");
     this.Text("Cyberbane-GangWar-MoveRaidHeld", "{0} came at the house. They didn't get in.");
     // {0} a gang, {1} eddies
-    this.Text("Cyberbane-GangWar-MoveRaidLost", "{0} hit the house. They took {1} eddies from the kitty.");
+    this.Text("Cyberbane-GangWar-MoveRaidLost", "{0} hit the house. They took {1} eddies from the crew fund.");
     // {0} a gang, {1} a first name
     this.Text("Cyberbane-GangWar-MovePriceFailed", "{0} put a price on {1}. Nobody collected.");
     this.Text("Cyberbane-GangWar-MovePriceHit", "{0} put a price on {1}, and somebody tried. {1} is hurt.");
@@ -6372,7 +6415,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-GangWar-TermsGiveSomebody", "one of yours");
     this.Text("Cyberbane-GangWar-ToTheEnd", "Then we finish it.");
     // {0} eddies
-    this.Text("Cyberbane-GangWar-CantPayDemand", "you can't cover {0} eddies between the kitty and your pocket.");
+    this.Text("Cyberbane-GangWar-CantPayDemand", "you can't cover {0} eddies between the crew fund and your pocket.");
     this.Text("Cyberbane-GangWar-DemandRefused", "Then we keep bleeding you.");
     // {0} the war's name, {1} a gang
     this.Text("Cyberbane-GangWar-EndTerms", "{0} is over. {1} took our terms.");
@@ -6428,10 +6471,10 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-GangWar-UpgradeArmouryHelp", "Better guns in every hand: every member counts for more in a war.");
     this.Text("Cyberbane-GangWar-UpgradeCarHelp", "A car of the crew's own is always ready when they follow you.");
     this.Text("Cyberbane-GangWar-UpgradeSafehouseHelp", "Somewhere to lie low on your streets: the hurt heal faster.");
-    this.Text("Cyberbane-GangWar-NoKitty", "the crew has no kitty yet.");
+    this.Text("Cyberbane-GangWar-NoKitty", "the crew fund is empty.");
     this.Text("Cyberbane-GangWar-AlreadyBought", "the crew already has that.");
     // {0} eddies, {1} eddies a week
-    this.Text("Cyberbane-GangWar-KittyShort", "the kitty can't cover {0} eddies and still pay the squads' {1} a week.");
+    this.Text("Cyberbane-GangWar-KittyShort", "the crew fund can't cover {0} eddies and still pay the squads' {1} a week.");
     this.Text("Cyberbane-GangWar-SafehouseNeedsGround", "a safehouse needs streets of the crew's own.");
     this.Text("Cyberbane-GangWar-TierFriends", "a few friends");
     this.Text("Cyberbane-GangWar-TierCrew", "a crew");
@@ -6463,7 +6506,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-GangWar-SquadGunsHelp", "The crew's muscle. They take ground and hold it, and add weight to every fight. Between wars they guard the crew's streets.");
     this.Text("Cyberbane-GangWar-SquadEyesHelp", "They watch the enemy: how strong they are, what they plan next, where their people sleep. Every order goes better with them, and their people show on your map in a fight.");
     this.Text("Cyberbane-GangWar-SquadKnivesHelp", "They take out one person at a time: the enemy's lieutenants first, which can call off the gang's plans. Between wars they take paid contracts.");
-    this.Text("Cyberbane-GangWar-SquadRunnersHelp", "They make money: raids on enemy stashes, and the kitty filled between wars. They pay their own way.");
+    this.Text("Cyberbane-GangWar-SquadRunnersHelp", "They make money: raids on enemy stashes, and the crew fund filled between wars. They pay their own way.");
     this.Text("Cyberbane-GangWar-SquadWatchHelp", "They protect what the crew has: ground stays taken, the crew's corners and your home are defended, and more tax comes in.");
     this.Text("Cyberbane-GangWar-SquadCuttersHelp", "They keep people alive: fewer of the crew die, the hurt heal sooner, and a downed member gets back up once in a fight.");
     this.Text("Cyberbane-GangWar-NoLeader", "Leaderless");
@@ -6923,7 +6966,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-HubWar-SquadFile", "{0}, {1}: {2}. {3} jobs done, {4} people lost.");
     this.Text("Cyberbane-HubWar-SquadLeaderless", "Its leader is gone. It holds a few days under its own second: hand it to another Lieutenant, or it breaks up.");
     // {0} eddies, {1} eddies
-    this.Text("Cyberbane-HubWar-SquadWage", "Wages: {0} eddies a week from the kitty ({1} for every squad).");
+    this.Text("Cyberbane-HubWar-SquadWage", "Wages: {0} eddies a week from the crew fund ({1} for every squad).");
     this.Text("Cyberbane-HubWar-SquadPaysItsWay", "Hustlers pay their own way: no wages.");
     // {0} the standing job
     this.Text("Cyberbane-HubWar-BetweenWars", "Between wars: {0}");
@@ -6944,7 +6987,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-HubWar-HelpRecruit", "New people come on their own from the streets the crew holds. Stopped, the squad stays the size it is.");
     // {0} a rank
     this.Text("Cyberbane-HubWar-NoSquads", "No squads yet. From {0}, a member gathers people of their own: four at first, twelve at Legend. They grow from the streets the crew holds, and a few of them fight beside you in the war.");
-    this.Text("Cyberbane-HubWar-WhatKittyBuys", "What the kitty buys");
+    this.Text("Cyberbane-HubWar-WhatKittyBuys", "What the crew fund buys");
     // {0} a number
     this.Text("Cyberbane-HubWar-BoughtOf", "{0} of 4 bought");
     this.Text("Cyberbane-HubWar-WhoRunsOurStreets", "Who runs our streets");
@@ -6965,7 +7008,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-HubWar-NoPlaceYet", "No place to choose yet: it has to be a gig place you cleared, on streets the crew holds.");
     this.Text("Cyberbane-HubWar-Bought", "bought");
     // {0} eddies in the kitty, {1} wages a week
-    this.Text("Cyberbane-HubWar-UpgradesIntro", "The kitty: {0} eddies. The squads' wages come first, {1} a week; whatever is left can buy these.");
+    this.Text("Cyberbane-HubWar-UpgradesIntro", "The crew fund: {0} eddies. The squads' wages come first, {1} a week; whatever is left can buy these.");
     // {0} what was bought
     this.Text("Cyberbane-HubWar-UpgradeBought", "bought: {0}.");
     // {0} the tier, {1} the crew's power

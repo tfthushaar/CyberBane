@@ -962,6 +962,29 @@ func CBFastTravelPlaces(sys: ref<CyberbaneSystem>, game: GameInstance, district:
   return ArraySize(picks);
 }
 
+// Is there a fast travel terminal within `radius` of this spot?
+public func CBNearFastTravelPoint(game: GameInstance, at: Vector4, radius: Float) -> Bool {
+  if !CBWorldStable(game) {
+    return false;
+  }
+  let container = GameInstance.GetScriptableSystemsContainer(game);
+  let fts = IsDefined(container) ? container.Get(n"FastTravelSystem") as FastTravelSystem : null;
+  let ms = GameInstance.GetMappinSystem(game);
+  if !IsDefined(fts) || !IsDefined(ms) {
+    return false;
+  }
+  let points = fts.GetFastTravelPoints();
+  for pt in points {
+    if IsDefined(pt) {
+      let pin = ms.GetMappin(pt.mappinID);
+      if IsDefined(pin) && Vector4.Distance(pin.GetWorldPosition(), at) <= radius {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 // Where it is, in the word on it: by the place's name when it has one, else near here.
 public func CBEventWhere(ev: ref<CBStreetEvent>) -> String {
   return IsDefined(ev) && StrLen(ev.placeName) > 0 ? CBTf(n"Cyberbane-StreetEvents-By", [ev.placeName]) : CBT(n"Cyberbane-StreetEvents-NearHere");
@@ -970,6 +993,25 @@ public func CBEventWhere(ev: ref<CBStreetEvent>) -> String {
 // The place onto the street beside it: the nearest walkable ground within a few metres. Asked once V is near enough for
 // the street to be in the world; until it answers, the place is where its pin is.
 func CBEventSettlePlace(game: GameInstance, ev: ref<CBStreetEvent>) -> Bool {
+  // A place on a data terminal is a gathering round the terminal itself, people in a ring on the kiosk: beside it, on
+  // open ground a short walk off, as the game keeps its own activities off its fast travel points. Only before anybody
+  // stands there, so the pin never leaves people already placed.
+  if !ev.placed && CBNearFastTravelPoint(game, ev.at, CBConfig.EventTerminalNear()) {
+    let player = GetPlayer(game);
+    let pts: array<Vector4>;
+    if IsDefined(player) && CBPursuitPointsAround(game, player.GetWorldPosition(), ev.at, 8, CBConfig.EventOffTerminalMin(),
+                                                  CBConfig.EventOffTerminalMax(), pts) {
+      for p in pts {
+        let ground: Vector4;
+        // A short walk from the terminal, by the navmesh: not across a wall or up on a roof beside it.
+        if CBSettleOnGround(game, p, ground) && !CBSafeAreaBlocksSpawn(game, ground) && CBPointReachable(game, ground, ev.at) {
+          ev.at = ground;
+          ev.pinWhen = "";   // the pin follows (KeepPin)
+          return true;
+        }
+      }
+    }
+  }
   let ring = 0;
   while ring < 4 {
     let radius = Cast<Float>(ring) * 1.5;
@@ -1552,11 +1594,16 @@ func CBEventSideByDeed(sys: ref<CyberbaneSystem>, game: GameInstance, player: re
 }
 
 // Everybody who stood with V goes back to their own (the role cleared, their own group back), still friendly to V.
+// The side V stood with walks off its own way once it is over, at peace with V (CBEndFollower), and goes once V has left
+// it behind: handed to the orphan sweep rather than the event's own clearing, which took the whole side the moment V
+// looked away, so the people V had just won with vanished at V's back.
 func CBEventReleaseSide(game: GameInstance, ev: ref<CBStreetEvent>) -> Void {
   if !IsDefined(ev) || ev.vSide <= 0 {
     return;
   }
   let sys = CyberbaneSystem.Get(game);
+  let des = GameInstance.GetDynamicEntitySystem();
+  let tag = ev.Tag();
   let i = 0;
   while i < ArraySize(ev.ids) {
     let p = GameInstance.FindEntityByID(game, ev.ids[i]) as ScriptedPuppet;
@@ -1564,6 +1611,11 @@ func CBEventReleaseSide(game: GameInstance, ev: ref<CBStreetEvent>) -> Void {
       p.cbSidedWithV = false;
       if CBNpcSafe(sys, p) && CBStillStanding(p) {
         CBEndFollower(p);
+        CBOrderFlee(game, p, true);
+        if IsDefined(des) {
+          des.UnassignTag(ev.ids[i], tag);
+          des.AssignTag(ev.ids[i], n"CB_Orphan");
+        }
       }
     }
     i += 1;

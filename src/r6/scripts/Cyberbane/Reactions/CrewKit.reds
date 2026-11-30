@@ -45,6 +45,17 @@ public class CBCrewKit {
     return TDBID.None();
   }
 
+  // Out of whichever slot holds it. False when none does.
+  public func TakeChromeOut(rec: TweakDBID) -> Bool {
+    let none = TDBID.None();
+    if !TDBID.IsValid(rec) { return false; }
+    if this.chrome0 == rec { this.chrome0 = none; return true; }
+    if this.chrome1 == rec { this.chrome1 = none; return true; }
+    if this.chrome2 == rec { this.chrome2 = none; return true; }
+    if this.chrome3 == rec { this.chrome3 = none; return true; }
+    return false;
+  }
+
   // Into the first empty slot. False when every slot is taken.
   public func AddChrome(rec: TweakDBID) -> Bool {
     if !TDBID.IsValid(this.chrome0) { this.chrome0 = rec; return true; }
@@ -77,6 +88,7 @@ public func CBCrewAskTrain() -> Int32 = 4
 public func CBCrewAskWar() -> Int32 = 5
 public func CBCrewAskSpar() -> Int32 = 6
 public func CBCrewAskWork() -> Int32 = 7
+public func CBCrewAskChromeOut() -> Int32 = 11   // 9 and 10 are the jobs' (Reactions/CrewJobs.reds)
 
 public class CBCrewKitBook extends ScriptableSystem {
   private persistent let m_kits: array<ref<CBCrewKit>>;
@@ -412,7 +424,7 @@ public func CBCrewWeaponChoices(game: GameInstance) -> array<ItemID> {
   ts.GetItemListByTag(player, n"Weapon", items);
   for d in items {
     if IsDefined(d) && !d.HasTag(n"Quest") && CBCrewSeatForWeapon(d.GetItemType()) >= 0
-       && !RPGManager.IsItemEquipped(player, d.GetID()) && ArraySize(out) < CBConfig.CrewPickListMax() {
+       && !CBVWears(game, d.GetID()) && ArraySize(out) < CBConfig.CrewPickListMax() {
       ArrayPush(out, d.GetID());
     }
   }
@@ -423,6 +435,43 @@ public func CBCrewWeaponChoices(game: GameInstance) -> array<ItemID> {
     }
   }
   return out;
+}
+
+// Is V wearing this, whichever slot it is in: the game's own answer looks only in the slot the item's record names, and a
+// mod that moves cyberware into a slot of its own (CyberwareEx) left installed chrome on the list, so V handed over
+// what V still had in, and lost it at the next ripperdoc.
+public func CBVWears(game: GameInstance, item: ItemID) -> Bool {
+  let player = GetPlayer(game);
+  if !IsDefined(player) || !ItemID.IsValid(item) {
+    return false;
+  }
+  if RPGManager.IsItemEquipped(player, item) {
+    return true;
+  }
+  let es = CBGetSystem(game, n"EquipmentSystem") as EquipmentSystem;
+  let data = IsDefined(es) ? es.GetPlayerData(player) : null;
+  if !IsDefined(data) {
+    return false;
+  }
+  let areas = [
+    gamedataEquipmentArea.AbilityCW, gamedataEquipmentArea.ArmsCW, gamedataEquipmentArea.CardiovascularSystemCW,
+    gamedataEquipmentArea.EyesCW, gamedataEquipmentArea.FaceCW, gamedataEquipmentArea.FrontalCortexCW,
+    gamedataEquipmentArea.HandsCW, gamedataEquipmentArea.ImmuneSystemCW, gamedataEquipmentArea.IntegumentarySystemCW,
+    gamedataEquipmentArea.LegsCW, gamedataEquipmentArea.MusculoskeletalSystemCW, gamedataEquipmentArea.NervousSystemCW,
+    gamedataEquipmentArea.SystemReplacementCW, gamedataEquipmentArea.PersonalLink, gamedataEquipmentArea.Weapon,
+    gamedataEquipmentArea.WeaponHeavy, gamedataEquipmentArea.WeaponLeft
+  ];
+  for area in areas {
+    let n = data.GetNumberOfSlots(area, true);
+    let i = 0;
+    while i < n {
+      if data.GetItemInEquipSlot(area, i) == item {
+        return true;
+      }
+      i += 1;
+    }
+  }
+  return false;
 }
 
 // Chrome V owns and is not wearing, that would do something for one of the crew in a fight (CBCrewChromeRead).
@@ -436,7 +485,7 @@ public func CBCrewChromeChoices(game: GameInstance) -> array<ItemID> {
   let items: array<wref<gameItemData>>;
   ts.GetItemListByTag(player, n"Cyberware", items);
   for d in items {
-    if IsDefined(d) && !d.HasTag(n"Quest") && !RPGManager.IsItemEquipped(player, d.GetID())
+    if IsDefined(d) && !d.HasTag(n"Quest") && !CBVWears(game, d.GetID())
        && CBCrewChromeRead(ItemID.GetTDBID(d.GetID())).Any() && ArraySize(out) < CBConfig.CrewPickListMax() {
       ArrayPush(out, d.GetID());
     }
@@ -785,16 +834,22 @@ public func CBCrewStyleFromChrome(sys: ref<CyberbaneSystem>, game: GameInstance,
   if !IsDefined(m) || !IsDefined(e) || e.style <= 0 {
     return;
   }
-  m.seat = e.style == 3 ? 0 : 2;
   if m.rival > 0 {
+    m.seat = e.style == 3 ? 0 : 2;
     return;
   }
   let rec = CBCrewStyleRecord(m.faction, e.style, m.seed, CBRecordSex(m.record));
   if TDBID.IsValid(rec) && CBRecordIsPerson(rec) && IsDefined(TweakDBInterface.GetCharacterRecord(rec)) {
+    m.seat = e.style == 3 ? 0 : 2;
     m.record = rec;
     m.look = n"";
     CBLog.Info(n"Crew", s"One of the crew takes a body that fights the new way (signature kind \(e.style)).");
+    return;
   }
+  // Nobody of their build in the game fights that way (no woman with Gorilla Arms or a launcher): they keep their own
+  // body and their seat, and say so, rather than the Hub calling them something they are not.
+  CBCrewText(sys, game, m, CBT(n"Cyberbane-CrewKit-StyleNoBody"));
+  CBLog.Info(n"Crew", s"No body of their build fights with signature kind \(e.style); they keep their own.");
 }
 
 // A signature record of this kind: the gang's own first, else every gang's, by the member's seed.
@@ -834,6 +889,23 @@ func CBCrewStyleRecord(gang: CName, style: Int32, seed: Int32, sex: Int32) -> Tw
       j += 1;
     }
   }
+  // And the Afterlife's mercs, the game's men and women who fight with Mantis Blades: the gangs' blade fighters are all
+  // women, so a man given blades or a Monowire had no body to take and fought as before.
+  if style == 1 {
+    if sex != 2 {
+      ArrayPush(found, t"Character.afterlife_rare_fmelee3_mantis_wa_elite");
+    }
+    if sex != 1 {
+      ArrayPush(found, t"Character.afterlife_rare_fmelee3_mantis_ma_elite");
+    }
+  }
+  let i2 = ArraySize(found) - 1;
+  while i2 >= 0 {
+    if !IsDefined(TweakDBInterface.GetCharacterRecord(found[i2])) {
+      ArrayErase(found, i2);
+    }
+    i2 -= 1;
+  }
   return ArraySize(found) > 0 ? found[CBHashIndex(seed, 23, ArraySize(found))] : TDBID.None();
 }
 
@@ -865,7 +937,7 @@ public func CBCrewChromeLeftOut(game: GameInstance) -> Int32 {
   let items: array<wref<gameItemData>>;
   ts.GetItemListByTag(player, n"Cyberware", items);
   for d in items {
-    if IsDefined(d) && !d.HasTag(n"Quest") && !RPGManager.IsItemEquipped(player, d.GetID())
+    if IsDefined(d) && !d.HasTag(n"Quest") && !CBVWears(game, d.GetID())
        && !CBCrewChromeRead(ItemID.GetTDBID(d.GetID())).Any() {
       n += 1;
     }
@@ -1501,6 +1573,7 @@ func CBCrewKitCarryOut(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<CB
   if a.what == CBCrewAskTakeBack() { CBCrewTakeBack(sys, game, kb, m); }
   if a.what == CBCrewAskGive() { CBCrewGiveWeapon(sys, game, kb, m, a.item); }
   if a.what == CBCrewAskChrome() { CBCrewInstallChrome(sys, game, kb, m, a.item); }
+  if a.what == CBCrewAskChromeOut() { CBCrewTakeChromeOut(sys, game, kb, m, ItemID.GetTDBID(a.item)); }
   if a.what == CBCrewAskTrain() { CBCrewSendTraining(sys, game, kb, m, now); }
   if a.what == CBCrewAskWar() {
     // A war party of one (Reactions/CrewWar.reds): the Hub's war screen sends whole parties itself.
@@ -1604,7 +1677,7 @@ public func CBCrewSparBlocked(sys: ref<CyberbaneSystem>, game: GameInstance, m: 
   if player.IsInCombat() || CBArrivalsHeldBase(sys, game) || IsDefined(player.GetMountedVehicle()) || sys.IsInSafeZone() {
     return CBT(n"Cyberbane-CrewKit-NotHereNotNow");
   }
-  if CBHuntersOut(sys, game) || CBHuntPending(sys) {
+  if CBHuntersOut(sys, game) || CBHuntPending(sys, true) {
     return CBT(n"Cyberbane-CrewKit-SomebodyIsHuntingYou");
   }
   if CBSpawnRoom(game) < 1 {
@@ -1693,7 +1766,7 @@ func CBCrewSparTick(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<CBCre
     return;
   }
   // Real trouble on the way: the round is off, and the crew can be called. Nothing is scored for it.
-  if CBHuntersOut(sys, game) || CBHuntPending(sys) {
+  if CBHuntersOut(sys, game) || CBHuntPending(sys, true) {
     CBCrewSparEnd(sys, game, kb, m, p, 0);
     CBCrewText(sys, game, m, CBT(n"Cyberbane-CrewKit-RealTroubleComingRoundSOff"));
     return;
@@ -1861,7 +1934,7 @@ func CBCrewGiveWeapon(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<CBC
     return;
   }
   let data = ts.GetItemData(player, item);
-  if !IsDefined(data) || RPGManager.IsItemEquipped(player, item) {
+  if !IsDefined(data) || CBVWears(game, item) {
     CBMenuNote(game, CBT(n"Cyberbane-CrewKit-ThatWeaponIsNotInYour"), 4.0);
     return;
   }
@@ -1935,7 +2008,7 @@ func CBCrewInstallChrome(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<
     CBMenuNote(game, CBT(n"Cyberbane-CrewKit-ThatImplantWouldDoNothingFor"), 4.0);
     return;
   }
-  if RPGManager.IsItemEquipped(player, item) || !ts.RemoveItem(player, item, 1) {
+  if CBVWears(game, item) || !ts.RemoveItem(player, item, 1) {
     CBMenuNote(game, CBT(n"Cyberbane-CrewKit-ThatImplantIsNotInYour"), 4.0);
     return;
   }
@@ -1949,6 +2022,21 @@ func CBCrewInstallChrome(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<
   CBUiSound(game, n"ui_menu_item_crafting_done", n"CrewChrome", 1.0);
   CBCrewStyleFromChrome(sys, game, m, e);
   CBLog.Info(n"Crew", s"V had chrome put in one of the crew: \(CBCrewItemName(rec)) (\(CBCrewChromeWords(e, 6))).");
+}
+
+// Chrome out of one of them and back in V's bag, the slot free for something else. What they kept is the implant's
+// record, so it comes back as that: a crafted upgrade on top of it, which they never had the good of, does not.
+func CBCrewTakeChromeOut(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<CBCrewKitBook>, m: ref<CBCrewMember>, rec: TweakDBID) -> Void {
+  let player = GetPlayer(game);
+  let ts = GameInstance.GetTransactionSystem(game);
+  let k = kb.Find(m.id);
+  if !IsDefined(player) || !IsDefined(ts) || !IsDefined(k) || !k.TakeChromeOut(rec) {
+    return;
+  }
+  ts.GiveItem(player, ItemID.FromTDBID(rec), 1);
+  CBMenuNote(game, CBTf(n"Cyberbane-CrewKit-ChromeTakenOut", [CBCrewName(sys, m), CBCrewItemName(rec)]), 4.0);
+  CBUiSound(game, n"ui_menu_item_crafting_done", n"CrewChrome", 1.0);
+  CBLog.Info(n"Crew", s"V had chrome taken out of one of the crew: \(CBCrewItemName(rec)), back in V's bag.");
 }
 
 func CBCrewSendTraining(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<CBCrewKitBook>, m: ref<CBCrewMember>, now: Float) -> Void {

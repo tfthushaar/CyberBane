@@ -177,6 +177,8 @@ public func CBHudMemberColW() -> Float = 630.0
 public func CBHudCrewMemberMode() -> Int32 = 13
 public func CBHudCrewOrderSecond() -> Int32 = 13
 public func CBHudCrewOrderAsk() -> Int32 = 14
+// A filled chrome slot on the Member view, this plus the slot: take it out.
+public func CBHudCrewChromeOut() -> Int32 = 40
 public func CBHudCrewViewName(i: Int32) -> CName {
   return CBHudWidgetName("cbHubCrewView", i + 1);
 }
@@ -2031,7 +2033,7 @@ public class CBHud {
     }
     // The war screens: a gang to go to war on, somebody in or out of tonight's party, a war or a captive picked, an
     // order, terms. Only words and books, so carried out here and now, their texts sent once back in the game.
-    if this.m_tab == CBHudCrewTab() && (this.m_crewMode == 11 || this.m_crewMode == 12 || (this.m_crewMode >= 20 && this.m_crewMode <= 27)) {
+    if this.m_tab == CBHudCrewTab() && (this.m_crewMode == 11 || this.m_crewMode == 12 || (this.m_crewMode >= 20 && this.m_crewMode <= 28)) {
       this.WarRowClicked(sys, game, row < ArraySize(this.m_rowCrew) ? this.m_rowCrew[row] : 0);
       this.Render(sys, game);
       return;
@@ -2238,6 +2240,21 @@ public class CBHud {
       CBMenuNote(game, StrLen(why) > 0 ? why : CBTf(n"Cyberbane-HubWar-UpgradeBought", [CBUpgradeWord(code)]), 4.0);
       return;
     }
+    if mode == 28 {
+      if code == 1 {
+        let took = CBKittyTake(game);
+        if took > 0 {
+          CBMenuNote(game, CBTf(n"Cyberbane-CrewJobs-YouTookTheKitty", [s"\(took)"]), 4.0);
+        }
+      }
+      if code == 2 || code == 3 {
+        let put = CBKittyPutIn(game, code == 2 ? CBConfig.KittyPutInSmall() : CBConfig.KittyPutInLarge());
+        if put > 0 {
+          CBMenuNote(game, CBTf(n"Cyberbane-CrewJobs-YouPutIn", [s"\(put)"]), 4.0);
+        }
+      }
+      return;
+    }
   }
 
   // The next Lieutenant or better to run a district, in roster order, after whoever runs it now; nobody after the last.
@@ -2316,7 +2333,7 @@ public class CBHud {
       return;
     }
     // Back: the war's screens to the War view, the crew's places to the Crew view.
-    this.m_crewMode = mode == 25 || mode == 26 || mode == 27 ? 7 : 20;
+    this.m_crewMode = mode == 25 || mode == 26 || mode == 27 || mode == 28 ? 7 : 20;
     this.m_listTop = 0;
   }
 
@@ -2423,7 +2440,7 @@ public class CBHud {
   // world. They are recorded, and done on the first settled tick after the menu closes.
   private func ActionClicked(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
     // The war, squad and crew-place screens (only words and books, so at once).
-    if this.m_tab == CBHudCrewTab() && (this.m_crewMode == 11 || this.m_crewMode == 12 || (this.m_crewMode >= 20 && this.m_crewMode <= 27)) {
+    if this.m_tab == CBHudCrewTab() && (this.m_crewMode == 11 || this.m_crewMode == 12 || (this.m_crewMode >= 20 && this.m_crewMode <= 28)) {
       this.WarActionClicked(sys, game);
       this.Render(sys, game);
       return;
@@ -2731,7 +2748,7 @@ public class CBHud {
     if m == CBHudCrewMemberMode() { return 1; }
     if m == 20 || m == 21 || m == 22 || m == 11 || m == 12 { return 2; }
     if m == 23 || m == 24 { return 3; }
-    if m == 7 || m == 25 || m == 26 || m == 27 { return 4; }
+    if m == 7 || m == 25 || m == 26 || m == 27 || m == 28 { return 4; }
     return -1;
   }
 
@@ -5402,6 +5419,11 @@ public class CBHud {
       this.RenderUpgrades(sys, game);
       return true;
     }
+    if this.m_crewMode == 28 {
+      this.ShowCrewViews(true);
+      this.RenderCrewFund(sys, game);
+      return true;
+    }
     if this.m_crewMode == 10 {
       this.ShowNameInput(game, x, top);
       this.SetAction(CBT(n"Cyberbane-Hud-SaveTheName"), true, CBT(n"Cyberbane-Hud-HelpSaveName"));
@@ -5547,9 +5569,10 @@ public class CBHud {
     while slot < CBCrewChromeSlots() && row < CBHudListRows() {
       let c = IsDefined(k) ? k.ChromeAt(slot) : TDBID.None();
       if TDBID.IsValid(c) {
-        this.SetRow(row, lay, CBHudAmber(), false, false, CBTf(n"Cyberbane-Hud-SlotChrome", [s"\(slot + 1)"]), CBCrewItemName(c), "", "", "",
-                    "");
-        this.SetRowHelp(row, CBCrewChromeNumbers(CBCrewChromeRead(c), 4));
+        this.SetRow(row, lay, CBHudAmber(), free, false, CBTf(n"Cyberbane-Hud-SlotChrome", [s"\(slot + 1)"]), CBCrewItemName(c), "", "", "",
+                    free ? CBT(n"Cyberbane-Hud-ChromeTakeOut") : "");
+        this.m_rowCrew[row] = CBHudCrewChromeOut() + slot;
+        this.SetRowHelp(row, CBCrewChromeNumbers(CBCrewChromeRead(c), 4) + ". " + CBT(n"Cyberbane-Hud-HelpChromeOut"));
       } else {
         this.SetRow(row, lay, CBHudDim(), free, false, CBTf(n"Cyberbane-Hud-SlotChrome", [s"\(slot + 1)"]), CBT(n"Cyberbane-Hud-SlotEmptyChrome"), "", "", "", "");
         this.m_rowCrew[row] = CBCrewAskChrome();
@@ -5813,6 +5836,16 @@ public class CBHud {
     }
     if code != CBHudCrewOrderLetGo() {
       this.m_letGoArmed = 0;
+    }
+    // A filled chrome slot: out, here and now, back in V's bag.
+    if code >= CBHudCrewChromeOut() && code < CBHudCrewChromeOut() + CBCrewChromeSlots() {
+      let kOut = kb.Find(id);
+      let rec = IsDefined(kOut) ? kOut.ChromeAt(code - CBHudCrewChromeOut()) : TDBID.None();
+      if TDBID.IsValid(rec) {
+        kb.Ask(id, CBCrewAskChromeOut(), ItemID.FromTDBID(rec), n"");
+        CBCrewKitDoNow(CyberbaneSystem.Get(game), game);
+      }
+      return;
     }
     if code < CBHudCrewOrderLetGo() && kb.Asked(id, code) {
       kb.Unask(id, code);
@@ -6235,6 +6268,37 @@ public class CBHud {
                  CBTf(n"Cyberbane-HubWar-UpgradesIntro", [s"\(kitty)", s"\(wages)"]), CBHudMaxLinesFor(this.m_tab));
   }
 
+  // The crew fund: take it all, or put V's own money in. Only where V can get at it.
+  private func RenderCrewFund(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
+    this.PlaceRows(CBHudLayoutCrew());
+    let jb = CBCrewJobBook.Get(game);
+    let kitty = IsDefined(jb) ? jb.Kitty() : 0;
+    let here = CBKittyReachable(game);
+    let have = CBHudEddies(game);
+    let away = here ? "" : CBT(n"Cyberbane-CrewJobs-AtHomeOnly");
+    let row = 0;
+    this.SetRow(row, CBHudLayoutCrew(), kitty > 0 && here ? CBHudLabel() : CBHudDim(), kitty > 0 && here, false,
+                CBT(n"Cyberbane-CrewJobs-TakeTheKitty"), "", "",
+                kitty <= 0 ? CBT(n"Cyberbane-CrewJobs-KittyEmpty") : away, "", CBTf(n"Cyberbane-Hud-EB", [s"\(kitty)"]));
+    this.m_rowCrew[row] = 1;
+    row += 1;
+    let steps: array<Int32> = [CBConfig.KittyPutInSmall(), CBConfig.KittyPutInLarge()];
+    let k = 0;
+    while k < ArraySize(steps) {
+      let can = here && have > 0;
+      this.SetRow(row, CBHudLayoutCrew(), can ? CBHudLabel() : CBHudDim(), can, false,
+                  CBTf(n"Cyberbane-CrewJobs-PutIn", [s"\(steps[k])"]), "", "",
+                  here ? (have > 0 ? "" : CBT(n"Cyberbane-Hud-NotEnoughEddies")) : away, "", "");
+      this.m_rowCrew[row] = 2 + k;
+      row += 1;
+      k += 1;
+    }
+    this.SetAction(CBT(n"Cyberbane-Hud-Back"), true, CBT(n"Cyberbane-Hud-HelpBack"));
+    let bodyTop = CBHudContentTop() + Cast<Float>(Max(row, 1)) * CBHudRowHeight() + 24.0;
+    this.SetBody(CBHudMarginX(), bodyTop, CBHudContentW() - CBHudActionW() - 40.0,
+                 CBTf(n"Cyberbane-CrewJobs-FundIntro", [s"\(kitty)", s"\(have)"]), CBHudMaxLinesFor(this.m_tab));
+  }
+
   // Then who goes: the roster, each with what they weigh and why anybody cannot go; the two sides weighed, and the
   // odds, before anybody leaves.
   private func RenderWarParty(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBCrewBook>) -> Void {
@@ -6315,15 +6379,13 @@ public class CBHud {
       this.m_rowCrew[row] = 8;
       row += 1;
     }
-    // The kitty: taken at home.
+    // The crew fund: its own view, to take it or put money in.
     let jbRec = CBCrewJobBook.Get(game);
     if IsDefined(jbRec) && CBCrewJobsOn() {
       let kitty = jbRec.Kitty();
-      let home = CBOnHomeGround(game) || CBAtCrewPlace(game);
-      this.SetRow(row, CBHudLayoutCrew(), kitty > 0 && home ? CBHudLabel() : CBHudDim(), kitty > 0 && home, false,
-                  CBT(n"Cyberbane-CrewJobs-TakeTheKitty"), "", "",
-                  kitty <= 0 ? CBT(n"Cyberbane-CrewJobs-KittyEmpty") : (home ? "" : CBT(n"Cyberbane-CrewJobs-AtHomeOnly")),
-                  "", CBTf(n"Cyberbane-Hud-EB", [s"\(kitty)"]));
+      this.SetRow(row, CBHudLayoutCrew(), CBHudLabel(), true, false, CBT(n"Cyberbane-CrewJobs-CrewFund"), "", "",
+                  kitty <= 0 ? CBT(n"Cyberbane-CrewJobs-KittyEmpty") : "", "", CBTf(n"Cyberbane-Hud-EB", [s"\(kitty)"]));
+      this.SetRowHelp(row, CBT(n"Cyberbane-CrewJobs-HelpCrewFund"));
       this.m_rowCrew[row] = 4;
       row += 1;
       // A challenge waiting for an answer.
@@ -6467,12 +6529,10 @@ public class CBHud {
       this.m_crewMode = 20;
       return;
     }
-    // The kitty, a challenge answered or turned down.
+    // The crew fund's view, a challenge answered or turned down.
     if code == 4 {
-      let took = CBKittyTake(game);
-      if took > 0 {
-        CBMenuNote(game, CBTf(n"Cyberbane-CrewJobs-YouTookTheKitty", [s"\(took)"]), 4.0);
-      }
+      this.m_crewMode = 28;
+      this.m_listTop = 0;
       return;
     }
     if code == 5 {
@@ -6591,9 +6651,11 @@ public class CBHud {
       }
     }
     if offer && row < CBHudListRows() {
-      let seat = CBCrewSeatOf(CBHunterRecord(book.offerSeed, n""), book.offerSeed);
+      let seat = CBCrewSeatOf(CBCrewOfferRecord(book), book.offerSeed);
+      let offerGang = CBCrewOfferGang(book);
       this.SetRow(row, CBHudLayoutCrew(), CBHudGrey(), true, this.m_pickCrew == -1,
-        CBCrewOfferName(sys, game, book), CBCrewSeatWord(seat), "", CBT(n"Cyberbane-Hud-ASoloOnOffer"), "",
+        CBCrewOfferName(sys, game, book), CBCrewSeatWord(seat), "",
+        NotEquals(offerGang, n"") ? CBTf(n"Cyberbane-Hud-PutForwardBy", [CBCapFirst(CBFactionLabel(offerGang))]) : CBT(n"Cyberbane-Hud-ASoloOnOffer"), "",
         CBTf(n"Cyberbane-Hud-EB", [s"\(book.offerPrice)"]));
       this.m_rowCrew[row] = -1;
       row += 1;
@@ -6663,7 +6725,7 @@ public class CBHud {
       this.PlaceLabel(words, 0.0, y + 10.0, CBTf(n"Cyberbane-Hud-ONOFFERFROM", [s"\(StrUpper(book.offerSender))"]), CBHudDim());
       words += 1;
       y += 28.0;
-      let seat = CBCrewSeatOf(CBHunterRecord(book.offerSeed, n""), book.offerSeed);
+      let seat = CBCrewSeatOf(CBCrewOfferRecord(book), book.offerSeed);
       this.PlaceWebBox(os, 0.0, y, mw, mh, true);
       this.DressBox(os, mw, mh, CBPicName(), CBPicLine(), CBPicLead(), false);
       this.BoxText(this.m_webBoxName[os], CBCrewOfferName(sys, game, book), mw - 24.0, CBPicName(),
@@ -8565,7 +8627,7 @@ public func CBHudPictureWord(tab: Int32) -> String {
 
 // One word for a crew member's state, as a colour.
 public func CBCrewStateTint(state: String) -> HDRColor {
-  if Equals(state, CBCrewWordWithYou()) { return CBHudGreen(); }
+  if StrBeginsWith(state, CBCrewWordWithYou()) { return CBHudGreen(); }   // with their health after it
   if StrBeginsWith(state, CBCrewWordHurt()) { return CBHudRed(); }
   if Equals(state, CBCrewWordRestless()) { return CBHudAmber(); }
   if Equals(state, CBCrewWordResting()) { return CBHudGrey(); }

@@ -649,15 +649,39 @@ func CBKittyPaysCut(sys: ref<CyberbaneSystem>, game: GameInstance, jb: ref<CBCre
   CBLog.Info(n"Crew", s"The crew's cut (\(owed)eb) was paid out of the kitty.");
 }
 
-// On the Hub, at home: the kitty into V's pocket.
+// Where V can get at the crew fund: at home or at the crew's own place. The Hub offered it at the crew's place and the
+// take answered only at home, so the click there did nothing.
+public func CBKittyReachable(game: GameInstance) -> Bool {
+  return CBOnHomeGround(game) || CBAtCrewPlace(game);
+}
+
+// On the Hub, where V can get at it: the crew fund into V's pocket.
 public func CBKittyTake(game: GameInstance) -> Int32 {
   let jb = CBCrewJobBook.Get(game);
-  if !IsDefined(jb) || jb.Kitty() <= 0 || !CBOnHomeGround(game) {
+  if !IsDefined(jb) || jb.Kitty() <= 0 || !CBKittyReachable(game) {
     return 0;
   }
   let n = jb.TakeKitty();
   CBStreetGiveMoney(game, n);
-  CBLog.Info(n"Crew", s"V took \(n)eb out of the crew's kitty.");
+  CBLog.Info(n"Crew", s"V took \(n) eddies out of the crew fund.");
+  return n;
+}
+
+// V's own money into the crew fund, up to `amount` (all V has, when less).
+public func CBKittyPutIn(game: GameInstance, amount: Int32) -> Int32 {
+  let jb = CBCrewJobBook.Get(game);
+  let player = GetPlayer(game);
+  let ts = GameInstance.GetTransactionSystem(game);
+  if !IsDefined(jb) || !IsDefined(player) || !IsDefined(ts) || amount <= 0 || !CBKittyReachable(game) {
+    return 0;
+  }
+  let money = ItemID.FromTDBID(t"Items.money");
+  let n = Min(amount, ts.GetItemQuantity(player, money));
+  if n <= 0 || !ts.RemoveItem(player, money, n) {
+    return 0;
+  }
+  jb.AddKitty(n);
+  CBLog.Info(n"Crew", s"V put \(n) eddies into the crew fund.");
   return n;
 }
 

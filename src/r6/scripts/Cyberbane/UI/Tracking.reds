@@ -13,6 +13,50 @@ public let cbMapped: Bool;
 @addField(ScriptedPuppet)
 public let cbMapData: ref<GameplayRoleMappinData>;
 
+// The talk bubble over somebody with word of a Rival (Reactions/StreetIntel.reds), kept on them for the same reason.
+@addField(ScriptedPuppet)
+public let cbBubblePin: NewMappinID;
+
+@addField(ScriptedPuppet)
+public let cbBubbled: Bool;
+
+// No pin of ours outlives the person it is bound to. The game takes its own off as somebody leaves the world
+// (GameplayRoleComponent.UnregisterAllMappins, from the puppet's uninitialize); ours stayed until the next tick, and a
+// pin still bound to somebody who had streamed out took the game down as it made their stub (EntityStub::
+// RequiresStubMappin reading a spawn record that the people Cyberbane spawns, and the crowd, never have). Pins only:
+// nothing else is done to anybody on their way out.
+@wrapMethod(ScriptedPuppet)
+protected cb func OnDetach() -> Bool {
+  CBDropPinsOf(this);
+  wrappedMethod();   // as a statement: never typed off what the game's event returns
+  return true;
+}
+
+public func CBDropPinsOf(puppet: ref<ScriptedPuppet>) -> Void {
+  if !IsDefined(puppet) || (!puppet.cbMapped && !puppet.cbBubbled) {
+    return;
+  }
+  let game = puppet.GetGame();
+  let ms = GameInstance.GetMappinSystem(game);
+  if puppet.cbMapped {
+    if IsDefined(ms) {
+      ms.UnregisterMappin(puppet.cbMappinId);
+    }
+    puppet.cbMapped = false;
+    puppet.cbMapData = null;
+    let sys = CyberbaneSystem.Get(game);
+    if IsDefined(sys) {
+      sys.ForgetMarker(puppet.GetEntityID());
+    }
+  }
+  if puppet.cbBubbled {
+    if IsDefined(ms) {
+      ms.UnregisterMappin(puppet.cbBubblePin);
+    }
+    puppet.cbBubbled = false;
+  }
+}
+
 // How much does the player want marked?
 public func CBMarkerScope() -> ECBMarkerScope {
   let rt = CyberbaneRuntime.Get();
