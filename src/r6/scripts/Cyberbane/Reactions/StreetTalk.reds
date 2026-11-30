@@ -535,6 +535,7 @@ public func CBTalkStageIdle() -> Int32 = 0
 public func CBTalkStageOffered() -> Int32 = 1   // "Talk" on screen
 public func CBTalkStageOpen() -> Int32 = 2      // the lines on screen
 public func CBTalkStageWaiting() -> Int32 = 3   // a line said, the answer due
+public func CBTalkStageReading() -> Int32 = 4   // the answer up, being read before the lines come back
 
 // What a line does beyond the four choices.
 public func CBTalkActTalk() -> Int32 = 10
@@ -635,6 +636,12 @@ public class CBStreetTalk {
   // The two subtitle lines of an exchange: V's, then theirs (UI/PhoneMessages.reds slots 2 and 3).
   private let m_vLineLeft: Float;
   private let m_replyLeft: Float;
+  // Reading the answer: how long so far, how long the answer takes to read, and V asking for the lines back.
+  private let m_readFor: Float;
+  private let m_readNeed: Float;
+  private let m_readSkip: Bool;
+  // One of V's crew has said their first words this conversation.
+  private let m_helloSaid: Bool;
 
   // After V reached for a weapon with the prompt up, how long before it may come up again (seconds).
   private let m_quietLeft: Float;
@@ -734,6 +741,18 @@ public class CBStreetTalk {
     return this.m_stage != CBTalkStageIdle() || this.m_vLineLeft > 0.0 || this.m_replyLeft > 0.0;
   }
 
+  // V is talking with somebody: the lines up, a line said, an answer being read. Not just "Talk" on offer.
+  public func MidExchange() -> Bool {
+    return this.m_stage == CBTalkStageOpen() || this.m_stage == CBTalkStageWaiting() || this.m_stage == CBTalkStageReading()
+        || this.m_vLineLeft > 0.0 || this.m_replyLeft > 0.0;
+  }
+
+  // Whether this person is the one talk is on now, offered or open.
+  public func Faces(p: wref<ScriptedPuppet>) -> Bool {
+    return this.m_stage != CBTalkStageIdle() && IsDefined(p) && IsDefined(this.m_target) && IsDefined(this.m_target.npc)
+        && Equals(this.m_target.npc.GetEntityID(), p.GetEntityID());
+  }
+
   public func HoldsHands() -> Bool {
     return this.m_handsHeld;
   }
@@ -778,6 +797,25 @@ public class CBStreetTalk {
       if this.m_pendingIn <= 0.0 {
         if CBWorldStable(game) && CBStreetTalkOn() {
           this.Answer(sys, game, player);
+        } else {
+          this.End(game, "the moment passed");
+        }
+      }
+      return;
+    }
+    // The answer up: the lines come back once it has been read (its subtitle's own time), or when V presses on.
+    if this.m_stage == CBTalkStageReading() {
+      if IsDefined(this.m_target) && IsDefined(this.m_target.npc) {
+        this.m_target.npc.cbTalkHeldTick = tick;
+      }
+      this.KeepHolding(dt);
+      this.m_readFor += dt;
+      if this.m_readSkip || this.m_readFor >= this.m_readNeed || this.m_readFor >= CBConfig.TalkReadHoldMax() {
+        this.m_readSkip = false;
+        let npcR = IsDefined(this.m_target) ? this.m_target.npc : null;
+        if CBWorldStable(game) && CBStreetTalkOn() && IsDefined(npcR)
+           && StrLen(CBTalkWhyNot(sys, game, player, npcR, CBConfig.TalkKeepRange(), true)) == 0 {
+          this.OpenLines(sys, game, player);
         } else {
           this.End(game, "the moment passed");
         }
@@ -1252,6 +1290,9 @@ public class CBStreetTalk {
     npc.cbTalkPartner = true;
     npc.cbTalkLinesUp = false;
     npc.cbTalkOfferedTick = Max(sys.GetTickCount(), 1);
+    // One of V's crew walking about at home stops the moment V can talk to them, not on the crew's next tick, when they
+    // could already have walked out of reach (Reactions/CrewHQ.reds).
+    CBHQWalkerStop(npc);
     CBTalkHush(npc);
     // Their own talk is the conversation's to put back now (End), not the settling's.
     this.m_hushed = null;
@@ -1300,6 +1341,25 @@ public class CBStreetTalk {
       }
     }
     this.m_index = 0;
+    // One of V's own speaks first, and V's lines come once it has been read.
+    if this.m_exchanges == 0 && !this.m_helloSaid && IsDefined(t.npc) {
+      let hello = CBCrewOpening(sys, game, t);
+      if StrLen(hello) > 0 {
+        this.m_helloSaid = true;
+        this.Engage(player);
+        if !this.m_handsHeld {
+          CBQueueZoneArmsLock(player, true);
+          this.m_handsHeld = true;
+        }
+        CBVoice(sys, game, t.npc, n"greeting", n"TalkOpens", 10.0);
+        this.ShowReply(game, t.speaker, hello);
+        if this.m_replyLeft > 0.0 {
+          this.m_readSkip = false;
+          this.m_stage = CBTalkStageReading();
+          return;
+        }
+      }
+    }
     this.m_stage = CBTalkStageOpen();
     this.m_lostFor = 0.0;
     this.Engage(player);
@@ -1513,6 +1573,18 @@ public class CBStreetTalk {
       this.End(game, "the conversation is over");
       return;
     }
+    // The answer is read before the lines come back: put back the same moment, a long list stood over the subtitle and
+    // the answer was gone before it could be read.
+    if this.m_replyLeft > 0.0 {
+      this.m_readSkip = false;
+      // Waiting on their own words: the read starts when those come (ShowReply).
+      if waitTheirs {
+        this.m_readNeed = this.m_replyLeft + CBConfig.TalkReadMin();
+        this.m_readFor = 0.0;
+      }
+      this.m_stage = CBTalkStageReading();
+      return;
+    }
     this.OpenLines(sys, game, player);
   }
 
@@ -1545,7 +1617,7 @@ public class CBStreetTalk {
       return CBGoodsSell(sys, game, t);
     }
     if choice == CBTalkActCrewHolding() || choice == CBTalkActCrewGang() || choice == CBTalkActCrewHeard()
-       || choice == CBTalkActCrewAskYes() || choice == CBTalkActCrewAskNo() || choice == CBTalkActCrewNext() {
+       || choice == CBTalkActCrewAskYes() || choice == CBTalkActCrewAskNo() || choice == CBTalkActCrewNext() || CBHeartIsAct(choice) {
       return CBCrewTalkAnswer(sys, game, t, choice, again);
     }
     if choice == CBTalkActAskRival() {
@@ -1697,6 +1769,7 @@ public class CBStreetTalk {
   // something was said (TalkCooldownTicks), and the log says why it ended.
   private func End(game: GameInstance, why: String) -> Void {
     let wasOn = this.m_stage != CBTalkStageIdle();
+    this.m_helloSaid = false;
     let sysTruce = CyberbaneSystem.Get(game);
     if IsDefined(sysTruce) {
       sysTruce.GetTruce().End(sysTruce, game, CBTruceTalk());
@@ -1802,11 +1875,6 @@ public class CBStreetTalk {
     }
     if sys.GetStoryHold() != CBStoryNone() {
       return "the story has the stage";
-    }
-    // A safe area, a job nearby and a gang's own turf used to switch talk off outright: the Director's rules for when
-    // it may turn or scatter people, borrowed whole.
-    if CBPlayerNoCombatTag(game) {
-      return "the story has quieted things here";
     }
     if !sys.WornReady() {
       return "the session has only just started";
@@ -2083,6 +2151,13 @@ public class CBStreetTalk {
         this.m_applyPressed = false;
       }
     }
+    // Reading an answer: F brings the lines back now.
+    if this.m_stage == CBTalkStageReading() {
+      if confirm && push {
+        this.m_readSkip = true;
+      }
+      return;
+    }
     if this.m_stage != CBTalkStageOffered() && this.m_stage != CBTalkStageOpen() {
       return;
     }
@@ -2156,6 +2231,9 @@ public class CBStreetTalk {
 
   // The answer, up: in the game's subtitles, or with those switched off on Cyberbane's own line, so it is never lost.
   private func ShowReply(game: GameInstance, speaker: String, line: String) -> Void {
+    // The lines come back once this has been read, at reading pace (Reading); their words arriving late start it over.
+    this.m_readNeed = CBTalkReadPace(line);
+    this.m_readFor = 0.0;
     if CBGameSubtitlesOn(game) {
       let aSecs = CBTalkReadSeconds(line, CBConfig.TalkReplySeconds());
       if CBShowGameSubtitle(game, 3, speaker, line, aSecs) {
@@ -2175,6 +2253,14 @@ public class CBStreetTalk {
       this.m_replyLeft -= dt;
     }
   }
+}
+
+// How long somebody takes to read an answer before V's lines come back over it: a beat and the words at an easy reading
+// pace, partly moved by How long words stay on screen (its 175% default held a short answer up nine seconds). Shorter than
+// the subtitle's own time, which stays up under the lines.
+public func CBTalkReadPace(line: String) -> Float {
+  let secs = CBConfig.TalkReadBase() + Cast<Float>(StrLen(line)) * CBConfig.TalkReadPerChar();
+  return ClampF(secs * (0.6 + 0.4 * CBMessageHold()), CBConfig.TalkReadMin(), CBConfig.TalkReadHoldMax());
 }
 
 // The person nearest V's line of sight in talking range, by the game's targeting query (the one its melee and leap use:
@@ -2288,8 +2374,8 @@ func CBTalkOnVsSide(des: ref<DynamicEntitySystem>, npc: wref<ScriptedPuppet>) ->
     return false;
   }
   let id = npc.GetEntityID();
-  return des.IsTagged(id, n"CB_Own") || des.IsTagged(id, n"CB_Ally") || des.IsTagged(id, n"CB_Follower") || des.IsTagged(id, n"CB_Guard")
-      || des.IsTagged(id, n"CB_Loiter");   // V's crew on a corner
+  return des.IsTagged(id, n"CB_Own") || des.IsTagged(id, n"CB_Ally") || des.IsTagged(id, n"CB_Follower")
+      || CBCrewPostedTag(des, id);   // V's crew on watch, on a corner or at home
 }
 
 // The reasons V is told about (CBTalkWhyHint), each kept as one string for the same reason.
@@ -2383,8 +2469,17 @@ public func CBTalkWhyNot(sys: ref<CyberbaneSystem>, game: GameInstance, player: 
   if !talking && npc.cbTalkTick > 0 && (sys.GetTickCount() - npc.cbTalkTick) < CBConfig.TalkCooldownTicks() {
     return "V spoke to them a moment ago";
   }
-  if !CBSafetyGate.CanTalkTo(npc) {
+  // V's own crew, out with V, on a corner or watching the house: the gate keeps every reaction off them, and it kept V
+  // from talking to them too, so the crew's own conversation (Reactions/CrewHome.reds) never came up.
+  let ownCrew = CBCrewTalkable(game, npc);
+  if !CBSafetyGate.CanTalkTo(npc) && !ownCrew {
     return CBTalkGateReason(sys, npc);
+  }
+  // Where the game keeps fights off (a safe place, V's own home, a quiet the story set) nobody is leaned on or talked
+  // round: nobody but V's own crew, who are only talked with. Asked of everybody before, it kept V from talking to the
+  // crew at home or in the Afterlife.
+  if CBPlayerNoCombatTag(game) && !ownCrew {
+    return "the story has quieted things here";
   }
   if mercy {
     return Vector4.Distance(player.GetWorldPosition(), npc.GetWorldPosition()) <= range ? "" : "too far";
@@ -2575,6 +2670,14 @@ public func CBTalkRead(sys: ref<CyberbaneSystem>, game: GameInstance, npc: ref<S
   }
   if StrLen(t.speaker) == 0 {
     t.speaker = gang ? CBT(n"Cyberbane-Whispers-Ganger") : CBT(n"Cyberbane-Whispers-PasserBy");
+  }
+  // One of V's own crew: by the name V knows them by, and glad to see V.
+  let own = CBCrewTalkable(game, npc) ? CBCrewOfTalk(game, npc) : null;
+  if IsDefined(own) {
+    t.speaker = CBCrewFirst(sys, own);
+    t.mood = CBTalkFriendly();
+    t.recognized = true;
+    return t;
   }
   // A crew's sergeant stopped to talk (Reactions/Allies.reds, [U2]).
   if npc.cbFacedownOpen && npc.cbSergeant {
@@ -3476,7 +3579,7 @@ func CBTalkOnGreet(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<Pl
   // Credit for saying hello once to each person; saying it again is just being friendly.
   let first = t.first;
   if t.cop {
-    return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-MoveAlongCitizen"), CBT(n"Cyberbane-StreetTalk-KeepItCleanTonight"), CBT(n"Cyberbane-StreetTalk-MhmDonTMakeMeRun")), n"");
+    return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-MoveAlongCitizen"), CBT(n"Cyberbane-StreetTalk-KeepItCleanTonight"), CBT(n"Cyberbane-StreetTalk-MhmDonTMakeMeRun")), n"rep_ask_to_leave");
   }
   if !gang {
     if t.mood == CBTalkAfraid() {
@@ -3503,7 +3606,7 @@ func CBTalkOnGreet(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<Pl
     }
     // They remember V while they are around.
     if IsDefined(t.npc) && t.npc.cbTalkTimes > 0 {
-      return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-YouAgain"), CBT(n"Cyberbane-StreetTalk-BackAlreadyWhatNow"), CBT(n"Cyberbane-StreetTalk-WeJustTalked")), n"");
+      return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-YouAgain"), CBT(n"Cyberbane-StreetTalk-BackAlreadyWhatNow"), CBT(n"Cyberbane-StreetTalk-WeJustTalked")), n"urge");
     }
     // Every line here translatable ("Hey." and "Evening." were written into the code), and twice as many: this is the
     // line a stranger says most.
@@ -3561,7 +3664,7 @@ func CBTalkOnGreet(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<Pl
     CBTalkWarm(sys, game, t.faction, CBConfig.TalkGreetWarmth(), CBConfig.MercyCeiling());
   }
   if IsDefined(t.npc) && t.npc.cbTalkTimes > 0 {
-    return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-BackAgainWhatIsItNow"), CBT(n"Cyberbane-StreetTalk-YouAgainMakeItQuick"), CBT(n"Cyberbane-StreetTalk-ThoughtWeWereDone")), n"");
+    return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-BackAgainWhatIsItNow"), CBT(n"Cyberbane-StreetTalk-YouAgainMakeItQuick"), CBT(n"Cyberbane-StreetTalk-ThoughtWeWereDone")), n"urge");
   }
   return CBTalkSay(CBLineOf([CBT(n"Cyberbane-StreetTalk-HeyYouReAllRightI"), CBT(n"Cyberbane-StreetTalk-Choom"),
                              CBT(n"Cyberbane-StreetTalk-EveningKeepItFriendly"), CBT(n"Cyberbane-StreetTalk-YouLookLikeTrouble"),
@@ -3625,7 +3728,7 @@ func CBTalkOnDismiss(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<
   if t.mood == CBTalkHostile() {
     return CBTalkSay(CBPick2(CBT(n"Cyberbane-StreetTalk-WatchYourself"), CBT(n"Cyberbane-StreetTalk-WalkWhileYouCan")), n"bump");
   }
-  return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-Fine"), CBT(n"Cyberbane-StreetTalk-YeahYeah"), CBT(n"Cyberbane-StreetTalk-YourLoss")), n"");
+  return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-Fine"), CBT(n"Cyberbane-StreetTalk-YeahYeah"), CBT(n"Cyberbane-StreetTalk-YourLoss")), n"bump");
 }
 
 // ---- Antagonize ----------------------------------------------------------------------------------------

@@ -415,6 +415,14 @@ class CBCrewBannerBook
   m_fallen: array<ref<CBCrewFallen>>
   m_recruiter: Int32
 
+class CBCrewBodyBook
+  m_id: array<Int32>
+  m_ownRecord: array<TweakDBID>
+  m_ownLook: array<CName>
+  m_ownSeat: array<Int32>
+  m_altRecord: array<TweakDBID>
+  m_altLook: array<CName>
+
 class CBCrewGangBook
   m_runDistrict: array<CName>
   m_runMember: array<Int32>
@@ -432,12 +440,31 @@ class CBCrewGangBook
   m_reportDay: Int32
   m_runnerLostAt: array<Float>
 
+class CBCrewHeartBook
+  m_id: array<Int32>
+  m_warmth: array<Int32>
+  m_grudge: array<Int32>
+  m_day: array<Int32>
+  m_done: array<Int32>
+
 class CBGuardBook
   m_members: array<Int32>
 
 class CBArmoryBook
   m_member: array<Int32>
   m_item: array<ItemID>
+
+class CBCrewHQBook
+  m_set: Bool
+  m_kind: Int32
+  m_x: Float
+  m_y: Float
+  m_z: Float
+  m_spotX: array<Float>
+  m_spotY: array<Float>
+  m_spotZ: array<Float>
+  m_stockedAt: Float
+  m_movedInTold: Bool
 
 class CBCrewJobBook
   m_member: array<Int32>

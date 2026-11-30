@@ -330,7 +330,7 @@ func CBOnVsSide(game: GameInstance, p: wref<ScriptedPuppet>) -> Bool {
   let des = GameInstance.GetDynamicEntitySystem();
   if IsDefined(des) {
     let id = p.GetEntityID();
-    if des.IsTagged(id, n"CB_Ally") || des.IsTagged(id, n"CB_Guard") || des.IsTagged(id, n"CB_Loiter")
+    if des.IsTagged(id, n"CB_Ally") || CBCrewPostedTag(des, id)
        || (des.IsTagged(id, n"CB_Own") && !des.IsTagged(id, n"CB_Turned")) {
       return true;
     }
@@ -410,6 +410,11 @@ func CBOnPuppetDeath(puppet: ref<ScriptedPuppet>) -> Void {
   // gang's.
   if IsDefined(sysE) && IsDefined(desD) && desD.IsTagged(puppet.GetEntityID(), n"CB_Loiter") {
     CBLoiterBodyDied(sysE, game, puppet);
+    return;
+  }
+  // One of the crew at home in the stronghold (Reactions/CrewHQ.reds): hurt, never a kill of their old gang's.
+  if IsDefined(sysE) && IsDefined(desD) && desD.IsTagged(puppet.GetEntityID(), n"CB_Home") {
+    CBHomeBodyDied(sysE, game, puppet);
     return;
   }
   // One of V's own crew (Reactions/Crew.reds): theirs to handle, and never a kill of their old gang's. One who turned

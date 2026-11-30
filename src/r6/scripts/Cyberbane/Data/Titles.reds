@@ -33,6 +33,15 @@ public func CBSeedTitles(c: ref<CyberbaneContent>) -> Void {
   c.AddTitle(CBMakeTitle(n"T_PARTY_CRASHER",     CBT(n"Cyberbane-Titles-PartyCrasher"),             38, false));
   c.AddTitle(CBMakeTitle(n"T_TROPHY_HUNTER",     CBT(n"Cyberbane-Titles-TrophyHunter"),             38, false));
   c.AddTitle(CBMakeTitle(n"T_MADE",              CBT(n"Cyberbane-Titles-Made"),                      36, false));
+  // The crew and its wars (Model/CrewTitles.reds).
+  c.AddTitle(CBMakeTitle(n"T_KINGPIN",           CBT(n"Cyberbane-CrewTitles-Kingpin"),               62, false));
+  c.AddTitle(CBMakeTitle(n"T_CONQUEROR",         CBT(n"Cyberbane-CrewTitles-Conqueror"),             61, false));
+  c.AddTitle(CBMakeTitle(n"T_FAMILY_HEAD",       CBT(n"Cyberbane-CrewTitles-FamilyHead"),            44, false));
+  c.AddTitle(CBMakeTitle(n"T_KINGMAKER",         CBT(n"Cyberbane-CrewTitles-Kingmaker"),             43, false));
+  c.AddTitle(CBMakeTitle(n"T_TURNCOAT",          CBT(n"Cyberbane-CrewTitles-Turncoat"),              42, true));
+  c.AddTitle(CBMakeTitle(n"T_BLOOD_THICKER",     CBT(n"Cyberbane-CrewTitles-BloodThicker"),          37, false));
+  c.AddTitle(CBMakeTitle(n"T_IRON_HAND",         CBT(n"Cyberbane-CrewTitles-IronHand"),              37, true));
+  c.AddTitle(CBMakeTitle(n"T_ONE_ROOF",          CBT(n"Cyberbane-CrewTitles-OneRoof"),               33, false));
   CBSeedTitlePerks(c);
 }
 
@@ -63,6 +72,29 @@ func CBSeedTitlePerks(c: ref<CyberbaneContent>) -> Void {
   th.bountyMult = 1.15;
   let md = CBPerkOf(c, n"T_MADE", CBT(n"Cyberbane-Titles-PeopleReadYouAs10More"));
   md.crowdMult = 1.1;
+  // The crew and its wars.
+  let kp = CBPerkOf(c, n"T_KINGPIN", CBT(n"Cyberbane-CrewTitles-PerkKingpin"));
+  kp.tributeMult = 1.2;
+  kp.turfMult = 1.1;
+  let cq = CBPerkOf(c, n"T_CONQUEROR", CBT(n"Cyberbane-CrewTitles-PerkConqueror"));
+  cq.breakMult = 1.2;
+  cq.giveUpMult = 0.9;
+  let fh = CBPerkOf(c, n"T_FAMILY_HEAD", CBT(n"Cyberbane-CrewTitles-PerkFamilyHead"));
+  fh.renownMult = 1.1;
+  fh.crowdMult = 1.05;
+  let km = CBPerkOf(c, n"T_KINGMAKER", CBT(n"Cyberbane-CrewTitles-PerkKingmaker"));
+  km.turfMult = 1.15;
+  let tc = CBPerkOf(c, n"T_TURNCOAT", CBT(n"Cyberbane-CrewTitles-PerkTurncoat"));
+  tc.breakMult = 1.15;
+  tc.standingLossMult = 1.25;
+  let bt = CBPerkOf(c, n"T_BLOOD_THICKER", CBT(n"Cyberbane-CrewTitles-PerkBloodThicker"));
+  bt.esteemMult = 1.15;
+  bt.priceMod = -0.05;
+  let ih = CBPerkOf(c, n"T_IRON_HAND", CBT(n"Cyberbane-CrewTitles-PerkIronHand"));
+  ih.breakMult = 1.1;
+  ih.esteemMult = 0.9;
+  let orf = CBPerkOf(c, n"T_ONE_ROOF", CBT(n"Cyberbane-CrewTitles-PerkOneRoof"));
+  orf.greetMult = 0.85;
   let t = CBPerkOf(c, n"T_CYBERBANE", CBT(n"Cyberbane-Titles-EnemiesAre25MoreLikelyTo"));
   t.breakMult = 1.25;
   t.crowdMult = 1.15;

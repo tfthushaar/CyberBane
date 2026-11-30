@@ -117,9 +117,12 @@ public func CBWarTick(sys: ref<CyberbaneSystem>, game: GameInstance, days: Float
   // The chest fills from the streets each gang holds, and the ranks refill.
   if CBWarChestOn() {
     for fs in sys.GetFactionStates() {
-      if IsDefined(fs) && CBFactionFieldsSquads(fs.id) && !CBIsCorpFaction(fs.id) {
+      if IsDefined(fs) && CBFactionFieldsSquads(fs.id) {
+        // A corporation's money is not the street's: a corporate income of its own, streets or none. Left out, every crew
+        // a corporation sent came out of a chest and ranks that never filled again, and it soon sent nobody at all.
         let streets = Cast<Float>(CBWarStreetsHeld(sys, game, fs.id));
-        book.AddChest(fs.id, (CBConfig.WarIncomeBase() + CBConfig.WarIncomePerDistrict() * streets) * days);
+        let income = CBIsCorpFaction(fs.id) ? CBConfig.WarCorpIncome() : CBConfig.WarIncomeBase() + CBConfig.WarIncomePerDistrict() * streets;
+        book.AddChest(fs.id, income * days);
         // Broken by V's crew, or starved of money in a war with it: their losses stay lost (Reactions/GangWar.reds).
         if !CBGangCantRefill(game, fs.id) {
           book.AddMen(fs.id, CBConfig.WarMenPerDay() * days);

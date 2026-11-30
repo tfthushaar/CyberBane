@@ -33,6 +33,9 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - **Your crew goes to war.** A war on a gang lasts until one side takes terms or is broken. Give the crew an order and
   lead it yourself: they wait for you at the place and the fight starts when you arrive, wave after wave, with your
   squads' people at your side. The gang hits back every few hours; get there in time and that fight is yours too.
+- **Titles that do something.** What you're known for becomes a title you can go by, each with its own effect: a
+  Rival breaker, a district's problem, and for your crew and its wars a Kingpin, a Conqueror, the Head of the Family,
+  or a Turncoat who betrayed a friend. The street talks about what yours means.
 - **Messages in your phone.** Gangs, Rivals and street contacts text you, and some threads let you
   answer: pay a gang off, or haggle over where a Rival is hiding. Prefer cards? Keep everything as cards and still get
   your crew's asks (a day off, their cut, a ripperdoc) on the phone.
@@ -60,7 +63,8 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   Their people leave you alone, but the gang grows stronger and the street thinks less of you.
 - **Plans survive a load.** Street events, debts, contracts and safe passage you bought are still there after
   loading.
-- **Wars you fight.** Go to war on a gang from the Crew page's **War** view. The war has a front, and both sides
+- **Wars you fight.** Go to war on a gang from the Crew page's **War** view, even one that counts you a friend: that is a
+  betrayal, they turn hostile at once, and the other gangs that like you trust you less. The war has a front, and both sides
   tire as it drags on. It runs at any hour: pick an order (hit their corners, raid a stash, go after a lieutenant, scout
   them, or hold) and who goes, then **Lead it yourself** (the crew waits for you at the place, near you on the gang's
   streets) or **Send them** (they go in within the hour; join them if you get there first). The gang hits back every
@@ -77,7 +81,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   or **medics**, and a new one takes a job the crew still lacks. In a war they work together and a few of them fight
   beside you; between wars each has work of its own. They cost wages from the crew fund, except hustlers.
 - **The crew as a gang.** Put a Lieutenant in charge of each district your crew holds, make a cleared gig place
-  your crew's own, and spend the crew fund on a training room, an armoury, a second car or a safehouse. Your crew grows from
+  your crew's own, and spend the crew fund on a training room, an armoury, a second car or a stronghold. Your crew grows from
   a few friends to a power in the city, and veterans can retire alive.
 - **Streets by neighbourhood.** A war takes the gang's neighbourhoods one at a time, and gangs clash where their
   people really meet.
@@ -95,7 +99,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   experimental setting on, they carry it).
 - **Your crew's streets.** Shopkeepers in your districts pay the street tax to you in person, the gang that lost a
   district tells you when it's coming back so you can be there, your kills count in your crew's wars, and members hang
-  out on the corners you hold.
+  out on the corners you hold: a text says where, and they show on your map.
 - **Rivals and gangs.** Calling cards, a history with every Rival on the Hub, humiliated Rivals who turn, and
   Rivals who hunt your crew. Gangs have named bosses who invite you to their sit-downs; crashing a gang's business has
   consequences. Crews losing badly pull back and send more, and bagmen run when you come for them.
@@ -136,6 +140,18 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   door and car park while you are home. Near your stash, you can give one of them a gun from it, and it stays in the
   stash with all its mods. Talk to any of your crew to ask how they are holding up, what their old gang was like, and
   whether they know anything about a Rival from it.
+- **Your stronghold.** Buy it from the crew fund and pick which of your homes becomes the crew's. A few of them are
+  already there when you walk in: two chatting, one off on their own. They look up when you come close, one of them gets
+  up and wanders now and then, they trade remarks, and the first to see you says hello. The hurt rest up there. When you
+  bring someone home, they notice and clear out to give you some time. With the armoury bought, crates of guns and
+  cyberware at the best quality you can find land in its stash every week.
+- **How you treat your crew.** They speak first when you come to talk. Sit down and let them talk, share a drink at home,
+  thank them, or check in by text: each, once a day, earns loyalty, and the closer they get the more of themselves they
+  tell. Or be hard on them: it costs loyalty and leaves a grudge, and a crew member with a grudge sells you out sooner.
+  Each member's page says how they feel about you. Their own thread on your phone also lets you ask them to meet you at
+  the stronghold.
+- **The same faces.** Each of your crew keeps the body they joined with, and gets one more, kept for good, the first
+  time a weapon or arm chrome changes how they fight. Going back to their old way of fighting brings their own body back.
 - **Crew jobs and the crew fund.** Send one of your crew on a hit on one of your Rivals or after a gang's bag,
   with their chance shown before you pick. What the crew brings in goes into the crew fund, which pays their cut; take
   it out or put your own money in at home or at your crew's place, or have one of them run it to your place. The Tyger Claws and the Valentinos sometimes challenge your crew,
@@ -226,7 +242,8 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   in wait on your road, and the Tyger Claws' assassin.
 - **A price on your head.** Gangs, Rivals and the corporations put bounties on you, and named solos from the
   hunters' ladder come to collect. Beat them to climb the ladder, pay the price off from the Hub, or kill whoever put
-  it up. The corporations hire killers now instead of sending crews.
+  it up. The corporations answer with contracts for the hunters first, and send their own kill teams once they are
+  sworn against you.
 
 **Rivals**
 - **Rivals with a story.** A facedown before the shooting starts, humiliation, Rivals back from the dead, Rivals at
@@ -264,7 +281,7 @@ Optional: [TweakXL](https://www.nexusmods.com/cyberpunk2077/mods/4197) gives Cyb
 CYBERBANE box in the map's custom filters. Everything else works without it.
 
 Optional: [AudioXL](https://www.nexusmods.com/cyberpunk2077/mods/33442) lets V say more of the conversation options in
-V's own voice: 31 of them are V's own words from the story, and AudioXL plays them. Cyberbane brings the sounds; you only
+V's own voice: 38 of them are V's own words from the story, and AudioXL plays them. Cyberbane brings the sounds; you only
 install AudioXL. Without it those options are subtitles alone. These recordings are in English, so they stay silent when
 V speaks another language (see Compatibility).
 

@@ -402,6 +402,11 @@ public func CBCrewMemberFile(sys: ref<CyberbaneSystem>, game: GameInstance, book
   if CBCrewIsSecond(game, m.id) {
     out += CBT(n"Cyberbane-Hud-MemberSecond");
   }
+  // How they feel about V, in a word (Reactions/CrewHeart.reds).
+  let heart = CBHeartWord(game, m);
+  if StrLen(heart) > 0 {
+    out += CBTf(n"Cyberbane-CrewHeart-MemberLine", [heart]);
+  }
   // What they lead and run, and what the wars left on them.
   let sb = CBSquadBook.Get(game);
   let squad = IsDefined(sb) ? sb.Of(m.id) : null;

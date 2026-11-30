@@ -119,6 +119,11 @@ func CBSentAfterV(des: ref<DynamicEntitySystem>, npc: wref<ScriptedPuppet>) -> B
   if des.IsTagged(id, n"CB_Patrol") {
     return false;
   }
+  // V's own side is not here for V: V's crew (unless they turned), people lent to V, the crew at a post or on a corner.
+  // Counted as hunters, the crew could not be talked to.
+  if CBTalkOnVsSide(des, npc) && !des.IsTagged(id, n"CB_Turned") {
+    return false;
+  }
   // A crew lying in wait (Spawn/HuntGrows.reds) shares the street's rules for being released from a fight, so it is on
   // that list, but it is a crew sent after V like any other: one waiting by V's job could be walked up to and chatted
   // with like a passer-by.
@@ -749,6 +754,11 @@ public func CBRecognizes(sys: ref<CyberbaneSystem>, score: ref<CBScoreEngine>, n
   if !IsDefined(sys) || !IsDefined(score) || !IsDefined(npc) {
     return false;
   }
+  // V's own people (the crew wherever they stand, a follower, somebody lent to V) know who V is. Read like the gang their
+  // body came from, one of V's crew on an officer's body saw through V's mask in the middle of talking to V.
+  if CBTalkOnVsSide(GameInstance.GetDynamicEntitySystem(), npc) {
+    return true;
+  }
   // Set by hand to come for V (How gangs see you): they know V's face, unless it is covered or V is wearing their
   // colours well. Asked fresh each time and never rolled or counted, so Earned in play rolls as it always has.
   if (CBGangViewHunts(faction) || CBOpenSeasonFor(sys.GetGameInstance(), faction)) && !CBPlayerMasked(sys.GetGameInstance())
@@ -807,6 +817,10 @@ public let cbLookSince: Float;       // game seconds V has been close and covere
 
 func CBSeesThroughDisguise(sys: ref<CyberbaneSystem>, npc: wref<ScriptedPuppet>, faction: CName) -> Bool {
   if !CBBossesSeeThroughOn() || Equals(faction, n"") || !CBFactionFieldsSquads(faction) {
+    return false;
+  }
+  // Nobody on V's side is a gang's officer looking V over, whatever body they came in.
+  if CBTalkOnVsSide(GameInstance.GetDynamicEntitySystem(), npc) {
     return false;
   }
   let game = sys.GetGameInstance();

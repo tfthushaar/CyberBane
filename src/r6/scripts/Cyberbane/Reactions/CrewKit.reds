@@ -1014,12 +1014,11 @@ public func CBCrewStyleFromChrome(sys: ref<CyberbaneSystem>, game: GameInstance,
     m.seat = e.style == 3 ? 0 : 2;
     return;
   }
+  let seat = e.style == 3 ? 0 : 2;
   let rec = CBCrewStyleRecord(m.faction, e.style, m.seed, CBRecordSex(m.record));
-  if TDBID.IsValid(rec) && CBRecordIsPerson(rec) && IsDefined(TweakDBInterface.GetCharacterRecord(rec)) {
-    m.seat = e.style == 3 ? 0 : 2;
-    m.record = rec;
-    m.look = n"";
-    CBLog.Info(n"Crew", s"One of the crew takes a body that fights the new way (signature kind \(e.style)).");
+  if CBCrewBodyHasAlt(game, m.id) || (TDBID.IsValid(rec) && CBRecordIsPerson(rec) && IsDefined(TweakDBInterface.GetCharacterRecord(rec))) {
+    CBCrewSwitchBody(game, m, seat, rec);
+    CBLog.Info(n"Crew", s"One of the crew fights the new way (signature kind \(e.style)), in their fighting body.");
     return;
   }
   // Nobody of their build in the game fights that way (no woman with Gorilla Arms or a launcher): they keep their own
@@ -1295,12 +1294,23 @@ public func CBCrewWarTargets(sys: ref<CyberbaneSystem>) -> array<CName> {
   if !IsDefined(score) || !IsDefined(content) {
     return out;
   }
+  // The gangs against V or neither way first; then the ones friendly to V, whom the crew can still turn on: a betrayal,
+  // and they know it (Reactions/GangWar.reds, CBGangWarBetray). Left off the list, a friend's streets could never be taken.
+  let friends: array<CName>;
   for f in content.GetFactions() {
     if IsDefined(f) && CBFactionFieldsSquads(f.id) && CBFactionOn(f.id) && !CBIsCorpFaction(f.id) {
-      let posture = score.GetPosture(f.id);
-      if !Equals(posture, ECBPosture.Allied) && !Equals(posture, ECBPosture.Friendly) && ArraySize(out) < CBConfig.CrewPickListMax() {
-        ArrayPush(out, f.id);
+      if CBWarIsBetrayal(sys, f.id) {
+        ArrayPush(friends, f.id);
+      } else {
+        if ArraySize(out) < CBConfig.CrewPickListMax() {
+          ArrayPush(out, f.id);
+        }
       }
+    }
+  }
+  for g in friends {
+    if ArraySize(out) < CBConfig.CrewPickListMax() {
+      ArrayPush(out, g);
     }
   }
   return out;
@@ -2152,13 +2162,10 @@ func CBCrewGiveWeapon(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<CBC
   // How they fight from the next call: a body of their gang's that fights that way. One who was a Rival keeps their
   // own body, who they are; only the way they fight follows the weapon.
   if seat != m.seat {
-    m.seat = seat;
     if m.rival == 0 && NotEquals(m.faction, n"") {
-      let rec = CBApexRosterRecord(m.faction, seat, m.seed);
-      if TDBID.IsValid(rec) && CBRecordIsPerson(rec) {
-        m.record = rec;
-        m.look = n"";
-      }
+      CBCrewSwitchBody(game, m, seat, CBApexRosterRecord(m.faction, seat, m.seed));
+    } else {
+      m.seat = seat;
     }
   }
   let what = CBCrewItemName(ItemID.GetTDBID(item));

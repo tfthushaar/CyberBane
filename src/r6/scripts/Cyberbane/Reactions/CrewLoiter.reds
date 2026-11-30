@@ -10,6 +10,10 @@ public class CBLoiterBook extends ScriptableSystem {
   public let members: array<Int32>;
   public let district: CName;
   public let nextAt: Float;   // game seconds: no new loiterers before then
+  // Their pin on the map, and whether V has been told where they are.
+  public let pin: NewMappinID;
+  public let pinned: Bool;
+  public let told: Bool;
 
   public static func Get(game: GameInstance) -> ref<CBLoiterBook> {
     let c = GameInstance.GetScriptableSystemsContainer(game);
@@ -25,6 +29,7 @@ public class CBLoiterBook extends ScriptableSystem {
     ArrayClear(this.bodies);
     ArrayClear(this.members);
     this.district = n"";
+    this.told = false;
   }
 
   public func MemberOfBody(body: EntityID) -> Int32 {
@@ -60,8 +65,7 @@ public func CBCrewLoiterTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> V
   // Bodies the world no longer has.
   let b = ArraySize(lb.bodies) - 1;
   while b >= 0 {
-    let p = GameInstance.FindEntityByID(game, lb.bodies[b]) as ScriptedPuppet;
-    if !des.IsSpawning(lb.bodies[b]) && (!IsDefined(p) || p.IsDead()) {
+    if CBPlacedBodyGone(game, des, lb.bodies[b]) {
       ArrayErase(lb.bodies, b);
       if b < ArraySize(lb.members) {
         ArrayErase(lb.members, b);
@@ -75,11 +79,15 @@ public func CBCrewLoiterTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> V
   if ArraySize(lb.bodies) > 0 {
     if leave {
       CBDeleteTaggedSafe(game, n"CB_Loiter", false, true);   // out of V's sight, as every going home
+      CBLoiterUnpin(game, lb);
       lb.Forget();
       lb.nextAt = now + CBConfig.CrewLoiterGapHours() * CBConfig.SecondsPerHour();
+      return;
     }
+    CBLoiterTell(sys, game, lb, book);
     return;
   }
+  CBLoiterUnpin(game, lb);
   // A war lost leaves the crew's corners empty a while (Reactions/GangWar.reds).
   if !CBCrewLoitersOn() || CBCrewCornersEmpty(game) || now < lb.nextAt || book.OutCount() > 0 || player.IsInCombat() || !CBWorldStable(game)
      || sys.GetStoryHold() != CBStoryNone() || CBPlayerInScene(game) || IsDefined(player.GetMountedVehicle())
@@ -122,11 +130,44 @@ public func CBCrewLoiterTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> V
     }
   }
   if placed > 0 {
-    let first = book.Find(lb.members[0]);
-    if IsDefined(first) && CBMessagesOn() {
-      CBCrewText(sys, game, first, CBLineOf([CBT(n"Cyberbane-CrewLoiter-OnTheCorner1"), CBT(n"Cyberbane-CrewLoiter-OnTheCorner2")]));
-    }
     CBLog.Info(n"Crew", s"\(placed) of V's crew are hanging out on a corner of a district the crew holds.");
+  }
+}
+
+// Once the first of them stands in the world: a pin where they are, and a text saying so. They were placed out of V's
+// sight a street away with nothing to find them by, and players never knew they were there.
+func CBLoiterTell(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CBLoiterBook>, book: ref<CBCrewBook>) -> Void {
+  if lb.told {
+    return;
+  }
+  let i = 0;
+  while i < Min(ArraySize(lb.bodies), ArraySize(lb.members)) {
+    let p = GameInstance.FindEntityByID(game, lb.bodies[i]) as ScriptedPuppet;
+    let m = book.Find(lb.members[i]);
+    i += 1;
+    if CBNpcSafe(sys, p) && CBStillStanding(p) && IsDefined(m) {
+      lb.told = true;
+      let where = CBSubDistrictLabel(game);
+      lb.pinned = CBPinPlace(game, p.GetWorldPosition(), CBTf(n"Cyberbane-CrewLoiter-PinCaption", [CBCrewFirst(sys, m)]), lb.pin);
+      if CBMessagesOn() {
+        let line = CBLineOf([CBT(n"Cyberbane-CrewLoiter-OnTheCorner1"), CBT(n"Cyberbane-CrewLoiter-OnTheCorner2")]);
+        if StrLen(where) > 0 {
+          line += CBTf(n"Cyberbane-CrewLoiter-Where", [where]);
+        }
+        if lb.pinned {
+          line += CBT(n"Cyberbane-CrewLoiter-OnYourMap");
+        }
+        CBCrewText(sys, game, m, line);
+      }
+      return;
+    }
+  }
+}
+
+func CBLoiterUnpin(game: GameInstance, lb: ref<CBLoiterBook>) -> Void {
+  if lb.pinned {
+    CBUnpinPlace(game, lb.pin);
+    lb.pinned = false;
   }
 }
 

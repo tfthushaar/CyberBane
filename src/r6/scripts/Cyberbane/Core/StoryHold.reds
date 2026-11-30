@@ -147,11 +147,22 @@ public func CBPlayerStoryRestricted(game: GameInstance) -> Bool {
   if !IsDefined(player) {
     return false;
   }
-  if CBHasStoryTag(game, player, CBStoryRestrictionTags()) {
+  // V's own home puts weapons away and keeps fights out, as the game does in every one of V's apartments: the home's
+  // rule, not the story taking V. Read as the story, it held everything at home (the crew at home, the watch at the
+  // door, talking to anybody) for as long as V was in. On home ground only a scene's own marks count.
+  let home = CBOnHomeGround(game);
+  let tags = CBStoryRestrictionTags();
+  if home {
+    ArrayRemove(tags, n"NoCombat");
+    ArrayRemove(tags, n"Fists");
+    ArrayRemove(tags, n"FistFight");
+    ArrayRemove(tags, n"Melee");
+  }
+  if CBHasStoryTag(game, player, tags) {
     return true;
   }
-  // In a car the weapon limits are the car's, not the story's.
-  if VehicleComponent.IsMountedToVehicle(game, player) {
+  // In a car the weapon limits are the car's, not the story's; at home, the home's.
+  if home || VehicleComponent.IsMountedToVehicle(game, player) {
     return false;
   }
   return CBHasStoryTag(game, player, CBStoryWeaponTags());

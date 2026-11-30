@@ -61,6 +61,20 @@
     {"name": "cyberbane_v_walk_away_f", "type": "axl_voice_2d", "file": "cyberbane_v_walk_away_f.ogg"},
     {"name": "cyberbane_v_walk_away_m", "type": "axl_voice_2d", "file": "cyberbane_v_walk_away_m.ogg"},
     {"name": "cyberbane_v_war_settle_f", "type": "axl_voice_2d", "file": "cyberbane_v_war_settle_f.ogg"},
-    {"name": "cyberbane_v_war_settle_m", "type": "axl_voice_2d", "file": "cyberbane_v_war_settle_m.ogg"}
+    {"name": "cyberbane_v_war_settle_m", "type": "axl_voice_2d", "file": "cyberbane_v_war_settle_m.ogg"},
+    {"name": "cyberbane_v_heart_talk_f", "type": "axl_voice_2d", "file": "cyberbane_v_heart_talk_f.ogg"},
+    {"name": "cyberbane_v_heart_talk_m", "type": "axl_voice_2d", "file": "cyberbane_v_heart_talk_m.ogg"},
+    {"name": "cyberbane_v_heart_drink_f", "type": "axl_voice_2d", "file": "cyberbane_v_heart_drink_f.ogg"},
+    {"name": "cyberbane_v_heart_drink_m", "type": "axl_voice_2d", "file": "cyberbane_v_heart_drink_m.ogg"},
+    {"name": "cyberbane_v_heart_thanks_f", "type": "axl_voice_2d", "file": "cyberbane_v_heart_thanks_f.ogg"},
+    {"name": "cyberbane_v_heart_thanks_m", "type": "axl_voice_2d", "file": "cyberbane_v_heart_thanks_m.ogg"},
+    {"name": "cyberbane_v_mean_pull_f", "type": "axl_voice_2d", "file": "cyberbane_v_mean_pull_f.ogg"},
+    {"name": "cyberbane_v_mean_pull_m", "type": "axl_voice_2d", "file": "cyberbane_v_mean_pull_m.ogg"},
+    {"name": "cyberbane_v_mean_talk_f", "type": "axl_voice_2d", "file": "cyberbane_v_mean_talk_f.ogg"},
+    {"name": "cyberbane_v_mean_talk_m", "type": "axl_voice_2d", "file": "cyberbane_v_mean_talk_m.ogg"},
+    {"name": "cyberbane_v_mean_repeat_f", "type": "axl_voice_2d", "file": "cyberbane_v_mean_repeat_f.ogg"},
+    {"name": "cyberbane_v_mean_repeat_m", "type": "axl_voice_2d", "file": "cyberbane_v_mean_repeat_m.ogg"},
+    {"name": "cyberbane_v_crew_whatnow_f", "type": "axl_voice_2d", "file": "cyberbane_v_crew_whatnow_f.ogg"},
+    {"name": "cyberbane_v_crew_whatnow_m", "type": "axl_voice_2d", "file": "cyberbane_v_crew_whatnow_m.ogg"}
   ]
 }

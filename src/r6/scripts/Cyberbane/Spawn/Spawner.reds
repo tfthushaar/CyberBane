@@ -1345,9 +1345,14 @@ func CBSpawnSetupBody(sys: ref<CyberbaneSystem>, game: GameInstance, puppet: ref
     return;
   }
 
-  // One of V's crew at a post at home (Reactions/CrewHome.reds).
+  // V's crew on a corner (Reactions/CrewLoiter.reds), at home in the stronghold (Reactions/CrewHQ.reds), at a post
+  // at home (Reactions/CrewHome.reds).
   if des.IsTagged(id, n"CB_Loiter") {
-    CBSetUpLoiter(sys, game, puppet);   // V's crew on a corner (Reactions/CrewLoiter.reds)
+    CBSetUpLoiter(sys, game, puppet);
+    return;
+  }
+  if des.IsTagged(id, n"CB_Home") {
+    CBSetUpHome(sys, game, puppet);
     return;
   }
   if des.IsTagged(id, n"CB_Guard") {

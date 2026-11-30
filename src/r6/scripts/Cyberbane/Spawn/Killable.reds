@@ -121,7 +121,7 @@ public func CBKillableFriend(p: ref<ScriptedPuppet>) -> Bool {
   }
   let id = p.GetEntityID();
   return des.IsTagged(id, n"CB_Own") || des.IsTagged(id, n"CB_Follower") || des.IsTagged(id, n"CB_Ally")
-      || des.IsTagged(id, n"CB_Turned") || des.IsTagged(id, n"CB_Guard");
+      || des.IsTagged(id, n"CB_Turned") || CBCrewPostedTag(des, id);
 }
 
 // No regeneration on a body fighting V, whoever turned it on.

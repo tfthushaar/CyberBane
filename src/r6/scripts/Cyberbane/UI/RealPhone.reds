@@ -261,7 +261,9 @@ public func CBRealPhoneChoices(hash: Int32) -> array<String> {
     return out;
   }
   // A gang's offer and a Rival's thread ([U13]): the rows from CBPhoneRows, in its order.
-  for row in CBPhoneRows(sys, game, store, thread, kind) {
+  let rowsMember = kind == CBPhoneAnswerCrewMember() ? CBCrewMemberOfThread(sys, CBCrewBook.Get(game), store.ThreadName(thread)) : null;
+  let shownRows = CBPhoneRows(sys, game, store, thread, kind);   // a named list, never a call's result straight into a loop
+  for row in shownRows {
     if row == CBPhoneRowPay() { ArrayPush(out, CBTf(n"Cyberbane-RealPhone-PayEbToCallItOff", [s"\(CBPeaceQuote(sys, game, store.ThreadOffer(thread)))"])); }
     if row == CBPhoneRowHaggle() { ArrayPush(out, CBT(n"Cyberbane-Crew-TooMuch")); }
     if row == CBPhoneRowStall() { ArrayPush(out, CBT(n"Cyberbane-RealPhone-GiveMeADay")); }
@@ -271,7 +273,7 @@ public func CBRealPhoneChoices(hash: Int32) -> array<String> {
     if row == CBPhoneRowComeOn() { ArrayPush(out, CBT(n"Cyberbane-RealPhone-ComeAndFindMe")); }
     if row == CBPhoneRowNamePlace() { ArrayPush(out, CBT(n"Cyberbane-RealPhone-NameThePlace")); }
     if row == CBPhoneRowTaunt() { ArrayPush(out, CBT(n"Cyberbane-RealPhone-YouLlLoseAgain")); }
-    if row >= CBPhoneRowCallCrew() { ArrayPush(out, CBCrewPhoneRowText(sys, game, row)); }
+    if row >= CBPhoneRowCallCrew() { ArrayPush(out, CBCrewPhoneRowText(sys, game, row, IsDefined(rowsMember) ? rowsMember.id : 0)); }
   }
   return out;
 }

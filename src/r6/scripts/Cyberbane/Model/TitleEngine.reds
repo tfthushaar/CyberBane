@@ -84,6 +84,9 @@ func CBCheckTitleCondition(sys: ref<CyberbaneSystem>, id: CName) -> Bool {
   if CBNewTitleCondition(sys, sys.GetGameInstance(), id) {
     return true;   // the ladder, the war, gang life, trophies, a gang's own (Narrative/Telling.reds)
   }
+  if CBCrewTitleCondition(sys, id) {
+    return true;   // the crew and its wars (Model/CrewTitles.reds)
+  }
   return false;   // deed-gated titles unlock through the deed system
 }
 
@@ -104,6 +107,10 @@ public func CBTitleRequirement(sys: ref<CyberbaneSystem>, id: CName) -> String {
     return CBT(def.conditionKey);
   }
   let renown = RoundF(score.GetRenown());
+  let crewHow = CBCrewTitleHow(sys, id);
+  if StrLen(crewHow) > 0 {
+    return crewHow;
+  }
   if Equals(id, n"T_NUMBER_ONE") { return CBT(n"Cyberbane-TitleEngine-ReachTheTopOfTheHunters"); }
   if Equals(id, n"T_WARLORD") { return CBT(n"Cyberbane-TitleEngine-MakeADistrictYourOwnA"); }
   if Equals(id, n"T_SEASON_SURVIVOR") { return CBT(n"Cyberbane-TitleEngine-LiveThroughAGangSOpen"); }
@@ -252,6 +259,10 @@ public func CBTitleProgress(sys: ref<CyberbaneSystem>, id: CName) -> String {
   let stats = sys.GetStats();
   if !IsDefined(score) || !IsDefined(stats) {
     return "";
+  }
+  let crewCount = CBCrewTitleProgress(sys, id);
+  if StrLen(crewCount) > 0 {
+    return crewCount;
   }
   let have = -1;
   let need = 0;

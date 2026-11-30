@@ -185,9 +185,19 @@ func CBWarFightWatch(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWa
   let ev = IsDefined(life) ? life.Events().Live() : null;
   let player = GetPlayer(game);
   if !IsDefined(ev) || !Equals(ev.kind, CBEvWarFight()) || !IsDefined(player) {
-    // The engine let it go (out of time, never placed): settled off screen.
+    // The engine let it go (out of time, never placed): settled off screen, as its deadline would. Only resetting the
+    // fight left the order standing with V still at its place, so the same fight started again a tick later, squads,
+    // crew call and all.
+    let wasOrder = wf.isOrder;
+    let live = IsDefined(ev) ? NameToString(ev.kind) : "nothing";
     CBWarFightOver(sys, game, wf);
-    return false;
+    if wasOrder {
+      CBWarResolveOrder(sys, game, f, 0);
+    } else {
+      CBWarResolveMove(sys, game, f, false);
+    }
+    CBLog.Info(n"War", s"The fight with \(NameToString(f.gang)) was let go by the street (now: \(live)); settled off screen.");
+    return true;
   }
   CBWarFightMarks(sys, game, wf, ev);
   let up: Int32;

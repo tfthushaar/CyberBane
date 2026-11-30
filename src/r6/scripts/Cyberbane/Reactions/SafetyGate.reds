@@ -58,7 +58,7 @@ public abstract class CBSafetyGate {
     // friendly gang's people lent to V (Reactions/Crew.reds, Reactions/Allies.reds).
     let desGate = GameInstance.GetDynamicEntitySystem();
     if IsDefined(desGate) && (desGate.IsTagged(puppet.GetEntityID(), n"CB_Own") || desGate.IsTagged(puppet.GetEntityID(), n"CB_Follower")
-                              || desGate.IsTagged(puppet.GetEntityID(), n"CB_Guard") || desGate.IsTagged(puppet.GetEntityID(), n"CB_Loiter")) {
+                              || CBCrewPostedTag(desGate, puppet.GetEntityID())) {
       return false;
     }
     // Somebody Appearance Menu Mod put in the world: its NPCs carry this tag (AMM's Modules/spawn.lua, SpawnNPC). They

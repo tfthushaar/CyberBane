@@ -498,6 +498,8 @@ public func CBGangWarDeclare(sys: ref<CyberbaneSystem>, game: GameInstance, gang
     return false;
   }
   let now = CBGameSeconds(game);
+  // V's crew turning on a gang that counted V a friend.
+  let betrayal = !byThem && CBWarIsBetrayal(sys, gang);
   let f = new CBWarFront();
   f.gang = gang;
   f.since = now;
@@ -516,6 +518,9 @@ public func CBGangWarDeclare(sys: ref<CyberbaneSystem>, game: GameInstance, gang
   // A gang at war with V's crew is at war with V.
   CBTalkSlight(sys, game, gang, CBConfig.WarDeclareStanding());
   CBCrewStandingShift(game, gang, -CBConfig.CrewStandWarLost());
+  if betrayal {
+    CBGangWarBetray(sys, game, gang, now);
+  }
   CBFileLog(sys, n"WarBegan", now, f.place, gang, byThem ? 1.0 : 0.0);
   let label = CBCapFirst(CBFactionLabel(gang));
   if CBMessagesOn() {
@@ -524,6 +529,45 @@ public func CBGangWarDeclare(sys: ref<CyberbaneSystem>, game: GameInstance, gang
   }
   CBLog.Info(n"War", s"The crew is at war with \(NameToString(gang)) (\(byThem ? "they started it" : "V started it")), fought in \(NameToString(f.place)).");
   return true;
+}
+
+// Would going to war on them be turning on a friend: a gang friendly or allied with V.
+public func CBWarIsBetrayal(sys: ref<CyberbaneSystem>, gang: CName) -> Bool {
+  let score = IsDefined(sys) ? sys.GetScore() : null;
+  if !IsDefined(score) {
+    return false;
+  }
+  let p = score.GetPosture(gang);
+  return Equals(p, ECBPosture.Friendly) || Equals(p, ECBPosture.Allied);
+}
+
+// V's crew turned on a friend: the friendship is over at once, hostile to V from now, and every other gang that counted
+// V a friend hears of it and trusts V a little less.
+func CBGangWarBetray(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName, now: Float) -> Void {
+  let fs = sys.EnsureFaction(gang);
+  if !IsDefined(fs) {
+    return;
+  }
+  fs.standing = MinF(fs.standing, CBConfig.PostureHostile() - CBConfig.WarBetrayDepth());
+  CBCrewStandingShift(game, gang, -CBConfig.CrewStandWarLost());
+  let score = sys.GetScore();
+  for other in sys.GetFactionStates() {
+    if IsDefined(other) && NotEquals(other.id, gang) && IsDefined(score) && CBFactionFieldsSquads(other.id) && !CBIsCorpFaction(other.id) {
+      let p = score.GetPosture(other.id);
+      if Equals(p, ECBPosture.Friendly) || Equals(p, ECBPosture.Allied) {
+        other.standing = ClampF(other.standing - CBConfig.WarBetrayWordTravels(), -100.0, 100.0);
+      }
+    }
+  }
+  if IsDefined(score) {
+    score.MarkDirty();
+  }
+  CBFileLog(sys, n"Betrayal", now, sys.GetCurrentDistrict(), gang, 0.0);
+  if CBMessagesOn() {
+    CBPhoneSendTinted(game, CBPhoneGangSender(gang), CBLineOf([CBT(n"Cyberbane-GangWar-Betrayed1"), CBT(n"Cyberbane-GangWar-Betrayed2"),
+                                                                CBT(n"Cyberbane-GangWar-Betrayed3")]), CBHudRed());
+  }
+  CBLog.Info(n"War", s"V's crew turned on \(NameToString(gang)), a gang friendly to V: hostile now, and the other friends trust V less.");
 }
 
 // "the Arroyo war": the place it started.

@@ -226,6 +226,7 @@ public func CBTalkVoiceForV(line: ref<CBTalkLine>) -> ref<CBTalkVoiceV> {
   if CBTalkVoiceIs(w, n"Cyberbane-Allies-DrawTalkSOver") { return CBTalkVoiceVSet(n"battlecry_curse_var_1", 2.7); }            // I'ma fucking destroy you.
   if CBTalkVoiceIs(w, n"Cyberbane-Allies-QuitTheGangIMOut") { return CBTalkVoiceVSet(n"interrupt_var_1", 1.6); }               // Right, I'm out.
   if CBTalkVoiceIs(w, n"Cyberbane-CrewHome-AskHowAreYouHoldingUp") { return CBTalkVoiceVSet(n"combat_ally_check_var_2", 1.7); }   // Hangin' in there?
+  if CBTalkVoiceIs(w, n"Cyberbane-CrewHome-AskWhatNext") { return CBTalkVoiceVFile("crew_whatnow", 2.5); }          // So what now?
   if CBTalkVoiceIs(w, n"Cyberbane-CrewHome-DismissBackToIt") { return CBTalkVoiceVSet(n"interrupt_var_2", 1.7); }              // We'll talk later.
   // V's lines from the story, through AudioXL.
   if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-GreetGoodToSeeYouHow") { return CBTalkVoiceVFile("greet_how", 1.4); }             // How's it goin'?
@@ -263,6 +264,13 @@ public func CBTalkVoiceForV(line: ref<CBTalkLine>) -> ref<CBTalkVoiceV> {
   if CBTalkVoiceIs(w, n"Cyberbane-War-DealWhatWouldItTakeTo") { return CBTalkVoiceVFile("war_settle", 3.6); }                 // Look, we can settle this...
   if CBTalkVoiceIs(w, n"Cyberbane-TalkTopics-NomadOutInTheBadlandsWe") { return CBTalkVoiceVFile("life_nomad", 3.0); }         // I'm V. Rode with the Bakkers.
   if CBTalkVoiceIs(w, n"Cyberbane-TalkTopics-CorpoIKnowHowYourBosses") { return CBTalkVoiceVFile("life_corpo", 4.2); }         // I used to work for Arasaka counterintel...
+  // With V's own crew (Reactions/CrewHeart.reds).
+  if CBTalkVoiceIs(w, n"Cyberbane-CrewHeart-SaySit") { return CBTalkVoiceVFile("heart_talk", 2.5); }                  // Just... wanna talk for a little.
+  if CBTalkVoiceIs(w, n"Cyberbane-CrewHeart-SayDrink") { return CBTalkVoiceVFile("heart_drink", 1.5); }               // I'll have a drink.
+  if CBTalkVoiceIs(w, n"Cyberbane-CrewHeart-SayThanks") { return CBTalkVoiceVFile("heart_thanks", 1.6); }             // Thanks for everything.
+  if CBTalkVoiceIs(w, n"Cyberbane-CrewHeart-SayPush") { return CBTalkVoiceVFile("mean_pull", 2.4); }                  // Shut up and pull yourself together.
+  if CBTalkVoiceIs(w, n"Cyberbane-CrewHeart-SayBelittle") { return CBTalkVoiceVFile("mean_talk", 1.7); }              // You talk too much.
+  if CBTalkVoiceIs(w, n"Cyberbane-CrewHeart-SayWarn") { return CBTalkVoiceVFile("mean_repeat", 2.4); }                // Don't make me repeat myself.
   // Not a word, under Cyberbane's words: V's laugh at a Rival on the ground.
   if line.act == CBTalkActHumiliate() { return CBTalkVoiceVSet(n"generic_21", 1.5); }
   return null;

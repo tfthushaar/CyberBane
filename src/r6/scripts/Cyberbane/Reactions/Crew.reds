@@ -368,6 +368,7 @@ public class CBCrewBook extends ScriptableSystem {
     CBSquadLeaderLeft(game, m.id, end);   // their squad holds under its second, or goes with a traitor
     CBCrewGangMemberLeaves(game, m.id);   // the place they ran, and their marks
     CBWarMemberLeaves(game, m.id);        // held by a gang no more: there is nobody to buy back
+    CBHeartMemberLeaves(game, m.id);      // what was between them and V, and their place at home
   }
 
   public func PastCount() -> Int32 {
@@ -744,6 +745,7 @@ public func CBCrewReady(book: ref<CBCrewBook>, m: ref<CBCrewMember>, now: Float)
   return IsDefined(m) && !CBCrewHurt(m, now) && !book.IsOut(m.id) && !CBCrewAway(GetGameInstance(), m.id, now)
       && !CBCrewSparring(GetGameInstance(), m.id) && !CBGuardPosted(GetGameInstance(), m.id)
       && !CBCrewLoitering(GetGameInstance(), m.id)   // on a corner until they have gone: never two of the same person
+      && !CBCrewAtHQ(GetGameInstance(), m.id)   // at home the same way
       && (m.calledAt <= 0.0 || now - m.calledAt >= CBConfig.MyCrewCallSeconds());
 }
 
@@ -1524,7 +1526,8 @@ func CBCrewWillBetray(sys: ref<CyberbaneSystem>, m: ref<CBCrewMember>) -> Bool {
   if !CBCrewBetrayalOn() || m.kind == CBCrewLent() {
     return false;
   }
-  let line = CBConfig.MyCrewBetrayLine();
+  // A grudge over how V has treated them raises the line (Reactions/CrewHeart.reds).
+  let line = CBConfig.MyCrewBetrayLine() + CBHeartBetrayLift(sys.GetGameInstance(), m.id);
   let hunters = sys.GetHuntFaction();
   if NotEquals(m.faction, n"") && (Equals(hunters, m.faction) || Equals(sys.GetPendingSquadFaction(), m.faction)) {
     line += CBConfig.MyCrewOldGangLine();
@@ -1685,6 +1688,9 @@ public func CBSetUpCrewMember(sys: ref<CyberbaneSystem>, game: GameInstance, pup
 }
 
 // [C5] With Come on their own: an ambush has sprung on V, and the most loyal are already coming.
+@addField(ScriptedPuppet)
+public let cbLookTried: Bool;
+
 public func CBCrewKeepLook(sys: ref<CyberbaneSystem>, m: ref<CBCrewMember>, puppet: ref<ScriptedPuppet>) -> Void {
   if !IsDefined(m) || !CBNpcSafe(sys, puppet) {
     return;
@@ -1698,7 +1704,38 @@ public func CBCrewKeepLook(sys: ref<CyberbaneSystem>, m: ref<CBCrewMember>, pupp
     let look = puppet.GetCurrentAppearanceName();
     if IsNameValid(look) && NotEquals(look, n"default") {
       m.look = look;
-      CBLog.Info(n"Crew", "One of the crew keeps the look they turned up in.");
+      CBCrewBodyLearned(GetGameInstance(), m);
+      CBLog.Info(n"Crew", s"One of the crew keeps the look they turned up in (\(NameToString(look))).");
+    } else {
+      if !puppet.cbLookTried {
+        puppet.cbLookTried = true;
+        CBLog.Info(n"Crew", s"A crew member's look is not settled yet (\(NameToString(look))); tried again in a moment.");
+      }
+    }
+  }
+}
+
+// Every few ticks: anybody of the crew standing in the world whose look is not kept yet has it kept now, wherever they
+// stand. Read only as they came into the world, before the game had settled which of the record's looks the body wears,
+// no look was ever kept, and every call brought a different face.
+public func CBCrewLearnLooks(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
+  let des = GameInstance.GetDynamicEntitySystem();
+  if !IsDefined(des) {
+    return;
+  }
+  let tags: array<CName> = [n"CB_Own", n"CB_Guard", n"CB_Loiter", n"CB_Home"];
+  for tag in tags {
+    let ids = des.GetTaggedIDs(tag);
+    for id in ids {
+      if !des.IsSpawning(id) {
+        let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
+        if CBNpcSafe(sys, p) && CBStillStanding(p) && !des.IsTagged(id, n"CB_Turned") {
+          let m = CBCrewOfTalk(game, p);
+          if IsDefined(m) && Equals(m.look, n"") {
+            CBCrewKeepLook(sys, m, p);
+          }
+        }
+      }
     }
   }
 }
@@ -1722,6 +1759,10 @@ public func CBMyCrewTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void 
     CBCrewTurnedTick(sys, game, book, des, player);
   }
   CBCrewServiceHub(sys, game, book);
+  // Their looks, kept the first time each body stands in the world settled (CBCrewLearnLooks).
+  if sys.GetTickCount() % 5 == 2 {
+    CBCrewLearnLooks(sys, game);
+  }
   // Nobody on the roster and nobody out: nothing to watch for.
   if book.Count() == 0 && book.OutCount() == 0 {
     return;
@@ -2991,6 +3032,8 @@ public func CBCrewPhoneRows(sys: ref<CyberbaneSystem>, game: GameInstance, kind:
         ArrayPush(out, CBPhoneRowComeToMe());
       }
     }
+    // A word for them alone: how they are, meet at home, thanks, something sweeter (Reactions/CrewHeart.reds).
+    CBHeartPhoneRows(game, book.Find(member), out);
   }
   if kind == CBPhoneAnswerCrew() {
     // Always offered while there is a crew: hidden whenever they could not come, the thread had nothing to press and no
@@ -3019,8 +3062,11 @@ public func CBCrewPhoneRows(sys: ref<CyberbaneSystem>, game: GameInstance, kind:
   return out;
 }
 
-public func CBCrewPhoneRowText(sys: ref<CyberbaneSystem>, game: GameInstance, row: Int32) -> String {
+public func CBCrewPhoneRowText(sys: ref<CyberbaneSystem>, game: GameInstance, row: Int32, opt member: Int32) -> String {
   let book = CBCrewBook.Get(game);
+  if CBHeartIsPhoneRow(row) {
+    return CBHeartPhoneRowText(game, IsDefined(book) ? book.Find(member) : null, row);
+  }
   if row == CBPhoneRowCallCrew() { return CBT(n"Cyberbane-Crew-NeedYouNow"); }
   if row == CBPhoneRowSendHome() { return CBT(n"Cyberbane-Crew-GoHomeIVeGotThis"); }
   if row == CBPhoneRowComeToMe() { return CBT(n"Cyberbane-Crew-ComeToMe"); }
@@ -3047,7 +3093,13 @@ public func CBCrewPhoneReply(sys: ref<CyberbaneSystem>, game: GameInstance, stor
   if !IsDefined(book) {
     return;
   }
-  store.Reply(game, thread, CBCrewPhoneRowText(sys, game, row));
+  let replier = CBCrewMemberOfThread(sys, book, store.ThreadName(thread));
+  store.Reply(game, thread, CBCrewPhoneRowText(sys, game, row, IsDefined(replier) ? replier.id : 0));
+  // A word for them alone: their reply comes as their own text.
+  if CBHeartIsPhoneRow(row) {
+    CBHeartPhoneReply(sys, game, replier, row);
+    return;
+  }
   // The call and the send-home are only asked for here, as on the Hub: the next settled tick back in the world carries
   // them out and texts back why if it cannot (CBCrewServiceHub).
   if row == CBPhoneRowCallCrew() {

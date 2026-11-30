@@ -108,6 +108,16 @@ public class CBHomeBook extends ScriptableSystem {
     return this.m_here - 1;
   }
 
+  // The home whose flat V was inside at the last read, or -1 (only V's apartments the game names can be told this way).
+  public func InFlatIndex() -> Int32 {
+    return this.m_inFlat - 1;
+  }
+
+  // Which of V's apartments a home is (CBHomeKindOf), 0 for one known only from its bed or a mark.
+  public func KindAt(i: Int32) -> Int32 {
+    return i >= 0 && i < this.Count() ? this.m_kind[i] : 0;
+  }
+
   public func PeaceUntil() -> Float {
     return this.m_peaceUntil;
   }

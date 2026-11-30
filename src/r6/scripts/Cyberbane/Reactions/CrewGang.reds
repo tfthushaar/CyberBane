@@ -348,13 +348,6 @@ public func CBCrewBuyUpgrade(sys: ref<CyberbaneSystem>, game: GameInstance, bit:
   if jb.Kitty() - CBSquadWagesWeek(game) < price {
     return CBTf(n"Cyberbane-GangWar-KittyShort", [s"\(price)", s"\(CBSquadWagesWeek(game))"]);
   }
-  if bit == CBUpgradeSafehouse() {
-    let held = CBCrewHeldDistricts(sys, game);
-    if ArraySize(held) == 0 {
-      return CBT(n"Cyberbane-GangWar-SafehouseNeedsGround");
-    }
-    gb.SetSafehouse(held[0]);
-  }
   jb.AddKitty(-price);
   gb.Buy(bit);
   CBFileLog(sys, n"CrewBought", CBGameSeconds(game), sys.GetCurrentDistrict(), n"", Cast<Float>(bit));

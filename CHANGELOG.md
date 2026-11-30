@@ -6,6 +6,28 @@ The major changes in each version, newest first. Your progress always carries ov
 
 ## 2.8
 
+### 2.8.8 (1 December 2026)
+**New**
+- **Your stronghold.** Pick one of your apartments for your crew to live in. They're there when you come home, walking
+  about and chatting, and they give you space when you bring someone home.
+- **A stocked armoury.** Your stronghold's stash fills with top guns and cyberware every week.
+- **Talk with your crew.** They speak first, open up over time, share a drink, and remember whether you're kind or
+  cruel.
+- **Betray a friendly gang.** Go to war on a gang that likes you, and live with it.
+- **Corporate kill teams.** A corporation that wants you dead sends its own people.
+- **New titles.** Eight for your crew and its wars, and the street talks about what your title means.
+- **More of V's voice** in conversations (with AudioXL).
+
+**Fixed**
+- You can talk to your crew anywhere, including at home and in safe places.
+- Your crew keep the same faces.
+- You have time to read replies before your options come back.
+- The Streets page shows who really holds each district.
+- Corporations keep coming after you once they want you dead.
+- Smaller fixes to war fights, gang demands and the crew on your corners.
+
+**Translators:** new lines for the stronghold, crew conversations and titles.
+
 ### 2.8.7 (30 November 2026)
 **New**
 - **Pay a gang to stay away.** On a gang's Hub page, pay a smaller sum every three days instead of buying peace. Their

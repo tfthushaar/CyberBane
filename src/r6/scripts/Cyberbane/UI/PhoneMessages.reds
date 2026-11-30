@@ -709,10 +709,12 @@ public class CBPhone {
       return;
     }
     // Word that reached V's part of town long ago and is still waiting (a long fight, a long night's sleep) is old news
-    // and goes unsaid, unless it carries a gang's price.
+    // and goes unsaid, unless it carries a gang's price that still stands: a threat from a gang V has since broken, made
+    // peace with or paid off arrived half an hour later, after they had taken V's terms.
     let o = ArraySize(this.m_hsBody) - 1;
     while o >= 0 {
-      if !IsNameValid(this.m_hsFaction[o]) && now - this.m_hsDue[o] > CBConfig.HearsayStaleHours() * CBConfig.SecondsPerHour() {
+      let moot = !IsNameValid(this.m_hsFaction[o]) || CBWordPriceMoot(game, this.m_hsFaction[o]);
+      if moot && now - this.m_hsDue[o] > CBConfig.HearsayStaleHours() * CBConfig.SecondsPerHour() {
         CBLog.Info(n"UI", s"Word let go (too old to matter) from \(this.m_hsSender[o]): \(this.m_hsBody[o])");
         this.DropWord(o);
       }
@@ -1954,6 +1956,16 @@ public func CBHearsayFromDistrict(game: GameInstance, district: CName, body: Str
 }
 
 // A gang's threat that waits for word to get round: answerable once it arrives (CBPhoneDemandFromGang).
+// A gang's threat no longer has anything behind it: nothing left to buy off (not after V, or squared some other way),
+// paid to stay away, or broken.
+public func CBWordPriceMoot(game: GameInstance, faction: CName) -> Bool {
+  let sys = CyberbaneSystem.Get(game);
+  if !IsDefined(sys) {
+    return false;
+  }
+  return CBPeaceQuote(sys, game, faction) < 0 || CBPaidToStayAway(game, faction) || CBGangBroken(sys, faction);
+}
+
 public func CBHearsayFromGang(game: GameInstance, faction: CName, body: String, key: CName) -> Void {
   CBHearsayTinted(game, CBPhoneGangSender(faction), body, CBHudRed(), key, faction);
 }

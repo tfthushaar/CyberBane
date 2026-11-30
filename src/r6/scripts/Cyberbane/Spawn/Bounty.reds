@@ -16,7 +16,15 @@ public func CBCorpContractsOn() -> Bool {
 // A corporation that hires the ladder instead of sending its own ([20]). Asked by the crew reason, apex eligibility
 // and CBGangMaySend, so a corporation's crews stop everywhere a crew is decided.
 public func CBCorpHiresKillers(faction: CName) -> Bool {
-  return CBIsCorpFaction(faction) && CBFactionOn(faction) && CBCorpContractsOn();
+  return CBIsCorpFaction(faction) && CBFactionOn(faction) && CBCorpContractsOn() && !CBCorpAtVendetta(faction);
+}
+
+// A corporation sworn to see V dead sends its own kill teams as well as paying the ladder: its anger was never seen while
+// another price held the board, one price at a time.
+public func CBCorpAtVendetta(faction: CName) -> Bool {
+  let sys = CyberbaneSystem.Get(GetGameInstance());
+  let score = IsDefined(sys) ? sys.GetScore() : null;
+  return IsDefined(score) && Equals(score.GetPosture(faction), ECBPosture.Vendetta);
 }
 
 public func CBHunterOnLadder() -> Int32 = 0
@@ -274,7 +282,7 @@ public func CBBountyRoll(sys: ref<CyberbaneSystem>, game: GameInstance, days: Fl
   let corps = [n"Arasaka", n"Militech", n"KangTao"];
   for corp in corps {
     let posture = score.GetPosture(corp);
-    if CBCorpHiresKillers(corp) && (Equals(posture, ECBPosture.Hostile) || Equals(posture, ECBPosture.Vendetta))
+    if CBIsCorpFaction(corp) && CBFactionOn(corp) && CBCorpContractsOn() && (Equals(posture, ECBPosture.Hostile) || Equals(posture, ECBPosture.Vendetta))
        && RandF() < CBConfig.BountyCorpChancePerDay() * days {
       let amount = Equals(posture, ECBPosture.Vendetta) ? CBConfig.BountyCorpVendetta() : CBConfig.BountyCorpHostile();
       CBBountyPost(sys, game, book, corp, CBBountyRound(Cast<Float>(amount) * CBLootLevelScale(game)), now);

@@ -852,6 +852,52 @@ public abstract class CBConfig {
   public static func CrewLoiterMax() -> Int32 = 2
   public static func CrewLoiterDistance() -> Float = 24.0
   public static func CrewLoiterGapHours() -> Float = 3.0
+  // The stronghold (Reactions/CrewHQ.reds): this many of the crew at home at once, standing at spots V's own feet
+  // have stood on inside the flat (this many kept, this far apart), on the same floor as V within this much; greeting V
+  // within this range; company from the story seen within this range keeps the crew out this long.
+  public static func HQCrewMax() -> Int32 = 3
+  public static func HQSpotsMax() -> Int32 = 10
+  public static func HQSpotSpacing() -> Float = 2.5
+  public static func HQFloorTolerance() -> Float = 2.5
+  public static func HQGreetRange() -> Float = 12.0
+  public static func HQGuestRadius() -> Float = 15.0
+  public static func HQGuestHours() -> Float = 6.0
+  // Living there: a pair stands this far apart; a look up at V within this range, at most this often (real seconds); one
+  // of them walks somewhere every so often; two of them within reach of each other and V within hearing pass a remark
+  // every so often, the reply this long after; this many remarks to pick from.
+  public static func HQPairGap() -> Float = 1.3
+  public static func HQGlanceRange() -> Float = 7.0
+  public static func HQGlanceGap() -> Float = 25.0
+  // Walking about at home: a pause of this long at a spot, a walk of at least this far, arrived within this much or
+  // given up after this long, never to a spot this close to V or within this much of somebody else, and walking on this
+  // long after a talk ends.
+  public static func HQWalkPauseMin() -> Float = 2.0
+  public static func HQWalkPauseMax() -> Float = 7.0
+  public static func HQWalkMin() -> Float = 2.5
+  public static func HQWalkArrive() -> Float = 1.0
+  public static func HQWalkGiveUp() -> Float = 20.0
+  public static func HQWalkKeepFromV() -> Float = 1.5
+  public static func HQWalkClearance() -> Float = 1.5
+  public static func HQWalkAfterTalk() -> Float = 4.0
+  public static func HQBanterReach() -> Float = 9.0
+  public static func HQBanterHear() -> Float = 18.0
+  public static func HQBanterGapMin() -> Float = 70.0
+  public static func HQBanterGapMax() -> Float = 140.0
+  public static func HQBanterReplyDelay() -> Float = 3.5
+  public static func HQBanterCount() -> Int32 = 16
+  // The armoury's crates: this many weapons and pieces of chrome a delivery, a delivery every this many days.
+  public static func ArmouryWeapons() -> Int32 = 4
+  public static func ArmouryChrome() -> Int32 = 2
+  public static func ArmouryRestockDays() -> Float = 7.0
+  // How V treats the crew (Reactions/CrewHeart.reds): how much each kindness warms them (once a game day each), how much
+  // of a grudge a kindness lets go, how much hard words cool them, and how many points of grudge move the loyalty they
+  // would sell V out at by one.
+  public static func HeartSitWarmth() -> Int32 = 4
+  public static func HeartDrinkWarmth() -> Int32 = 5
+  public static func HeartThanksWarmth() -> Int32 = 2
+  public static func HeartKindEasesGrudge() -> Int32 = 3
+  public static func HeartHarshCoolsWarmth() -> Int32 = 8
+  public static func HeartGrudgePerBetrayPoint() -> Int32 = 4
   // Hunters who regroup (Spawn/Regroup.reds): at least this many down first, and more sent this many ticks later.
   public static func RegroupMinDown() -> Int32 = 3
   public static func RegroupReinforceTicks() -> Int32 = 45
@@ -2364,6 +2410,12 @@ public abstract class CBConfig {
   // keeps clearing the list leaves it gone a frame at a time, and presses landing then were lost.
   public static func TalkPressGrace() -> Float = 0.6
   public static func TalkReplySeconds() -> Float = 4.0
+  // An answer is read before the lines come back (F brings them back sooner): a beat, this much a letter, never less or
+  // more than these.
+  public static func TalkReadBase() -> Float = 0.5
+  public static func TalkReadPerChar() -> Float = 0.03
+  public static func TalkReadMin() -> Float = 1.2
+  public static func TalkReadHoldMax() -> Float = 5.0
   // Voices in a conversation (Reactions/TalkVoice.reds): a line of theirs this many real seconds after it is asked for
   // is the answer's; an answer in their words waits this long for them before Cyberbane's own go up; a crowd person's
   // voiceset lines are let through for this long, for the one line.
@@ -2569,6 +2621,11 @@ public abstract class CBConfig {
   public static func WarWearyPerDay() -> Float = 3.0
   // Going to war costs V's standing with them; their dead thin them on the turf map this much a head.
   public static func WarDeclareStanding() -> Float = 20.0
+  // A corporation's war chest fills by this much a day, whatever streets it holds.
+  public static func WarCorpIncome() -> Float = 3000.0
+  // Turning on a friend: they end this far below hostile, and every other friendly gang trusts V this much less.
+  public static func WarBetrayDepth() -> Float = 15.0
+  public static func WarBetrayWordTravels() -> Float = 8.0
   public static func WarMenToStrength() -> Float = 0.8
   // The war's pace, at any hour of the day: a led order waits for V at its place this long, a sent one goes in after
   // this long, and the crew regroups this long after either; a hold lasts this long; with no order for this long the

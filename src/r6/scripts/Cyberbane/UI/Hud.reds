@@ -2034,7 +2034,7 @@ public class CBHud {
     }
     // The war screens: a gang to go to war on, somebody in or out of tonight's party, a war or a captive picked, an
     // order, terms. Only words and books, so carried out here and now, their texts sent once back in the game.
-    if this.m_tab == CBHudCrewTab() && (this.m_crewMode == 11 || this.m_crewMode == 12 || (this.m_crewMode >= 20 && this.m_crewMode <= 28)) {
+    if this.m_tab == CBHudCrewTab() && (this.m_crewMode == 11 || this.m_crewMode == 12 || (this.m_crewMode >= 20 && this.m_crewMode <= 29)) {
       this.WarRowClicked(sys, game, row < ArraySize(this.m_rowCrew) ? this.m_rowCrew[row] : 0);
       this.Render(sys, game);
       return;
@@ -2237,8 +2237,21 @@ public class CBHud {
       return;
     }
     if mode == 27 {
+      // The stronghold is one of V's homes: picked on a screen of its own, and bought there.
+      if code == CBUpgradeSafehouse() {
+        this.m_crewMode = 29;
+        this.m_listTop = 0;
+        return;
+      }
       let why = CBCrewBuyUpgrade(sys, game, code);
       CBMenuNote(game, StrLen(why) > 0 ? why : CBTf(n"Cyberbane-HubWar-UpgradeBought", [CBUpgradeWord(code)]), 4.0);
+      return;
+    }
+    if mode == 29 {
+      kb.deferTexts = true;
+      let picked = CBHQPick(sys, game, code - 1);
+      kb.deferTexts = false;
+      CBMenuNote(game, StrLen(picked) > 0 ? picked : CBTf(n"Cyberbane-Stronghold-Picked", [CBHomeName(game, code - 1)]), 4.0);
       return;
     }
     if mode == 28 {
@@ -2333,8 +2346,8 @@ public class CBHud {
       this.m_crewMode = 23;
       return;
     }
-    // Back: the war's screens to the War view, the crew's places to the Crew view.
-    this.m_crewMode = mode == 25 || mode == 26 || mode == 27 || mode == 28 ? 7 : 20;
+    // Back: the war's screens to the War view, the crew's places to the Crew view, the stronghold's homes to the upgrades.
+    this.m_crewMode = mode == 29 ? 27 : (mode == 25 || mode == 26 || mode == 27 || mode == 28 ? 7 : 20);
     this.m_listTop = 0;
   }
 
@@ -2441,7 +2454,7 @@ public class CBHud {
   // world. They are recorded, and done on the first settled tick after the menu closes.
   private func ActionClicked(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
     // The war, squad and crew-place screens (only words and books, so at once).
-    if this.m_tab == CBHudCrewTab() && (this.m_crewMode == 11 || this.m_crewMode == 12 || (this.m_crewMode >= 20 && this.m_crewMode <= 28)) {
+    if this.m_tab == CBHudCrewTab() && (this.m_crewMode == 11 || this.m_crewMode == 12 || (this.m_crewMode >= 20 && this.m_crewMode <= 29)) {
       this.WarActionClicked(sys, game);
       this.Render(sys, game);
       return;
@@ -2828,7 +2841,7 @@ public class CBHud {
     if m == CBHudCrewMemberMode() { return 1; }
     if m == 20 || m == 21 || m == 22 || m == 11 || m == 12 { return 2; }
     if m == 23 || m == 24 { return 3; }
-    if m == 7 || m == 25 || m == 26 || m == 27 || m == 28 { return 4; }
+    if m == 7 || m == 25 || m == 26 || m == 27 || m == 28 || m == 29 { return 4; }
     return -1;
   }
 
@@ -5154,9 +5167,10 @@ public class CBHud {
           } else {
             line = CBT(n"Cyberbane-Hud-NobodyHoldsIt");
           }
-          if CBOwnDistrict(game, d) {
-            line = CBT(n"Cyberbane-Hud-YourStreets");
-            tint = CBHudGreen();
+          // A Legend's streets where every gang is broken (Economy/War.reds): still theirs on the map, as the turf says,
+          // but they answer to V. Shown as V's own, it claimed districts a gang held whole.
+          if CBOwnDistrict(game, d) && !CBIsCrewTurf(holder) {
+            lead = CBT(n"Cyberbane-Hud-AnswersToYou");
           }
         } else {
           let rd = RoundF(renown);
@@ -5259,7 +5273,9 @@ public class CBHud {
         }
       }
       if CBOwnDistrict(game, d) {
-        out += CBT(n"Cyberbane-Hud-NobodyRunsItButYouThe");
+        out += NotEquals(holder, n"") && !CBIsCrewTurf(holder)
+          ? CBTf(n"Cyberbane-Hud-BrokenAnswersToYou", [CBCapFirst(CBFactionLabel(holder))])
+          : CBT(n"Cyberbane-Hud-NobodyComesHere");
       }
       out += CBTf(n"Cyberbane-Hud-YourNameHereOf100", [s"\(renown)"]);
       return out;
@@ -5503,6 +5519,11 @@ public class CBHud {
     if this.m_crewMode == 28 {
       this.ShowCrewViews(true);
       this.RenderCrewFund(sys, game);
+      return true;
+    }
+    if this.m_crewMode == 29 {
+      this.ShowCrewViews(true);
+      this.RenderHQPick(sys, game);
       return true;
     }
     if this.m_crewMode == 10 {
@@ -6008,8 +6029,13 @@ public class CBHud {
     let g = this.ListWindow(ArraySize(this.m_pickGangs), CBHudListRows());
     while g < ArraySize(this.m_pickGangs) && row < CBHudListRows() {
       let gang = this.m_pickGangs[g];
-      this.SetRow(row, CBHudLayoutCrew(), CBHudLabel(), true, false, CBCapFirst(CBFactionLabel(gang)),
-                  CBGangStrengthWord(CBGangStrength(sys, gang)), "", CBTf(n"Cyberbane-CrewWar-TheyWeigh", [s"\(RoundF(CBGangWarPower(sys, game, gang)))"]), "", "");
+      let betray = CBWarIsBetrayal(sys, gang);
+      this.SetRow(row, CBHudLayoutCrew(), betray ? CBHudAmber() : CBHudLabel(), true, false, CBCapFirst(CBFactionLabel(gang)),
+                  betray ? CBT(n"Cyberbane-HubWar-Betrayal") : CBGangStrengthWord(CBGangStrength(sys, gang)), "",
+                  CBTf(n"Cyberbane-CrewWar-TheyWeigh", [s"\(RoundF(CBGangWarPower(sys, game, gang)))"]), "", "");
+      if betray {
+        this.SetRowHelp(row, CBT(n"Cyberbane-HubWar-HelpBetrayal"));
+      }
       this.m_rowCrew[row] = g + 1;
       row += 1;
       g += 1;
@@ -6335,8 +6361,15 @@ public class CBHud {
       let have = CBCrewHas(game, bit);
       let price = CBUpgradePrice(bit);
       let can = !have && kitty - wages >= price;
-      this.SetRow(row, CBHudLayoutCrew(), have ? CBHudGreen() : (can ? CBHudLabel() : CBHudDim()), can, have, CBUpgradeWord(bit), "", "",
-                  have ? CBT(n"Cyberbane-HubWar-Bought") : CBTf(n"Cyberbane-Hud-EB", [s"\(price)"]), "", "");
+      // The stronghold opens its homes, bought or not: which one it is, or where to move it.
+      let strong = bit == CBUpgradeSafehouse();
+      let state = have ? CBT(n"Cyberbane-HubWar-Bought") : CBTf(n"Cyberbane-Hud-EB", [s"\(price)"]);
+      if strong && have {
+        let k = CBHQHome(game);
+        state = k >= 0 ? CBHomeName(game, k) : CBT(n"Cyberbane-Stronghold-PickAHome");
+      }
+      this.SetRow(row, CBHudLayoutCrew(), have ? CBHudGreen() : (can || strong ? CBHudLabel() : CBHudDim()), can || strong, have && !strong,
+                  CBUpgradeWord(bit), "", "", state, "", "");
       this.SetRowHelp(row, CBUpgradeHelp(bit));
       this.m_rowCrew[row] = bit;
       row += 1;
@@ -6345,6 +6378,31 @@ public class CBHud {
     let bodyTop = CBHudContentTop() + Cast<Float>(Max(row, 1)) * CBHudRowHeight() + 24.0;
     this.SetBody(CBHudMarginX(), bodyTop, CBHudContentW() - CBHudActionW() - 40.0,
                  CBTf(n"Cyberbane-HubWar-UpgradesIntro", [s"\(kitty)", s"\(wages)"]), CBHudMaxLinesFor(this.m_tab));
+  }
+
+  // The stronghold: one of V's homes, the crew's. Bought here the first time, moved for nothing after.
+  private func RenderHQPick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
+    this.PlaceRows(CBHudLayoutCrew());
+    let homes = CBHomeBook.Get(game);
+    let bought = CBCrewHas(game, CBUpgradeSafehouse());
+    let ours = CBHQHome(game);
+    let price = CBUpgradePrice(CBUpgradeSafehouse());
+    let row = 0;
+    let n = IsDefined(homes) ? homes.Count() : 0;
+    let i = 0;
+    while i < n && row < CBHudListRows() {
+      let here = i == ours;
+      let state = here ? CBT(n"Cyberbane-Stronghold-ItIsTheStronghold")
+                : (bought ? CBT(n"Cyberbane-Stronghold-MoveHere") : CBTf(n"Cyberbane-Stronghold-MakeItForEb", [s"\(price)"]));
+      this.SetRow(row, CBHudLayoutCrew(), here ? CBHudCyan() : CBHudLabel(), !here, here, CBHomeName(game, i), "", "", state, "", "");
+      this.m_rowCrew[row] = i + 1;
+      row += 1;
+      i += 1;
+    }
+    this.SetAction(CBT(n"Cyberbane-Hud-Back"), true, CBT(n"Cyberbane-Hud-HelpBack"));
+    let bodyTop = CBHudContentTop() + Cast<Float>(Max(row, 1)) * CBHudRowHeight() + 24.0;
+    this.SetBody(CBHudMarginX(), bodyTop, CBHudContentW() - CBHudActionW() - 40.0,
+                 row > 0 ? CBT(n"Cyberbane-Stronghold-PickIntro") : CBT(n"Cyberbane-Stronghold-NoHomesYet"), CBHudMaxLinesFor(this.m_tab));
   }
 
   // The crew fund: take it all, or put V's own money in. Only where V can get at it.

@@ -1167,6 +1167,7 @@ public class CyberbaneSystem extends ScriptableSystem {
     CBRivalTimelineTick(this, game);    // a Rival's calling card, and the ones who turn (Rivals/RivalTimeline.reds)
     CBChippinInTick(this, game);        // and one of them listening in on an apex fight (Reactions/ChippinIn.reds)
     CBGuardTick(this, game);            // and at home, watching the house
+    CBHQTick(this, game);               // and living in the crew's stronghold (Reactions/CrewHQ.reds)
     CBVsSideHostilityTick(this, game);  // V's crew and an add-on's people on V's side against V's enemies
     CBApiTick(game);                    // add-ons told what happened since the last tick (API/Listeners.reds)
     CBApiRequestsTick(game);            // and their pins taken down when due (API/Requests.reds)
@@ -3922,6 +3923,19 @@ public class CyberbaneSystem extends ScriptableSystem {
     if IsDefined(loiter) {
       CBDeleteTaggedSafe(game, n"CB_Loiter", false, true);
       loiter.Forget();    // and nobody of the crew hangs out on a corner
+    }
+    let hq = CBCrewHQBook.Get(game);
+    if IsDefined(hq) {
+      CBDeleteTaggedSafe(game, n"CB_Home", false, true);
+      hq.Clear();         // nor lives in a stronghold of V's
+    }
+    let heart = CBCrewHeartBook.Get(game);
+    if IsDefined(heart) {
+      heart.Clear();      // and nobody of the crew is close to V
+    }
+    let bodies = CBCrewBodyBook.Get(game);
+    if IsDefined(bodies) {
+      bodies.Clear();     // nor has a body of their own
     }
     let timeline = CBRivalTimelineBook.Get(game);
     if IsDefined(timeline) {

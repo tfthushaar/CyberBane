@@ -35,6 +35,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.DefineHomeGround();
     this.DefineGangHomes();
     this.DefineCrewHome();
+    this.DefineCrewHQ();
+    this.DefineCrewHeart();
     this.DefineCrewJobs();
     this.DefineCrewWar();
     this.DefineGangWar();
@@ -360,7 +362,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-PriceOnHead", "A price on your head");
     this.Text("Cyberbane-Settings-PriceOnHead-Desc", "A gang sworn against you, a Rival who has met you often, or a corporation can put a price on you. Named solos from the hunters' ladder take it, one at a time and sometimes two, about once every nine in-game hours, and text you first. Beat one ranked above you and you take their place; at the top you are the most dangerous merc in Night City. It ends when you pay it off on the Hub, kill whoever put it up (a gang's leader, when a gang did), or they stop wanting you dead. Off, and nobody puts a price on you.");
     this.Text("Cyberbane-Settings-CorpContracts", "The corporations hire killers");
-    this.Text("Cyberbane-Settings-CorpContracts-Desc", "Arasaka, Militech and Kang Tao send no crews of their own: when they want you dead they open a contract and hire the hunters' ladder, and the contract can be bought off at a corporate price. Once you are a Legend, a corporation may also offer you a contract on a gang's leader, or warn you off. Off, and the corporations send crews like any gang.");
+    this.Text("Cyberbane-Settings-CorpContracts-Desc", "Arasaka, Militech and Kang Tao answer with money first: when they want you dead they open a contract and hire the hunters' ladder, and the contract can be bought off at a corporate price. Push one of them to a vendetta and it sends its own kill teams as well. Once you are a Legend, a corporation may also offer you a contract on a gang's leader, or warn you off. Off, and the corporations send crews like any gang.");
     this.Text("Cyberbane-Settings-Lookouts", "Lookouts in the crowd");
     this.Text("Cyberbane-Settings-Lookouts-Desc", "On a hostile gang's streets, somebody in the crowd is watching for you, and your scanner shows who. Put them down, or pay or scare them into silence (with Pay the street on, under Street talk), before they report you, and the gang never hears you were there.");
     this.Text("Cyberbane-Settings-Category-Word", "Word on the street");
@@ -398,8 +400,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-BackAGang-Desc", "Tell one of a gang that likes you that their war is yours. Hurting their enemies where they fight counts double with them, and every week they pay you a cut for each district they hold. Their enemies like you less. You can change sides once a week.");
     this.Text("Cyberbane-Settings-CommonEnemy", "A common enemy");
     this.Text("Cyberbane-Settings-CommonEnemy-Desc", "Rarely, two gangs at war that both fear and hate you call a truce for a day and send their crews together. Only once you're Infamous.");
-    this.Text("Cyberbane-Settings-OwnStreets", "Your own streets");
-    this.Text("Cyberbane-Settings-OwnStreets-Desc", "The endgame of the turf war: as a Legend, a district where your name is everything and every gang is broken becomes yours. No crews come there, and the gangs passing through pay you every week.");
+    this.Text("Cyberbane-Settings-OwnStreets", "Streets that answer to you");
+    this.Text("Cyberbane-Settings-OwnStreets-Desc", "The endgame of the turf war: as a Legend, a district where your name is everything and every gang is broken answers to you. The gangs keep their corners, but nobody comes after you there and they pay you every week to pass through. A district becomes yours only when your crew takes it.");
     this.Text("Cyberbane-Settings-TalkIncite", "Set gangs on each other");
     this.Text("Cyberbane-Settings-TalkIncite-Desc", "In street talk, tell a ganger their enemies are planning a hit on them. Believed, both gangs lose a little ground and the next street fight near you is between them. Not believed, they take offence.");
     this.Text("Cyberbane-Settings-GangFights", "Fights between gangs");
@@ -1032,9 +1034,9 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} cut, {1} streets, {2} plural
     this.Text("Cyberbane-War-YourCutForTheWeekEb", "Your cut for the week: {0} eddies. {1} {2} ours, thanks to you.");
     // {0} CBDistrictLabel(d)
-    this.Text("Cyberbane-War-NobodyRunsAnyMoreButYou", "Nobody runs {0} any more but you. The gangs pass through on your say-so.");
+    this.Text("Cyberbane-War-NobodyRunsAnyMoreButYou", "{0} answers to you now: every gang there is broken. Nobody comes after you on those streets, and the gangs pay to pass through.");
     // {0} toll
-    this.Text("Cyberbane-War-TheGangsPaidTheirWayThrough", "The gangs paid their way through your streets this week: {0} eddies.");
+    this.Text("Cyberbane-War-TheGangsPaidTheirWayThrough", "The broken gangs paid to pass through the streets that answer to you: {0} eddies this week.");
     // {0} CBCapFirst(CBFactionLabel(fs.id)), {1} CBFactionLabel(other)
     this.Text("Cyberbane-War-AndHaveStoppedKillingEachOther", "{0} and {1} have stopped killing each other. They're coming for you together.");
     this.Text("Cyberbane-War-YouDidWhatWeAskedWe", "You did what we asked. We're square. For now.");
@@ -1764,9 +1766,9 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} CBCapFirst(gang)
     this.Text("Cyberbane-Whispers-WantYouGoneThisIsThe", "{0} want you gone. This is the only time we ask nicely.");
     this.Text("Cyberbane-Whispers-YouReStandingOnOurBlock", "You're standing on our block. That's one mistake. Don't make two.");
-    this.Text("Cyberbane-Whispers-TheseAreTheirStreetsNowNobody", "These are their streets now. Nobody argues.");
+    this.Text("Cyberbane-Whispers-TheseAreTheirStreetsNowNobody", "Every gang here steps aside for them now. Nobody argues.");
     this.Text("Cyberbane-Whispers-GangsPayToWalkThroughHere", "Gangs pay to walk through here now. Pay them, I mean.");
-    this.Text("Cyberbane-Whispers-ThatSWhoRunsThisPlace", "That's who runs this place. Not the Claws, not anybody. Them.");
+    this.Text("Cyberbane-Whispers-ThatSWhoRunsThisPlace", "The gangs still have corners here. They just answer to them now.");
     this.Text("Cyberbane-Whispers-BusyNightForThatOneBetter", "Busy night for that one. Better them than us.");
     this.Text("Cyberbane-Whispers-StillGotTheFightOnThem", "Still got the fight on them. Give them room.");
     this.Text("Cyberbane-Whispers-WhateverJustHappenedIMGlad", "Whatever just happened, I'm glad it wasn't me.");
@@ -1804,35 +1806,35 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Whispers-HalfTheJobsOnTheNet", "Half the jobs on the net they never got pinned for.");
     this.Text("Cyberbane-Whispers-ThatOneDoesCleanWorkIn", "That one does clean work. In, out, nobody hurt who didn't have to be.");
     this.Text("Cyberbane-Whispers-FixersLoveThatOneJobDone", "Fixers love that one. Job done, no mess.");
-    this.Text("Cyberbane-Whispers-ARealProRareTheseDays", "A real pro. Rare these days.");
-    this.Text("Cyberbane-Whispers-MoreChromeThanMeatOnThat", "More chrome than meat on that one.");
-    this.Text("Cyberbane-Whispers-HowMuchOfThemIsEven", "How much of them is even left under all that?");
-    this.Text("Cyberbane-Whispers-RipperdocsMustLoveThatOne", "Ripperdocs must love that one.");
-    this.Text("Cyberbane-Whispers-NetrunnerFriesYouFromAcrossThe", "Netrunner. Fries you from across the street. Keep your ICE up.");
-    this.Text("Cyberbane-Whispers-ThatOneCooksBrainsForA", "That one cooks brains for a living.");
-    this.Text("Cyberbane-Whispers-DonTJackInNearThat", "Don't jack in near that one. Seriously.");
-    this.Text("Cyberbane-Whispers-SawThatOnePutAGuy", "Saw that one put a guy down with bare hands. One punch.");
-    this.Text("Cyberbane-Whispers-DoesnTEvenNeedAGun", "Doesn't even need a gun. That's the scary part.");
-    this.Text("Cyberbane-Whispers-FistsLikeThatWhoNeedsA", "Fists like that, who needs a piece?");
-    this.Text("Cyberbane-Whispers-WaitIsThatReallyThemOn", "Wait. Is that really them? On our street?");
+    this.Text("Cyberbane-Whispers-ARealProRareTheseDays", "A real pro. Rare these days. Most mercs are dead before they learn the trade.");
+    this.Text("Cyberbane-Whispers-MoreChromeThanMeatOnThat", "More chrome than meat on that one. Wonder if there's anything left in there to bleed.");
+    this.Text("Cyberbane-Whispers-HowMuchOfThemIsEven", "How much of them is even left under all that? That's how cyberpsychos start, you know.");
+    this.Text("Cyberbane-Whispers-RipperdocsMustLoveThatOne", "Some ripperdoc in Kabuki bought a new clinic off that one's chrome bills.");
+    this.Text("Cyberbane-Whispers-NetrunnerFriesYouFromAcrossThe", "Netrunner. Fries you from across the street before you know they're looking. Keep your ICE up.");
+    this.Text("Cyberbane-Whispers-ThatOneCooksBrainsForA", "That one cooks brains for a living. Saw a Tyger's optics pop like fireworks.");
+    this.Text("Cyberbane-Whispers-DonTJackInNearThat", "Don't jack in near that one. The last runner who tried is still drooling in a Trauma Team bed.");
+    this.Text("Cyberbane-Whispers-SawThatOnePutAGuy", "Saw that one put a guy down with bare hands. One punch. The guy had a chrome jaw.");
+    this.Text("Cyberbane-Whispers-DoesnTEvenNeedAGun", "Doesn't even need a gun. That's the scary part. A gun you can take away.");
+    this.Text("Cyberbane-Whispers-FistsLikeThatWhoNeedsA", "Fists like that, who needs a piece? Bet they came up in the Kabuki pits.");
+    this.Text("Cyberbane-Whispers-WaitIsThatReallyThemOn", "Wait. Is that really them? On our street? I've seen their face on N54.");
     this.Text("Cyberbane-Whispers-EverybodyInTheCityKnowsThat", "Everybody in the city knows that face.");
-    this.Text("Cyberbane-Whispers-IMTellingEveryoneISaw", "I'm telling everyone I saw them. Nobody's going to believe me.");
-    this.Text("Cyberbane-Whispers-NobodyKnowsWhoThatIsThat", "Nobody knows who that is. That's worse.");
+    this.Text("Cyberbane-Whispers-IMTellingEveryoneISaw", "I'm telling everyone I saw them. Nobody's going to believe me. Nobody believes anything in this city.");
+    this.Text("Cyberbane-Whispers-NobodyKnowsWhoThatIsThat", "Nobody knows who that is. In Night City, that's worse than any name.");
     this.Text("Cyberbane-Whispers-NoNameNoFaceOnThe", "No name, no face on the net, and people are scared anyway.");
     this.Text("Cyberbane-Whispers-ThatOneSABadDay", "That one's a bad day away from cyberpsycho.");
     this.Text("Cyberbane-Whispers-HeardTheyShootWhoeverSIn", "Heard they shoot whoever's in the way. Civvies too.");
-    this.Text("Cyberbane-Whispers-SomebodyShouldCallMaxTacBeforeIt", "Somebody should call MaxTac before it's too late.");
-    this.Text("Cyberbane-Whispers-LookAtTheEyesNobodyS", "Look at the eyes. Nobody's home.");
+    this.Text("Cyberbane-Whispers-SomebodyShouldCallMaxTacBeforeIt", "Somebody should call MaxTac before it's too late. Not me, though. I like breathing.");
+    this.Text("Cyberbane-Whispers-LookAtTheEyesNobodyS", "Look at the eyes. Nobody's home. Seen that look on psychos right before MaxTac shows up.");
     this.Text("Cyberbane-Whispers-LeavesPeopleBreathingThinksThatMakes", "Leaves people breathing. Thinks that makes them a saint.");
     this.Text("Cyberbane-Whispers-SoftPutsPeopleToSleepInstead", "Soft. Puts people to sleep instead of finishing it.");
     this.Text("Cyberbane-Whispers-ThatOneLeavesPeopleBreathingWeird", "That one leaves people breathing. Weird, for a merc.");
     this.Text("Cyberbane-Whispers-GotACodeThatOneDoesn", "Got a code, that one. Doesn't kill who doesn't need killing.");
     this.Text("Cyberbane-Whispers-PutMyCousinDownOnceAnd", "Put my cousin down once and he woke up. Not a scratch on him.");
-    this.Text("Cyberbane-Whispers-HardButFairNotManyLike", "Hard, but fair. Not many like that left.");
-    this.Text("Cyberbane-Whispers-LookAtThoseArmsMilitaryGrade", "Look at those arms. Military grade, easy.");
+    this.Text("Cyberbane-Whispers-HardButFairNotManyLike", "Hard, but fair. Not many like that left. The city chews the fair ones up first.");
+    this.Text("Cyberbane-Whispers-LookAtThoseArmsMilitaryGrade", "Look at those arms. Military grade, easy. Stuff you can't buy without knowing somebody at Militech.");
     this.Text("Cyberbane-Whispers-AllThatChromeOutInThe", "All that chrome out in the open. Nobody's going to try them.");
     this.Text("Cyberbane-Whispers-DonTStareAtTheChrome", "Don't stare at the chrome. They notice.");
-    this.Text("Cyberbane-Whispers-ThatSNotABodyThat", "That's not a body. That's a weapon with legs.");
+    this.Text("Cyberbane-Whispers-ThatSNotABodyThat", "That's not a body. That's a weapon with legs and a Militech warranty.");
     this.Text("Cyberbane-Whispers-SomethingHeavyUnderThatJacketMoves", "Something heavy under that jacket. Moves wrong for flesh.");
     this.Text("Cyberbane-Whispers-DressesPlainDoesnTFoolAnyone", "Dresses plain. Doesn't fool anyone who's looking.");
     // {0} st.districtLabel
@@ -1909,11 +1911,11 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Whispers-HeardTheShotsAMinuteAgo", "Heard the shots a minute ago. Now look who walks by.");
     this.Text("Cyberbane-Whispers-WhateverThatWasItJustHappened", "Whatever that was, it just happened. Keep moving.");
     this.Text("Cyberbane-Whispers-OutWalkingAtThisHourCourse", "Out walking at this hour. Course they are.");
-    this.Text("Cyberbane-Whispers-NightBelongsToPeopleLikeThat", "Night belongs to people like that.");
+    this.Text("Cyberbane-Whispers-NightBelongsToPeopleLikeThat", "Night belongs to people like that. The rest of us just rent it.");
     this.Text("Cyberbane-Whispers-NobodyGoodIsOutThisLate", "Nobody good is out this late. Present company included.");
     this.Text("Cyberbane-Whispers-LockTheDoorWhenYouGet", "Lock the door when you get home tonight. Just saying.");
     this.Text("Cyberbane-Whispers-PouringDownAndThatOneDoesn", "Pouring down and that one doesn't even flinch.");
-    this.Text("Cyberbane-Whispers-WetNightAndTheyReStill", "Wet night, and they're still working.");
+    this.Text("Cyberbane-Whispers-WetNightAndTheyReStill", "Wet night, acid in the rain, and they're still working. Some people never clock out.");
     this.Text("Cyberbane-Whispers-RainWashesTheBloodOffThe", "Rain washes the blood off the streets. Busy night for the rain.");
     this.Text("Cyberbane-Whispers-CanTSeeAFaceIn", "Can't see a face in this weather. Didn't need to.");
     this.Text("Cyberbane-Whispers-ThisIsWhereYouDidIt", "This is where you did it. To our people. And you come back here?");
@@ -1968,9 +1970,9 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Whispers-LongWayFromTheCityTo", "Long way from the city to run into that one.");
     this.Text("Cyberbane-Whispers-OutHereYouHearAName", "Out here you hear a name once and never forget it.");
     this.Text("Cyberbane-Whispers-ClansLlBeTalkingAboutThis", "Clans'll be talking about this round every fire tonight.");
-    this.Text("Cyberbane-Whispers-NowThatSAMercWorth", "Now that's a merc worth knowing. Preem.");
-    this.Text("Cyberbane-Whispers-SolidNoMessNoNoise", "Solid. No mess, no noise.");
-    this.Text("Cyberbane-Whispers-IDTakeThatOneOn", "I'd take that one on a job any day.");
+    this.Text("Cyberbane-Whispers-NowThatSAMercWorth", "Now that's a merc worth knowing. Preem. Rogue would pour that one a drink herself.");
+    this.Text("Cyberbane-Whispers-SolidNoMessNoNoise", "Solid. No mess, no noise. The kind fixers keep on speed dial.");
+    this.Text("Cyberbane-Whispers-IDTakeThatOneOn", "I'd take that one on a job any day. Nobody comes home short a limb on their crew.");
     this.Text("Cyberbane-Whispers-IfYouNeedSomethingDoingThat", "If you need something doing, that's who you call.");
     this.Text("Cyberbane-Whispers-YouVeGotSomeNerveShowing", "You've got some nerve showing your face around here.");
     this.Text("Cyberbane-Whispers-LookWhoCrawledOntoOurStreet", "Look who crawled onto our street.");
@@ -1980,6 +1982,111 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Whispers-EyesDownKeepMoving", "Eyes down. Keep moving.");
     this.Text("Cyberbane-Whispers-IMNotGettingInvolvedNeither", "I'm not getting involved. Neither are you.");
     this.Text("Cyberbane-Whispers-WhateverThatOneWantsLetThem", "Whatever that one wants, let them have it.");
+    this.Text("Cyberbane-TitleLore-CYBERBANE0", "Gangs tell their kids about that one now. Like a ghost story, except the ghost has a gun.");
+    this.Text("Cyberbane-TitleLore-CYBERBANE1", "Every gang in the city has the same name at the top of its list. Nobody wants to be the one who crosses it off.");
+    this.Text("Cyberbane-TitleLore-CYBERBANE2", "They say the city made that one. Wrong. That one's remaking the city.");
+    this.Text("Cyberbane-TitleLore-LIVING_LEGEND0", "My old man used to talk about Johnny Silverhand like that. Now there's a new name.");
+    this.Text("Cyberbane-TitleLore-LIVING_LEGEND1", "Half the stories they tell about that one can't be true. The other half are worse.");
+    this.Text("Cyberbane-TitleLore-LIVING_LEGEND2", "Somebody'll be selling braindances of that one's jobs for years. Mark my words.");
+    this.Text("Cyberbane-TitleLore-PEOPLES_MERC0", "Paid my landlord's goons a visit once, that one did. Never touched a civvie. Never.");
+    this.Text("Cyberbane-TitleLore-PEOPLES_MERC1", "Cops take a week to come. That one comes when it counts.");
+    this.Text("Cyberbane-TitleLore-PEOPLES_MERC2", "Not many mercs remember the rest of us live here too. That one does.");
+    this.Text("Cyberbane-TitleLore-FACTION_NIGHTMARE0", "There's a gang in this city that checks under the bed for that one.");
+    this.Text("Cyberbane-TitleLore-FACTION_NIGHTMARE1", "One gang's whole year went wrong because of that face. Nobody over there sleeps right.");
+    this.Text("Cyberbane-TitleLore-FACTION_NIGHTMARE2", "You know you're somebody when a whole crew changes its routes to stay out of your way.");
+    this.Text("Cyberbane-TitleLore-FACTION_FRIEND0", "That one's got friends with colours. The kind who return favours with interest.");
+    this.Text("Cyberbane-TitleLore-FACTION_FRIEND1", "Gang looks after that one like blood. Don't make it your problem.");
+    this.Text("Cyberbane-TitleLore-FACTION_FRIEND2", "Walks through their turf like it's home. Because to them it is.");
+    this.Text("Cyberbane-TitleLore-BUTCHER_OF0", "They had to bring in a cleaning crew after that one. Two days of scrubbing.");
+    this.Text("Cyberbane-TitleLore-BUTCHER_OF1", "The ripperdocs round here stopped trying to save the ones that one leaves.");
+    this.Text("Cyberbane-TitleLore-BUTCHER_OF2", "There's a block that still smells of it. Nobody walks past at night.");
+    this.Text("Cyberbane-TitleLore-GHOST_OF0", "Bodies with no story. No shots, no witnesses, no footage. That's the signature.");
+    this.Text("Cyberbane-TitleLore-GHOST_OF1", "You never hear that one. That's why the gangs keep their lights on.");
+    this.Text("Cyberbane-TitleLore-GHOST_OF2", "Cameras loop, doors open, people stop breathing. And nobody saw a thing.");
+    this.Text("Cyberbane-TitleLore-RIVAL_BREAKER0", "Every named shooter who went after that one is a story now. Past tense.");
+    this.Text("Cyberbane-TitleLore-RIVAL_BREAKER1", "Making a name off that one's a career choice. A short one.");
+    this.Text("Cyberbane-TitleLore-RIVAL_BREAKER2", "Fixers stopped selling contracts on that one. Bad for repeat business.");
+    this.Text("Cyberbane-TitleLore-DISTRICT_PROBLEM0", "This district had problems before. Now it's got one problem, and it's that one.");
+    this.Text("Cyberbane-TitleLore-DISTRICT_PROBLEM1", "Gangs here used to fight each other. Now they just pray that one leaves.");
+    this.Text("Cyberbane-TitleLore-DISTRICT_PROBLEM2", "NCPD files that one under weather. Can't stop it, can only wait it out.");
+    this.Text("Cyberbane-TitleLore-CHROME_SAINT0", "How is that one still human? That much chrome should've fried their head years ago.");
+    this.Text("Cyberbane-TitleLore-CHROME_SAINT1", "Ripperdocs whisper about that body like it's scripture. Every slot filled and still sane.");
+    this.Text("Cyberbane-TitleLore-CHROME_SAINT2", "My cousin went psycho on half that chrome. That one walks around like it's nothing.");
+    this.Text("Cyberbane-TitleLore-GLITCH0", "ICE doesn't stop that one. It just tells them which door to use.");
+    this.Text("Cyberbane-TitleLore-GLITCH1", "Saw a guy's optics go white mid-sentence. Then the whole floor went dark. That one was across the street.");
+    this.Text("Cyberbane-TitleLore-GLITCH2", "Netrunners in this city put that one's handle on their walls. Next to the Blackwall warnings.");
+    this.Text("Cyberbane-TitleLore-FIST0", "Doesn't carry a gun because a gun would slow them down.");
+    this.Text("Cyberbane-TitleLore-FIST1", "That one broke a guy's chrome jaw with a bare hand. The guy bought a new face. Still won't talk about it.");
+    this.Text("Cyberbane-TitleLore-FIST2", "Fights like the old pit days in Kabuki. Before the chrome made everybody lazy.");
+    this.Text("Cyberbane-TitleLore-PSYCHO_WHISPERER0", "Talked a cyberpsycho down once. Walked right up to it. MaxTac still can't believe it.");
+    this.Text("Cyberbane-TitleLore-PSYCHO_WHISPERER1", "Some people put psychos down. That one brings them back.");
+    this.Text("Cyberbane-TitleLore-PSYCHO_WHISPERER2", "There's a woman alive in Kabuki today because that one didn't pull the trigger.");
+    this.Text("Cyberbane-TitleLore-PSYCHO_HUNTER0", "MaxTac's got competition. That one keeps a list of psychos and works through it.");
+    this.Text("Cyberbane-TitleLore-PSYCHO_HUNTER1", "Every time a psycho turns up on the scrollers, people wonder if that one's already on the way.");
+    this.Text("Cyberbane-TitleLore-PSYCHO_HUNTER2", "Hunting cyberpsychos for fun. Says a lot about what's left of their nerves.");
+    this.Text("Cyberbane-TitleLore-UNTOUCHABLE0", "Seen whole crews empty their mags at that one. Not a scratch.");
+    this.Text("Cyberbane-TitleLore-UNTOUCHABLE1", "They say bullets go around that one. Gangs pray to the wrong saints.");
+    this.Text("Cyberbane-TitleLore-UNTOUCHABLE2", "You don't win against that one. You just survive, if you're quick about leaving.");
+    this.Text("Cyberbane-TitleLore-RED_TIDE0", "When that one shows up, the street turns red and the gutters run for days.");
+    this.Text("Cyberbane-TitleLore-RED_TIDE1", "Somebody counted the bodies from one of that one's nights. Then stopped counting.");
+    this.Text("Cyberbane-TitleLore-RED_TIDE2", "N54 ran the footage without sound. Didn't need it.");
+    this.Text("Cyberbane-TitleLore-MAXTAC_PROBLEM0", "MaxTac sends its best for people like that. And that one sent them back.");
+    this.Text("Cyberbane-TitleLore-MAXTAC_PROBLEM1", "There's a file at MaxTac with that one's face on it. Marked: do not engage alone.");
+    this.Text("Cyberbane-TitleLore-MAXTAC_PROBLEM2", "Psycho squad's scared of exactly one merc. Guess which.");
+    this.Text("Cyberbane-TitleLore-MERCIFUL0", "Leaves them breathing. Every time. In this city that's practically a religion.");
+    this.Text("Cyberbane-TitleLore-MERCIFUL1", "Woke up in an alley once, everything still attached. That one's work. Never forgot it.");
+    this.Text("Cyberbane-TitleLore-MERCIFUL2", "Could kill anyone in this street. Chooses not to. That's scarier, if you think about it.");
+    this.Text("Cyberbane-TitleLore-KONPEKI_GHOST0", "Word is that one walked out of Konpeki Plaza. Nobody walks out of Konpeki Plaza.");
+    this.Text("Cyberbane-TitleLore-KONPEKI_GHOST1", "Arasaka scrubbed every camera from that night. Except the rumours.");
+    this.Text("Cyberbane-TitleLore-KONPEKI_GHOST2", "Some job that was. Saburo's dead and the merc who was there is buying noodles on our street.");
+    this.Text("Cyberbane-TitleLore-LANDLORD0", "Shopkeepers here pay that one on time. Nobody's ever had to ask twice.");
+    this.Text("Cyberbane-TitleLore-LANDLORD1", "Owns half the block without owning a single building. That's real power.");
+    this.Text("Cyberbane-TitleLore-LANDLORD2", "Rent goes up when that one's in a mood. Best keep them happy.");
+    this.Text("Cyberbane-TitleLore-MERC_FROM0", "Local kid made good. Or made something, anyway.");
+    this.Text("Cyberbane-TitleLore-MERC_FROM1", "Grew up round here, they say. Remembers which doors to knock on.");
+    this.Text("Cyberbane-TitleLore-MERC_FROM2", "This neighbourhood's merc. We don't call anyone else.");
+    this.Text("Cyberbane-TitleLore-NUMBER_ONE0", "Top of the board. Every hunter in the city wants that spot and that one won't give it up.");
+    this.Text("Cyberbane-TitleLore-NUMBER_ONE1", "The best killers in Night City work their way up a list. That one's the name at the end of it.");
+    this.Text("Cyberbane-TitleLore-NUMBER_ONE2", "Hunters drink to that one. Mostly at the funerals.");
+    this.Text("Cyberbane-TitleLore-WARLORD0", "Runs streets like a general. The gangs just follow orders now.");
+    this.Text("Cyberbane-TitleLore-WARLORD1", "There's an army behind that one. Not a crew. An army.");
+    this.Text("Cyberbane-TitleLore-WARLORD2", "Drew a line on a map and the gangs stayed behind it. That's how it starts.");
+    this.Text("Cyberbane-TitleLore-SEASON_SURVIVOR0", "A gang declared open season on that one. The gang's the one in mourning now.");
+    this.Text("Cyberbane-TitleLore-SEASON_SURVIVOR1", "Whole crew hunted that one for a day straight. That one's still here. Most of the crew isn't.");
+    this.Text("Cyberbane-TitleLore-SEASON_SURVIVOR2", "Survived a gang throwing everything at them. Now the gang won't even say the name.");
+    this.Text("Cyberbane-TitleLore-PARTY_CRASHER0", "Every time a gang throws a party, somebody checks the door for that one.");
+    this.Text("Cyberbane-TitleLore-PARTY_CRASHER1", "Crashed a gang's funeral, I heard. Left with more mourners than they came with.");
+    this.Text("Cyberbane-TitleLore-PARTY_CRASHER2", "No meeting's safe. No deal, no wake, nothing. That one turns up and it's over.");
+    this.Text("Cyberbane-TitleLore-TROPHY_HUNTER0", "Keeps something from every name they put down. Somebody saw the collection.");
+    this.Text("Cyberbane-TitleLore-TROPHY_HUNTER1", "Wears a dead Rival's gear like a souvenir. Nobody's asking for it back.");
+    this.Text("Cyberbane-TitleLore-TROPHY_HUNTER2", "Hunters take bounties. That one takes trophies.");
+    this.Text("Cyberbane-TitleLore-MADE0", "Wears their colours now. Made it official, the way the old crews do.");
+    this.Text("Cyberbane-TitleLore-MADE1", "One of theirs, inside and out. The gang would burn the city for that one.");
+    this.Text("Cyberbane-TitleLore-MADE2", "Earned the ink the hard way. Nobody's laughing at the jacket.");
+    this.Text("Cyberbane-TitleLore-KINGPIN0", "Corners all over the city send money to one person now. Guess who.");
+    this.Text("Cyberbane-TitleLore-KINGPIN1", "Three districts and counting. The fixers have started calling first.");
+    this.Text("Cyberbane-TitleLore-KINGPIN2", "Used to be gangs and mercs. Now there's that one's people, and everybody else.");
+    this.Text("Cyberbane-TitleLore-CONQUEROR0", "Went to war with a gang and won. Then did it again. Then again.");
+    this.Text("Cyberbane-TitleLore-CONQUEROR1", "Gangs that went to war with that one are history lessons now.");
+    this.Text("Cyberbane-TitleLore-CONQUEROR2", "Wars used to drag on for years in this city. That one finishes them.");
+    this.Text("Cyberbane-TitleLore-FAMILY_HEAD0", "That one's crew is a gang now. A real one, with a name people whisper.");
+    this.Text("Cyberbane-TitleLore-FAMILY_HEAD1", "Started with a couple of strays. Now there's a family, and that one's at the head of the table.");
+    this.Text("Cyberbane-TitleLore-FAMILY_HEAD2", "Their people would die for them. That's rarer than chrome in this city.");
+    this.Text("Cyberbane-TitleLore-KINGMAKER0", "Picks who runs a block and the block listens. Kings answer to that one.");
+    this.Text("Cyberbane-TitleLore-KINGMAKER1", "Their lieutenants run the streets. That one runs the lieutenants.");
+    this.Text("Cyberbane-TitleLore-KINGMAKER2", "Put a nobody in charge of a district and the district thanked them for it.");
+    this.Text("Cyberbane-TitleLore-TURNCOAT0", "Shook a gang's hand one day and burned their streets the next. Never trust that smile.");
+    this.Text("Cyberbane-TitleLore-TURNCOAT1", "Stabbed their own friends in the back for some corners. Watch yours.");
+    this.Text("Cyberbane-TitleLore-TURNCOAT2", "Gangs remember a betrayal longer than a killing. That one's got a long memory waiting for them.");
+    this.Text("Cyberbane-TitleLore-BLOOD_THICKER0", "Their crew looks at them like family. Real family, not the kind you're stuck with.");
+    this.Text("Cyberbane-TitleLore-BLOOD_THICKER1", "Saw one of their people take a bullet meant for them. Didn't even hesitate.");
+    this.Text("Cyberbane-TitleLore-BLOOD_THICKER2", "Most bosses buy loyalty. That one earned it, one drink at a time.");
+    this.Text("Cyberbane-TitleLore-IRON_HAND0", "Rules that crew with a fist. They're loyal, but you can see they're scared.");
+    this.Text("Cyberbane-TitleLore-IRON_HAND1", "One of their own people talked back once. Hasn't talked since.");
+    this.Text("Cyberbane-TitleLore-IRON_HAND2", "Fear keeps a crew together. Until it doesn't. Somebody tell that one.");
+    this.Text("Cyberbane-TitleLore-ONE_ROOF0", "Their whole crew lives under one roof now. Like the old families in Heywood.");
+    this.Text("Cyberbane-TitleLore-ONE_ROOF1", "Lights on at all hours at their place. Somebody's always home, and armed.");
+    this.Text("Cyberbane-TitleLore-ONE_ROOF2", "Rob that building? You'd be robbing a whole gang's living room.");
   }
 
   // ---- Allies ----------------------------------------------------------------------------------------------
@@ -3041,14 +3148,14 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-TalkTopics-TheWordIsThereSBlood", "The word is there's blood on your jacket. People notice that.");
     // {0} CBCapFirst(who)
     this.Text("Cyberbane-TalkTopics-ArePushingInRoundHereWon", "{0} are pushing in round here. Won't be quiet much longer.");
-    this.Text("Cyberbane-TalkTopics-QuietLatelyTooQuiet", "Quiet lately. Too quiet.");
+    this.Text("Cyberbane-TalkTopics-QuietLatelyTooQuiet", "Quiet lately. Too quiet. The gangs are saving up for something.");
     this.Text("Cyberbane-TalkTopics-NothingPeopleKeepWaitingForSomething", "Nothing. People keep waiting for something to happen.");
     this.Text("Cyberbane-TalkTopics-SameOldNightCitySomebodyS", "Same old Night City. Somebody's always bleeding.");
-    this.Text("Cyberbane-TalkTopics-NothingWorthTheBreath", "Nothing worth the breath.");
-    this.Text("Cyberbane-TalkTopics-CorposUpTopTheRestOf", "Corpos up top, the rest of us down here. Same as always.");
+    this.Text("Cyberbane-TalkTopics-NothingWorthTheBreath", "Nothing worth the breath. Go read the scrollers like everybody else.");
+    this.Text("Cyberbane-TalkTopics-CorposUpTopTheRestOf", "Corpos up top, the rest of us down here. Same as it ever was.");
     this.Text("Cyberbane-TalkTopics-SameAsFiveMinutesAgo", "Same as five minutes ago.");
-    this.Text("Cyberbane-TalkTopics-NobodyOwnsTheseStreetsNotReally", "Nobody owns these streets. Not really.");
-    this.Text("Cyberbane-TalkTopics-DependsWhoSGotTheMost", "Depends who's got the most guns tonight.");
+    this.Text("Cyberbane-TalkTopics-NobodyOwnsTheseStreetsNotReally", "Nobody owns these streets. Not really. Ask the corpos up in their towers, they'll tell you different.");
+    this.Text("Cyberbane-TalkTopics-DependsWhoSGotTheMost", "Depends who's got the most guns tonight. Ask me again tomorrow.");
     this.Text("Cyberbane-TalkTopics-WeDoDonTForgetIt", "We do. Don't forget it.");
     this.Text("Cyberbane-TalkTopics-YouReStandingOnOurs", "You're standing on ours.");
     // {0} CBCapFirst(label)
@@ -4452,7 +4559,6 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} CBCapFirst(CBPhoneGangSender(holder)), {1} RoundF(shares[top] * 100.0)
     this.Text("Cyberbane-Hud-Hold", "{0} hold {1}%");
     this.Text("Cyberbane-Hud-NobodyHoldsIt", "Nobody holds it");
-    this.Text("Cyberbane-Hud-YourStreets", "Your streets");
     // {0} rd
     this.Text("Cyberbane-Hud-Renown", "Renown {0}");
     this.Text("Cyberbane-Hud-OnePutDownHere", "One put down here");
@@ -4467,8 +4573,10 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} list
     this.Text("Cyberbane-Hud-WhoHasStreetsHere", "Who has streets here: {0}.\n");
     this.Text("Cyberbane-Hud-NoGangHasStreetsHere", "No gang has streets here.\n");
-    this.Text("Cyberbane-Hud-NobodyRunsItButYouThe", "Nobody runs it but you. The gangs pass through on your say-so.\n");
     // {0} renown
+    this.Text("Cyberbane-Hud-AnswersToYou", "BROKEN, ANSWERS TO YOU");
+    this.Text("Cyberbane-Hud-BrokenAnswersToYou", "{0} are broken here and answer to you: nobody comes after you on these streets, and they pay to pass through.\n");
+    this.Text("Cyberbane-Hud-NobodyComesHere", "These streets answer to you: nobody comes after you here.\n");
     this.Text("Cyberbane-Hud-YourNameHereOf100", "Your name here: {0} of 100.");
     // {0} peak
     this.Text("Cyberbane-Hud-AtItsHeight", ", at its height {0}");
@@ -5338,10 +5446,10 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewHome-AskTellMeAbout", "[Ask] Tell me about {0}.");
     this.Text("Cyberbane-CrewHome-AskHeardAnything", "[Ask] What's new in the neighborhood?");
     this.Text("Cyberbane-CrewHome-DismissBackToIt", "[Dismiss] We'll talk later.");
-    this.Text("Cyberbane-CrewHome-HoldingBest", "Never better. Wherever you're going, I'm going.");
-    this.Text("Cyberbane-CrewHome-HoldingGood", "Good. Work's steady, the crew's solid.");
-    this.Text("Cyberbane-CrewHome-HoldingFine", "Doing the job. Ask me again next week.");
-    this.Text("Cyberbane-CrewHome-HoldingBad", "Honestly? I've been thinking about walking.");
+    this.Text("Cyberbane-CrewHome-HoldingBest", "Never better. Wherever you're going, I'm going. Even if it's straight through Arasaka's front door.");
+    this.Text("Cyberbane-CrewHome-HoldingGood", "Good. Work's steady, the crew's solid, and nobody's shot at me since Tuesday.");
+    this.Text("Cyberbane-CrewHome-HoldingFine", "Doing the job. Ask me again after the next one goes sideways.");
+    this.Text("Cyberbane-CrewHome-HoldingBad", "Honestly? I've been thinking about walking. This city's got easier ways to die.");
     // Added after their answer; starts with a space. {0} is what last cost their loyalty ("the cut you owe them").
     this.Text("Cyberbane-CrewHome-WhatEatsAtMe", " [On their mind: {0}.]");
     // Added after their answer when the crew's cut is owed; starts with a space.
@@ -5393,10 +5501,31 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewHome-HeardFlaw", "{0}? I know them from the old days. {1} Bring {2}.");
     // {0} is the Rival.
     this.Text("Cyberbane-CrewHome-HeardNothingOn", "{0}'s still out there. No weak spot I ever saw.");
-    this.Text("Cyberbane-CrewHome-HeardNothing", "Nothing worth your time, boss.");
+    this.Text("Cyberbane-CrewHome-HeardNothing", "Nothing worth your time, boss. Streets are quiet. Too quiet, if you ask me.");
     // Giving one of the crew a weapon of yours. {0} is the weapon.
     this.Text("Cyberbane-CrewKit-SeriousPiece", "{0}. That's a serious piece. I'll bring it back in one piece.");
     this.Text("Cyberbane-CrewKit-PutItToWork", "{0}. I'll put it to work.");
+    this.Text("Cyberbane-CrewHome-OpenCold1", "What.");
+    this.Text("Cyberbane-CrewHome-OpenCold2", "Make it quick.");
+    this.Text("Cyberbane-CrewHome-OpenCold3", "Oh. It's you. What do you want now?");
+    this.Text("Cyberbane-CrewHome-OpenHurt1", "Still putting myself back together. What do you need?");
+    this.Text("Cyberbane-CrewHome-OpenHurt2", "Don't make me laugh, it hurts. What's up?");
+    this.Text("Cyberbane-CrewHome-OpenCut", "Boss. If this is about the cut, I know. It's late.");
+    this.Text("Cyberbane-CrewHome-OpenWarm1", "Hey, you. Was hoping you'd come by.");
+    this.Text("Cyberbane-CrewHome-OpenWarm2", "There you are. Pull up a chair.");
+    this.Text("Cyberbane-CrewHome-OpenWarm3", "Good to see your face. What's on your mind?");
+    this.Text("Cyberbane-CrewHome-OpenHome1", "Welcome back. Need something?");
+    this.Text("Cyberbane-CrewHome-OpenHome2", "Home sweet home, huh? What's up, boss?");
+    this.Text("Cyberbane-CrewHome-OpenOut1", "Eyes open, boss. What do you need?");
+    this.Text("Cyberbane-CrewHome-OpenOut2", "Talk fast. Never know who's watching out here.");
+    this.Text("Cyberbane-CrewHome-OpenHothead0", "Tell me we're hitting somebody.");
+    this.Text("Cyberbane-CrewHome-OpenHothead1", "Boss. I'm bored out of my skull. Give me something.");
+    this.Text("Cyberbane-CrewHome-OpenCareful0", "Yeah? I'm listening.");
+    this.Text("Cyberbane-CrewHome-OpenCareful1", "Something wrong? You've got that look.");
+    this.Text("Cyberbane-CrewHome-OpenOldGang0", "Hey, family. What's up?");
+    this.Text("Cyberbane-CrewHome-OpenOldGang1", "Boss. Good. I wanted to talk to you anyway.");
+    this.Text("Cyberbane-CrewHome-OpenMoney0", "If it pays, I'm in. If it doesn't, still listening.");
+    this.Text("Cyberbane-CrewHome-OpenMoney1", "Boss. Time's money. What've you got?");
   }
 
   // Crew jobs, the kitty, challenges and goods (Reactions/CrewJobs.reds). ---- Rival nicknames, the part in quotes
@@ -5785,17 +5914,16 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewHome-AskThanks2", "Knew I could count on you.");
     this.Text("Cyberbane-CrewHome-AskShrug1", "Your call. Doesn't mean I like it.");
     this.Text("Cyberbane-CrewHome-AskShrug2", "Fine. I'll live.");
-    this.Text("Cyberbane-CrewHome-AskWhatNext", "What do you think we should do next?");
+    this.Text("Cyberbane-CrewHome-AskWhatNext", "So what now?");
     this.Text("Cyberbane-CrewHome-NextPayUs", "Honestly? Pay us what we're owed. Then we talk about what's next.");
     // {0} the gang
     this.Text("Cyberbane-CrewHome-NextHitThem", "{0} have been leaning on us. We hit them before they hit us. Start a war from the crew page and we're ready.");
     // {0} a Rival's name
     this.Text("Cyberbane-CrewHome-NextTakeRival", "We know where {0} is weak. Let's go and finish it.");
-    this.Text("Cyberbane-CrewHome-NextBuyTraining", "There's enough in the crew fund for a training room. Would make a difference.");
-    this.Text("Cyberbane-CrewHome-NextBuyArmoury", "There's enough in the crew fund for an armoury. Would make a difference.");
-    this.Text("Cyberbane-CrewHome-NextBuyCar", "There's enough in the crew fund for a second car. Would make a difference.");
-    this.Text("Cyberbane-CrewHome-NextBuySafehouse", "There's enough in the crew fund for a safehouse. Would make a difference.");
-    this.Text("Cyberbane-CrewHome-NextKeepGoing1", "Keep doing what we're doing. People are starting to say our name.");
+    this.Text("Cyberbane-CrewHome-NextBuyTraining", "There's enough in the crew fund for a training room. Some of us shoot like we learned it from braindances.");
+    this.Text("Cyberbane-CrewHome-NextBuyArmoury", "There's enough in the crew fund for an armoury. I'm tired of fighting Militech plate with pawnshop iron.");
+    this.Text("Cyberbane-CrewHome-NextBuyCar", "There's enough in the crew fund for a second car. Riding six deep in one Thorton is getting old.");
+    this.Text("Cyberbane-CrewHome-NextKeepGoing1", "Keep doing what we're doing. People are starting to say our name, and not in a whisper.");
     this.Text("Cyberbane-CrewHome-NextKeepGoing2", "Nothing burning right now. Enjoy it while it lasts.");
     // {0} the word WITH YOU, {1} their health in percent
     this.Text("Cyberbane-Crew-WithYouHealth", "{0}  {1}%");
@@ -6362,6 +6490,11 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-GangWar-NobodyHomeUntil", "nobody home. They keep hours and are back at {0}.");
     // {0} a gang
     this.Text("Cyberbane-GangWar-SkipCounter", "{0} hit your crew's corners");
+    this.Text("Cyberbane-GangWar-Betrayed1", "We stood with you. We remember who turns on their friends.");
+    this.Text("Cyberbane-GangWar-Betrayed2", "So that's what your word is worth. You'll pay for this.");
+    this.Text("Cyberbane-GangWar-Betrayed3", "Friends yesterday. Today you're just another target.");
+    this.Text("Cyberbane-HubWar-Betrayal", "BETRAYAL");
+    this.Text("Cyberbane-HubWar-HelpBetrayal", "They count you a friend. Go to war on them and they turn hostile at once, and every other gang that likes you trusts you less.");
   }
 
   protected func DefineGangWar2() -> Void {
@@ -6518,16 +6651,15 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-GangWar-UpgradeTraining", "A training room");
     this.Text("Cyberbane-GangWar-UpgradeArmoury", "An armoury");
     this.Text("Cyberbane-GangWar-UpgradeCar", "A second car");
-    this.Text("Cyberbane-GangWar-UpgradeSafehouse", "A safehouse");
-    this.Text("Cyberbane-GangWar-UpgradeTrainingHelp", "Training takes them less time.");
-    this.Text("Cyberbane-GangWar-UpgradeArmouryHelp", "Better guns in every hand: every member counts for more in a war.");
+    this.Text("Cyberbane-GangWar-UpgradeSafehouse", "A stronghold");
+    this.Text("Cyberbane-GangWar-UpgradeTrainingHelp", "Training a member up a rank takes less time.");
+    this.Text("Cyberbane-GangWar-UpgradeArmouryHelp", "Crates of guns and chrome at the best quality you can find right now, delivered to your stronghold's stash every week. Every member also counts for more in a war.");
     this.Text("Cyberbane-GangWar-UpgradeCarHelp", "A car of the crew's own is always ready when they follow you.");
-    this.Text("Cyberbane-GangWar-UpgradeSafehouseHelp", "Somewhere to lie low on your streets: the hurt heal faster.");
+    this.Text("Cyberbane-GangWar-UpgradeSafehouseHelp", "One of your homes becomes the crew's: a few of them are there whenever you come home, and the hurt heal faster. Pick which home on the next screen.");
     this.Text("Cyberbane-GangWar-NoKitty", "the crew fund is empty.");
     this.Text("Cyberbane-GangWar-AlreadyBought", "the crew already has that.");
     // {0} eddies, {1} eddies a week
     this.Text("Cyberbane-GangWar-KittyShort", "the crew fund can't cover {0} eddies and still pay the squads' {1} a week.");
-    this.Text("Cyberbane-GangWar-SafehouseNeedsGround", "a safehouse needs streets of the crew's own.");
     this.Text("Cyberbane-GangWar-TierFriends", "a few friends");
     this.Text("Cyberbane-GangWar-TierCrew", "a crew");
     this.Text("Cyberbane-GangWar-TierGang", "a gang");
@@ -7126,5 +7258,250 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Tracking-SawYourRivalAskThemPay", "Saw your Rival. Ask them, pay them, or they may run ahead and warn them.");
     this.Text("Cyberbane-Tracking-WalkingTheirTurf", "Walking their turf.");
     this.Text("Cyberbane-Tracking-HangingOutOnTheirOwnStreets", "Hanging out on their own streets. Somebody of theirs to talk to.");
+  }
+
+  protected func DefineCrewHQ() -> Void {
+    this.Text("Cyberbane-Stronghold-HomeH10", "Megabuilding H10");
+    this.Text("Cyberbane-Stronghold-HomeJapantown", "Japantown apartment");
+    this.Text("Cyberbane-Stronghold-HomeNorthside", "Northside apartment");
+    this.Text("Cyberbane-Stronghold-HomeGlen", "The Glen apartment");
+    this.Text("Cyberbane-Stronghold-HomeCorpoPlaza", "Corpo Plaza apartment");
+    // {0} a number
+    this.Text("Cyberbane-Stronghold-HomeOther", "Your place no. {0}");
+    this.Text("Cyberbane-Stronghold-NoSuchHome", "that home is not one Cyberbane knows any more.");
+    this.Text("Cyberbane-Stronghold-AlreadyThere", "the crew already live there.");
+    // {0} the home's name
+    this.Text("Cyberbane-Stronghold-MovingIn", "Moving our stuff into {0}. Don't worry, we'll keep it clean. Mostly.");
+    // {0} the home's name
+    this.Text("Cyberbane-Stronghold-Picked", "{0} is the crew's stronghold now.");
+    this.Text("Cyberbane-Stronghold-PickAHome", "Pick a home");
+    this.Text("Cyberbane-Stronghold-ItIsTheStronghold", "Your stronghold");
+    this.Text("Cyberbane-Stronghold-MoveHere", "Move the crew here");
+    // {0} eddies
+    this.Text("Cyberbane-Stronghold-MakeItForEb", "Make it theirs: {0} eddies");
+    this.Text("Cyberbane-Stronghold-PickIntro", "One of your homes becomes the crew's. Whenever you come home to it, a few of them are there: to talk to, to drink with, healing up when they're hurt. The armoury's crates are delivered to its stash. Bought once from the crew fund; moving it later costs nothing.");
+    this.Text("Cyberbane-Stronghold-NoHomesYet", "Cyberbane doesn't know any of your homes yet. Walk into one of your apartments, sleep in your bed, or mark a place as home in Mod Settings, then come back here.");
+    this.Text("Cyberbane-Stronghold-HurtAtHome", "They came for us at the house. I'm hurt, I'll heal. Watch yourself.");
+    this.Text("Cyberbane-Stronghold-HelloFirst1", "Welcome home. Took the couch, hope that's fine.");
+    this.Text("Cyberbane-Stronghold-HelloFirst2", "Hey. Nice place. We moved in, in case you were wondering who ate your food.");
+    this.Text("Cyberbane-Stronghold-HelloFirst3", "There you are. Feels weird having a real roof. Good weird.");
+    this.Text("Cyberbane-Stronghold-HelloHurt1", "Don't mind me. Just bleeding on your sofa.");
+    this.Text("Cyberbane-Stronghold-HelloHurt2", "Doc says rest. So I'm resting. Hate it.");
+    this.Text("Cyberbane-Stronghold-HelloHurt3", "Back on my feet soon. Thanks for the bed.");
+    this.Text("Cyberbane-Stronghold-HelloInvited1", "You said meet you here. So. Here I am.");
+    this.Text("Cyberbane-Stronghold-HelloInvited2", "Got your text. Came straight over. What's up?");
+    this.Text("Cyberbane-Stronghold-HelloCut", "Boss. About the cut... we can talk later. Welcome home.");
+    this.Text("Cyberbane-Stronghold-HelloLate1", "Late one, huh? There's still something in the fridge.");
+    this.Text("Cyberbane-Stronghold-HelloLate2", "Couldn't sleep either? Pull up a chair.");
+    this.Text("Cyberbane-Stronghold-HelloLate3", "Shh. Half the crew's asleep. Welcome back.");
+    this.Text("Cyberbane-Stronghold-HelloMorning1", "Morning. Coffee's synthetic, but it's hot.");
+    this.Text("Cyberbane-Stronghold-HelloMorning2", "You're up early. Or late. Hard to tell with you.");
+    this.Text("Cyberbane-Stronghold-HelloHothead1", "Finally! Thought I'd go crazy sitting here. Anything to hit?");
+    this.Text("Cyberbane-Stronghold-HelloHothead2", "Boss is home! Tell me we're going out tonight.");
+    this.Text("Cyberbane-Stronghold-HelloCareful1", "Checked the windows twice. We're good. Welcome back.");
+    this.Text("Cyberbane-Stronghold-HelloCareful2", "Nobody followed you? Good. Come in.");
+    this.Text("Cyberbane-Stronghold-HelloOldGang1", "Hey, family. Good to have you under the same roof.");
+    this.Text("Cyberbane-Stronghold-HelloOldGang2", "Reminds me of the old days, this. Everyone in one place. Welcome home.");
+    this.Text("Cyberbane-Stronghold-HelloMoney1", "Boss. Rent-free living. Best perk of this job.");
+    this.Text("Cyberbane-Stronghold-HelloMoney2", "Welcome back. Just so you know, I counted the eddies in the drawer. Out of habit.");
+    // {0} somebody from the story
+    this.Text("Cyberbane-Stronghold-GuestNamed1", "{0}'s here? Say no more. We'll be out of your hair.");
+    // {0} somebody from the story
+    this.Text("Cyberbane-Stronghold-GuestNamed2", "Oh. Hey, {0}. We were just leaving. Right, everyone?");
+    // {0} somebody from the story
+    this.Text("Cyberbane-Stronghold-GuestNamed3", "You and {0}... got it. Place is yours tonight.");
+    this.Text("Cyberbane-Stronghold-Guest1", "You've got company. We'll clear out, give you two some time.");
+    this.Text("Cyberbane-Stronghold-Guest2", "Right. We'll be somewhere else. Somewhere far. Have fun.");
+    this.Text("Cyberbane-Stronghold-Guest3", "Say no more. Everyone out. Now.");
+    // {0} somebody from the story
+    this.Text("Cyberbane-Stronghold-GuestText", "Saw {0} come up with you. Place is yours tonight, we're staying out.");
+    this.Text("Cyberbane-Stronghold-GuestTextNoName", "Saw you've got company at home. We'll stay out of the way.");
+    this.Text("Cyberbane-Stronghold-Crates1", "The armoury's crates came in. They're in the stash at home. Best we could get our hands on.");
+    this.Text("Cyberbane-Stronghold-Crates2", "New guns and chrome in the stash at home. Top shelf, for once.");
+    this.Text("Cyberbane-Stronghold-AskHowIsThePlace", "How's the place treating you?");
+    // {0} days
+    this.Text("Cyberbane-Stronghold-LifeHurt", "Better than a ripper's chair. Another {0} days, the doc says, and I'm back out there.");
+    // {0} another crew member
+    this.Text("Cyberbane-Stronghold-LifeWith", "{0} snores, by the way.");
+    this.Text("Cyberbane-Stronghold-LifeQuiet", "Quiet when it's just me.");
+    this.Text("Cyberbane-Stronghold-LifeArmoury", "And the armoury's stocked. Feels good, knowing it's there.");
+    this.Text("Cyberbane-Stronghold-LifeNoArmoury", "Could use an armoury, if the fund ever stretches that far.");
+    this.Text("Cyberbane-Stronghold-LifeHothead", "Too quiet. I keep checking the door hoping somebody tries something.");
+    this.Text("Cyberbane-Stronghold-LifeCareful", "Good walls. One way in. I sleep better here than anywhere.");
+    this.Text("Cyberbane-Stronghold-LifeOldGang", "Feels like a real crew now. A place to come back to.");
+    this.Text("Cyberbane-Stronghold-LifeMoney", "Free bed, free water, nobody asking for rent. I'm not complaining.");
+    this.Text("Cyberbane-Stronghold-NoStronghold", "We don't have a place of our own yet. Buy one with the crew fund on the Hub.");
+    this.Text("Cyberbane-Stronghold-InviteWithYou", "I'm right here with you, boss.");
+    this.Text("Cyberbane-Stronghold-InviteAway", "Can't, I'm tied up. Later.");
+    this.Text("Cyberbane-CrewLoiter-PinCaption", "{0}, your crew");
+    // {0} where, as the game names it
+    this.Text("Cyberbane-CrewLoiter-Where", " Around {0}.");
+    this.Text("Cyberbane-CrewLoiter-OnYourMap", " Put a pin on your map.");
+    this.Text("Cyberbane-CrewHome-NextBuyStronghold", "There's enough in the crew fund to make one of your places ours. A stronghold. Think about it.");
+    this.Text("Cyberbane-Stronghold-BanterA0", "Who finished the coffee?");
+    this.Text("Cyberbane-Stronghold-BanterB0", "Define finished.");
+    this.Text("Cyberbane-Stronghold-BanterA1", "Boss looks tired.");
+    this.Text("Cyberbane-Stronghold-BanterB1", "Boss always looks tired. Boss is fine.");
+    this.Text("Cyberbane-Stronghold-BanterA2", "If I see one more noodle cup in this sink, I'm moving out.");
+    this.Text("Cyberbane-Stronghold-BanterB2", "Moving where? You've got nowhere else.");
+    this.Text("Cyberbane-Stronghold-BanterA3", "Remember that job in Kabuki?");
+    this.Text("Cyberbane-Stronghold-BanterB3", "Don't. I still have the scar.");
+    this.Text("Cyberbane-Stronghold-BanterA4", "Crew fund's looking healthy.");
+    this.Text("Cyberbane-Stronghold-BanterB4", "Say that louder and something'll happen to it.");
+    this.Text("Cyberbane-Stronghold-BanterA5", "Saw somebody watching the building earlier.");
+    this.Text("Cyberbane-Stronghold-BanterB5", "Saw them too. They left in a hurry once they saw me.");
+    this.Text("Cyberbane-Stronghold-BanterA6", "You ever think about getting out?");
+    this.Text("Cyberbane-Stronghold-BanterB6", "Every day. Then I remember there's no out.");
+    this.Text("Cyberbane-Stronghold-BanterA7", "That's my spot.");
+    this.Text("Cyberbane-Stronghold-BanterB7", "It's a couch. Nobody owns a couch.");
+    this.Text("Cyberbane-Stronghold-BanterA8", "Twenty eddies says I can hit the bin from here.");
+    this.Text("Cyberbane-Stronghold-BanterB8", "Thirty says you hit the window.");
+    this.Text("Cyberbane-Stronghold-BanterA9", "Quiet tonight.");
+    this.Text("Cyberbane-Stronghold-BanterB9", "Don't say that. Never say that out loud.");
+    this.Text("Cyberbane-Stronghold-BanterA10", "Who keeps changing the radio?");
+    this.Text("Cyberbane-Stronghold-BanterB10", "Whoever's got taste. So not you.");
+    this.Text("Cyberbane-Stronghold-BanterA11", "My knee's been acting up since the last fight.");
+    this.Text("Cyberbane-Stronghold-BanterB11", "That's not the fight. That's you getting old.");
+    this.Text("Cyberbane-Stronghold-BanterA12", "Heard the gangs are scared of us now.");
+    this.Text("Cyberbane-Stronghold-BanterB12", "Good. Scared people don't shoot first.");
+    this.Text("Cyberbane-Stronghold-BanterA13", "Think the boss trusts us?");
+    this.Text("Cyberbane-Stronghold-BanterB13", "Gave us a key, didn't they?");
+    this.Text("Cyberbane-Stronghold-BanterA14", "I cleaned my rifle three times today.");
+    this.Text("Cyberbane-Stronghold-BanterB14", "That's not cleaning. That's nerves.");
+    this.Text("Cyberbane-Stronghold-BanterA15", "Food's here. Real food, for once.");
+    this.Text("Cyberbane-Stronghold-BanterB15", "Real food in this city? Check what's in it first.");
+  }
+
+  protected func DefineCrewHeart() -> Void {
+    // {0} how they feel, in a word
+    this.Text("Cyberbane-CrewHeart-MemberLine", "With you: {0}.");
+    this.Text("Cyberbane-CrewHeart-WordCrew", "just crew");
+    this.Text("Cyberbane-CrewHeart-WordWarm", "warming up to you");
+    this.Text("Cyberbane-CrewHeart-WordClose", "close");
+    this.Text("Cyberbane-CrewHeart-WordFamily", "like family");
+    this.Text("Cyberbane-CrewHeart-SaySit", "Just... wanna talk for a little.");
+    this.Text("Cyberbane-CrewHeart-SayDrink", "I'll have a drink.");
+    this.Text("Cyberbane-CrewHeart-SayThanks", "Thanks for everything.");
+    this.Text("Cyberbane-CrewHeart-SitAgain1", "Again? Not that I mind. I'm running out of stories, though.");
+    this.Text("Cyberbane-CrewHeart-SitAgain2", "We already talked my ear off today. Tomorrow, yeah?");
+    this.Text("Cyberbane-CrewHeart-DrinkAgain1", "Easy. One's a drink, two's a habit.");
+    this.Text("Cyberbane-CrewHeart-DrinkAgain2", "I'm cutting you off. Somebody has to.");
+    this.Text("Cyberbane-CrewHeart-ThanksAgain1", "You said. I heard. We're good.");
+    this.Text("Cyberbane-CrewHeart-ThanksAgain2", "Twice in a day? You going soft on me?");
+    this.Text("Cyberbane-CrewHeart-StoryHothead0", "First fight I ever won, I was eleven. Kid twice my size. Broke two fingers on his face, and I've been chasing that feeling ever since.");
+    this.Text("Cyberbane-CrewHeart-StoryHothead1", "My old man used to say I'd die young. Every year I don't, I send him a message. He never answers. I keep sending them.");
+    this.Text("Cyberbane-CrewHeart-StoryHothead2", "I can't sit still. Never could. The doc says it's the chrome. It's not the chrome.");
+    this.Text("Cyberbane-CrewHeart-StoryCareful0", "I count the exits in every room. Been doing it since a raid when I was a kid. Two ways out, always.");
+    this.Text("Cyberbane-CrewHeart-StoryCareful1", "My sister's in Night City somewhere. Haven't talked in years. I check the morgue lists. Never her. That's enough.");
+    this.Text("Cyberbane-CrewHeart-StoryCareful2", "Most people who die in this city die in a hurry. I don't plan on being in a hurry.");
+    this.Text("Cyberbane-CrewHeart-StoryOldGang0", "The gang I came up in had a rule: nobody eats till everybody eats. We didn't always keep it. But we said it, and that meant something.");
+    this.Text("Cyberbane-CrewHeart-StoryOldGang1", "I still have my first jacket. Too small now. Can't throw it away.");
+    this.Text("Cyberbane-CrewHeart-StoryOldGang2", "Lost a lot of people before you. I keep their names in my head. Saying them helps, sometimes.");
+    this.Text("Cyberbane-CrewHeart-StoryMoney0", "Grew up in a stack, nine people in two rooms. Every eddie I make, I think about that room. I'm never going back.");
+    this.Text("Cyberbane-CrewHeart-StoryMoney1", "A fixer stiffed me once. Twenty thousand. I found him and took it back with interest. That's when I learned to always count.");
+    this.Text("Cyberbane-CrewHeart-StoryMoney2", "I'm saving for a place on the coast. Somewhere with no neon. Don't laugh.");
+    this.Text("Cyberbane-CrewHeart-StoryHotheadClose0", "You want the truth? I pick fights because I'm scared of the quiet. You're the first person who's made the quiet feel okay.");
+    this.Text("Cyberbane-CrewHeart-StoryHotheadClose1", "When you go down in a fight, I stop thinking. Just... red. You should know that about me.");
+    this.Text("Cyberbane-CrewHeart-StoryHotheadClose2", "Never had anybody watch my back before you. Didn't know what it'd feel like. It feels good.");
+    this.Text("Cyberbane-CrewHeart-StoryCarefulClose0", "I don't trust people. Never have. I trust you, and that scares me more than anything out there.");
+    this.Text("Cyberbane-CrewHeart-StoryCarefulClose1", "I made a plan once for getting out of the city if it all went wrong. Lately the plan has two seats.");
+    this.Text("Cyberbane-CrewHeart-StoryCarefulClose2", "I listen for your footsteps on the stairs. Didn't notice I was doing it till last week.");
+    this.Text("Cyberbane-CrewHeart-StoryOldGangClose0", "My old crew was family. Then they weren't. I swore I'd never let that happen again. Then you came along.");
+    this.Text("Cyberbane-CrewHeart-StoryOldGangClose1", "If they ever come for you, they come through me first. That's not just loyalty talking.");
+    this.Text("Cyberbane-CrewHeart-StoryOldGangClose2", "I used to think home was a gang. Now I think it might be a person.");
+    this.Text("Cyberbane-CrewHeart-StoryMoneyClose0", "You know what I've never told anybody? I'd do this for nothing. For you. Don't spread it around, it's bad for my rates.");
+    this.Text("Cyberbane-CrewHeart-StoryMoneyClose1", "That place on the coast I'm saving for? Been wondering if you'd like it.");
+    this.Text("Cyberbane-CrewHeart-StoryMoneyClose2", "Everybody wants something from me. You're the first one who asks how I'm doing first.");
+    this.Text("Cyberbane-CrewHeart-ToastHothead0", "To the ones we put in the ground. And to the next ones. Drink!");
+    this.Text("Cyberbane-CrewHeart-ToastHothead1", "Bottoms up. Last one to finish starts the next fight.");
+    this.Text("Cyberbane-CrewHeart-ToastCareful0", "To making it through another night. Small sips. We might need to move fast.");
+    this.Text("Cyberbane-CrewHeart-ToastCareful1", "To good locks and better friends.");
+    this.Text("Cyberbane-CrewHeart-ToastOldGang0", "To the ones who didn't make it. They'd be drinking with us if they could.");
+    this.Text("Cyberbane-CrewHeart-ToastOldGang1", "To family. The kind you pick.");
+    this.Text("Cyberbane-CrewHeart-ToastMoney0", "To getting paid. And to you, for paying.");
+    this.Text("Cyberbane-CrewHeart-ToastMoney1", "This bottle costs more than my first gun. Worth every eddie.");
+    this.Text("Cyberbane-CrewHeart-ThanksHothead0", "Don't thank me. Point me at the next one.");
+    this.Text("Cyberbane-CrewHeart-ThanksHothead1", "Hah. Anytime. Seriously, anytime.");
+    this.Text("Cyberbane-CrewHeart-ThanksCareful0", "You don't have to. But I'm glad you did.");
+    this.Text("Cyberbane-CrewHeart-ThanksCareful1", "Just watching your back. Somebody has to.");
+    this.Text("Cyberbane-CrewHeart-ThanksOldGang0", "That's what we do for each other. Always.");
+    this.Text("Cyberbane-CrewHeart-ThanksOldGang1", "You'd do the same for me. You already have.");
+    this.Text("Cyberbane-CrewHeart-ThanksMoney0", "Thanks are nice. Eddies are nicer. But... thanks.");
+    this.Text("Cyberbane-CrewHeart-ThanksMoney1", "Careful, boss. Gratitude's how they get you working for free.");
+    this.Text("Cyberbane-CrewHeart-TextCheckIn", "How you holding up?");
+    this.Text("Cyberbane-CrewHeart-TextMeetHome", "Meet me at the stronghold.");
+    this.Text("Cyberbane-CrewHeart-TextThanks", "Thanks. For everything.");
+    this.Text("Cyberbane-CrewHeart-ReplyHurt", "Still sore. The doc's got me on the good stuff, though. Thanks for asking.");
+    this.Text("Cyberbane-CrewHeart-ReplyCheckInHotheadGood", "Bored out of my skull. Got anything that needs hitting?");
+    this.Text("Cyberbane-CrewHeart-ReplyCheckInHotheadLow", "Honestly? Sick of sitting around while you do whatever. Give me something real.");
+    this.Text("Cyberbane-CrewHeart-ReplyCheckInCarefulGood", "All quiet. Watching the streets. You?");
+    this.Text("Cyberbane-CrewHeart-ReplyCheckInCarefulLow", "I'm fine. Just wondering where all this is going.");
+    this.Text("Cyberbane-CrewHeart-ReplyCheckInOldGangGood", "Good, family. Better now you asked.");
+    this.Text("Cyberbane-CrewHeart-ReplyCheckInOldGangLow", "Been thinking about the old crew. About how things end. I'll be fine.");
+    this.Text("Cyberbane-CrewHeart-ReplyCheckInMoneyGood", "Counting eddies. Best kind of day.");
+    this.Text("Cyberbane-CrewHeart-ReplyCheckInMoneyLow", "Could be better. My account could definitely be better.");
+    this.Text("Cyberbane-CrewHeart-ReplyMeet1", "Heading over now. See you there.");
+    this.Text("Cyberbane-CrewHeart-ReplyMeet2", "Sure thing. I'll grab a bottle on the way.");
+    this.Text("Cyberbane-CrewHeart-ReplyThanksHothead", "For what, kicking ass? Anytime.");
+    this.Text("Cyberbane-CrewHeart-ReplyThanksCareful", "You're welcome. Stay safe.");
+    this.Text("Cyberbane-CrewHeart-ReplyThanksOldGang", "Always. You know that.");
+    this.Text("Cyberbane-CrewHeart-ReplyThanksMoney", "Thanks accepted. Tips also accepted.");
+    this.Text("Cyberbane-CrewHeart-WordSore", "sore at you");
+    this.Text("Cyberbane-CrewHeart-WordBitter", "bitter about you");
+    this.Text("Cyberbane-CrewHeart-SayPush", "[Harsh] Shut up and pull yourself together.");
+    this.Text("Cyberbane-CrewHeart-SayBelittle", "[Harsh] You talk too much.");
+    this.Text("Cyberbane-CrewHeart-SayWarn", "[Threaten] Don't make me repeat myself.");
+    this.Text("Cyberbane-CrewHeart-PushHothead", "Pull myself together? I'm the one holding this crew together, you ungrateful- Fine. Fine.");
+    this.Text("Cyberbane-CrewHeart-PushCareful", "...Right. Understood. Won't happen again.");
+    this.Text("Cyberbane-CrewHeart-PushOldGang", "My old boss talked to me like that once. Once.");
+    this.Text("Cyberbane-CrewHeart-PushMoney", "Sure, boss. You pay, I pull. That's the deal.");
+    this.Text("Cyberbane-CrewHeart-BelittleHothead", "I talk too much? Keep that up and you'll be doing your own talking, alone.");
+    this.Text("Cyberbane-CrewHeart-BelittleCareful", "Okay. I'll keep my mouth shut, then. You won't hear from me.");
+    this.Text("Cyberbane-CrewHeart-BelittleOldGang", "Funny. Back in my old crew, people listened when I talked.");
+    this.Text("Cyberbane-CrewHeart-BelittleMoney", "Noted. Talking's free. Guess that's why it's worth nothing to you.");
+    this.Text("Cyberbane-CrewHeart-WarnHothead", "You threatening me? Say that again. I dare you.");
+    this.Text("Cyberbane-CrewHeart-WarnCareful", "N-no need. I heard you the first time.");
+    this.Text("Cyberbane-CrewHeart-WarnOldGang", "I've taken orders from worse than you. Didn't like them either.");
+    this.Text("Cyberbane-CrewHeart-WarnMoney", "Threats don't scare me, boss. Missing a payday does. You won't have to repeat yourself.");
+    this.Text("Cyberbane-CrewHeart-StoryHotheadFamily0", "If I go down out there, don't make a speech. Just get whoever did it. That's all I want from you.");
+    this.Text("Cyberbane-CrewHeart-StoryHotheadFamily1", "I used to think I'd die alone in some alley. Now I figure if I die, at least you'll be mad about it.");
+    this.Text("Cyberbane-CrewHeart-StoryHotheadFamily2", "You're the only one who ever told me to calm down and I actually listened. Don't let it go to your head.");
+    this.Text("Cyberbane-CrewHeart-StoryCarefulFamily0", "I wrote my sister a message last week. First in years. Told her I've got people now. Meant you.");
+    this.Text("Cyberbane-CrewHeart-StoryCarefulFamily1", "I stopped counting the exits when you're in the room. I only noticed yesterday.");
+    this.Text("Cyberbane-CrewHeart-StoryCarefulFamily2", "You want to know my real name? Not the street one. ...Another time. But you'd be the first.");
+    this.Text("Cyberbane-CrewHeart-StoryOldGangFamily0", "I'd die for this crew. I'd have said that about the old one too. Difference is, I think you'd die for me back.");
+    this.Text("Cyberbane-CrewHeart-StoryOldGangFamily1", "Took that old jacket of mine and cut the patch off last night. Didn't feel right wearing their colours any more.");
+    this.Text("Cyberbane-CrewHeart-StoryOldGangFamily2", "When this is over, whatever over means here, I want us all at one table. Same as tonight. That's my whole dream.");
+    this.Text("Cyberbane-CrewHeart-StoryMoneyFamily0", "Put you in my will. Don't laugh, I've got a will. You get the place on the coast if I don't make it.");
+    this.Text("Cyberbane-CrewHeart-StoryMoneyFamily1", "Turned down a job yesterday. Good money. It was against you. I didn't even think about it.");
+    this.Text("Cyberbane-CrewHeart-StoryMoneyFamily2", "Funny thing about counting eddies your whole life. Takes you forever to notice the things you can't count.");
+    this.Text("Cyberbane-CrewHeart-ToastHothead2", "To the next fight. May it be loud.");
+    this.Text("Cyberbane-CrewHeart-ToastCareful2", "To nobody following us home tonight.");
+    this.Text("Cyberbane-CrewHeart-ToastOldGang2", "To the ones who stood with us when it counted.");
+    this.Text("Cyberbane-CrewHeart-ToastMoney2", "To a full fund and an empty bottle.");
+    this.Text("Cyberbane-CrewTitles-Kingpin", "Kingpin");
+    this.Text("Cyberbane-CrewTitles-Conqueror", "Conqueror");
+    this.Text("Cyberbane-CrewTitles-FamilyHead", "Head of the Family");
+    this.Text("Cyberbane-CrewTitles-Kingmaker", "Kingmaker");
+    this.Text("Cyberbane-CrewTitles-Turncoat", "Turncoat");
+    this.Text("Cyberbane-CrewTitles-BloodThicker", "Blood Is Thicker");
+    this.Text("Cyberbane-CrewTitles-IronHand", "Iron Hand");
+    this.Text("Cyberbane-CrewTitles-OneRoof", "Under One Roof");
+    this.Text("Cyberbane-CrewTitles-HowKingpin", "Have your crew hold three districts");
+    this.Text("Cyberbane-CrewTitles-HowConqueror", "Win three wars with your crew");
+    this.Text("Cyberbane-CrewTitles-HowFamilyHead", "Grow your crew into a gang.");
+    this.Text("Cyberbane-CrewTitles-HowKingmaker", "Put one of your lieutenants in charge of three of your districts");
+    this.Text("Cyberbane-CrewTitles-HowTurncoat", "Take your crew to war against a gang that counts you a friend.");
+    this.Text("Cyberbane-CrewTitles-HowBloodThicker", "Have three of your crew who count you as family");
+    this.Text("Cyberbane-CrewTitles-HowIronHand", "Be hard on your crew, again and again");
+    this.Text("Cyberbane-CrewTitles-HowOneRoof", "Make one of your homes the crew's stronghold, with at least three of them on the roster.");
+    this.Text("Cyberbane-CrewTitles-PerkKingpin", "Street tax and tribute pay 20% more, and your kills hurt a gang's hold on its streets 10% more.");
+    this.Text("Cyberbane-CrewTitles-PerkConqueror", "Enemies are 20% more likely to break and run, and hunters give up searching for you 10% sooner.");
+    this.Text("Cyberbane-CrewTitles-PerkFamilyHead", "Your name grows 10% faster, and people read you as 5% more of a presence.");
+    this.Text("Cyberbane-CrewTitles-PerkKingmaker", "Your kills hurt a gang's hold on its streets 15% more.");
+    this.Text("Cyberbane-CrewTitles-PerkTurncoat", "Enemies are 15% more likely to break, but every gang thinks 25% worse of you for what you do to them.");
+    this.Text("Cyberbane-CrewTitles-PerkBloodThicker", "The street comes to like you 15% faster, and prices are 5% lower.");
+    this.Text("Cyberbane-CrewTitles-PerkIronHand", "Enemies are 10% more likely to break, but the street warms to you 10% slower.");
+    this.Text("Cyberbane-CrewTitles-PerkOneRoof", "People greet you on the street sooner.");
   }
 }

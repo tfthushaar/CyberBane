@@ -103,6 +103,26 @@ public class CBGuardBook extends ScriptableSystem {
   }
 }
 
+// One of V's crew standing somewhere for V: the watch at home, a corner of the crew's streets, the stronghold. Every check
+// of who stands with V asks this, so a new kind of post is one more tag here rather than one more check everywhere.
+public func CBCrewPostedTag(des: ref<DynamicEntitySystem>, id: EntityID) -> Bool {
+  return IsDefined(des) && (des.IsTagged(id, n"CB_Guard") || des.IsTagged(id, n"CB_Loiter") || des.IsTagged(id, n"CB_Home"));
+}
+
+// A body of V's crew put somewhere (a post, a corner, home) that the world no longer has: deleted, or dead. One still in
+// the world's books but not streamed in yet, V a street away, is still there: taken for gone, it was dropped from its
+// book while it lived on, and another was put down every tick until V came close.
+public func CBPlacedBodyGone(game: GameInstance, des: ref<DynamicEntitySystem>, id: EntityID) -> Bool {
+  if !IsDefined(des) || des.IsSpawning(id) {
+    return false;
+  }
+  if !des.IsManaged(id) {
+    return true;
+  }
+  let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
+  return IsDefined(p) && p.IsDead();
+}
+
 // Standing a post right now, so a call does not send a second of them.
 public func CBGuardPosted(game: GameInstance, id: Int32) -> Bool {
   let gb = CBGuardBook.Get(game);
@@ -233,12 +253,10 @@ public func CBGuardTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
   if !IsDefined(gb) || !IsDefined(homes) || !IsDefined(book) || !IsDefined(player) || !IsDefined(des) {
     return;
   }
-  // Bodies the world no longer has: streamed out, deleted, or dead (CBGuardBodyDied has already seen to the hurt).
+  // Bodies the world no longer has: deleted or dead (CBGuardBodyDied has already seen to the hurt).
   let b = gb.BodyCount() - 1;
   while b >= 0 {
-    let body = gb.BodyAt(b);
-    let p = GameInstance.FindEntityByID(game, body) as ScriptedPuppet;
-    if !des.IsSpawning(body) && (!IsDefined(p) || p.IsDead()) {
+    if CBPlacedBodyGone(game, des, gb.BodyAt(b)) {
       gb.DropBody(b);
     }
     b -= 1;
@@ -474,6 +492,7 @@ protected cb func OnInteractionActivated(evt: ref<InteractionActivationEvent>) -
     if IsDefined(ab) {
       ab.NoteStash(this);
       CBArmoryLook(CyberbaneSystem.Get(game), game);
+      CBArmoryStockAt(CyberbaneSystem.Get(game), game, this);   // the armoury's crates (Reactions/CrewHQ.reds)
     }
   }
   return true;
@@ -548,13 +567,10 @@ public func CBArmoryGive(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<
   k.weaponTier = tier;
   ab.Assign(m.id, item);
   if seat != m.seat {
-    m.seat = seat;
     if m.rival == 0 && NotEquals(m.faction, n"") {
-      let rec = CBApexRosterRecord(m.faction, seat, m.seed);
-      if TDBID.IsValid(rec) && CBRecordIsPerson(rec) {
-        m.record = rec;
-        m.look = n"";
-      }
+      CBCrewSwitchBody(game, m, seat, CBApexRosterRecord(m.faction, seat, m.seed));
+    } else {
+      m.seat = seat;
     }
   }
   CBCrewText(sys, game, m, CBTf(n"Cyberbane-CrewHome-FromTheLocker", [CBCrewItemName(ItemID.GetTDBID(item))]));
@@ -602,7 +618,7 @@ public func CBArmoryLook(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void 
 
 // ---- Talking to your own -----------------------------------------------------------------------------------------------
 
-// The crew member a talk is with: one out with V or one at a post; null for anybody else.
+// The crew member a talk is with: out with V, on watch, on a corner or at home; null for anybody else.
 public func CBCrewOfTalk(game: GameInstance, npc: wref<ScriptedPuppet>) -> ref<CBCrewMember> {
   let book = CBCrewBook.Get(game);
   let gb = CBGuardBook.Get(game);
@@ -616,7 +632,57 @@ public func CBCrewOfTalk(game: GameInstance, npc: wref<ScriptedPuppet>) -> ref<C
   if !IsDefined(m) {
     m = book.Find(CBLoiterMemberOfBody(game, npc.GetEntityID()));   // on a corner
   }
+  if !IsDefined(m) {
+    m = book.Find(CBHQMemberOfBody(game, npc.GetEntityID()));   // at home in the stronghold
+  }
   return m;
+}
+
+// One of V's crew V can talk to: on the roster, in the world, and not one who turned on V or is sparring with V.
+public func CBCrewTalkable(game: GameInstance, npc: wref<ScriptedPuppet>) -> Bool {
+  let des = GameInstance.GetDynamicEntitySystem();
+  if !IsDefined(npc) || !IsDefined(des) || !npc.IsAttached() || npc.IsDead() {
+    return false;
+  }
+  let id = npc.GetEntityID();
+  if des.IsTagged(id, n"CB_Turned") || des.IsTagged(id, n"CB_Spar") {
+    return false;
+  }
+  return IsDefined(CBCrewOfTalk(game, npc));
+}
+
+// Their first words when V comes to talk: how they are, what is owed, how V has treated them, where they are, who they are.
+// "" for anybody not of V's crew.
+public func CBCrewOpening(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<CBTalkTarget>) -> String {
+  let m = CBCrewOfTalk(game, t.npc);
+  if !IsDefined(m) {
+    return "";
+  }
+  let hb = CBCrewHeartBook.Get(game);
+  let book = CBCrewBook.Get(game);
+  if IsDefined(hb) && hb.Grudge(m.id) >= 30 {
+    return CBLineOf([CBT(n"Cyberbane-CrewHome-OpenCold1"), CBT(n"Cyberbane-CrewHome-OpenCold2"), CBT(n"Cyberbane-CrewHome-OpenCold3")]);
+  }
+  if CBCrewHurt(m, CBGameSeconds(game)) {
+    return CBLineOf([CBT(n"Cyberbane-CrewHome-OpenHurt1"), CBT(n"Cyberbane-CrewHome-OpenHurt2")]);
+  }
+  if IsDefined(book) && book.CutOwed() > 0 {
+    return CBT(n"Cyberbane-CrewHome-OpenCut");
+  }
+  if IsDefined(book) && book.IsOut(m.id) && CBNpcInCombat(t.npc) {
+    return "";
+  }
+  if IsDefined(hb) && hb.Warmth(m.id) >= 50 {
+    return CBLineOf([CBT(n"Cyberbane-CrewHome-OpenWarm1"), CBT(n"Cyberbane-CrewHome-OpenWarm2"), CBT(n"Cyberbane-CrewHome-OpenWarm3")]);
+  }
+  if CBCrewAtHQ(game, m.id) {
+    return CBLineOf([CBT(n"Cyberbane-CrewHome-OpenHome1"), CBT(n"Cyberbane-CrewHome-OpenHome2")]);
+  }
+  if IsDefined(book) && book.IsOut(m.id) {
+    return CBLineOf([CBT(n"Cyberbane-CrewHome-OpenOut1"), CBT(n"Cyberbane-CrewHome-OpenOut2")]);
+  }
+  let tag = CBHeartTemperTag(CBCrewTemper(m));
+  return CBT(StringToName("Cyberbane-CrewHome-Open" + tag + IntToString(Abs(m.seed + CBGameDay(game)) % 2)));
 }
 
 public func CBCrewTalkLines(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<CBTalkTarget>) -> array<ref<CBTalkLine>> {
@@ -647,6 +713,8 @@ public func CBCrewTalkLines(sys: ref<CyberbaneSystem>, game: GameInstance, t: re
     }
     ArrayPush(out, CBTalkMakeLine(CBTf(n"Cyberbane-CrewHome-AskNo", [asked]), CBTalkActCrewAskNo(), t"ChoiceCaptionParts.TalkIcon"));
   }
+  // Time together, and what is between them and V (Reactions/CrewHeart.reds).
+  CBHeartTalkLines(sys, game, t, m, out);
   // What they think the crew should do next.
   let next = CBTalkMakeLine(CBT(n"Cyberbane-CrewHome-AskWhatNext"), CBTalkActCrewNext(), t"ChoiceCaptionParts.TalkIcon");
   next.said = CBTalkDid(t.npc, CBTalkActCrewNext());
@@ -690,6 +758,9 @@ public func CBCrewTalkAnswer(sys: ref<CyberbaneSystem>, game: GameInstance, t: r
   if choice == CBTalkActCrewNext() {
     return CBTalkSay(CBCrewNextLine(sys, game, m), n"");
   }
+  if CBHeartIsAct(choice) {
+    return CBHeartTalkAnswer(sys, game, t, m, choice);
+  }
   return null;
 }
 
@@ -730,7 +801,7 @@ func CBCrewNextLine(sys: ref<CyberbaneSystem>, game: GameInstance, m: ref<CBCrew
       if bit == CBUpgradeTraining() { return CBT(n"Cyberbane-CrewHome-NextBuyTraining"); }
       if bit == CBUpgradeArmoury() { return CBT(n"Cyberbane-CrewHome-NextBuyArmoury"); }
       if bit == CBUpgradeCar() { return CBT(n"Cyberbane-CrewHome-NextBuyCar"); }
-      return CBT(n"Cyberbane-CrewHome-NextBuySafehouse");
+      return CBT(n"Cyberbane-CrewHome-NextBuyStronghold");
     }
   }
   return CBLineOf([CBT(n"Cyberbane-CrewHome-NextKeepGoing1"), CBT(n"Cyberbane-CrewHome-NextKeepGoing2")]);

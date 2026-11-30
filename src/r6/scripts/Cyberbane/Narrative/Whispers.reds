@@ -204,6 +204,11 @@ public func CBWhisperLine(sys: ref<CyberbaneSystem>, game: GameInstance,
   if !st.masked && StrLen(titleWord) > 0 {
     bag.Add(n"titled", 1.5, CBLineOf([CBTf(n"Cyberbane-Whispers-Titled1", [titleWord]), CBTf(n"Cyberbane-Whispers-Titled2", [titleWord])]));
   }
+  // What V's title means on the street, in the street's own words (CBTitleLore).
+  let lore = CBTitleLore(sys);
+  if !st.masked && StrLen(lore) > 0 {
+    bag.Add(n"titlelore", 2.5, lore);
+  }
   // Something coming near here (Spawn/StreetEvents.reds, [32]).
   let coming = CBEventWhisper(game);
   if StrLen(coming) > 0 {
@@ -707,23 +712,76 @@ func CBWhisperGeneric(bag: ref<CBLineBag>, st: ref<CBStreetRead>, mood: CName) -
     CBT(n"Cyberbane-Whispers-NobodySawAnything")]));
 }
 
+// What people say about what V's title means: the stories behind it, never a number. "" for a title of an add-on's, which
+// has no stories here.
+func CBTitleLore(sys: ref<CyberbaneSystem>) -> String {
+  let id = CBWhisperTitleId(sys);
+  if !CBTitleHasLore(id) {
+    return "";
+  }
+  let tag = StrMid(NameToString(id), 2);
+  return CBT(StringToName("Cyberbane-TitleLore-" + tag + IntToString(RandRange(0, 3))));
+}
+
+func CBTitleHasLore(id: CName) -> Bool {
+  if Equals(id, n"T_CYBERBANE") { return true; }
+  if Equals(id, n"T_LIVING_LEGEND") { return true; }
+  if Equals(id, n"T_PEOPLES_MERC") { return true; }
+  if Equals(id, n"T_FACTION_NIGHTMARE") { return true; }
+  if Equals(id, n"T_FACTION_FRIEND") { return true; }
+  if Equals(id, n"T_BUTCHER_OF") { return true; }
+  if Equals(id, n"T_GHOST_OF") { return true; }
+  if Equals(id, n"T_RIVAL_BREAKER") { return true; }
+  if Equals(id, n"T_DISTRICT_PROBLEM") { return true; }
+  if Equals(id, n"T_CHROME_SAINT") { return true; }
+  if Equals(id, n"T_GLITCH") { return true; }
+  if Equals(id, n"T_FIST") { return true; }
+  if Equals(id, n"T_PSYCHO_WHISPERER") { return true; }
+  if Equals(id, n"T_PSYCHO_HUNTER") { return true; }
+  if Equals(id, n"T_UNTOUCHABLE") { return true; }
+  if Equals(id, n"T_RED_TIDE") { return true; }
+  if Equals(id, n"T_MAXTAC_PROBLEM") { return true; }
+  if Equals(id, n"T_MERCIFUL") { return true; }
+  if Equals(id, n"T_KONPEKI_GHOST") { return true; }
+  if Equals(id, n"T_LANDLORD") { return true; }
+  if Equals(id, n"T_MERC_FROM") { return true; }
+  if Equals(id, n"T_NUMBER_ONE") { return true; }
+  if Equals(id, n"T_WARLORD") { return true; }
+  if Equals(id, n"T_SEASON_SURVIVOR") { return true; }
+  if Equals(id, n"T_PARTY_CRASHER") { return true; }
+  if Equals(id, n"T_TROPHY_HUNTER") { return true; }
+  if Equals(id, n"T_MADE") { return true; }
+  if Equals(id, n"T_KINGPIN") { return true; }
+  if Equals(id, n"T_CONQUEROR") { return true; }
+  if Equals(id, n"T_FAMILY_HEAD") { return true; }
+  if Equals(id, n"T_KINGMAKER") { return true; }
+  if Equals(id, n"T_TURNCOAT") { return true; }
+  if Equals(id, n"T_BLOOD_THICKER") { return true; }
+  if Equals(id, n"T_IRON_HAND") { return true; }
+  if Equals(id, n"T_ONE_ROOF") { return true; }
+  return false;
+}
+
 // V's current title, if they have one worth naming.
 func CBWhisperTitle(sys: ref<CyberbaneSystem>) -> String {
+  let id = CBWhisperTitleId(sys);
+  return Equals(id, n"") ? "" : CBTitleDisplayById(sys, sys.GetContent(), id);
+}
+
+// The title V goes by, or the last one earned when V goes by none by choice; n"" for none.
+func CBWhisperTitleId(sys: ref<CyberbaneSystem>) -> CName {
   if !IsDefined(sys) {
-    return "";
+    return n"";
   }
   let id = sys.GetActiveTitle();
   if Equals(id, n"") {
     let unlocked = sys.GetUnlockedTitles();
     if ArraySize(unlocked) == 0 {
-      return "";
+      return n"";
     }
     id = unlocked[ArraySize(unlocked) - 1];
   }
-  if Equals(id, n"") {
-    return "";
-  }
-  return CBTitleDisplayById(sys, sys.GetContent(), id);
+  return id;
 }
 
 // The Whispers switch, for anything else that would put an overheard line on the screen.
