@@ -1103,6 +1103,7 @@ public class CyberbaneSystem extends ScriptableSystem {
       }
       if movedOn {
         CBGrapevineOnArrival(this, game, arrivedIn, CBGameSeconds(game));
+        CBEmit(n"Cyberbane/DistrictEntered", arrivedIn, 0.0);   // to add-ons (API level 6)
       }
       // The district line has news twice: when V arrives somewhere, and when their standing there crosses into the next
       // word.

@@ -655,7 +655,7 @@ public func CBHideStrayHudWidgets(win: wref<inkCompoundWidget>, a: CName, b: CNa
 // Still one of those the bar is for: a Rival out after V or waiting at their place, an apex, a bounty hunter or a crew.
 public func CBBarStillOnV(des: ref<DynamicEntitySystem>, id: EntityID) -> Bool {
   return des.IsTagged(id, n"CB_Rival") || des.IsTagged(id, n"CB_Lair") || des.IsTagged(id, n"CB_Apex")
-      || des.IsTagged(id, n"CB_Bounty") || des.IsTagged(id, n"CB_Squad");
+      || des.IsTagged(id, n"CB_Bounty") || des.IsTagged(id, n"CB_Squad") || des.IsTagged(id, n"CB_ApiBoss");
 }
 
 public func CBThreatBarOn() -> Bool {

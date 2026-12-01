@@ -56,6 +56,7 @@ public func CBCrewWhyStayed() -> Int32 = 7
 public func CBCrewWhyPaid() -> Int32 = 8
 public func CBCrewWhyMourned() -> Int32 = 9
 public func CBCrewWhyAsked() -> Int32 = 10
+public func CBCrewWhyAddOn() -> Int32 = 11   // an add-on's doing (API level 6)
 
 public func CBTalkActRecruit() -> Int32 = 58
 public func CBTalkActLendOne() -> Int32 = 59
@@ -325,11 +326,16 @@ public class CBCrewBook extends ScriptableSystem {
     m.joinedAt = now;
     m.killsSeen = killsSeen;
     ArrayPush(this.m_members, m);
+    CBEmit(n"Cyberbane/CrewJoined", faction, Cast<Float>(m.id));   // to add-ons (API level 6)
     return m;
   }
 
   // Off the roster, and into the past: fallen, let go, walked, sold V out, or turned.
   public func Remove(m: ref<CBCrewMember>, end: Int32, by: Int32, district: CName, now: Float) -> Void {
+    if IsDefined(m) {
+      // To add-ons (API level 6): who, and how (CrewFell when they died).
+      CBEmit(end == CBCrewEndFell() ? n"Cyberbane/CrewFell" : n"Cyberbane/CrewLeft", m.faction, Cast<Float>(m.id));
+    }
     this.Check();
     if !IsDefined(m) {
       return;
@@ -1625,6 +1631,7 @@ public func CBCrewCall(sys: ref<CyberbaneSystem>, game: GameInstance, unasked: B
     book.fought = !escort;
   }
   CBFileLog(sys, n"CrewCalled", now, CBEventDistrict(sys, game), n"", Cast<Float>(sent));
+  CBEmit(n"Cyberbane/CrewCalled", n"", Cast<Float>(sent));   // to add-ons (API level 6)
   CBLog.Info(n"Crew", s"V's crew is coming: \(sent)" + (escort ? ", to walk with V." : "."));
   return "";
 }

@@ -6,7 +6,7 @@ with names and grudges.
 
 **Download:** [Nexus Mods](https://www.nexusmods.com/cyberpunk2077/mods/35847)
 
-**Version 2.8.9.** Works on Cyberpunk 2077 **2.5** and **2.31** with the same download.
+**Version 2.9.0.** Works on Cyberpunk 2077 **2.5** and **2.31** with the same download.
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
@@ -470,6 +470,26 @@ on an older Cyberbane instead of breaking every script mod on the install.
   - Names and records: `FactionName`, `FactionLabel` (a registered faction's `nameKey` and `labelKey`), `RivalIds`,
     `RivalFaction`, `RivalRank`, `RivalName`, `RivalAlive`, `FileHistory` (a History line that moves no standing; keys
     carry a dash), `StartEventFrom` (an event announced by your own contact).
+- **API level 6 (`Cyberbane.Api6`, 2.9.0):** the complete set, so add-ons need nothing more from Cyberbane itself.
+  - Rivals of your own: `MakeRival(game, faction, record, rank)` (Cyberbane's whole Rival life: names, ranks, scars,
+    calling cards, strongholds, signature chrome, hunting V), `PromoteRival`, `RetireRival`, `RivalBody`.
+  - Strongholds at your places: `HoldPlace(game, rivalId, at, nameKey, days)`, `ReleaseHold`, `HoldActive`.
+  - The crew: `CrewOn`, `CrewMemberIds`, `CrewMemberName`/`Rank`/`Loyalty`/`Faction`/`Record`/`Free`,
+    `AdjustCrewLoyalty`, `SetCrewCar` (a member's own car, saved), `SendCrewOnJob` (your job, off screen, paid into the
+    crew fund), `HeadhuntCrewMember` (somebody's offer for one of V's people), `CrewFund`, `AddToCrewFund`.
+  - Turf and places: `SetDistrictHolder`/`ClearDistrictHolder` (a district held by somebody fixed, nobody can take it),
+    `TurfHolder`, `TurfShareOf`, `PlaceOnStreet` (never a rooftop), `DistrictAt`, `DistrictIdOfIndex`.
+  - Money and kills: `PayV` (through Cyberbane's reward scale), `ChargeV`, `KillReport(game, body, out witnessed, out
+    stealth, out lethal, out method)` for any of V's last 24 kills or knockdowns.
+  - Word, intel and goods: `FileHeadline`, `SayAloud`, `RegisterIntel` with `CBIntelListener.OnIntel` (asked before
+    Cyberbane's own when V squeezes, stands over or scans one of a faction's people), `GiveGoods`, `GoodsWorth`.
+  - The corporations' middleman: `CorpHandlerName` (Bianca V), `SendFromCorpHandler`, `RelayFromCorp`.
+  - The map and the bar: `PinPlaceWith` (a pin with its own line in the tooltip), `TrackOnBar` (one of yours on the one
+    health bar while V fights them).
+  - What V is: `WornTitle`, `TitleHeld`, `StreetCred`, `Conduct`, `Esteem`, `OnHomeGround`, `CrewAtWarWith`.
+  - Signals from Cyberbane to `OnSignal`: `Cyberbane/CrewJoined`, `CrewLeft`, `CrewFell`, `CrewRank`, `CrewCalled`,
+    `CrewJobDone`, `WarStarted`, `WarEnded`, `DistrictTaken`, `DistrictEntered`, `TitleUnlocked`, `StrongholdCleared`,
+    `Vendetta`; and the Rival event `Retired`.
 - **API level 5 (`Cyberbane.Api5`, 2.8.3):**
   - `WithdrawAsk(game, sender, token)` takes back your open question in that contact's thread: its answers neither show
     nor cost anything.

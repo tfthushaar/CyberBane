@@ -426,7 +426,8 @@ public func CBApiPinPlace(game: GameInstance, captionKey: CName, pos: Vector4, u
   if !IsDefined(reg) || !IsDefined(ms) || !CBMapMarkersOn() {
     return 0;
   }
-  let pin = ms.RegisterMappin(CBPlacePinData(CBT(captionKey)), pos);
+  // As a place pin, so the map's tooltip names it rather than saying what the pin type is (a blank line under it).
+  let pin = ms.RegisterMappin(CBPlacePinData(CBEventPinCaption(CBT(captionKey), " ")), pos);
   return reg.AddPin(pin, until);
 }
 

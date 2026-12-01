@@ -212,7 +212,15 @@ func CBCrewCarRequest(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<C
   let m = book.MemberOfBody(left[0]);
   let faction = IsDefined(m) ? m.faction : n"";
   let seats = 0;
-  let record = CBArrivalVehicle(faction, ArraySize(left), RandRange(0, 4), seats);
+  let record = TDBID.None();
+  // Their own car, when an add-on gave them one (API level 6): a nomad drives what they came with.
+  let own = IsDefined(m) ? CBApiCrewCarOf(game, m.id) : TDBID.None();
+  if TDBID.IsValid(own) {
+    record = own;
+    seats = ArraySize(CBVehicleSeatNames(own));
+  } else {
+    record = CBArrivalVehicle(faction, ArraySize(left), RandRange(0, 4), seats);
+  }
   if !TDBID.IsValid(record) || seats <= 0 {
     CBLog.Info(n"Crew", s"No car to be had for the crew (\(NameToString(faction))).");
     return false;

@@ -20,6 +20,12 @@ class CBApiPrices
   m_factor: array<Float>
   m_until: array<Float>
 
+class CBApiLevel6Book
+  m_baseHash: array<Int32>
+  m_baseName: array<CName>
+  m_carMember: array<Int32>
+  m_carRecord: array<TweakDBID>
+
 class CBApiBook
   m_epoch: Int32
 

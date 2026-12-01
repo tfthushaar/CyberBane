@@ -787,4 +787,267 @@ public abstract class CyberbaneAPI {
     let reg = CBApiRequests.Get(game);
     return IsDefined(reg) ? reg.TakenOf(group) : 0;
   }
+  // ======== API level 6: guard each call with @if(ModuleExists("Cyberbane.Api6")) ========
+  //
+  // Also on level 6: CBIntelListener; these signals from Cyberbane to OnSignal (faction slot, value):
+  // Cyberbane/CrewJoined, CrewLeft, CrewFell, CrewRank (member's faction, member id), CrewCalled (n"", how many),
+  // CrewJobDone (client, 1 done or 0 missed), WarStarted (gang, 1 when they declared it), WarEnded (gang, how),
+  // DistrictTaken (winner, district index), DistrictEntered (district id, 0), TitleUnlocked (title id, 1),
+  // StrongholdCleared (gang, 1), Vendetta (faction, 1); and the Rival event kind n"Retired".
+
+  // ---- Rivals of an add-on's own: Cyberbane's whole Rival life (names from the faction's pool, ranks, scars, calling
+  // cards, strongholds, signature chrome, hunting V). 0 when refused (Rivals off, the faction off or full, not a person).
+  public static func MakeRival(game: GameInstance, faction: CName, record: TweakDBID, rank: Int32) -> Int32 {
+    return CBApiMakeRival(game, faction, record, rank);
+  }
+
+  public static func PromoteRival(game: GameInstance, id: Int32) -> Bool {
+    return CBApiPromoteRival(game, id);
+  }
+
+  // Out of the life, alive (never one fighting V now).
+  public static func RetireRival(game: GameInstance, id: Int32) -> Bool {
+    return CBApiRetireRival(game, id);
+  }
+
+  // Their body while they are in the world, else an undefined id.
+  public static func RivalBody(game: GameInstance, id: Int32) -> EntityID {
+    return CBApiRivalBody(game, id);
+  }
+
+  // ---- A stronghold at the add-on's place, held by a Rival for `days` (0.25 to 30): garrison, pin and stash as any.
+  public static func HoldPlace(game: GameInstance, rivalId: Int32, at: Vector4, nameKey: CName, days: Float) -> Bool {
+    return CBApiHoldPlace(game, rivalId, at, nameKey, days);
+  }
+
+  public static func ReleaseHold(game: GameInstance, rivalId: Int32) -> Bool {
+    return CBApiReleaseHold(game, rivalId);
+  }
+
+  public static func HoldActive(game: GameInstance, rivalId: Int32) -> Bool {
+    return CBRivalHoldsBase(game, rivalId);
+  }
+
+  // ---- Places: on the street (navmesh, level with the nearest fast travel point; never a rooftop), and districts.
+  public static func PlaceOnStreet(game: GameInstance, at: Vector4, out ground: Vector4) -> Bool {
+    return CBApiPlaceOnStreet(game, at, ground);
+  }
+
+  public static func DistrictAt(game: GameInstance, at: Vector4) -> CName {
+    let sys = CyberbaneSystem.Get(game);
+    return IsDefined(sys) ? CBDistrictAtPoint(sys, game, at) : n"";
+  }
+
+  public static func DistrictIdOfIndex(index: Int32) -> CName {
+    return CBDistrictAt(index);
+  }
+
+  // ---- Turf: a district held by somebody fixed (all of it theirs, nobody can take it), for the session.
+  public static func SetDistrictHolder(game: GameInstance, district: CName, holder: CName, labelKey: CName) -> Bool {
+    let book = CBApiLevel6Book.Get(game);
+    if !IsDefined(book) || CBDistrictIndex(district) < 0 || !IsNameValid(holder) {
+      return false;
+    }
+    book.SetHolder(district, holder, labelKey);
+    return true;
+  }
+
+  public static func ClearDistrictHolder(game: GameInstance, district: CName) -> Bool {
+    let book = CBApiLevel6Book.Get(game);
+    return IsDefined(book) && book.ClearHolder(district);
+  }
+
+  public static func TurfHolder(game: GameInstance, district: CName) -> CName {
+    let sys = CyberbaneSystem.Get(game);
+    return IsDefined(sys) ? CBTurfHolder(sys, game, district) : n"";
+  }
+
+  public static func TurfShareOf(game: GameInstance, district: CName, faction: CName) -> Float {
+    let sys = CyberbaneSystem.Get(game);
+    if !IsDefined(sys) {
+      return 0.0;
+    }
+    let ids: array<CName>;
+    let shares: array<Float>;
+    CBTurfShares(sys, game, district, ids, shares);
+    return CBTurfShareOf(ids, shares, faction);
+  }
+
+  // ---- V's crew: who is in it, and what they are.
+  public static func CrewOn() -> Bool {
+    return CBMyCrewOn();
+  }
+
+  public static func CrewMemberIds(game: GameInstance) -> array<Int32> {
+    return CBApiCrewIds(game);
+  }
+
+  public static func CrewMemberName(game: GameInstance, id: Int32) -> String {
+    let sys = CyberbaneSystem.Get(game);
+    let m = CBApiMember(game, id);
+    return IsDefined(sys) && IsDefined(m) ? CBCrewName(sys, m) : "";
+  }
+
+  public static func CrewMemberRank(game: GameInstance, id: Int32) -> Int32 {
+    let m = CBApiMember(game, id);
+    return IsDefined(m) ? CBCrewRankOf(game, m) : 0;
+  }
+
+  public static func CrewMemberLoyalty(game: GameInstance, id: Int32) -> Int32 {
+    let m = CBApiMember(game, id);
+    return IsDefined(m) ? m.loyalty : 0;
+  }
+
+  public static func CrewMemberFaction(game: GameInstance, id: Int32) -> CName {
+    let m = CBApiMember(game, id);
+    return IsDefined(m) ? m.faction : n"";
+  }
+
+  public static func CrewMemberRecord(game: GameInstance, id: Int32) -> TweakDBID {
+    let m = CBApiMember(game, id);
+    return IsDefined(m) ? m.record : TDBID.None();
+  }
+
+  // Free to be asked for something now: not out with V, hurt, away, posted, on a corner or at home.
+  public static func CrewMemberFree(game: GameInstance, id: Int32) -> Bool {
+    return CBApiCrewFree(game, id);
+  }
+
+  public static func AdjustCrewLoyalty(game: GameInstance, id: Int32, delta: Int32) -> Bool {
+    return CBApiAdjustCrewLoyalty(game, id, delta);
+  }
+
+  // A car of their own (saved): when they lead the crew's car, it is this one. TDBID.None() takes it back.
+  public static func SetCrewCar(game: GameInstance, id: Int32, vehicleRecord: TweakDBID) -> Bool {
+    return CBApiSetCrewCar(game, id, vehicleRecord);
+  }
+
+  // One of the add-on's jobs for the crew (id 0: the best free member). Done off screen; pay into the crew fund when it
+  // comes off, Cyberbane/CrewJobDone either way. The member's id, 0 when nobody could go.
+  public static func SendCrewOnJob(game: GameInstance, id: Int32, client: CName, hours: Float, pay: Int32, odds: Float) -> Int32 {
+    return CBApiSendCrewOnJob(game, id, client, hours, pay, odds);
+  }
+
+  // Somebody's offer for one of V's people: 1 they take it and leave, 0 they turn it down, -1 nobody to ask.
+  public static func HeadhuntCrewMember(game: GameInstance, id: Int32, faction: CName, price: Int32) -> Int32 {
+    return CBApiHeadhunt(game, id, faction, price);
+  }
+
+  public static func CrewFund(game: GameInstance) -> Int32 {
+    let jb = CBCrewJobBook.Get(game);
+    return IsDefined(jb) ? jb.Kitty() : 0;
+  }
+
+  // Into the crew fund (positive), or out of it when there is that much (negative).
+  public static func AddToCrewFund(game: GameInstance, amount: Int32) -> Bool {
+    return CBApiCrewFundAdd(game, amount);
+  }
+
+  // ---- Money: eddies to V through CBReward (the game's notice), and from V, all or nothing.
+  public static func PayV(game: GameInstance, amount: Int32) -> Int32 {
+    return CBApiPayV(game, amount);
+  }
+
+  public static func ChargeV(game: GameInstance, amount: Int32) -> Bool {
+    return CBApiChargeV(game, amount);
+  }
+
+  // ---- How one of V's kills or knockdowns went, by the body (the last 24 kept): seen by anybody (and V not masked),
+  // nobody there at all, killed rather than put down, and the method bits (CBMethod*: blade 1, blunt 2, fists 4, gun 8,
+  // quickhack 16, explosive 32, finisher 64, as Cyberbane reads them).
+  public static func KillReport(game: GameInstance, body: EntityID, out witnessed: Bool, out stealth: Bool, out lethal: Bool,
+                                out method: Int32) -> Bool {
+    return CBApiKillReport(game, body, witnessed, stealth, lethal, method);
+  }
+
+  // ---- Intel: asked before Cyberbane's own when V leans on, stands over or scans one of `faction`'s people (n"" for
+  // anybody's).
+  public static func RegisterIntel(game: GameInstance, faction: CName, listener: ref<CBIntelListener>) -> Bool {
+    return CBApiRegisterIntel(game, faction, listener);
+  }
+
+  // ---- Word: a headline the street spreads (and the History keeps), and a line said out loud by somebody in the world.
+  public static func FileHeadline(game: GameInstance, key: CName, faction: CName) -> Bool {
+    return CBApiFileHeadline(game, key, faction);
+  }
+
+  public static func SayAloud(game: GameInstance, speaker: EntityID, text: String) -> Bool {
+    return CBApiSayAloud(game, speaker, text);
+  }
+
+  // ---- Goods V carries and sells through Cyberbane's own talk (enemies of the owner pay more, the owner half).
+  public static func GiveGoods(game: GameInstance, owner: CName, worth: Int32) -> Bool {
+    return CBApiGiveGoods(game, owner, worth);
+  }
+
+  public static func GoodsWorth(game: GameInstance, owner: CName) -> Int32 {
+    return CBApiGoodsWorth(game, owner);
+  }
+
+  // ---- The corporations' middleman, Bianca V: her name, a line in her own words, a corporation's passed on by her.
+  public static func CorpHandlerName() -> String {
+    return CBCorpHandler();
+  }
+
+  public static func SendFromCorpHandler(game: GameInstance, text: String) -> Bool {
+    if StrLen(text) == 0 || !CBMessagesOn() {
+      return false;
+    }
+    CBPhoneFromCorpHandler(game, text);
+    return true;
+  }
+
+  public static func RelayFromCorp(game: GameInstance, corp: CName, text: String) -> Bool {
+    if StrLen(text) == 0 || !CBMessagesOn() {
+      return false;
+    }
+    CBPhoneFromCorp(game, corp, text, CBHudCyan());
+    return true;
+  }
+
+  // ---- A pin with its own line under the name in the map's tooltip (Unpin and MovePin as any of the add-on's).
+  public static func PinPlaceWith(game: GameInstance, captionKey: CName, lineKey: CName, pos: Vector4, untilGameSeconds: Float) -> Int32 {
+    return CBApiPinPlaceWith(game, captionKey, lineKey, pos, untilGameSeconds);
+  }
+
+  // ---- One of the add-on's people on the health bar while V fights them (labelKey n"": their own name).
+  public static func TrackOnBar(game: GameInstance, body: EntityID, labelKey: CName) -> Bool {
+    return CBApiTrackOnBar(game, body, labelKey);
+  }
+
+  // ---- What V is, for an add-on deciding how the world treats V.
+  public static func WornTitle(game: GameInstance) -> CName {
+    let sys = CyberbaneSystem.Get(game);
+    return IsDefined(sys) ? sys.GetActiveTitle() : n"";
+  }
+
+  public static func TitleHeld(game: GameInstance, id: CName) -> Bool {
+    let sys = CyberbaneSystem.Get(game);
+    return IsDefined(sys) && sys.HasTitle(id);
+  }
+
+  public static func StreetCred(game: GameInstance) -> Int32 {
+    return RoundF(CBPlayerStreetCred(game));
+  }
+
+  // Conduct: -100 cruel to +100 merciful.
+  public static func Conduct(game: GameInstance) -> Float {
+    let sys = CyberbaneSystem.Get(game);
+    return IsDefined(sys) ? sys.GetCode() : 0.0;
+  }
+
+  // What a district's own people think of V, 0 to 100.
+  public static func Esteem(game: GameInstance, district: CName) -> Float {
+    let book = CBEsteemBook.Get(game);
+    return IsDefined(book) ? book.Value(district) : 0.0;
+  }
+
+  public static func OnHomeGround(game: GameInstance) -> Bool {
+    return CBOnHomeGround(game);
+  }
+
+  public static func CrewAtWarWith(game: GameInstance, gang: CName) -> Bool {
+    return CBCrewWarOn(game, gang);
+  }
 }
+

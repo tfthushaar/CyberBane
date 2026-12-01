@@ -2,7 +2,20 @@
 
 The major changes in each version, newest first. Your progress always carries over.
 
-**Jump to:** [2.8](#28) · [2.7](#27) · [2.6](#26) · [2.5](#25) · [2.4](#24) · [2.0 to 2.3](#20-to-23) · [1.x](#1x) · [0.1](#01)
+**Jump to:** [2.9](#29) · [2.8](#28) · [2.7](#27) · [2.6](#26) · [2.5](#25) · [2.4](#24) · [2.0 to 2.3](#20-to-23) · [1.x](#1x) · [0.1](#01)
+
+## 2.9
+
+### 2.9.0 (1 December 2026)
+**New**
+- **Ready for the expansions.** Cyberbane now has everything the Nomad and Corpo expansions need, so they plug straight
+  in: their own Rivals and strongholds, jobs and offers for your crew, a nomad's own car, corporate ground in City
+  Center, and work that comes through Bianca V.
+
+**Fixed**
+- Map pins from add-ons now show their own name instead of a generic one.
+
+**For mod authors:** API level 6 (`Cyberbane.Api6`). See README.
 
 ## 2.8
 

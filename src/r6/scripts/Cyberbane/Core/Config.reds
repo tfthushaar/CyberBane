@@ -153,6 +153,12 @@ public abstract class CBConfig {
   // An apex squad of four plus the Rival lane's encounter is the most that can be on you at once, since the three lanes
   // can overlap but never double up on their own kind.
   public static func ThreatBarRows() -> Int32 = 7
+  // API level 6: kills kept for KillReport; a headhunter's offer, never taken at or above this loyalty, priced against
+  // this many times what the member is worth, and a refusal that makes them this much more loyal.
+  public static func ApiKillsKept() -> Int32 = 24
+  public static func ApiHeadhuntNeverLoyalty() -> Int32 = 60
+  public static func ApiHeadhuntWorthMult() -> Float = 3.0
+  public static func ApiHeadhuntRefusedLoyalty() -> Int32 = 2
   public static func ThreatBarRowStride() -> Float = 34.0
   public static func ThreatBarTopMargin() -> Float = 80.0
   // How far down the line and the bar move while the game's boss bar is up (1080p units), so they sit under it.

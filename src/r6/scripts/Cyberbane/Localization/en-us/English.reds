@@ -4210,6 +4210,11 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-StreetEvents-SideIMWithYou", "[Side] All right, I'm with you.");
     // Corporate contracts. Offer: {0} whose people the mark is, {1} the place, {2} eddies. Pin: {0} the client, {1} the mark's people.
     this.Text("Cyberbane-Contracts-Pin", "Contract for {0}: somebody from {1}");
+    this.Text("Cyberbane-Api6-HeadhuntRefused", "{0} made me an offer to walk. Told them where to put it. I'm with you.");
+    this.Text("Cyberbane-Api6-HeadhuntTaken", "{0} made me an offer I can't turn down. I'm out. No hard feelings, boss.");
+    this.Text("Cyberbane-Api6-JobGoing", "Got work from {0}. Back when it's done.");
+    this.Text("Cyberbane-Api6-JobDone", "Job for {0}'s done. {1} eddies in the fund.");
+    this.Text("Cyberbane-Api6-JobMissed", "Job for {0} went sideways. I got out, mostly. Need a few days.");
     this.Text("Cyberbane-Bianca-Relay", "Passing this on from {0}: {1}");
     this.Text("Cyberbane-Bianca-Relay2", "{0} asked me to pass this along, word for word: {1}");
     this.Text("Cyberbane-Bianca-Offer1", "Bianca. {0} has a problem: somebody from {1}, in {2}, two guards, and not leaving on their own. {3} eddies when it's handled. I've marked it for you.");

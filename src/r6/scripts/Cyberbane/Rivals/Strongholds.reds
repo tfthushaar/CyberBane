@@ -235,6 +235,10 @@ public class CBBaseBook extends ScriptableSystem {
 
 // The gig a base was, by the journal's own title for it.
 public func CBBaseName(game: GameInstance, hash: Int32) -> String {
+  let named = CBApiBaseName(game, hash);   // an add-on's place (API level 6)
+  if StrLen(named) > 0 {
+    return named;
+  }
   let journal = GameInstance.GetJournalManager(game);
   let q = IsDefined(journal) ? journal.GetEntry(Cast<Uint32>(hash)) as JournalQuest : null;
   let title = IsDefined(q) ? GetLocalizedText(q.GetTitle(journal)) : "";
@@ -645,6 +649,7 @@ func CBStrongholdLeave(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<
 
 // Its Rival dead with V there: the gang loses the place and ground in the district, and it pays.
 func CBStrongholdCleared(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName, place: String) -> Void {
+  CBEmit(n"Cyberbane/StrongholdCleared", gang, 1.0);   // to add-ons (API level 6)
   CBWeakenGang(sys, game, gang, CBConfig.StrongholdGangLoss());
   CBTurfNoteLocalLoss(sys, game, gang, CBConfig.StrongholdTurfLoss());
   let pay = CBReward(CBConfig.StrongholdPay());

@@ -7,6 +7,7 @@ public func CBCrewJobHit() -> Int32 = 1
 public func CBCrewJobBag() -> Int32 = 2
 public func CBCrewJobDuel() -> Int32 = 3
 public func CBCrewWorkRunner() -> Int32 = 4
+public func CBCrewJobAddOn() -> Int32 = 5   // an add-on's job (API level 6): `rival` holds the pay, `gang` the client
 public func CBCrewAskJob() -> Int32 = 9
 public func CBCrewAskDuel() -> Int32 = 10
 
@@ -397,7 +398,11 @@ public func CBCrewJobsTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: 
           if kind == CBCrewJobBag() {
             CBCrewBagResolve(sys, game, book, m, gang, odds, now);
           } else {
-            CBCrewDuelResolve(sys, game, m, gang, odds, now);
+            if kind == CBCrewJobAddOn() {
+              CBCrewAddOnJobResolve(sys, game, m, gang, rival, odds, now);
+            } else {
+              CBCrewDuelResolve(sys, game, m, gang, odds, now);
+            }
           }
         }
       }
@@ -491,6 +496,27 @@ func CBCrewHitResolve(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<C
   m.hurtUntil = now + CBConfig.CrewJobHurtHours() * CBConfig.SecondsPerHour();
   CBCrewText(sys, game, m, CBTf(n"Cyberbane-CrewJobs-HitFailed", [name]));
   CBLog.Info(n"Crew", s"One of the crew failed a hit on Rival \(r.id) and came back hurt; the Rival climbed.");
+}
+
+// An add-on's job (API level 6): done, the pay goes into the crew fund; missed, they come home hurt. Told to the add-on as
+// Cyberbane/CrewJobDone (the client, 1 done or 0 missed).
+func CBCrewAddOnJobResolve(sys: ref<CyberbaneSystem>, game: GameInstance, m: ref<CBCrewMember>, client: CName, pay: Int32,
+                           odds: Float, now: Float) -> Void {
+  let jb = CBCrewJobBook.Get(game);
+  let label = CBFactionLabel(client);
+  if RandF() < odds {
+    if IsDefined(jb) {
+      jb.AddKitty(pay);
+    }
+    m.wins += 1;
+    CBCrewText(sys, game, m, CBTf(n"Cyberbane-Api6-JobDone", [label, s"\(pay)"]));
+    CBEmit(n"Cyberbane/CrewJobDone", client, 1.0);
+    CBLog.Info(n"Crew", s"One of the crew finished an add-on's job for \(NameToString(client)): \(pay)eb to the fund.");
+    return;
+  }
+  m.hurtUntil = now + CBConfig.CrewJobHurtHours() * CBConfig.SecondsPerHour() * 0.5;
+  CBCrewText(sys, game, m, CBTf(n"Cyberbane-Api6-JobMissed", [label]));
+  CBEmit(n"Cyberbane/CrewJobDone", client, 0.0);
 }
 
 func CBCrewBagResolve(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBCrewBook>, m: ref<CBCrewMember>,

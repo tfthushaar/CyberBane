@@ -253,6 +253,15 @@ func CBTurfAtWarWithAny(content: ref<CyberbaneContent>, gang: CName, others: arr
 // Shares of a district, in step with `ids`. Empty when no gang has streets there.
 public func CBTurfShares(sys: ref<CyberbaneSystem>, game: GameInstance, district: CName,
                          out ids: array<CName>, out shares: array<Float>) -> Void {
+  // Held by somebody fixed an add-on named (API level 6): all of it theirs, and nobody can take it.
+  let fixed = CBApiFixedHolder(game, district);
+  if IsNameValid(fixed) {
+    ArrayClear(ids);
+    ArrayClear(shares);
+    ArrayPush(ids, fixed);
+    ArrayPush(shares, 1.0);
+    return;
+  }
   let weights: array<Float>;
   CBTurfContenders(sys, game, district, ids, weights);
   ArrayClear(shares);
@@ -282,6 +291,10 @@ func CBTurfClaims(sys: ref<CyberbaneSystem>, ids: array<CName>, shares: array<Fl
 
 // Who holds the district: the largest claim. n"" when no gang has streets there.
 public func CBTurfHolder(sys: ref<CyberbaneSystem>, game: GameInstance, district: CName) -> CName {
+  let fixed = CBApiFixedHolder(game, district);
+  if IsNameValid(fixed) {
+    return fixed;
+  }
   let book = CBTurfWarsOn() ? CBTurfBook.Get(game) : null;
   if IsDefined(book) {
     let written = book.Holder(CBDistrictIndex(district));

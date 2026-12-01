@@ -635,6 +635,7 @@ public func CBCrewLifePromoted(sys: ref<CyberbaneSystem>, game: GameInstance, m:
   if !IsDefined(m) || to <= from {
     return;
   }
+  CBEmit(n"Cyberbane/CrewRank", m.faction, Cast<Float>(m.id));   // to add-ons (API level 6)
   CBCrewLifeNote(game, m.id, CBLifePromoted(), CBEventDistrict(sys, game), to);
   CBUiSound(game, to >= 6 ? n"ui_menu_perk_buy_master" : n"ui_menu_perk_buy_minor", n"CrewPromoted", 3.0);
   if !CBMessagesOn() {

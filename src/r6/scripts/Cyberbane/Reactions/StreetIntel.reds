@@ -751,6 +751,9 @@ public class CBStreetIntel {
       CBLog.Info(n"Intel", "A loyal ganger said nothing in V's grip.");
       return;
     }
+    if CBApiIntelTaken(game, faction, CBApiIntelSqueezed(), npc) {
+      return;   // an add-on had something of its own off them (API level 6)
+    }
     let i = CBIntelGive(sys, game, player, faction, false, CBRivalIdOfBody(sys, npc));
     CBIntelSay(game, 3, speaker, CBIntelSpoken(i), 6.0);
     if i.kind != CBIntelNone() {
@@ -800,6 +803,9 @@ public class CBStreetIntel {
     }
     if CBTalkTemper(p) == CBTalkTemperLoyal() {
       CBIntelSay(game, 3, CBIntelSpeaker(faction), CBT(n"Cyberbane-StreetIntel-GoToHell"), 4.0);
+      return;
+    }
+    if CBApiIntelTaken(game, faction, CBApiIntelDowned(), p) {
       return;
     }
     let i = CBIntelGive(sys, game, player, faction, false, CBRivalIdOfBody(sys, p));
@@ -874,6 +880,9 @@ public class CBStreetIntel {
         p.cbIntelScanned = true;
         let faction = CBClassifyFaction(p);
         let gang = NotEquals(faction, n"") && !Equals(faction, n"NCPD") && !Equals(faction, n"MaxTac") && CBFactionOn(faction);
+        if gang && CBApiIntelTaken(game, faction, CBApiIntelScanned(), p) {
+          gang = false;
+        }
         if gang && RandF() < CBConfig.IntelScanChance() {
           let i = CBIntelGive(sys, game, player, faction, true, CBRivalIdOfBody(sys, p));
           if i.kind != CBIntelNone() {

@@ -131,6 +131,7 @@ public class CBTurfBook extends ScriptableSystem {
 
   public func Flip(i: Int32, winner: CName, loser: CName, at: Float) -> Void {
     if this.InRange(i) {
+      CBEmit(n"Cyberbane/DistrictTaken", winner, Cast<Float>(i));   // to add-ons (API level 6)
       this.m_holders[i] = winner;
       this.m_since[i] = at;
       this.m_from[i] = loser;

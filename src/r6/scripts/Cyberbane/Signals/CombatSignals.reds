@@ -904,5 +904,6 @@ public func CBBuildKillInfo(sys: ref<CyberbaneSystem>, game: GameInstance,
   CBSetMethodFlags(info, puppet.cbLastMethodMask);
   info.weaponRecord = puppet.cbLastWeaponRecord;
   info.sergeant = puppet.cbSergeant;
+  CBApiNoteKill(game, info, puppet.cbLastMethodMask);   // how it went, for add-ons asking about one body (API level 6)
   return info;
 }

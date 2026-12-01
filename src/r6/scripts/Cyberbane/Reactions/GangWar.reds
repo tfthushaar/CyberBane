@@ -522,6 +522,7 @@ public func CBGangWarDeclare(sys: ref<CyberbaneSystem>, game: GameInstance, gang
     CBGangWarBetray(sys, game, gang, now);
   }
   CBFileLog(sys, n"WarBegan", now, f.place, gang, byThem ? 1.0 : 0.0);
+  CBEmit(n"Cyberbane/WarStarted", gang, byThem ? 1.0 : 0.0);   // to add-ons (API level 6)
   let label = CBCapFirst(CBFactionLabel(gang));
   if CBMessagesOn() {
     CBCrewText(sys, game, CBCrewSecond(game), byThem ? CBTf(n"Cyberbane-GangWar-TheyDeclared", [label, CBWarName(f)])
@@ -2220,6 +2221,7 @@ public func CBWarEnd(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWar
   }
   fb.End(f, how, now);
   CBFileLog(sys, n"WarEnded", now, f.place, f.gang, Cast<Float>(how));
+  CBEmit(n"Cyberbane/WarEnded", f.gang, Cast<Float>(how));   // to add-ons (API level 6)
   if CBMessagesOn() {
     let line = "";
     if how == CBWarEndTerms() { line = CBTf(n"Cyberbane-GangWar-EndTerms", [name, label]); }

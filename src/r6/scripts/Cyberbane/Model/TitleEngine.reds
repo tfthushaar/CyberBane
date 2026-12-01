@@ -20,6 +20,7 @@ public func CBEvaluateTitles(sys: ref<CyberbaneSystem>, game: GameInstance) -> V
         CBHearsayFromContact(game, CBTf(n"Cyberbane-TitleEngine-PeopleAreCallingYouNow", [CBTitleDisplay(sys, def)]), n"");
       }
       CBLog.Info(n"Model", s"Title unlocked: \(NameToString(def.id)).");
+      CBEmit(n"Cyberbane/TitleUnlocked", def.id, 1.0);   // to add-ons (API level 6)
     }
   }
 }
