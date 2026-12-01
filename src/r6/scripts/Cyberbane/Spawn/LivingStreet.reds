@@ -292,6 +292,7 @@ public class CBStreetLife {
   // And comes back whenever that marker is not showing (FavourKeepPin): what it says and where it goes, the place, or
   // where a lookout was last seen.
   private let m_favPinText: String;
+  private let m_favPinDesc: String;
   private let m_favPinAt: Vector4;
   // A debt to collect somewhere else: where the one who owes is, which district, whether they are in the world yet, and
   // whether they would sooner fight than pay (0 no, 1 once the talk is over, 2 fighting).
@@ -390,6 +391,7 @@ public class CBStreetLife {
     this.m_favBody = none;
     this.m_favPinned = false;
     this.m_favPinText = "";
+    this.m_favPinDesc = "";
     this.m_favPlaced = false;
     this.m_favFight = 0;
     this.m_favProtection = false;
@@ -442,9 +444,11 @@ public class CBStreetLife {
       let place = NotEquals(this.m_favDistrict, n"") && NotEquals(this.m_favDistrict, sys.GetCurrentDistrict())
                 ? CBDistrictLabel(this.m_favDistrict) : CBT(n"Cyberbane-Allies-AFewBlocksOver");
       if this.m_favKind == 3 {
-        this.FavourPin(game, this.m_favAt, CBTf(n"Cyberbane-Contracts-Pin", [CBFactionLabel(this.m_favFaction), CBFactionLabel(this.m_favMark)]));
+        this.FavourPin(game, this.m_favAt, CBTf(n"Cyberbane-Contracts-Pin", [CBFactionLabel(this.m_favFaction), CBFactionLabel(this.m_favMark)]),
+                       CBT(n"Cyberbane-MapPins-ContractDesc"));
       } else {
-        this.FavourPin(game, this.m_favAt, CBTf(n"Cyberbane-LivingStreet-AFavourForCollectADebt", [s"\(CBFactionLabel(this.m_favFaction))", s"\(place)"]));
+        this.FavourPin(game, this.m_favAt, CBTf(n"Cyberbane-LivingStreet-AFavourForCollectADebt", [s"\(CBFactionLabel(this.m_favFaction))", s"\(place)"]),
+                       CBT(n"Cyberbane-MapPins-DebtDesc"));
       }
       this.RestGang(game, this.m_favFaction);
       CBLog.Info(n"Street", s"A favour for \(NameToString(this.m_favFaction)) is still open after the load.");
@@ -654,7 +658,8 @@ public class CBStreetLife {
       this.m_bagHasDrop = CBGangDropPlace(sys, game, player, holder, CBConfig.BagmanDropMin(), CBConfig.BagmanDropMax(), drop, dropDistrict);
       if this.m_bagHasDrop {
         this.m_bagDrop = drop;
-        this.m_bagDropPinned = CBPinPlace(game, drop, CBTf(n"Cyberbane-LivingStreet-DropTheTakeIsHeadedHere", [s"\(CBCapFirst(CBPossessive(CBFactionLabel(holder))))"]), this.m_bagDropPin);
+        this.m_bagDropPinned = CBPinPlace(game, drop, CBTf(n"Cyberbane-LivingStreet-DropTheTakeIsHeadedHere", [s"\(CBCapFirst(CBPossessive(CBFactionLabel(holder))))"]), this.m_bagDropPin,
+                                          CBT(n"Cyberbane-MapPins-BagDropDesc"));
       }
       // A message, not word going round: something V can act on is never held back as chatter.
       if CBMessagesOn() {
@@ -823,7 +828,8 @@ public class CBStreetLife {
           this.m_favUntil = now + CBConfig.FavourLifeTicks();
           let rt = CyberbaneRuntime.Get();
           if IsDefined(rt) {
-            this.FavourPin(game, rt.lastSpawnAt, CBTf(n"Cyberbane-LivingStreet-AFavourForRunOffThe", [s"\(CBFactionLabel(t.faction))", s"\(CBFactionLabel(g))"]));
+            this.FavourPin(game, rt.lastSpawnAt, CBTf(n"Cyberbane-LivingStreet-AFavourForRunOffThe", [s"\(CBFactionLabel(t.faction))", s"\(CBFactionLabel(g))"]),
+                           CBT(n"Cyberbane-MapPins-RunOffDesc"));
           }
           CBLog.Info(n"Street", s"A favour for \(NameToString(t.faction)): run off a \(NameToString(g)) lookout.");
           this.RestGang(game, t.faction);
@@ -864,7 +870,8 @@ public class CBStreetLife {
     this.m_favTarget = null;
     this.m_favUntil = now + CBConfig.FavourDebtLifeTicks();
     let place = NotEquals(where, n"") && NotEquals(where, sys.GetCurrentDistrict()) ? CBDistrictLabel(where) : CBT(n"Cyberbane-Allies-AFewBlocksOver");
-    this.FavourPin(game, at, CBTf(n"Cyberbane-LivingStreet-AFavourForCollectADebt", [s"\(CBFactionLabel(faction))", s"\(place)"]));
+    this.FavourPin(game, at, CBTf(n"Cyberbane-LivingStreet-AFavourForCollectADebt", [s"\(CBFactionLabel(faction))", s"\(place)"]),
+                   CBT(n"Cyberbane-MapPins-DebtDesc"));
     this.RestGang(game, faction);
     CBLog.Info(n"Street", s"A favour for \(NameToString(faction)): collect a debt in \(NameToString(where)).");
     return place;
@@ -956,7 +963,7 @@ public class CBStreetLife {
       CBLog.Info(n"Street", "A favour's person was taken out of the world by something else; the favour is off.");
       this.FavourLost(game, this.m_favKind == 1 ? CBT(n"Cyberbane-LivingStreet-ForgetItTheLookoutSGone")
                             : (this.m_favKind == 2 ? CBT(n"Cyberbane-LivingStreet-ForgetItTheyPaidUpBefore")
-                                                   : CBT(n"Cyberbane-Contracts-Lost")));
+                                                   : CBT(n"Cyberbane-Bianca-Lost")));
       return;
     }
     this.FavourKeepPin(sys, game);
@@ -1154,9 +1161,14 @@ public class CBStreetLife {
     this.m_favUntil = now + CBConfig.CorpContractLifeTicks();
     this.m_contractPay = CBReward(CBConfig.CorpWorkPay() + RandRange(0, CBConfig.CorpWorkPay() / 2 + 1));
     let place = NotEquals(where, n"") && NotEquals(where, sys.GetCurrentDistrict()) ? CBDistrictLabel(where) : CBT(n"Cyberbane-Allies-AFewBlocksOver");
-    this.FavourPin(game, at, CBTf(n"Cyberbane-Contracts-Pin", [CBFactionLabel(client), CBFactionLabel(mark)]));
+    this.FavourPin(game, at, CBTf(n"Cyberbane-Contracts-Pin", [CBFactionLabel(client), CBFactionLabel(mark)]),
+                   CBT(n"Cyberbane-MapPins-ContractDesc"));
     this.RestGang(game, client);
-    CBPhoneFromAlly(game, client, CBTf(n"Cyberbane-Contracts-Offer", [CBFactionLabel(mark), place, s"\(this.m_contractPay)"]));
+    let who = CBCapFirst(CBFactionLabel(client));
+    let markName = CBFactionLabel(mark);
+    let payWord = s"\(this.m_contractPay)";
+    CBPhoneFromCorpHandler(game, CBPick2(CBTf(n"Cyberbane-Bianca-Offer1", [who, markName, place, payWord]),
+                                         CBTf(n"Cyberbane-Bianca-Offer2", [who, markName, place, payWord])));
     CBLog.Info(n"Street", s"A contract from \(NameToString(client)): one of \(NameToString(mark))'s people in \(NameToString(where)), \(this.m_contractPay)eb.");
     return true;
   }
@@ -1246,7 +1258,7 @@ public class CBStreetLife {
     }
     this.m_favAt = outside;
     if StrLen(this.m_favPinText) > 0 {
-      this.FavourPin(game, outside, this.m_favPinText);
+      this.FavourPin(game, outside, this.m_favPinText, this.m_favPinDesc);
     }
     CBLog.Info(n"Street", "The favour's place had no way in; its people wait just outside.");
     return outside;
@@ -1328,13 +1340,13 @@ public class CBStreetLife {
       // Somebody else got there first: the file is closed, nothing owed either way.
       if CBIsDown(mark) {
         CBLog.Info(n"Street", "A contract's mark was put down by somebody else.");
-        this.FavourLost(game, CBT(n"Cyberbane-Contracts-Lost"));
+        this.FavourLost(game, CBT(n"Cyberbane-Bianca-Lost"));
         return;
       }
     }
     if now >= this.m_favUntil {
       if CBMessagesOn() {
-        CBPhoneFromAlly(game, this.m_favFaction, CBT(n"Cyberbane-Contracts-Expired"));
+        CBPhoneFromCorpHandler(game, CBT(n"Cyberbane-Bianca-Expired"));
       }
       this.FavourEnd(game);
     }
@@ -1354,7 +1366,8 @@ public class CBStreetLife {
     sys.AddRenownPoints(CBConfig.CorpContractRenown() * mult);
     CBFileLog(sys, n"Contract", CBGameSeconds(game), CBEventDistrict(sys, game), client, Cast<Float>(pay));
     if CBMessagesOn() {
-      CBPhoneFromAlly(game, client, CBTf(n"Cyberbane-Contracts-Done", [s"\(pay)"]));
+      let who = CBCapFirst(CBFactionLabel(client));
+      CBPhoneFromCorpHandler(game, CBPick2(CBTf(n"Cyberbane-Bianca-Done1", [who, s"\(pay)"]), CBTf(n"Cyberbane-Bianca-Done2", [who, s"\(pay)"])));
     }
     CBLog.Info(n"Street", s"A contract for \(NameToString(client)) done; \(pay)eb.");
     this.FavourEnd(game);
@@ -1374,7 +1387,7 @@ public class CBStreetLife {
       return;
     }
     if !this.m_favPinned && StrLen(this.m_favPinText) > 0 {
-      this.FavourPin(game, this.m_favPinAt, this.m_favPinText);
+      this.FavourPin(game, this.m_favPinAt, this.m_favPinText, this.m_favPinDesc);
     }
   }
 
@@ -1400,7 +1413,12 @@ public class CBStreetLife {
       return;
     }
     if CBMessagesOn() && StrLen(line) > 0 {
-      CBPhoneFromAlly(game, this.m_favFaction, line);
+      // A corporation's contract is Bianca's, and so is the line saying it is off.
+      if CBIsCorpFaction(this.m_favFaction) {
+        CBPhoneFromCorpHandler(game, line);
+      } else {
+        CBPhoneFromAlly(game, this.m_favFaction, line);
+      }
     }
     let i = ArrayFindFirst(this.m_favRestGang, this.m_favFaction);
     if i >= 0 {
@@ -1412,15 +1430,16 @@ public class CBStreetLife {
     this.FavourEnd(game);
   }
 
-  private func FavourPin(game: GameInstance, at: Vector4, text: String) -> Void {
+  private func FavourPin(game: GameInstance, at: Vector4, text: String, desc: String) -> Void {
     this.FavourUnpin(game);
     this.m_favPinText = text;
+    this.m_favPinDesc = desc;
     this.m_favPinAt = at;
     let ms = GameInstance.GetMappinSystem(game);
     if !IsDefined(ms) || !CBMapMarkersOn() || (at.X == 0.0 && at.Y == 0.0) {
       return;
     }
-    this.m_favPin = ms.RegisterMappin(CBPlacePinData(CBEventPinCaption(text)), at);
+    this.m_favPin = ms.RegisterMappin(CBPlacePinData(CBEventPinCaption(text, desc)), at);
     this.m_favPinned = true;
   }
 
@@ -1455,6 +1474,7 @@ public class CBStreetLife {
     let none: EntityID;
     this.m_favBody = none;
     this.m_favPinText = "";
+    this.m_favPinDesc = "";
     this.m_favPlaced = false;
     this.m_favFight = 0;
     this.m_favDistrict = n"";

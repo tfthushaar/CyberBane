@@ -73,6 +73,7 @@ public func CBCalmTowardsV(game: GameInstance, npc: wref<ScriptedPuppet>, how: I
   }
   CBTrace("attitude: stood down to V; neutral, and what they saw forgotten");
   agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Neutral);
+  npc.cbArmTick = 0;   // off the re-arm watch (Spawn/Spawner.reds), or it set them hostile again a second later
   let senses = npc.GetSensesComponent();
   if IsDefined(senses) {
     senses.ResetDetection(player.GetEntityID());

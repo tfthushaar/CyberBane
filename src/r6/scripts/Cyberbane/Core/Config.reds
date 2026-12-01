@@ -155,6 +155,12 @@ public abstract class CBConfig {
   public static func ThreatBarRows() -> Int32 = 7
   public static func ThreatBarRowStride() -> Float = 34.0
   public static func ThreatBarTopMargin() -> Float = 80.0
+  // How far down the line and the bar move while the game's boss bar is up (1080p units), so they sit under it.
+  public static func ThreatBarGameBarRoom() -> Float = 66.0
+  // The bar follows V's own hits first: being hurt moves it only once V has hit nobody for this long (seconds).
+  public static func ThreatBarVHitsFirst() -> Float = 3.0
+  // Ticks to wait for the game's boss bar to take somebody before Cyberbane's own bar shows them instead.
+  public static func ThreatBarAnswerTicks() -> Int32 = 2
   public static func RumorLifetimeDays() -> Float = 3.0
   public static func RumorSpreadMagnitudeMult() -> Float = 0.5
   public static func RdDecayPerDay() -> Float = 1.0
@@ -852,6 +858,13 @@ public abstract class CBConfig {
   public static func CrewLoiterMax() -> Int32 = 2
   public static func CrewLoiterDistance() -> Float = 24.0
   public static func CrewLoiterGapHours() -> Float = 3.0
+  // V on foot within this of them, and they come over and walk with V; they say hello within this.
+  public static func CrewLoiterJoinRange() -> Float = 80.0
+  public static func CrewLoiterGreetRange() -> Float = 5.0
+  // The crew walking with V say something every so often (real seconds), the one saying it within this of V.
+  public static func CrewWalkRemarkMin() -> Float = 150.0
+  public static func CrewWalkRemarkMax() -> Float = 300.0
+  public static func CrewWalkRemarkReach() -> Float = 10.0
   // The stronghold (Reactions/CrewHQ.reds): this many of the crew at home at once, standing at spots V's own feet
   // have stood on inside the flat (this many kept, this far apart), on the same floor as V within this much; greeting V
   // within this range; company from the story seen within this range keeps the crew out this long.
@@ -2738,6 +2751,8 @@ public abstract class CBConfig {
   public static func WarStormApex() -> Int32 = 3
   public static func WarWaveShare() -> Float = 0.8
   public static func WarPlaceMinAway() -> Float = 80.0
+  // A war's place counts as on the street when it is level with the nearest fast travel point within this of it.
+  public static func WarStreetCheckReach() -> Float = 400.0
   // The squads' own people in V's fight: two from a squad on the order's own work, one from any other, this many in all,
   // leaving room for this many more of theirs.
   public static func WarSquadFightersMax() -> Int32 = 6

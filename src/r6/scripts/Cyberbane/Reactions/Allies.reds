@@ -532,7 +532,7 @@ func CBRansomTick(sys: ref<CyberbaneSystem>, game: GameInstance, war: ref<CBWarB
       war.dropAmount = amount;
       war.dropUntil = now + CBConfig.RansomDropHours() * CBConfig.SecondsPerHour();
       war.dropBetray = RandF() < CBConfig.RansomDropTrap() * MaxF(CBCodeNerve(gang), 0.5);
-      war.dropPinned = CBPinPlace(game, at, CBTf(n"Cyberbane-Allies-DropTheRansom", [s"\(CBCapFirst(CBPossessive(CBFactionLabel(gang))))"]), war.dropPin);
+      war.dropPinned = CBPinPlace(game, at, CBTf(n"Cyberbane-Allies-DropTheRansom", [s"\(CBCapFirst(CBPossessive(CBFactionLabel(gang))))"]), war.dropPin, CBT(n"Cyberbane-MapPins-RansomDesc"));
       CBWarSpend(game, gang, Cast<Float>(amount));
       let place = NotEquals(where, n"") ? CBDistrictLabel(where) : CBT(n"Cyberbane-Allies-AFewBlocksOver");
       if CBMessagesOn() {

@@ -166,13 +166,13 @@ public func CBDropWayIn(sys: ref<CyberbaneSystem>, game: GameInstance, player: r
   return false;
 }
 
-// A pin on a place, as the favour's and the sit-down's.
-public func CBPinPlace(game: GameInstance, at: Vector4, text: String, out id: NewMappinID) -> Bool {
+// A pin on a place, with what the map's tooltip says about it under its name.
+public func CBPinPlace(game: GameInstance, at: Vector4, text: String, out id: NewMappinID, opt desc: String) -> Bool {
   let ms = GameInstance.GetMappinSystem(game);
   if !IsDefined(ms) || !CBMapMarkersOn() || (at.X == 0.0 && at.Y == 0.0) {
     return false;
   }
-  id = ms.RegisterMappin(CBPlacePinData(CBEventPinCaption(text)), at);
+  id = ms.RegisterMappin(CBPlacePinData(CBEventPinCaption(text, desc)), at);
   CBUiSound(game, n"ui_menu_map_pin_created", n"PinMade", 4.0);
   return true;
 }
@@ -437,7 +437,7 @@ public func CBRansomDropTick(sys: ref<CyberbaneSystem>, game: GameInstance, war:
     if war.dropPinned {
       CBUnpinPlace(game, war.dropPin);
     }
-    war.dropPinned = CBPinPlace(game, outside, CBTf(n"Cyberbane-Allies-DropTheRansom", [s"\(CBCapFirst(CBPossessive(CBFactionLabel(gang))))"]), war.dropPin);
+    war.dropPinned = CBPinPlace(game, outside, CBTf(n"Cyberbane-Allies-DropTheRansom", [s"\(CBCapFirst(CBPossessive(CBFactionLabel(gang))))"]), war.dropPin, CBT(n"Cyberbane-MapPins-RansomDesc"));
     CBSystemNote(game, CBT(n"Cyberbane-StreetStories-DropMovedOutside"), 5.0);
     CBLog.Info(n"Street", "The ransom drop had no way in; moved just outside.");
   }

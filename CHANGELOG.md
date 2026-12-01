@@ -6,6 +6,26 @@ The major changes in each version, newest first. Your progress always carries ov
 
 ## 2.8
 
+### 2.8.9 (1 December 2026)
+**New**
+- **Bianca V.** Every corporation's work now comes through one middleman. She sends you their contracts, pays you when
+  the job is done, passes on whatever else they have to say, and lets you know when one of them turns on you.
+- **Your crew comes to you.** Walk the streets your crew holds and whoever is out on the corner comes over and stays
+  with you, the same as if you'd called them. They chat as you walk, and you can stop and talk to them any time.
+- **One health bar.** Like MaxTac's: it shows whoever you're fighting, and moves to the next one when you turn on them.
+- **Clearer map pins.** Every Cyberbane pin now says what it is and why it's there.
+
+**Fixed**
+- War fights stay on the street instead of up on rooftops.
+- Cyberbane's line and bar no longer sit on top of the game's boss bar.
+- Your crew no longer gets tougher every time they come back into view.
+- Someone you've talked down no longer turns on you again a second later.
+
+**A big thank you to ModAcctV2**, one of this mod's biggest supporters, for all the support and for so many of the
+ideas behind the corpo expansion that's coming next. Bianca V is named in their honour.
+
+**Translators:** new lines for Bianca V, the crew on your corners and the map pins, and two settings have new names.
+
 ### 2.8.8 (1 December 2026)
 **New**
 - **Your stronghold.** Pick one of your apartments for your crew to live in. They're there when you come home, walking
@@ -13,7 +33,8 @@ The major changes in each version, newest first. Your progress always carries ov
 - **A stocked armoury.** Your stronghold's stash fills with top guns and cyberware every week.
 - **Talk with your crew.** They speak first, open up over time, share a drink, and remember whether you're kind or
   cruel.
-- **Betray a friendly gang.** Go to war on a gang that likes you, and live with it.
+- **Betray a friendly gang.** Go to war on a gang that likes you. Your other friends among the gangs will trust you
+  less for it.
 - **Corporate kill teams.** A corporation that wants you dead sends its own people.
 - **New titles.** Eight for your crew and its wars, and the street talks about what your title means.
 - **More of V's voice** in conversations (with AudioXL).

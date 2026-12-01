@@ -1588,6 +1588,7 @@ func CBCrewFrontPinsTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<
   let wantKey: array<CName>;
   let wantAt: array<Vector4>;
   let wantText: array<String>;
+  let wantDesc: array<String>;
   // Each war: the order where it happens, their move where the crew heard of it, and anybody of the crew V went to free.
   let fb = CBWarFrontBook.Get(game);
   if IsDefined(fb) {
@@ -1601,11 +1602,13 @@ func CBCrewFrontPinsTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<
           ArrayPush(wantKey, StringToName(NameToString(f.gang) + "_o" + IntToString(RoundF(f.orderAt))));
           ArrayPush(wantAt, f.OrderPlace());
           ArrayPush(wantText, CBTf(n"Cyberbane-GangWar-OrderPin", [CBWarOrderWord(f.order), label, CBClockWord(f.orderAt)]));
+          ArrayPush(wantDesc, CBT(n"Cyberbane-MapPins-OrderDesc"));
         }
         if f.moveTold && !f.moveDone && f.move != CBWarMoveNone() && CBWarSpotKnown(f.MovePlace()) {
           ArrayPush(wantKey, StringToName(NameToString(f.gang) + "_m" + IntToString(RoundF(f.moveAt))));
           ArrayPush(wantAt, f.MovePlace());
           ArrayPush(wantText, CBTf(n"Cyberbane-GangWar-MovePin", [label, CBClockWord(f.moveAt)]));
+          ArrayPush(wantDesc, CBT(n"Cyberbane-MapPins-MoveDesc"));
         }
       }
     }
@@ -1617,6 +1620,7 @@ func CBCrewFrontPinsTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<
         ArrayPush(wantKey, StringToName("CB_Held_" + IntToString(cap.member)));
         ArrayPush(wantAt, cap.Place());
         ArrayPush(wantText, CBTf(n"Cyberbane-GangWar-HeldPin", [CBWarCaptiveName(sys, game, cap)]));
+        ArrayPush(wantDesc, CBT(n"Cyberbane-MapPins-HeldDesc"));
       }
     }
   }
@@ -1626,6 +1630,7 @@ func CBCrewFrontPinsTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<
       ArrayPush(wantKey, n"CB_Counter");
       ArrayPush(wantAt, ca);
       ArrayPush(wantText, CBTf(n"Cyberbane-CrewLife-CounterPin", [CBCapFirst(CBFactionLabel(lb.CaGang()))]));
+      ArrayPush(wantDesc, CBT(n"Cyberbane-MapPins-CounterDesc"));
     }
   }
   // Down: what is no longer wanted.
@@ -1643,7 +1648,7 @@ func CBCrewFrontPinsTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<
   while w < ArraySize(wantKey) {
     if !ArrayContains(lb.frontKey, wantKey[w]) {
       let id: NewMappinID;
-      if CBPinPlace(game, wantAt[w], wantText[w], id) {
+      if CBPinPlace(game, wantAt[w], wantText[w], id, w < ArraySize(wantDesc) ? wantDesc[w] : "") {
         ArrayPush(lb.frontKey, wantKey[w]);
         ArrayPush(lb.frontPin, id);
       }

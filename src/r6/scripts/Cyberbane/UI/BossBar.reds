@@ -67,8 +67,41 @@ public func CBShowThreatBar(npc: ref<ScriptedPuppet>) -> Void {
     if IsDefined(who) {
       name = CBRivalDisplayName(sys.GetContent(), who);
     }
+    // The game's boss bar carries a Rival's name alone, the way it carries a boss's.
+    sys.GetThreatBar().Track(npc, label + "   -   " + name, name);
+    return;
   }
-  sys.GetThreatBar().Track(npc, label + "   -   " + name);
+  sys.GetThreatBar().Track(npc, label + "   -   " + name, label + "   -   " + name);
+}
+
+// A hit between V and somebody: the bar follows the fight (UI/ThreatBar.reds). From the hit event, so nothing but a
+// note: who and when.
+public func CBBarHit(game: GameInstance, id: EntityID, byV: Bool) -> Void {
+  let sys = CyberbaneSystem.Get(game);
+  if IsDefined(sys) && EntityID.IsDefined(id) {
+    sys.GetThreatBar().Hit(id, byV, CBSimNow(game));
+  }
+}
+
+// Whether the game's boss bar has anybody on it, from the bar itself: whoever registers with it, a boss of the game's
+// own or one of Cyberbane's, goes through these two.
+@wrapMethod(BossHealthBarGameController)
+private func RegisterToNewBoss(boss: ref<NPCPuppet>, useSilentUpdate: Bool) -> Void {
+  wrappedMethod(boss, useSilentUpdate);
+  CBGameBossBarUp(IsDefined(this.m_boss));
+}
+
+@wrapMethod(BossHealthBarGameController)
+private func UnregisterPreviousBoss() -> Void {
+  wrappedMethod();
+  CBGameBossBarUp(IsDefined(this.m_boss));
+}
+
+func CBGameBossBarUp(up: Bool) -> Void {
+  let sys = CyberbaneSystem.Get(GetGameInstance());
+  if IsDefined(sys) {
+    sys.GetThreatBar().GameBarUp(up);
+  }
 }
 
 // The gang's name, as a bar wants it: no article, upper case. CBFactionLabel is written for

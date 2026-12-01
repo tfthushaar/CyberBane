@@ -241,25 +241,21 @@ func CBBountyEnd(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBHunt
     return;
   }
   if Equals(how, n"paid") {
-    CBPhoneSend(game, CBBountyContact(by), CBPick2(CBT(n"Cyberbane-Bounty-PaidYourNameSOffThe"),
-                                                   CBT(n"Cyberbane-Bounty-MoneyTalksTheContractSWithdrawn")));
+    let paidLine = CBPick2(CBT(n"Cyberbane-Bounty-PaidYourNameSOffThe"), CBT(n"Cyberbane-Bounty-MoneyTalksTheContractSWithdrawn"));
+    if CBIsCorpFaction(by) {
+      CBPhoneFromCorp(game, by, paidLine, CBHudCyan());
+    } else {
+      CBPhoneSend(game, CBBountyContact(by), paidLine);
+    }
     return;
   }
   CBHearsayFromStreet(game, CBPick2(CBTf(n"Cyberbane-Bounty-ThePricePutOnYouIs", [s"\(who)"]),
                                     CBT(n"Cyberbane-Bounty-YourNameSOffTheBoard")), n"");
 }
 
-// Who texts about a price: the corporation's own fixer, or the board itself.
+// Who texts about a price that is not a corporation's: the board itself. A corporation's comes through Bianca
+// (CBPhoneFromCorp).
 public func CBBountyContact(by: CName) -> String {
-  if Equals(by, n"Arasaka") {
-    return CBT(n"Cyberbane-Bounty-ArasakaLiaison");
-  }
-  if Equals(by, n"Militech") {
-    return CBT(n"Cyberbane-Bounty-MilitechProcurement");
-  }
-  if Equals(by, n"KangTao") {
-    return CBT(n"Cyberbane-Bounty-KangTaoRepresentative");
-  }
   return CBT(n"Cyberbane-Bounty-TheBoard");
 }
 
@@ -337,8 +333,7 @@ func CBBountyPost(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBHun
   let who = CBBountyPosterName(sys, game, by);
   if CBIsCorpFaction(by) {
     let warned = Equals(book.CorpBy(), by) ? CBT(n"Cyberbane-Bounty-WeToldYouToStop") : "";
-    CBPhoneSendTinted(game, CBBountyContact(by),
-      CBTf(n"Cyberbane-Bounty-AContractHasBeenOpenedOn", [warned, s"\(amount)"]), CBHudRed());
+    CBPhoneFromCorp(game, by, CBTf(n"Cyberbane-Bounty-AContractHasBeenOpenedOn", [warned, s"\(amount)"]), CBHudRed());
     return;
   }
   let you = CBYou(sys, game);
@@ -904,9 +899,8 @@ public func CBCorpInterestRoll(sys: ref<CyberbaneSystem>, game: GameInstance, da
   if score.GetStanding(corp) < CBConfig.CorpWarnStanding() {
     book.SetCorp(corp, now);
     CBFileLog(sys, n"CorpWarned", now, CBEventDistrict(sys, game), corp, 0.0);
-    CBPhoneSendTinted(game, CBBountyContact(corp), CBPick2(
-      CBT(n"Cyberbane-Bounty-YouVeCostUsMoreThis"),
-      CBT(n"Cyberbane-Bounty-WeKnowYourNameWeD")), CBHudAmber());
+    CBPhoneFromCorp(game, corp, CBPick2(CBT(n"Cyberbane-Bounty-YouVeCostUsMoreThis"), CBT(n"Cyberbane-Bounty-WeKnowYourNameWeD")),
+                    CBHudAmber());
     return;
   }
   // Otherwise a job: a gang's leader they want gone, a gang V has trouble with first.
@@ -929,8 +923,8 @@ public func CBCorpInterestRoll(sys: ref<CyberbaneSystem>, game: GameInstance, da
   let pay = CBReward(CBBountyRound(Cast<Float>(CBConfig.CorpLeaderContractPay()) * CBLootLevelScale(game)));
   book.SetCorp(StringToName(NameToString(corp) + ":" + NameToString(target)), now);
   CBFileLog(sys, n"CorpOffer", now, CBEventDistrict(sys, game), target, Cast<Float>(pay));
-  CBPhoneSendTinted(game, CBBountyContact(corp),
-    CBTf(n"Cyberbane-Bounty-AProposalForOfHasBecome", [s"\(CBYou(sys, game))", s"\(leaderName)", s"\(CBFactionLabel(target))", s"\(pay)"]), CBHudCyan());
+  CBPhoneFromCorpHandler(game, CBTf(n"Cyberbane-Bianca-LeaderOffer",
+    [s"\(CBYou(sys, game))", s"\(leaderName)", s"\(CBFactionLabel(target))", s"\(pay)", CBCapFirst(CBFactionLabel(corp))]));
 }
 
 // The leader they wanted gone is dead by V's hand: paid.
@@ -956,6 +950,6 @@ func CBCorpContractSlain(sys: ref<CyberbaneSystem>, game: GameInstance, book: re
   }
   CBFileLog(sys, n"CorpContractDone", CBGameSeconds(game), CBEventDistrict(sys, game), corp, Cast<Float>(pay));
   if CBToastsOn() {
-    CBPhoneSend(game, CBBountyContact(corp), CBTf(n"Cyberbane-Bounty-SatisfactoryEddiesHaveBeenTransferredWe", [s"\(pay)"]));
+    CBPhoneFromCorpHandler(game, CBTf(n"Cyberbane-Bianca-LeaderDone", [s"\(pay)", CBCapFirst(CBFactionLabel(corp))]));
   }
 }

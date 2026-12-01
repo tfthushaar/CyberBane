@@ -425,6 +425,10 @@ public func CBVendettaWatch(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
           sys.NotePeaceOffered(fs.id);
         }
         CBLog.Info(n"Model", s"\(NameToString(fs.id)) swore a vendetta.");
+        // A corporation turning is something V's corporate contact hears about first.
+        if CBIsCorpFaction(fs.id) && CBToastsOn() && !quiet {
+          CBPhoneSendTinted(game, CBCorpHandler(), CBTf(n"Cyberbane-Bianca-CorpTurned", [CBCapFirst(CBFactionLabel(fs.id))]), CBHudAmber());
+        }
       } else {
         if !sworn && fs.vendettaSince > 0.0 {
           fs.vendettaSince = 0.0;

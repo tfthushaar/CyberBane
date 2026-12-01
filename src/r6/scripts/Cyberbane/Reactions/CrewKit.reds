@@ -112,6 +112,37 @@ public class CBCrewKitBook extends ScriptableSystem {
   public let laterLines: array<String>;
   public let laterGroup: array<Bool>;   // for the crew's group chat rather than their own thread
   public let laterTopic: array<CName>;  // what it answers: a later answer on it from the same member replaces it
+  // The numbers each body was kitted with (CBCrewApplyKit), for a body that streams out and back in. Session only.
+  public let keptBodies: array<EntityID>;
+  public let keptNumbers: array<ref<CBCrewKitNumbers>>;
+
+  public func KeptKit(body: EntityID) -> ref<CBCrewKitNumbers> {
+    let i = 0;
+    while i < Min(ArraySize(this.keptBodies), ArraySize(this.keptNumbers)) {
+      if Equals(this.keptBodies[i], body) {
+        return this.keptNumbers[i];
+      }
+      i += 1;
+    }
+    return null;
+  }
+
+  public func KeepKit(body: EntityID, n: ref<CBCrewKitNumbers>) -> Void {
+    let i = 0;
+    while i < Min(ArraySize(this.keptBodies), ArraySize(this.keptNumbers)) {
+      if Equals(this.keptBodies[i], body) {
+        this.keptNumbers[i] = n;
+        return;
+      }
+      i += 1;
+    }
+    ArrayPush(this.keptBodies, body);
+    ArrayPush(this.keptNumbers, n);
+    while ArraySize(this.keptBodies) > CBConfig.BuiltRecordCap() {
+      ArrayErase(this.keptBodies, 0);
+      ArrayErase(this.keptNumbers, 0);
+    }
+  }
 
   public static func Get(game: GameInstance) -> ref<CBCrewKitBook> {
     let c = GameInstance.GetScriptableSystemsContainer(game);
@@ -134,6 +165,8 @@ public class CBCrewKitBook extends ScriptableSystem {
     ArrayClear(this.laterLines);
     ArrayClear(this.laterGroup);   // kept, it put the next lines in the wrong chat
     ArrayClear(this.laterTopic);
+    ArrayClear(this.keptBodies);
+    ArrayClear(this.keptNumbers);
   }
 
   public func Find(id: Int32) -> ref<CBCrewKit> {
@@ -1622,6 +1655,16 @@ public func CBCrewApplyKit(sys: ref<CyberbaneSystem>, game: GameInstance, puppet
     return;
   }
   let id = Cast<StatsObjectID>(puppet.GetEntityID());
+  // A body that streamed out and back in is a new puppet with the kit's stats still on it: kitted again, every walk
+  // round the stronghold stacked another kit on top. Only what lives on the puppet goes back on.
+  let kb = CBCrewKitBook.Get(game);
+  let kept = IsDefined(kb) ? kb.KeptKit(puppet.GetEntityID()) : null;
+  if IsDefined(kept) && IsDefined(sys) && sys.WasBuiltAt(puppet.GetEntityID(), stats.GetStatValue(id, gamedataStatType.Health)) {
+    CBSetKillLimit(game, puppet, CBConfig.KillableApexSeconds());
+    CBCrewKitOnPuppet(game, puppet, m, kept);
+    CBKeepKillable(game, puppet, false);
+    return;
+  }
   CBTrace("stats: kitting one of V's crew");
   // What the body came with, before anything of ours: kept for the Hub, and what the kit builds on.
   let base = CBCrewReadBase(game, puppet);
@@ -1652,10 +1695,7 @@ public func CBCrewApplyKit(sys: ref<CyberbaneSystem>, game: GameInstance, puppet
   CBSetKillLimit(game, puppet, CBConfig.KillableApexSeconds());
   CBAddMult(stats, id, gamedataStatType.Health, n.health);
   CBAddMult(stats, id, gamedataStatType.Armor, n.armour);
-  // Their damage goes on their hits on everybody but V (Reactions/CrewStats.reds), never on a stat V would feel too.
-  puppet.cbCrewHitMult = n.damage;
-  CBCrewStartMeasuring(puppet, m.id, n);
-  puppet.cbHitCap = n.hitCap;   // no single hit takes more than this share of them (Spawn/FactionApex.reds, ApplyDamage)
+  CBCrewKitOnPuppet(game, puppet, m, n);
   CBKeepKillable(game, puppet, false);
   // Topped up to the new maximum, the way the game refills a pool.
   let pools = GameInstance.GetStatPoolsSystem(game);
@@ -1668,12 +1708,30 @@ public func CBCrewApplyKit(sys: ref<CyberbaneSystem>, game: GameInstance, puppet
     lb.NoteKit(m.id, n.health, n.armour, n.damage);
   }
   let maxHealth = stats.GetStatValue(id, gamedataStatType.Health);
+  if IsDefined(kb) {
+    kb.KeepKit(puppet.GetEntityID(), n);
+  }
+  if IsDefined(sys) {
+    sys.NoteBuilt(puppet.GetEntityID(), maxHealth);
+  }
   let tough = CBEffectiveHealth(game, stats, id);
   let dps = IsDefined(base) ? base.dps * n.damage * CBOtherModsDamageScale(game, false, false) : 0.0;
   let damageSaid = dps > 0.0 ? s"damage \(RoundF(dps)) a second (x\(n.damage))" : s"damage x\(n.damage) until their first fight measures them";
   CBLog.Info(n"Crew", s"Kitted for the call: rank \(n.rank), at least \(RoundF(n.share * 100.0))% of V. Health \(RoundF(maxHealth)) (x\(n.health)), "
                     + s"\(RoundF(tough)) with armour against V's \(RoundF(n.vToughness)); \(damageSaid) against V's \(RoundF(n.vDps)); "
                     + s"no more than \(n.hitCap)% a hit." + (StrLen(n.chromeSaid) > 0 ? s" Chrome: \(n.chromeSaid)." : ""));
+}
+
+// The part of a kit that lives on the puppet rather than the body's stats, so it goes on again each time the body comes
+// back into the world. Their damage goes on their hits on everybody but V (Reactions/CrewStats.reds), never on a stat V
+// would feel too.
+func CBCrewKitOnPuppet(game: GameInstance, puppet: ref<ScriptedPuppet>, m: ref<CBCrewMember>, n: ref<CBCrewKitNumbers>) -> Void {
+  if !IsDefined(puppet) || !IsDefined(m) || !IsDefined(n) {
+    return;
+  }
+  puppet.cbCrewHitMult = n.damage;
+  CBCrewStartMeasuring(puppet, m.id, n);
+  puppet.cbHitCap = n.hitCap;   // no single hit takes more than this share of them (Spawn/FactionApex.reds, ApplyDamage)
 }
 
 // The weapon back to V, wherever it was going: on request, and whenever they leave the crew.
@@ -1912,12 +1970,15 @@ public func CBCrewSparSetUp(sys: ref<CyberbaneSystem>, game: GameInstance, puppe
   }
   let m = book.Find(kb.sparMember);
   CBDisarmGodMode(game, puppet);
+  let stats = GameInstance.GetStatsSystem(game);
+  // Back in the world after streaming out, with the round's stats still on: they are not put on again.
+  let roundOn = IsDefined(stats) && IsDefined(sys)
+             && sys.WasBuiltAt(puppet.GetEntityID(), stats.GetStatValue(Cast<StatsObjectID>(puppet.GetEntityID()), gamedataStatType.Health));
   if IsDefined(m) {
     CBKitApexSeat(puppet, m.seat);
     CBCrewApplyKit(sys, game, puppet, m);
   }
-  let stats = GameInstance.GetStatsSystem(game);
-  if IsDefined(stats) {
+  if IsDefined(stats) && !roundOn {
     let id = Cast<StatsObjectID>(puppet.GetEntityID());
     // Tougher for a round, less so the further they have climbed: a Legend is built near an apex squad's grade already
     // (CBCrewApplyKit), and two and a half times that again only ever ran a round out on the clock.

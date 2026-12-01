@@ -174,7 +174,8 @@ func CBHangoutStart(sys: ref<CyberbaneSystem>, game: GameInstance, st: ref<CBHan
   // A place pin only where their own markers would not show (Mark them on the map at Named only): with Everyone, each of
   // them already wears one, and a pin on top was the same thing twice.
   if IsDefined(ms) && CBMapMarkersOn() && NotEquals(CBMarkerScope(), ECBMarkerScope.Everyone) {
-    st.pin = ms.RegisterMappin(CBPlacePinData(CBEventPinCaption(CBTf(n"Cyberbane-Hangouts-HangingOut", [s"\(CBCapFirst(CBFactionLabel(gang)))"]))), st.at);
+    st.pin = ms.RegisterMappin(CBPlacePinData(CBEventPinCaption(CBTf(n"Cyberbane-Hangouts-HangingOut", [s"\(CBCapFirst(CBFactionLabel(gang)))"]),
+                                                                CBT(n"Cyberbane-MapPins-HangoutDesc"))), st.at);
     st.pinned = true;
   }
   if CBMessagesOn() {

@@ -1,9 +1,9 @@
-// Cyberbane - The threat bars (spec §12)
+// Cyberbane - The threat bar (spec §12)
 //
-// A stack of bars across the top of the screen, one per enemy that is actually somebody: a
-// Rival shows their name, and each member of an apex squad shows their role. The point is that
-// you can tell at a glance which of the people shooting at you is a Rival, which four are the
-// apex squad, and which are ordinary crew with no bar at all.
+// One health bar at the top of the screen, the way the game shows MaxTac: for whoever V is fighting among the people
+// who are somebody (a Rival, an apex fighter, a bounty hunter, a hit squad's member). It follows V's fight: the one V
+// hit last, or the one hurting V while V hits nobody. The game's own boss bar carries it when it can; when one of the
+// game's own bosses has that, the bar is Cyberbane's, under the game's.
 
 // One bar: a line of text with a health track under it.
 public class CBThreatRow {
@@ -29,10 +29,23 @@ public class CBThreatBar {
   private let m_labels: array<String>;
   // In the fight yet: a bar goes up once they are, the way the game raises its boss bar, and stays up after.
   private let m_fought: array<Bool>;
-  // The Rival on the game's own boss bar (UI/BossBar.reds): asked for, and taken by the bar. Only a Rival the bar took
-  // leaves Cyberbane's rows, so one it never took (a HUD without it, a boss of the game's own on it) keeps theirs.
+  // What the game's boss bar says on them, and when V last hit them and they last hurt V (sim seconds, 0 never).
+  private let m_names: array<String>;
+  private let m_hitByV: array<Float>;
+  private let m_hitV: array<Float>;
+  // The one the bar is on.
+  private let m_focus: EntityID;
+  // The one asked of the game's own boss bar (UI/BossBar.reds), and its answer: taken, refused, or none yet (counted in
+  // ticks, so a HUD with no boss bar to answer still gets Cyberbane's).
   private let m_gameBarId: EntityID;
   private let m_gameBarAck: EntityID;
+  private let m_gameBarNo: EntityID;
+  private let m_gameBarWait: Int32;
+  // The game's boss bar is up, whoever is on it: the line and the bar sit under it, and how far down they are now.
+  private let m_gameBarUp: Bool;
+  private let m_room: Float;
+  private let m_scale: Float;
+  private let m_stride: Float;
   // Kept so Build can measure the screen. Build is reached from Track, which has no
   // GameInstance of its own, and Update sets this before anything can need it.
   private let m_game: GameInstance;
@@ -71,6 +84,9 @@ public class CBThreatBar {
     // that big.
     let scale = CBHudScale(this.m_game);
     stride *= scale;
+    this.m_scale = scale;
+    this.m_stride = stride;
+    this.m_room = 0.0;   // laid out at the top below, moved by Place
     // The last session's, taken up again: each load built a new line and set of bars beside the hidden ones, a few more
     // widgets on the HUD layer every reload for the rest of the game (crash rule 11: nothing builds up).
     if this.Adopt(win, scale, stride, width) {
@@ -228,8 +244,30 @@ public class CBThreatBar {
     return true;
   }
 
-  // Put somebody on the stack, or update the line they already have.
-  public func Track(puppet: wref<ScriptedPuppet>, label: String) -> Void {
+  // The line and the bar where they belong: under the game's boss bar while that is up, so the two never sit on top of
+  // each other.
+  private func Place() -> Void {
+    let room = this.m_gameBarUp ? CBConfig.ThreatBarGameBarRoom() : 0.0;
+    if room == this.m_room {
+      return;
+    }
+    this.m_room = room;
+    if IsDefined(this.m_line) {
+      this.m_line.SetMargin(new inkMargin(0.0, (MaxF(CBConfig.ThreatBarTopMargin() - 34.0, 8.0) + room) * this.m_scale, 0.0, 0.0));
+    }
+    let r = 0;
+    while r < ArraySize(this.m_rows) {
+      if IsDefined(this.m_rows[r].root) {
+        this.m_rows[r].root.SetMargin(new inkMargin(0.0, (CBConfig.ThreatBarTopMargin() + room) * this.m_scale + Cast<Float>(r) * this.m_stride,
+                                                     0.0, 0.0));
+      }
+      r += 1;
+    }
+  }
+
+  // Somebody the bar can be for, or the line they already have updated. `label` is Cyberbane's own bar's line, `name`
+  // what the game's boss bar says.
+  public func Track(puppet: wref<ScriptedPuppet>, label: String, name: String) -> Void {
     if !IsDefined(puppet) {
       return;
     }
@@ -241,13 +279,12 @@ public class CBThreatBar {
     while i < ArraySize(this.m_ids) {
       if Equals(this.m_ids[i], id) {
         this.m_labels[i] = label;
+        this.m_names[i] = name;
         return;
       }
       i += 1;
     }
-    // Full. The stack is sized for an apex squad plus a team of three Rivals, which is the most
-    // that can be on you at once (CBConfig.ThreatBarRows), so this only happens if something
-    // upstream has gone wrong.
+    // Full: sized for an apex squad plus a team of three Rivals, the most that can be on V at once.
     if ArraySize(this.m_ids) >= CBConfig.ThreatBarRows() {
       return;
     }
@@ -258,8 +295,32 @@ public class CBThreatBar {
     ArrayPush(this.m_targets, puppet);
     ArrayPush(this.m_ids, id);
     ArrayPush(this.m_labels, label);
+    ArrayPush(this.m_names, name);
     ArrayPush(this.m_fought, false);
+    ArrayPush(this.m_hitByV, 0.0);
+    ArrayPush(this.m_hitV, 0.0);
     CBLog.Info(n"UI", s"Threat bar tracking \(label).");
+  }
+
+  // A hit between V and somebody the bar can be for (Signals/CombatSignals.reds): what the bar follows.
+  public func Hit(id: EntityID, byV: Bool, now: Float) -> Void {
+    let i = 0;
+    while i < ArraySize(this.m_ids) {
+      if Equals(this.m_ids[i], id) {
+        if byV {
+          this.m_hitByV[i] = now;
+        } else {
+          this.m_hitV[i] = now;
+        }
+        return;
+      }
+      i += 1;
+    }
+  }
+
+  // The game's boss bar went up or down, for anybody (UI/BossBar.reds).
+  public func GameBarUp(up: Bool) -> Void {
+    this.m_gameBarUp = up;
   }
 
   public func Hide() -> Void {
@@ -290,7 +351,12 @@ public class CBThreatBar {
     ArrayClear(this.m_targets);
     ArrayClear(this.m_ids);
     ArrayClear(this.m_labels);
+    ArrayClear(this.m_names);
     ArrayClear(this.m_fought);
+    ArrayClear(this.m_hitByV);
+    ArrayClear(this.m_hitV);
+    let none: EntityID;
+    this.m_focus = none;
     let i = 0;
     while i < ArraySize(this.m_rows) {
       if IsDefined(this.m_rows[i].root) {
@@ -329,18 +395,51 @@ public class CBThreatBar {
     CBAskGameBossBar(this.m_game, null, this.m_gameBarId, "", false);
     this.m_gameBarId = none;
     this.m_gameBarAck = none;
+    this.m_gameBarNo = none;
+    this.m_gameBarWait = 0;
   }
 
-  // The game's bar's answer (UI/BossBar.reds): it has this Rival, or would not take them.
+  // The game's bar's answer (UI/BossBar.reds): it has this one, or would not take them.
   public func GameBarSays(id: EntityID, took: Bool) -> Void {
     let none: EntityID;
     if !Equals(id, this.m_gameBarId) {
       return;
     }
     if took && !Equals(this.m_gameBarAck, id) {
-      CBLog.Info(n"UI", "The game's boss bar has the Rival.");
+      CBLog.Info(n"UI", "The game's boss bar has the one V is fighting.");
     }
     this.m_gameBarAck = took ? id : none;
+    this.m_gameBarNo = took ? none : id;
+  }
+
+  // Who the bar follows: the one V hit last, or the one who hurt V last when V has hit nobody for a moment; whoever it
+  // was on, when nobody has been hit; else the first in the fight. -1 for nobody.
+  private func PickFocus() -> Int32 {
+    let best = -1;
+    let bestScore = 0.0;
+    let current = -1;
+    let first = -1;
+    let t = 0;
+    while t < ArraySize(this.m_targets) {
+      if this.m_fought[t] {
+        if first < 0 {
+          first = t;
+        }
+        if Equals(this.m_ids[t], this.m_focus) {
+          current = t;
+        }
+        let score = MaxF(this.m_hitByV[t], this.m_hitV[t] - CBConfig.ThreatBarVHitsFirst());
+        if score > bestScore {
+          best = t;
+          bestScore = score;
+        }
+      }
+      t += 1;
+    }
+    if best >= 0 {
+      return best;
+    }
+    return current >= 0 ? current : first;
   }
 
   // Once per fast tick, whatever the settings say. Drops anyone who is gone, then redraws the
@@ -369,6 +468,7 @@ public class CBThreatBar {
     if !this.m_built {
       this.EnsureBuilt();
     }
+    this.Place();
     if StrLen(line) > 0 || IsDefined(this.m_status) {
       if this.EnsureBuilt() && IsDefined(this.m_status) {
         // One line, never wider than the screen: the parts are kept short where they are built
@@ -410,7 +510,10 @@ public class CBThreatBar {
         ArrayErase(this.m_targets, i);
         ArrayErase(this.m_ids, i);
         ArrayErase(this.m_labels, i);
+        ArrayErase(this.m_names, i);
         ArrayErase(this.m_fought, i);
+        ArrayErase(this.m_hitByV, i);
+        ArrayErase(this.m_hitV, i);
       } else {
         if !this.m_fought[i] && CBNpcSafe(sys, target) && CBInFightWithV(game, target) {
           this.m_fought[i] = true;
@@ -418,38 +521,36 @@ public class CBThreatBar {
       }
       i -= 1;
     }
-    // The first Rival in the fight goes on the game's own boss bar, with their name.
-    let boss = -1;
-    if CBRivalsOnGameBar() && IsDefined(des) {
-      let b = 0;
-      while b < ArraySize(this.m_targets) && boss < 0 {
-        if this.m_fought[b] && (des.IsTagged(this.m_ids[b], n"CB_Rival") || des.IsTagged(this.m_ids[b], n"CB_Lair")) {
-          boss = b;
-        }
-        b += 1;
+    // One bar, for the one V is fighting.
+    let focus = this.PickFocus();
+    let none: EntityID;
+    this.m_focus = focus >= 0 ? this.m_ids[focus] : none;
+    // On the game's own boss bar, with their name. A switch goes straight from one to the next, with no fold between.
+    let ownBar = true;
+    if focus >= 0 && CBRivalsOnGameBar() {
+      if !Equals(this.m_gameBarId, this.m_ids[focus]) {
+        this.m_gameBarId = this.m_ids[focus];
+        this.m_gameBarAck = none;
+        this.m_gameBarNo = none;
+        this.m_gameBarWait = 0;
       }
-    }
-    if boss >= 0 {
-      if !Equals(this.m_gameBarId, this.m_ids[boss]) {
-        this.LetGameBarGo();
-        this.m_gameBarId = this.m_ids[boss];
+      let who = CBFindRivalByBody(sys, this.m_ids[focus]);
+      let name = IsDefined(who) ? CBRivalDisplayName(sys.GetContent(), who) : this.m_names[focus];
+      this.AskGameBar(this.m_targets[focus], this.m_ids[focus], name, true);   // every tick: a boss of the game's own can take it and give it back
+      // Cyberbane's own only when the game's would not take them (one of its own bosses has it) or never answered (a
+      // HUD without it); never both.
+      let taken = Equals(this.m_gameBarAck, this.m_ids[focus]);
+      if !taken && !Equals(this.m_gameBarNo, this.m_ids[focus]) {
+        this.m_gameBarWait += 1;
       }
-      let who = CBFindRivalByBody(sys, this.m_ids[boss]);
-      let name = IsDefined(who) ? CBRivalDisplayName(sys.GetContent(), who) : this.m_targets[boss].GetDisplayName();
-      this.AskGameBar(this.m_targets[boss], this.m_ids[boss], name, true);   // every tick: a boss of the game's own can take it and give it back
+      ownBar = !taken && (Equals(this.m_gameBarNo, this.m_ids[focus]) || this.m_gameBarWait > CBConfig.ThreatBarAnswerTicks());
     } else {
       this.LetGameBarGo();
     }
 
-    // Cyberbane's rows: everybody in the fight but the Rival the game's bar has.
     let rowOf: array<Int32>;
-    let t = 0;
-    while t < ArraySize(this.m_targets) {
-      let onGameBar = EntityID.IsDefined(this.m_gameBarAck) && Equals(this.m_ids[t], this.m_gameBarAck);
-      if this.m_fought[t] && !onGameBar {
-        ArrayPush(rowOf, t);
-      }
-      t += 1;
+    if focus >= 0 && ownBar {
+      ArrayPush(rowOf, focus);
     }
     let width = CBConfig.ThreatBarWidth();
     let shown = ArraySize(rowOf);

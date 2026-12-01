@@ -1848,7 +1848,27 @@ public func CBPhoneDemandText(game: GameInstance, faction: CName, body: String, 
 // gang sends, but nothing in it is a threat, so it is not tinted as one and never carries a peace
 // offer.
 public func CBPhoneFromAlly(game: GameInstance, faction: CName, body: String) -> Void {
+  if CBIsCorpFaction(faction) {
+    CBPhoneFromCorp(game, faction, body, CBHudCyan());
+    return;
+  }
   CBPhoneSendTinted(game, CBPhoneGangSender(faction), body, CBHudCyan());
+}
+
+// Bianca V: the middleman between V and every corporation. Every job a corporation has for V comes through her, she
+// pays out when it is done, passes on whatever else they have to say, and tips V off when one of them turns. Named after
+// one of the mod's supporters, at their asking.
+public func CBCorpHandler() -> String = "Bianca V"
+
+public func CBPhoneFromCorpHandler(game: GameInstance, body: String) -> Void {
+  CBPhoneSendTinted(game, CBCorpHandler(), body, CBHudCyan());
+}
+
+// A corporation's own words to V, passed on by Bianca.
+public func CBPhoneFromCorp(game: GameInstance, corp: CName, body: String, tint: HDRColor) -> Void {
+  let who = CBCapFirst(CBFactionLabel(corp));
+  CBPhoneSendTinted(game, CBCorpHandler(), CBPick2(CBTf(n"Cyberbane-Bianca-Relay", [who, body]),
+                                                   CBTf(n"Cyberbane-Bianca-Relay2", [who, body])), tint);
 }
 
 // The gang again, but with nothing for V to answer: their reply to V turning them down.

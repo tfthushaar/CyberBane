@@ -247,6 +247,7 @@ func CBOnPuppetHit(puppet: ref<ScriptedPuppet>, evt: ref<gameHitEvent>) -> Void 
     puppet.cbLastAttackType = evt.attackData.GetAttackType();
     if !AttackData.IsDoT(puppet.cbLastAttackType) {
       puppet.cbLastDirectHitAt = CBSimNow(puppet.GetGame());
+      CBBarHit(puppet.GetGame(), puppet.GetEntityID(), true);
     }
     puppet.cbScarMask = CBMaskSet(puppet.cbScarMask, CBScarBitFor(puppet.cbLastAttackType));
     puppet.cbLastMethodMask = CBMethodMaskFor(evt.attackData);
@@ -272,6 +273,9 @@ func CBOnPuppetHit(puppet: ref<ScriptedPuppet>, evt: ref<gameHitEvent>) -> Void 
   }
   if IsDefined(attacker) && !attacker.IsPlayer() {
     puppet.cbLastAttacker = attacker;
+    if puppet.IsPlayer() && !AttackData.IsDoT(evt.attackData.GetAttackType()) {
+      CBBarHit(puppet.GetGame(), attacker.GetEntityID(), false);
+    }
     // Somebody else's hit, not their own grenade going off under them.
     if !Equals(attacker.GetEntityID(), puppet.GetEntityID()) {
       puppet.cbLastHitByOther = true;

@@ -1934,6 +1934,10 @@ public func CBMyCrewTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void 
   }
   if why >= 0 {
     CBCrewEndCall(sys, game, book, why);
+    return;
+  }
+  if book.escort && !trouble && up > 0 {
+    CBCrewWalkRemark(sys, game, book, player);   // Reactions/CrewLoiter.reds
   }
 }
 

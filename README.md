@@ -6,7 +6,7 @@ with names and grudges.
 
 **Download:** [Nexus Mods](https://www.nexusmods.com/cyberpunk2077/mods/35847)
 
-**Version 2.8.7.** Works on Cyberpunk 2077 **2.5** and **2.31** with the same download.
+**Version 2.8.9.** Works on Cyberpunk 2077 **2.5** and **2.31** with the same download.
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
@@ -99,16 +99,19 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   experimental setting on, they carry it).
 - **Your crew's streets.** Shopkeepers in your districts pay the street tax to you in person, the gang that lost a
   district tells you when it's coming back so you can be there, your kills count in your crew's wars, and members hang
-  out on the corners you hold: a text says where, and they show on your map.
+  out on the corners you hold. Walk their streets and they come over and stay with you, the same as if you'd called
+  them.
 - **Rivals and gangs.** Calling cards, a history with every Rival on the Hub, humiliated Rivals who turn, and
   Rivals who hunt your crew. Gangs have named bosses who invite you to their sit-downs; crashing a gang's business has
   consequences. Crews losing badly pull back and send more, and bagmen run when you come for them.
 - **Pick a side.** At a sit-down, a deal or a street fight, tell either side "I'm with you" (or open fire on the
   other side when the gang you like invited you). They fight beside you as companions until it's over: your crew leaves
   them alone and your stray shots don't turn them on you.
-- **Work for the corporations.** A corporation that doesn't hate you texts contracts now and then: one of its
-  rivals' people on your map, with two bodyguards. Put them down for good pay and a lot of standing with that
-  corporation. **Work for the corporations** in Mod Settings turns them off.
+- **Work for the corporations.** Every corporation's work comes to you through one middleman, **Bianca V**. Now and
+  then she texts a contract from a corporation that doesn't hate you: one of its rivals' people on your map, with two
+  bodyguards. Put them down for good pay and a lot of standing with that corporation. She also passes on whatever else
+  the corporations have to say, and warns you when one of them turns on you. **Work for the corporations** in Mod
+  Settings turns the contracts off.
 - **Sounds.** Your crew calls out what's coming, hunters shout as they arrive and their cars honk, and loot, pins
   and promotions have their own sounds. **Sounds** in Mod Settings turns them off.
 - **Your crew at war, and on the map.** Plan a war: pick the gang and who goes, see the odds, and win by
@@ -410,9 +413,10 @@ at the top of the screen, and map markers. The pages after it go deeper, one sub
 - **Crew jobs, Rivals' chrome and strongholds:** **Crew jobs and the crew fund** and **Challenges to your crew** are under
   **Your crew**, **Goods in stolen bags** under **Gang life**, and **Signature chrome** and **Strongholds** under
   **Rivals**. All are on by default.
-- **Rivals without warning, and the boss bar:** turn off **Rivals warn you first** (under **Rivals**) and a Rival turns
-  up without a text or a count down. **Rivals on the game's boss bar** (Messages and HUD) puts a Rival you are fighting
-  on the game's own boss bar; off, they get one of Cyberbane's bars.
+- **Rivals without warning, and the health bar:** turn off **Rivals warn you first** (under **Rivals**) and a Rival
+  turns up without a text or a count down. One health bar at the top of the screen follows the Rival, apex fighter or
+  bounty hunter you're fighting: whoever you hit last, or whoever is hurting you. **Use the game's boss bar** (Messages
+  and HUD) puts it on the game's own boss bar; off, Cyberbane draws its own. **Health bar in fights** turns it off.
 - **A house from another mod:** stand inside it and turn on **Make where I stand a home** under **How often they
   come**. It becomes home ground like your apartments. **Forget the home I stand in** undoes it. Turn the switch off
   again before you use it somewhere else.

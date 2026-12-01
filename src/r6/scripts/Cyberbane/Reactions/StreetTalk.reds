@@ -2557,6 +2557,14 @@ func CBTalkGateReason(sys: ref<CyberbaneSystem>, npc: wref<ScriptedPuppet>) -> S
     return "a vendor";
   }
   if npc.IsPlayerCompanion() {
+    // Which kind, so the log says whether one of V's own was turned away.
+    let des = GameInstance.GetDynamicEntitySystem();
+    if IsDefined(des) && des.IsTagged(npc.GetEntityID(), n"CB_Own") {
+      return "V's companion: one of V's crew the roster has no body on record for";
+    }
+    if IsDefined(des) && CBTalkOnVsSide(des, npc) {
+      return "V's companion: fighting at V's side, lent by a gang or out of a squad";
+    }
     return "V's companion";
   }
   if IsDefined(sys) && sys.NearTrackedPins(npc.GetWorldPosition(), CBConfig.TalkTrackedClearance()) {

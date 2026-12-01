@@ -31,8 +31,13 @@ public func CBIsMarkedPin(mappin: wref<IMappin>) -> Bool {
 
 // The name or the line of a marked pin's caption.
 func CBMarkedPinPart(mappin: wref<IMappin>, note: Bool) -> String {
+  return CBPinCaptionPart(mappin, CBMarkedPinMark(), note);
+}
+
+// The title or the line of a caption that carries both, after its mark.
+func CBPinCaptionPart(mappin: wref<IMappin>, mark: String, note: Bool) -> String {
   let caption = mappin.GetDisplayName();
-  let skip = StrLen(CBRivalPinTag()) + StrLen(CBMarkedPinMark());
+  let skip = StrLen(CBRivalPinTag()) + StrLen(mark);
   let body = StrMid(caption, skip, StrLen(caption) - skip);
   let name: String;
   let line: String;
@@ -42,12 +47,13 @@ func CBMarkedPinPart(mappin: wref<IMappin>, note: Bool) -> String {
   return note ? line : name;
 }
 
-// A gathering on the way (Spawn/StreetEvents.reds) and a place the map remembers (UI/MapPins.reds): marks of their own
-// after the tag, so each says what it is.
+// A place pin (Spawn/StreetStories.reds, CBPinPlace: a gathering, a favour, a drop, the crew's corner) and a place the
+// map remembers (UI/MapPins.reds): marks of their own after the tag, so each says what it is. A place pin carries its
+// own line for the map's tooltip; one without says what a gathering's says.
 public func CBEventPinMark() -> String = "#"
 
-public func CBEventPinCaption(text: String) -> String {
-  return CBRivalPinTag() + CBEventPinMark() + text;
+public func CBEventPinCaption(text: String, opt desc: String) -> String {
+  return CBRivalPinTag() + CBEventPinMark() + text + (StrLen(desc) > 0 ? CBMarkedPinSplit() + desc : "");
 }
 
 public func CBIsEventPin(mappin: wref<IMappin>) -> Bool {
@@ -87,13 +93,13 @@ public func CBRivalPinName(mappin: wref<IMappin>) -> String {
   if CBIsMarkedPin(mappin) {
     return CBMarkedPinPart(mappin, false);
   }
+  if CBIsEventPin(mappin) {
+    return CBPinCaptionPart(mappin, CBEventPinMark(), false);
+  }
   let caption = mappin.GetDisplayName();
   let skip = StrLen(CBRivalPinTag());
   if CBIsHunterPin(mappin) {
     skip += StrLen(CBHunterPinMark());
-  }
-  if CBIsEventPin(mappin) {
-    skip += StrLen(CBEventPinMark());
   }
   return StrMid(caption, skip, StrLen(caption) - skip);
 }
@@ -117,9 +123,9 @@ public func CBRivalPinSubtitle(mappin: wref<IMappin>) -> String {
     let sys = CyberbaneSystem.Get(GetGameInstance());
     return IsDefined(sys) ? CBMapMemoryDesc(sys, CBMemoryPinId(mappin)) : "";
   }
-  // A gathering's pin said "Cyberbane Rival.
   if CBIsEventPin(mappin) {
-    return CBT(n"Cyberbane-RivalPin-GangBusinessItStartsAroundThe");
+    let line = CBPinCaptionPart(mappin, CBEventPinMark(), true);
+    return StrLen(line) > 0 ? line : CBT(n"Cyberbane-RivalPin-GangBusinessItStartsAroundThe");
   }
   if CBIsMarkedPin(mappin) {
     return CBMarkedPinPart(mappin, true);

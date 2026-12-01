@@ -709,7 +709,18 @@ public func CBWarPlaceNear(sys: ref<CyberbaneSystem>, game: GameInstance, distri
       return true;
     }
   }
-  return CBPlaceInDistrict(game, district, at);
+  return CBWarStreetPlaceIn(sys, game, district, at);
+}
+
+// A place the street knows in this district, when it is on the street (CBWarPlaceOnStreet).
+func CBWarStreetPlaceIn(sys: ref<CyberbaneSystem>, game: GameInstance, district: CName, out at: Vector4) -> Bool {
+  let known: Vector4;
+  let ground: Vector4;
+  if CBPlaceInDistrict(game, district, known) && CBWarPlaceOnStreet(sys, game, district, known, ground) {
+    at = ground;
+    return true;
+  }
+  return false;
 }
 
 // Where an order happens, by what it is: a lieutenant where they were last seen, a stash at one of their places, their
@@ -725,15 +736,15 @@ func CBWarOrderSpot(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarF
   }
   let district = CBWarTargetDistrict(sys, game, f.gang);
   if order == CBWarOrderStash() || order == CBWarOrderStorm() {
-    if CBWarBaseIn(game, district, at) {
+    if CBWarBaseIn(sys, game, district, at) {
       return true;
     }
   }
   return CBWarPlaceNear(sys, game, district, at);
 }
 
-// One of the gig places cleared in this district (Rivals/Strongholds.reds), at random.
-public func CBWarBaseIn(game: GameInstance, district: CName, out at: Vector4) -> Bool {
+// One of the gig places cleared in this district (Rivals/Strongholds.reds), at random, of those on the street.
+public func CBWarBaseIn(sys: ref<CyberbaneSystem>, game: GameInstance, district: CName, out at: Vector4) -> Bool {
   let bases = CBBaseBook.Get(game);
   if !IsDefined(bases) || !IsNameValid(district) {
     return false;
@@ -746,11 +757,38 @@ public func CBWarBaseIn(game: GameInstance, district: CName, out at: Vector4) ->
     }
     i += 1;
   }
-  if ArraySize(picks) == 0 {
+  while ArraySize(picks) > 0 {
+    let k = RandRange(0, ArraySize(picks));
+    let ground: Vector4;
+    if CBWarPlaceOnStreet(sys, game, district, bases.BaseAt(picks[k]), ground) {
+      at = ground;
+      return true;
+    }
+    ArrayErase(picks, k);
+  }
+  return false;
+}
+
+// Somewhere a war fight can be staged: on the street, where a gang's people stand and V walks up to them. A gig's pin
+// and a place the street remembers can be a rooftop or a back room, and a fight put on a roof brought its waves in on
+// the awnings. On the navmesh, and level with the nearest fast travel point of the district, which stands on a street.
+public func CBWarPlaceOnStreet(sys: ref<CyberbaneSystem>, game: GameInstance, district: CName, at: Vector4, out ground: Vector4) -> Bool {
+  let snapped: Vector4;
+  if !CBNavSnap(game, at.X, at.Y, at.Z, snapped) || !CBSettleOnGround(game, snapped, ground) {
     return false;
   }
-  at = bases.BaseAt(picks[RandRange(0, ArraySize(picks))]);
-  return true;
+  let picks: array<Vector4>;
+  let names: array<String>;
+  if CBFastTravelPlaces(sys, game, district, ground, 0.0, CBConfig.WarStreetCheckReach(), picks, names) == 0 || ArraySize(picks) == 0 {
+    return true;   // nothing on the street to measure against
+  }
+  let nearest = picks[0];
+  for p in picks {
+    if Vector4.Distance(ground, p) < Vector4.Distance(ground, nearest) {
+      nearest = p;
+    }
+  }
+  return AbsF(nearest.Z - ground.Z) <= CBConfig.GroundMaxDrop();
 }
 
 // A fast travel point, or a place the street knows, in this district.
@@ -764,7 +802,7 @@ public func CBWarPlaceIn(sys: ref<CyberbaneSystem>, game: GameInstance, district
       return true;
     }
   }
-  return CBPlaceInDistrict(game, district, at);
+  return CBWarStreetPlaceIn(sys, game, district, at);
 }
 
 // Can V give this war an order now: none on and the crew regrouped, or one on whose fight has not started (it can still
@@ -2353,7 +2391,7 @@ func CBWarTakeCaptive(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWa
   c.price = CBReward(CBConfig.WarRansomBase() + CBConfig.WarRansomPerRank() * CBCrewRankOf(game, m));
   let at: Vector4;
   let theirs = CBWarTargetDistrict(sys, game, f.gang);
-  if CBWarBaseIn(game, theirs, at) || CBWarPlaceIn(sys, game, theirs, at) {
+  if CBWarBaseIn(sys, game, theirs, at) || CBWarPlaceIn(sys, game, theirs, at) {
     c.x = at.X;
     c.y = at.Y;
     c.z = at.Z;

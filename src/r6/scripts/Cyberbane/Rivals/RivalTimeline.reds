@@ -197,7 +197,8 @@ public func CBRivalCallingCard(sys: ref<CyberbaneSystem>, game: GameInstance, r:
   }
   book.SetCard(r.id, at, CBGameSeconds(game) + CBConfig.RivalCardDays() * CBConfig.SecondsPerDay(), district);
   CBRivalTimelineNote(game, r.id, CBTlCard());
-  book.cardPinned = CBPinPlace(game, at, CBTf(n"Cyberbane-RivalTimeline-CardPin", [CBRivalDisplayName(sys.GetContent(), r)]), book.cardPin);
+  book.cardPinned = CBPinPlace(game, at, CBTf(n"Cyberbane-RivalTimeline-CardPin", [CBRivalDisplayName(sys.GetContent(), r)]), book.cardPin,
+                                   CBT(n"Cyberbane-MapPins-CardDesc"));
   if CBMessagesOn() {
     CBPhoneSendTinted(game, CBRivalDisplayName(sys.GetContent(), r), CBTf(n"Cyberbane-RivalTimeline-CardText", [CBDistrictLabel(district)]), CBHudRed());
   }
@@ -220,7 +221,8 @@ public func CBRivalTimelineTick(sys: ref<CyberbaneSystem>, game: GameInstance) -
     return;
   }
   if !book.cardPinned && CBWorldStable(game) {
-    book.cardPinned = CBPinPlace(game, book.CardAt(), CBTf(n"Cyberbane-RivalTimeline-CardPin", [CBRivalDisplayName(sys.GetContent(), r)]), book.cardPin);
+    book.cardPinned = CBPinPlace(game, book.CardAt(), CBTf(n"Cyberbane-RivalTimeline-CardPin", [CBRivalDisplayName(sys.GetContent(), r)]), book.cardPin,
+                                   CBT(n"Cyberbane-MapPins-CardDesc"));
   }
   // No way in to where they left it (Spawn/StreetStories.reds, CBDropWayIn): it goes just outside instead.
   let outside: Vector4;
@@ -229,7 +231,8 @@ public func CBRivalTimelineTick(sys: ref<CyberbaneSystem>, game: GameInstance) -
     if book.cardPinned {
       CBUnpinPlace(game, book.cardPin);
     }
-    book.cardPinned = CBPinPlace(game, outside, CBTf(n"Cyberbane-RivalTimeline-CardPin", [CBRivalDisplayName(sys.GetContent(), r)]), book.cardPin);
+    book.cardPinned = CBPinPlace(game, outside, CBTf(n"Cyberbane-RivalTimeline-CardPin", [CBRivalDisplayName(sys.GetContent(), r)]), book.cardPin,
+                                   CBT(n"Cyberbane-MapPins-CardDesc"));
     CBSystemNote(game, CBT(n"Cyberbane-StreetStories-DropMovedOutside"), 5.0);
     CBLog.Info(n"Rivals", "A calling card's place had no way in; moved just outside.");
   }

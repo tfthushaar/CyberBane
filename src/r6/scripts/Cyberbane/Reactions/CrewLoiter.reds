@@ -1,9 +1,9 @@
 // Cyberbane - Your crew on your corners
 //
 // In a district V's crew holds, a member or two who are free hang out on a corner near V when the crew is not out with
-// V: on V's side, standing where they were put, there to talk to the way the watch at home is
-// (Reactions/CrewHome.reds). They go when V leaves the district, calls the crew, a fight starts, or the story needs the
-// street.
+// V: on V's side, there to talk to the way the watch at home is (Reactions/CrewHome.reds). Once they stand there and V is
+// on foot nearby, they come over and walk with V, the same as if V had called them. Until then they go when V leaves
+// the district, calls the crew, a fight starts, or the story needs the street.
 
 public class CBLoiterBook extends ScriptableSystem {
   public let bodies: array<EntityID>;
@@ -14,6 +14,10 @@ public class CBLoiterBook extends ScriptableSystem {
   public let pin: NewMappinID;
   public let pinned: Bool;
   public let told: Bool;
+  // The crew walking with V say something now and then: not before this (sim seconds).
+  public let nextRemarkAt: Float;
+  // One of them on the way over from a corner, who says hello on reaching V.
+  public let greetBody: EntityID;
 
   public static func Get(game: GameInstance) -> ref<CBLoiterBook> {
     let c = GameInstance.GetScriptableSystemsContainer(game);
@@ -84,6 +88,9 @@ public func CBCrewLoiterTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> V
       lb.nextAt = now + CBConfig.CrewLoiterGapHours() * CBConfig.SecondsPerHour();
       return;
     }
+    if CBLoiterJoin(sys, game, lb, book, player, des) {
+      return;
+    }
     CBLoiterTell(sys, game, lb, book);
     return;
   }
@@ -134,6 +141,152 @@ public func CBCrewLoiterTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> V
   }
 }
 
+// V on foot on the crew's streets: they come over and walk with V, as if V had called them. The same bodies, handed to
+// the call (Reactions/Crew.reds), so everything a call does follows: talking with them, a fight, the car, sending them
+// home.
+func CBLoiterJoin(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CBLoiterBook>, book: ref<CBCrewBook>,
+                  player: ref<PlayerPuppet>, des: ref<DynamicEntitySystem>) -> Bool {
+  if IsDefined(player.GetMountedVehicle()) || book.OutCount() > 0 || StrLen(CBCrewHeldWhy(sys, game)) > 0 {
+    return false;
+  }
+  let ppos = player.GetWorldPosition();
+  let close = false;
+  let i = 0;
+  while i < Min(ArraySize(lb.bodies), ArraySize(lb.members)) && !close {
+    let p = GameInstance.FindEntityByID(game, lb.bodies[i]) as ScriptedPuppet;
+    if CBNpcSafe(sys, p) && CBStillStanding(p) && !des.IsSpawning(lb.bodies[i])
+       && Vector4.Distance(p.GetWorldPosition(), ppos) <= CBConfig.CrewLoiterJoinRange() {
+      close = true;
+    }
+    i += 1;
+  }
+  if !close {
+    return false;
+  }
+  let speaker: ref<ScriptedPuppet>;
+  let speakerM: ref<CBCrewMember>;
+  let joined = 0;
+  let tick = sys.GetTickCount();
+  i = 0;
+  while i < Min(ArraySize(lb.bodies), ArraySize(lb.members)) {
+    let body = lb.bodies[i];
+    let m = book.Find(lb.members[i]);
+    let p = GameInstance.FindEntityByID(game, body) as ScriptedPuppet;
+    i += 1;
+    if IsDefined(m) && CBNpcSafe(sys, p) && CBStillStanding(p) && !des.IsSpawning(body) {
+      des.UnassignTag(body, n"CB_Loiter");
+      des.AssignTag(body, n"CB_Own");
+      book.AddOut(body, m.id, tick);
+      CBCancelMove(p);   // the step they were standing on, before the one order they get now
+      CBMakeFollower(p, player);
+      CBCrewArmFromKit(game, p, m);
+      joined += 1;
+      if !IsDefined(speaker) {
+        speaker = p;
+        speakerM = m;
+      }
+    }
+  }
+  if joined == 0 {
+    return false;
+  }
+  CBLoiterUnpin(game, lb);
+  lb.Forget();
+  lb.nextAt = CBGameSeconds(game) + CBConfig.CrewLoiterGapHours() * CBConfig.SecondsPerHour();
+  lb.nextRemarkAt = CBSimNow(game) + RandRangeF(CBConfig.CrewWalkRemarkMin(), CBConfig.CrewWalkRemarkMax());
+  book.leaving = false;
+  book.quiet = 0;
+  book.driving = 0;
+  book.escort = true;
+  book.fought = false;
+  lb.greetBody = speaker.GetEntityID();
+  if CBMessagesOn() {
+    CBCrewText(sys, game, speakerM, CBLineOf([CBT(n"Cyberbane-CrewLoiter-Coming1"), CBT(n"Cyberbane-CrewLoiter-Coming2"),
+                                              CBT(n"Cyberbane-CrewLoiter-Coming3")]));
+  }
+  CBLog.Info(n"Crew", s"\(joined) of V's crew on the corner came over to walk with V.");
+  return true;
+}
+
+// The one who came over from a corner says hello once they reach V.
+func CBLoiterGreet(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CBLoiterBook>, book: ref<CBCrewBook>, player: ref<PlayerPuppet>) -> Void {
+  if !EntityID.IsDefined(lb.greetBody) {
+    return;
+  }
+  let none: EntityID;
+  let p = GameInstance.FindEntityByID(game, lb.greetBody) as ScriptedPuppet;
+  let m = book.MemberOfBody(lb.greetBody);
+  if !IsDefined(m) || !CBNpcSafe(sys, p) || !CBStillStanding(p) {
+    lb.greetBody = none;
+    return;
+  }
+  if Vector4.Distance(p.GetWorldPosition(), player.GetWorldPosition()) > CBConfig.CrewLoiterGreetRange() {
+    return;
+  }
+  lb.greetBody = none;
+  CBSayVoiced(sys, p, n"greeting");
+  CBOverheard(game, CBCrewFirst(sys, m), CBLineOf([CBT(n"Cyberbane-CrewLoiter-Join1"), CBT(n"Cyberbane-CrewLoiter-Join2"),
+              CBT(n"Cyberbane-CrewLoiter-Join3"), CBT(n"Cyberbane-CrewLoiter-Join4"), CBT(n"Cyberbane-CrewLoiter-Join5")]), true);
+}
+
+// Walking with V, nothing going on: one of them says something now and then, about the streets they are on.
+public func CBCrewWalkRemark(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBCrewBook>, player: ref<PlayerPuppet>) -> Void {
+  let lb = CBLoiterBook.Get(game);
+  let now = CBSimNow(game);
+  if !IsDefined(lb) {
+    return;
+  }
+  CBLoiterGreet(sys, game, lb, book, player);
+  if !CBMessagesOn() || IsDefined(player.GetMountedVehicle()) || player.IsInCombat() {
+    return;
+  }
+  if lb.nextRemarkAt <= 0.0 {
+    lb.nextRemarkAt = now + RandRangeF(CBConfig.CrewWalkRemarkMin(), CBConfig.CrewWalkRemarkMax());
+    return;
+  }
+  if now < lb.nextRemarkAt {
+    return;
+  }
+  let talk = sys.GetStreetTalk();
+  if IsDefined(talk) && talk.MidExchange() {
+    return;
+  }
+  lb.nextRemarkAt = now + RandRangeF(CBConfig.CrewWalkRemarkMin(), CBConfig.CrewWalkRemarkMax());
+  let ppos = player.GetWorldPosition();
+  let speaker: ref<CBCrewMember>;
+  let i = 0;
+  while i < book.OutCount() && !IsDefined(speaker) {
+    let p = GameInstance.FindEntityByID(game, book.outBody[i]) as ScriptedPuppet;
+    if book.outSeen[i] && !book.outDown[i] && CBNpcSafe(sys, p) && CBStillStanding(p)
+       && Vector4.Distance(p.GetWorldPosition(), ppos) <= CBConfig.CrewWalkRemarkReach() {
+      speaker = book.Find(book.outMember[i]);
+    }
+    i += 1;
+  }
+  if !IsDefined(speaker) {
+    return;
+  }
+  let lines: array<String>;
+  if CBCrewHoldsHere(sys, game) {
+    ArrayPush(lines, CBT(n"Cyberbane-CrewLoiter-WalkOurs1"));
+    ArrayPush(lines, CBT(n"Cyberbane-CrewLoiter-WalkOurs2"));
+    ArrayPush(lines, CBT(n"Cyberbane-CrewLoiter-WalkOurs3"));
+    ArrayPush(lines, CBT(n"Cyberbane-CrewLoiter-WalkOurs4"));
+  } else {
+    ArrayPush(lines, CBT(n"Cyberbane-CrewLoiter-WalkAway1"));
+    ArrayPush(lines, CBT(n"Cyberbane-CrewLoiter-WalkAway2"));
+  }
+  if CBIsNight(game) {
+    ArrayPush(lines, CBT(n"Cyberbane-CrewLoiter-WalkNight1"));
+    ArrayPush(lines, CBT(n"Cyberbane-CrewLoiter-WalkNight2"));
+  }
+  ArrayPush(lines, CBT(n"Cyberbane-CrewLoiter-Walk1"));
+  ArrayPush(lines, CBT(n"Cyberbane-CrewLoiter-Walk2"));
+  ArrayPush(lines, CBT(n"Cyberbane-CrewLoiter-Walk3"));
+  ArrayPush(lines, CBT(n"Cyberbane-CrewLoiter-Walk4"));
+  CBOverheard(game, CBCrewFirst(sys, speaker), lines[RandRange(0, ArraySize(lines))]);
+}
+
 // Once the first of them stands in the world: a pin where they are, and a text saying so. They were placed out of V's
 // sight a street away with nothing to find them by, and players never knew they were there.
 func CBLoiterTell(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CBLoiterBook>, book: ref<CBCrewBook>) -> Void {
@@ -148,7 +301,8 @@ func CBLoiterTell(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CBLoite
     if CBNpcSafe(sys, p) && CBStillStanding(p) && IsDefined(m) {
       lb.told = true;
       let where = CBSubDistrictLabel(game);
-      lb.pinned = CBPinPlace(game, p.GetWorldPosition(), CBTf(n"Cyberbane-CrewLoiter-PinCaption", [CBCrewFirst(sys, m)]), lb.pin);
+      lb.pinned = CBPinPlace(game, p.GetWorldPosition(), CBTf(n"Cyberbane-CrewLoiter-PinCaption", [CBCrewFirst(sys, m)]), lb.pin,
+                             CBT(n"Cyberbane-MapPins-CornerDesc"));
       if CBMessagesOn() {
         let line = CBLineOf([CBT(n"Cyberbane-CrewLoiter-OnTheCorner1"), CBT(n"Cyberbane-CrewLoiter-OnTheCorner2")]);
         if StrLen(where) > 0 {
