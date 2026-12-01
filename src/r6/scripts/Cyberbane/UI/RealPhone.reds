@@ -139,7 +139,8 @@ public func CBPhoneRowComeOn() -> Int32 = 10
 public func CBPhoneRowNamePlace() -> Int32 = 11
 public func CBPhoneRowTaunt() -> Int32 = 12
 
-// A Rival this thread belongs to, by the name the thread carries, while they are still after V.
+// A Rival this thread belongs to, by the name the thread carries, while they are still after V: on their feet, not down
+// at V's mercy (put down, they could still be told to come and find V, and texted back that they were on their way).
 public func CBPhoneThreadRival(sys: ref<CyberbaneSystem>, store: ref<CBPhone>, thread: Int32) -> ref<CBRival> {
   let name = store.ThreadName(thread);
   if StrLen(name) == 0 {
@@ -149,10 +150,19 @@ public func CBPhoneThreadRival(sys: ref<CyberbaneSystem>, store: ref<CBPhone>, t
   for r in sys.GetRivals() {
     if IsDefined(r) && (r.state == EnumInt(ECBRivalState.Active) || r.state == EnumInt(ECBRivalState.Hunting))
        && Equals(CBRivalDisplayName(content, r), name) {
-      return r;
+      return CBRivalDownNow(sys, r) ? null : r;
     }
   }
   return null;
+}
+
+// Their body in the world and down: at V's mercy, out cold, or dead and not yet booked.
+public func CBRivalDownNow(sys: ref<CyberbaneSystem>, r: ref<CBRival>) -> Bool {
+  if !IsDefined(sys) || !IsDefined(r) || !EntityID.IsDefined(r.spawnedEntityId) {
+    return false;
+  }
+  let body = GameInstance.FindEntityByID(sys.GetGameInstance(), r.spawnedEntityId) as ScriptedPuppet;
+  return IsDefined(body) && (body.cbMercyOpen || body.IsDead() || !CBStillStanding(body));
 }
 
 public func CBPhoneRows(sys: ref<CyberbaneSystem>, game: GameInstance, store: ref<CBPhone>, thread: Int32, kind: Int32) -> array<Int32> {

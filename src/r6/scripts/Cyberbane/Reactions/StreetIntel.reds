@@ -717,6 +717,13 @@ public class CBStreetIntel {
       this.m_grab = null;
       return;
     }
+    // A Rival in V's grip is V's to judge in words once V lets go (spare them, take them in, finish them): squeezed, they
+    // gave the countdown a ganger gets, and the choice never came up.
+    if CBJudgedInWords(npc) {
+      this.m_grab = null;
+      CBSystemNote(game, CBT(n"Cyberbane-StreetIntel-LetGoToJudge"), 5.0);
+      return;
+    }
     // A human shield is not a conversation.
     if CBPlayerAiming(game) {
       this.m_grab = null;
@@ -862,7 +869,7 @@ public class CBStreetIntel {
     }
     // A Rival down alive is V's to judge in words (Talk: spare them, recruit one V has spared before, finish them), never
     // squeezed like one of their people: crouched over, they were asked where "their boss" was and named themselves.
-    if (IsDefined(des) && des.IsTagged(p.GetEntityID(), n"CB_Rival")) || p.cbMercyOpen {
+    if CBJudgedInWords(p) {
       return false;
     }
     return ScriptedPuppet.IsDefeated(p) && CBSafetyGate.CanTalkTo(p);
@@ -1096,4 +1103,10 @@ public func CBIntelDebtor(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<
     CBPhoneSendTinted(game, name, CBT(n"Cyberbane-StreetIntel-YouLetMeWalkTwiceI"), CBHudCyan());
   }
   CBLog.Info(n"Intel", s"Rival \(r.id) owes V and will text tips.");
+}
+
+// A Rival, or anybody at V's mercy: talked to about what happens to them, never questioned for their people.
+public func CBJudgedInWords(p: wref<ScriptedPuppet>) -> Bool {
+  let des = GameInstance.GetDynamicEntitySystem();
+  return IsDefined(p) && (p.cbMercyOpen || (IsDefined(des) && des.IsTagged(p.GetEntityID(), n"CB_Rival")));
 }

@@ -52,6 +52,10 @@ public class CBApiLevel6Book extends ScriptableSystem {
     ArrayPush(this.m_baseName, key);
   }
 
+  public func IsAddOnBase(hash: Int32) -> Bool {
+    return ArrayContains(this.m_baseHash, hash);
+  }
+
   public func BaseName(hash: Int32) -> CName {
     let i = ArrayFindFirst(this.m_baseHash, hash);
     return i >= 0 && i < ArraySize(this.m_baseName) ? this.m_baseName[i] : n"";
@@ -197,6 +201,33 @@ public class CBApiLevel6Book extends ScriptableSystem {
 public func CBApiFixedHolder(game: GameInstance, district: CName) -> CName {
   let book = CBApiLevel6Book.Get(game);
   return IsDefined(book) && IsNameValid(district) ? book.HolderOf(district) : n"";
+}
+
+// One of an add-on's bases (HoldPlace): its hold is the add-on's to end, and it is not one of Cyberbane's own.
+public func CBApiIsAddOnBase(game: GameInstance, hash: Int32) -> Bool {
+  let book = CBApiLevel6Book.Get(game);
+  return IsDefined(book) && book.IsAddOnBase(hash);
+}
+
+// What the Streets page calls a district's holder: the name an add-on set for a fixed holder (SetDistrictHolder's
+// labelKey), else the gang's own name (CBHolderName) or its label in a sentence (CBHolderLabel).
+public func CBHolderName(game: GameInstance, district: CName, holder: CName) -> String {
+  let fixed = CBApiFixedLabel(game, district, holder);
+  return StrLen(fixed) > 0 ? fixed : CBPhoneGangSender(holder);
+}
+
+public func CBHolderLabel(game: GameInstance, district: CName, holder: CName) -> String {
+  let fixed = CBApiFixedLabel(game, district, holder);
+  return StrLen(fixed) > 0 ? fixed : CBFactionLabel(holder);
+}
+
+func CBApiFixedLabel(game: GameInstance, district: CName, holder: CName) -> String {
+  let book = CBApiLevel6Book.Get(game);
+  if !IsDefined(book) || !IsNameValid(district) || !Equals(book.HolderOf(district), holder) {
+    return "";
+  }
+  let key = book.HolderLabel(district);
+  return IsNameValid(key) ? CBT(key) : "";
 }
 
 // The name an add-on gave one of its bases, "" for Cyberbane's own.

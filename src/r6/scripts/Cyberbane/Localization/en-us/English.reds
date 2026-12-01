@@ -2811,6 +2811,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-StreetIntel-NoGetThemGetThem", "No! Get them, get them!");
     this.Text("Cyberbane-StreetIntel-ThatSItNowItS", "That's it. Now it's personal.");
     // {0} left
+    this.Text("Cyberbane-StreetIntel-LetGoToJudge", "A Rival isn't squeezed. Let go of them, and talk to them where they lie.");
     this.Text("Cyberbane-StreetIntel-TalkWhereAreYourPeopleHiding", "Talk. Where are your people hiding? ({0})");
     this.Text("Cyberbane-StreetIntel-GoToHellIMNot", "Go to hell. I'm not telling you anything.");
     this.Text("Cyberbane-StreetIntel-DoItThenIMNot", "Do it, then. I'm not talking.");

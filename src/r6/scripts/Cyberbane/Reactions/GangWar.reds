@@ -753,7 +753,7 @@ public func CBWarBaseIn(sys: ref<CyberbaneSystem>, game: GameInstance, district:
   let picks: array<Int32>;
   let i = 0;
   while i < bases.BaseCount() {
-    if Equals(bases.BaseDistrictAt(i), district) {
+    if Equals(bases.BaseDistrictAt(i), district) && !CBApiIsAddOnBase(game, bases.BaseHashAt(i)) {
       ArrayPush(picks, i);
     }
     i += 1;

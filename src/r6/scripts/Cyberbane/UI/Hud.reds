@@ -5157,7 +5157,7 @@ public class CBHud {
             let posture = score.GetPosture(holder);
             tint = CBWebPostureColour(posture);
             barTint = Equals(posture, ECBPosture.Neutral) ? CBHudCyan() : tint;
-            line = CBTf(n"Cyberbane-Hud-Hold", [s"\(CBCapFirst(CBPhoneGangSender(holder)))", s"\(RoundF(shares[top] * 100.0))"]);
+            line = CBTf(n"Cyberbane-Hud-Hold", [s"\(CBCapFirst(CBHolderName(game, d, holder)))", s"\(RoundF(shares[top] * 100.0))"]);
             if CBIsCrewTurf(holder) {
               tint = CBCrewColour(game);   // V's crew holds it, in its own colours
               barTint = tint;
@@ -5238,11 +5238,11 @@ public class CBHud {
       }
       let list = "";
       for o in order {
-        let part = s"\(CBCapFirst(CBPhoneGangSender(ids[o]))) \(RoundF(shares[o] * 100.0))%";
+        let part = s"\(CBCapFirst(CBHolderName(game, d, ids[o]))) \(RoundF(shares[o] * 100.0))%";
         list = StrLen(list) > 0 ? list + ", " + part : part;
       }
       if NotEquals(holder, n"") {
-        out += CBTf(n"Cyberbane-Hud-HoldIt", [s"\(CBCapFirst(CBFactionLabel(holder)))"]);
+        out += CBTf(n"Cyberbane-Hud-HoldIt", [s"\(CBCapFirst(CBHolderLabel(game, d, holder)))"]);
       }
       // The crew's own: who runs it for them (Reactions/CrewGang.reds), and a war being fought there.
       let runs = CBRunnerLine(sys, game, d);

@@ -2,18 +2,32 @@
 
 The major changes in each version, newest first. Your progress always carries over.
 
+The expansions keep their own: [Nomad Expansion changelog](https://github.com/tfthushaar/CyberBane-MADMAX/blob/main/CHANGELOG.md) · [Corpo Expansion changelog](https://github.com/tfthushaar/CyberBane-CORPOCUNT/blob/main/CHANGELOG.md)
+
 **Jump to:** [2.9](#29) · [2.8](#28) · [2.7](#27) · [2.6](#26) · [2.5](#25) · [2.4](#24) · [2.0 to 2.3](#20-to-23) · [1.x](#1x) · [0.1](#01)
 
 ## 2.9
 
 ### 2.9.0 (1 December 2026)
 **New**
-- **Ready for the expansions.** Cyberbane now has everything the Nomad and Corpo expansions need, so they plug straight
-  in: their own Rivals and strongholds, jobs and offers for your crew, a nomad's own car, corporate ground in City
-  Center, and work that comes through Bianca V.
+- **Two expansions.** The Nomad and Corpo expansions are out, as optional files beside this one. Install either, both or
+  neither.
+  - **CyberBane MADMAX - Nomad Expansion 1.0.0:** the Badlands, the Nomad Nations, work on the road, kin in your crew
+    and road warlords.
+  - **CyberBane - Corpo Expansion 1.0.0:** corporations that keep a file on you, send their own people, hire you, and
+    pay you to kill for them through Bianca V.
 
 **Fixed**
+- Grabbing a downed Rival no longer starts the question a downed ganger gets. Let go of them, and talk to them where
+  they lie to spare them, take them in or finish them.
+- A Rival you've put down or killed can no longer answer your texts.
+- A wannabe's fight is one on one again: their friends and their gang's people nearby stay out of it.
+- **Join my crew** on Night City Allies companions holds up better across Night City Allies versions, and says in the
+  CET log whether it's there.
 - Map pins from add-ons now show their own name instead of a generic one.
+
+**A big thank you to ModAcctV2**, one of this mod's biggest supporters, whose ideas shaped so much of the Corpo
+Expansion that's out today. Bianca V, the corporations' middleman, is named in their honour.
 
 **For mod authors:** API level 6 (`Cyberbane.Api6`). See README.
 

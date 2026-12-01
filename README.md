@@ -268,6 +268,27 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - **The map remembers.** Pins for a day where a Rival fell, a gathering was crashed, a district changed hands or one
   of your crew died, and, with TweakXL, a CYBERBANE box in the map's filters for all of Cyberbane's pins.
 
+## Expansions
+
+Two optional expansions, each a download of its own beside Cyberbane. Install either, both or neither; they work
+together. Everything marked **[Nomad]** or **[Corpo]** is only in that expansion. Both need Cyberbane 2.9.0 for
+everything they do.
+
+**[CyberBane MADMAX - Nomad Expansion](https://github.com/tfthushaar/CyberBane-MADMAX)** ([changelog](https://github.com/tfthushaar/CyberBane-MADMAX/blob/main/CHANGELOG.md))
+- **[Nomad]** The Nomad Nations (the Snake Nation, MetaCorp, the Jodes and Thelas) keep a standing with you, and the
+  Aldecaldos can name you kin.
+- **[Nomad]** Work on the road in the Badlands: convoy raids, camp raids, AVs coming down, long hauls, storm runs, border
+  runs, ways out of the city and ransoms, kept by the Nomad Code.
+- **[Nomad]** Nomad fires, dog-soldiers, kin in your crew who drive their own cars, pyres for the ones who fall, and raffen
+  warlords holding tolls on the road.
+
+**[CyberBane - Corpo Expansion](https://github.com/tfthushaar/CyberBane-CORPOCUNT)** ([changelog](https://github.com/tfthushaar/CyberBane-CORPOCUNT/blob/main/CHANGELOG.md))
+- **[Corpo]** Arasaka, Militech, Kang Tao, Biotechnica and Petrochem keep a file on what you cost them, with departments
+  that write in their own voices, their own security and Special Projects teams, and lawyers who put a price on you.
+- **[Corpo]** Work as their hitman: contracts from Bianca V, paid on how the job was done, with targets who get away
+  coming back as Rivals.
+- **[Corpo]** Guard posts, checkpoints, City Center as corporate ground, internships, retainers and a seat on the board.
+
 ## Requirements
 
 Install these first:
@@ -473,11 +494,13 @@ on an older Cyberbane instead of breaking every script mod on the install.
 - **API level 6 (`Cyberbane.Api6`, 2.9.0):** the complete set, so add-ons need nothing more from Cyberbane itself.
   - Rivals of your own: `MakeRival(game, faction, record, rank)` (Cyberbane's whole Rival life: names, ranks, scars,
     calling cards, strongholds, signature chrome, hunting V), `PromoteRival`, `RetireRival`, `RivalBody`.
-  - Strongholds at your places: `HoldPlace(game, rivalId, at, nameKey, days)`, `ReleaseHold`, `HoldActive`.
+  - Strongholds at your places: `HoldPlace(game, rivalId, at, nameKey, days)`, `ReleaseHold`, `HoldActive`. Yours to end:
+    only by its days, `ReleaseHold`, or its Rival dying or retiring; never counted against Cyberbane's own, never reused.
   - The crew: `CrewOn`, `CrewMemberIds`, `CrewMemberName`/`Rank`/`Loyalty`/`Faction`/`Record`/`Free`,
     `AdjustCrewLoyalty`, `SetCrewCar` (a member's own car, saved), `SendCrewOnJob` (your job, off screen, paid into the
     crew fund), `HeadhuntCrewMember` (somebody's offer for one of V's people), `CrewFund`, `AddToCrewFund`.
-  - Turf and places: `SetDistrictHolder`/`ClearDistrictHolder` (a district held by somebody fixed, nobody can take it),
+  - Turf and places: `SetDistrictHolder`/`ClearDistrictHolder` (a district held by somebody fixed, nobody can take it;
+    the Streets page names the holder by your `labelKey`),
     `TurfHolder`, `TurfShareOf`, `PlaceOnStreet` (never a rooftop), `DistrictAt`, `DistrictIdOfIndex`.
   - Money and kills: `PayV` (through Cyberbane's reward scale), `ChargeV`, `KillReport(game, body, out witnessed, out
     stealth, out lethal, out method)` for any of V's last 24 kills or knockdowns.

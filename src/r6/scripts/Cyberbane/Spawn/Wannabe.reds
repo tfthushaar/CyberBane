@@ -219,7 +219,16 @@ func CBWannabeChallenge(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref
   book.wannabeStageTick = sys.GetTickCount();
   CBCancelMove(p);
   CBGrantAbility(p as NPCPuppet, t"Ability.IsAggressive");
+  // The fight is the kid's alone. In their gang's attitude group, V hitting them was V hitting one of the gang: the
+  // friends who came to watch and the gang's people standing near took it as theirs and drew on V. For the fight they are
+  // in the game's own group for a lone brawler (its combat gym's; nobody in the open world is in it), hostile to V and
+  // allied with nobody, and the friends stand back (kept so by the Director unless V turns on them).
+  let agent = p.GetAttitudeAgent();
+  if IsDefined(agent) {
+    agent.SetAttitudeGroupUnsavable(CBWannabeDuelGroup());
+  }
   CBMakeHostileToPlayer(game, p);
+  CBWannabeFriendsStandBack(game);
   if CBMessagesOn() {
     let st = CBReadStreet(sys, game, n"");
     let you = StrLen(st.title) > 0 ? st.title : CBT(n"Cyberbane-Telling-TheMercEverybodySTalkingAbout");
@@ -294,7 +303,7 @@ func CBWannabeWalked(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CB
   }
 }
 
-// They stop fighting V and walk off. The re-arm watch is told this is on purpose (cbArmTick).
+// They stop fighting V and walk off, back in their gang's group. The re-arm watch is told this is on purpose (cbArmTick).
 func CBWannabeStandDown(game: GameInstance, p: ref<ScriptedPuppet>) -> Void {
   let player = GetPlayer(game);
   if !IsDefined(p) || !IsDefined(player) || !p.IsAttached() || !CBStillStanding(p) {
@@ -305,9 +314,30 @@ func CBWannabeStandDown(game: GameInstance, p: ref<ScriptedPuppet>) -> Void {
   let pagent = player.GetAttitudeAgent();
   if IsDefined(agent) && IsDefined(pagent) {
     CBTrace("attitude: a wannabe stands down");
+    let group = CBRecordAttitudeGroup(p.GetRecordID());
+    if IsNameValid(group) && Equals(agent.GetAttitudeGroup(), CBWannabeDuelGroup()) {
+      agent.SetAttitudeGroupUnsavable(group);
+    }
     agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Neutral);
   }
   CBOrderFlee(game, p);
+}
+
+// The game's attitude group for a lone brawler (gyms/ccl.tweak): hostile to V, nobody's ally.
+public func CBWannabeDuelGroup() -> CName = n"ccl_gang_a"
+
+// The friends watch: a stand-down each, which the Director keeps unless V hits them.
+func CBWannabeFriendsStandBack(game: GameInstance) -> Void {
+  let des = GameInstance.GetDynamicEntitySystem();
+  if !IsDefined(des) {
+    return;
+  }
+  for id in des.GetTaggedIDs(n"CB_WannabeFriend") {
+    let f = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
+    if IsDefined(f) && f.IsAttached() && CBStillStanding(f) {
+      CBStandDownFromV(game, f);
+    }
+  }
 }
 
 func CBWannabeDent(sys: ref<CyberbaneSystem>, district: CName, amount: Float) -> Void {

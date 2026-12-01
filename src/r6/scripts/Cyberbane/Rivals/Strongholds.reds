@@ -343,7 +343,16 @@ func CBStrongholdRivalFree(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref
 }
 
 func CBStrongholdRoll(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBBaseBook>, now: Float) -> Void {
-  if book.HoldCount() >= CBConfig.StrongholdMax() || book.BaseCount() == 0 {
+  // Cyberbane's own holds only: an add-on's (API level 6) never keeps Cyberbane's from coming.
+  let own = 0;
+  let h = 0;
+  while h < book.HoldCount() {
+    if !CBApiIsAddOnBase(game, book.HoldBaseAt(h)) {
+      own += 1;
+    }
+    h += 1;
+  }
+  if own >= CBConfig.StrongholdMax() || book.BaseCount() == 0 {
     return;
   }
   let score = sys.GetScore();
@@ -360,7 +369,7 @@ func CBStrongholdRoll(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<C
           let at = book.BaseAt(i);
           let d = book.BaseDistrictAt(i);
           if book.HoldIndexOfBase(hash) < 0 && NotEquals(d, n"") && Equals(CBTurfHolder(sys, game, d), r.faction)
-             && (!IsDefined(homes) || homes.HomeAt(at) < 0) {
+             && (!IsDefined(homes) || homes.HomeAt(at) < 0) && !CBApiIsAddOnBase(game, hash) {
             taken = true;
             book.AddHold(hash, r.id, r.faction, now + CBConfig.StrongholdDays() * CBConfig.SecondsPerDay());
             CBStrongholdPin(sys, game, hash, at, r);
@@ -394,7 +403,7 @@ func CBStrongholdReroll(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref
     let at = book.BaseAt(i);
     let d = book.BaseDistrictAt(i);
     if book.HoldIndexOfBase(hash) < 0 && NotEquals(d, n"") && Equals(CBTurfHolder(sys, game, d), r.faction)
-       && (!IsDefined(homes) || homes.HomeAt(at) < 0) {
+       && (!IsDefined(homes) || homes.HomeAt(at) < 0) && !CBApiIsAddOnBase(game, hash) {
       book.MoveHold(h, hash, now + CBConfig.StrongholdDays() * CBConfig.SecondsPerDay());
       CBStrongholdPin(sys, game, hash, at, r);
       if CBMessagesOn() {
@@ -509,9 +518,11 @@ public func CBStrongholdTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> V
         CBStrongholdUnpin(game, rid);
         book.EndHold(i);
       } else {
-        // A gang V has made peace with, or come round to, has no reason to sit in V's old job waiting for V.
+        // A gang V has made peace with, or come round to, has no reason to sit in V's old job waiting for V. An add-on's
+        // hold (API level 6) is its own to end: by its days, ReleaseHold, or its Rival gone; its reasons are its own.
         let posture = IsDefined(score) ? score.GetPosture(gang) : ECBPosture.Neutral;
-        let stillAgainst = Equals(posture, ECBPosture.Hostile) || Equals(posture, ECBPosture.Vendetta);
+        let stillAgainst = Equals(posture, ECBPosture.Hostile) || Equals(posture, ECBPosture.Vendetta)
+                        || CBApiIsAddOnBase(game, hash);
         if (now > book.HoldUntilAt(i) || !stillAgainst) && book.placedBase != hash {
           if CBMessagesOn() {
             CBHearsayFromStreet(game, CBTf(n"Cyberbane-Strongholds-MovedOn", [CBRivalDisplayName(sys.GetContent(), r), place]), n"");
