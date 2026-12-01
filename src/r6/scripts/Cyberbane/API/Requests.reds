@@ -216,7 +216,9 @@ public class CBApiRequests extends ScriptableSystem {
 }
 
 // A name Cyberbane's own threads go under: the unknown number, a district's broker, a gang speaking. Threads are kept by
-// the name shown, so an add-on contact with one of these names would write into Cyberbane's thread.
+// the name shown, so an add-on contact with one of these names would write into Cyberbane's thread. An add-on's own
+// faction is not one of them: its contact under that name is the same people, in the same thread (MADMAX's MetaCorp was
+// refused as a clash with itself).
 public func CBIsOwnSenderName(game: GameInstance, name: String) -> Bool {
   let low = StrLower(name);
   if StrLen(low) == 0 || Equals(low, StrLower(CBPhoneUnknownSender())) {
@@ -233,7 +235,7 @@ public func CBIsOwnSenderName(game: GameInstance, name: String) -> Bool {
   if IsDefined(content) {
     let factions = content.GetFactions();
     for f in factions {
-      if IsDefined(f) && Equals(low, StrLower(CBFactionName(f.id))) {
+      if IsDefined(f) && !f.addOn && Equals(low, StrLower(CBFactionName(f.id))) {
         return true;
       }
     }

@@ -52,6 +52,7 @@ public class CBGangCode {
 
 public class CBFactionProfile {
   public let id: CName;
+  public let addOn: Bool;   // registered by an add-on (CyberbaneAPI.RegisterFaction), not one of Cyberbane's own
   public let affiliations: array<CName>;      // game gamedataAffiliation names mapped to this id (filled in S-01)
   public let baselineStanding: Float;
   public let courageMod: Float;

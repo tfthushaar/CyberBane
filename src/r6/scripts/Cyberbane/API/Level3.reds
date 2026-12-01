@@ -305,7 +305,7 @@ public func CBApiPostBounty(game: GameInstance, payer: CName, amount: Int32, rea
     return false;
   }
   let now = CBGameSeconds(game);
-  CBBountyPost(sys, game, hunt, payer, CBBountyRound(Cast<Float>(amount)), now);
+  CBBountyPost(sys, game, hunt, payer, CBBountyRound(Cast<Float>(amount)), now, true);
   book.Set(payer, MaxF(now, 1.0));
   if CBApiReasonKeyOk(reasonKey) {
     CBFileLog(sys, reasonKey, now, CBEventDistrict(sys, game), payer, Cast<Float>(amount));

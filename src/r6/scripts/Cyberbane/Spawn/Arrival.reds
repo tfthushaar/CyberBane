@@ -194,7 +194,9 @@ func CBCarSpawnPoint(game: GameInstance, dist: Float, out pos: Vector4, out ori:
   let r = 0;
   while r < ArraySize(reach) {
     let anchor: Vector4;
-    if CBNavAnchor(game, reach[r], anchor) && CBCarCanSitAt(game, anchor, ppos, openAir, pos, ori) {
+    let ground: Vector4;
+    if CBNavAnchor(game, reach[r], anchor)
+       && CBCarSpotOn(game, anchor, ppos, CBConfig.GroundMaxDrop(), ppos, openAir, ground, pos, ori) {
       return true;
     }
     r += 1;
@@ -213,15 +215,25 @@ func CBCarSpawnPoint(game: GameInstance, dist: Float, out pos: Vector4, out ori:
     let ground: Vector4;
     // The game's fallback points ignore the range asked for, so the distance is checked again here.
     if Vector4.Distance(p, ppos) >= CBArrivalMinAway(dist)
-       && AbsF(p.Z - ppos.Z) <= CBConfig.GroundMaxDrop()
-       && CBSettleOnGround(game, p, ground)
+       && CBCarSpotOn(game, p, ppos, CBConfig.GroundMaxDrop(), ppos, openAir, ground, pos, ori)
        && CBPointOutOfSight(game, ppos, fwd, ground)
-       && CBCarCanSitAt(game, ground, ppos, openAir, pos, ori)
        && CBPointReachable(game, ground, ppos) {
       return true;
     }
   }
   return false;
+}
+
+// May a car be put down at this point? On the floor under it, on the level of `level` (V, or the road it is to drive)
+// within `rise` metres, under open sky when `openAir`, and with room for a car facing `toward`. Every car Cyberbane puts
+// in the world is asked this; the navmesh is for people, and a footbridge or a raised walkway is navmesh too, so the
+// level is what keeps a car on the road. `ground` is the floor point, for the sight and walk tests each caller adds.
+func CBCarSpotOn(game: GameInstance, p: Vector4, level: Vector4, rise: Float, toward: Vector4, openAir: Bool,
+                 out ground: Vector4, out pos: Vector4, out ori: Quaternion) -> Bool {
+  if AbsF(p.Z - level.Z) > rise || !CBSettleOnGround(game, p, ground) || AbsF(ground.Z - level.Z) > rise {
+    return false;
+  }
+  return CBCarCanSitAt(game, ground, toward, openAir, pos, ori);
 }
 
 // Open sky and room for a car.
@@ -813,10 +825,8 @@ func CBAmbushSpot(game: GameInstance, out pos: Vector4, out ori: Quaternion) -> 
         let toSpot = Vector4.Normalize2D(new Vector4(p.X - ppos.X, p.Y - ppos.Y, 0.0, 0.0));
         if Vector4.Dot2D(toSpot, Vector4.Normalize2D(fwd)) >= CBConfig.AmbushAheadCosine()
            && Vector4.Distance(p, ppos) >= minAway
-           && AbsF(p.Z - ppos.Z) <= CBConfig.GroundMaxDrop()
-           && CBSettleOnGround(game, p, ground)
+           && CBCarSpotOn(game, p, ppos, CBConfig.GroundMaxDrop(), ppos, openAir, ground, pos, ori)
            && CBPointOutOfSight(game, ppos, fwd, ground)
-           && CBCarCanSitAt(game, ground, ppos, openAir, pos, ori)
            && CBPointReachable(game, ground, ppos) {
           CBLog.Info(n"Spawn", "A crew is waiting up the road.");
           return true;

@@ -92,6 +92,7 @@ public func CBSetUpFollower(sys: ref<CyberbaneSystem>, game: GameInstance, puppe
   }
   CBDisarmGodMode(game, puppet);
   CBKitSquadMember(puppet);
+  puppet.cbVsSide = true;
   CBMakeFollower(puppet, player);
   CBLog.Info(n"Talk", "One of a friendly gang is with V.");
 }

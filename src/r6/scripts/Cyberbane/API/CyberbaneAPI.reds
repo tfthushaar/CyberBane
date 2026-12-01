@@ -369,6 +369,7 @@ public abstract class CyberbaneAPI {
     if !IsDefined(profile.code) {
       profile.code = new CBGangCode();
     }
+    profile.addOn = true;
     content.AddFaction(profile);
     CBLog.Info(n"Model", s"An add-on registered a faction: \(NameToString(profile.id)).");
     return true;
@@ -381,7 +382,9 @@ public abstract class CyberbaneAPI {
     return CBApiAskPriced(game, sender, text, options, price, token, listener);
   }
 
-  // ---- A convoy that travels (API/Convoy.reds): on paper along its route until V is near, then on the road. A handle,
+  // ---- A convoy that travels (API/Convoy.reds): on paper along its route until V is near, then on the road. Its cars
+  // are put near where it is on paper, within ConvoyRoadRise of the height of its route there and with room for a car,
+  // so never on a footbridge or a walkway over the road; give route points on the road itself. A handle,
   // or 0 with the reason from ConvoyWhyNot. State: 0 on paper, 1 boarding, 2 driving, 3 in a fight, 4 done.
   public static func RequestConvoy(game: GameInstance, spec: ref<CBConvoySpec>) -> Int32 {
     return CBApiRequestConvoy(game, spec);

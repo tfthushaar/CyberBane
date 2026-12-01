@@ -8,6 +8,19 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 2.9
 
+### 2.9.1 (2 December 2026)
+**Fixed**
+- Your crew and the squads' people no longer turn on you after a war fight, or once a call ends and they head home.
+  Anybody on your side stays on it unless you shoot them.
+- The Nomad Expansion's MetaCorp can text you again.
+- A price on your head from the Corpo Expansion is announced once, not twice.
+- Convoys from the expansions no longer appear on a footbridge, an overpass or a raised walkway. Their cars start on the
+  road, with room to drive.
+
+**A big thank you to ModAcctV2**, one of this mod's biggest supporters, whose ideas shaped so much of the Corpo
+Expansion. Bianca V, the corporations' middleman, is named in their honour. And **a huge thank you to enome1**, another
+one of my biggest supporters, for inspiring and laying down the foundation for the Nomad Expansion with their ideas.
+
 ### 2.9.0 (1 December 2026)
 **New**
 - **Two expansions.** The Nomad and Corpo expansions are out, as optional files beside this one. Install either, both or
@@ -27,7 +40,8 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 - Map pins from add-ons now show their own name instead of a generic one.
 
 **A big thank you to ModAcctV2**, one of this mod's biggest supporters, whose ideas shaped so much of the Corpo
-Expansion that's out today. Bianca V, the corporations' middleman, is named in their honour.
+Expansion. Bianca V, the corporations' middleman, is named in their honour. And **a huge thank you to enome1**, another
+one of my biggest supporters, for inspiring and laying down the foundation for the Nomad Expansion with their ideas.
 
 **For mod authors:** API level 6 (`Cyberbane.Api6`). See README.
 

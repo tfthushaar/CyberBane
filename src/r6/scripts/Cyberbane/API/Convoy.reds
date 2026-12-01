@@ -174,7 +174,8 @@ public func CBApiRequestConvoy(game: GameInstance, spec: ref<CBConvoySpec>) -> I
   return handle;
 }
 
-// Its cars and crews on the ground near where it is on paper, out of V's sight. False to try again later.
+// Its cars and crews near where it is on paper, out of V's sight, each car where a car can sit on the road's own level
+// (CBCarSpotOn) and clear of the others. False to try again later.
 func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBConvoyRun>, at: Vector4, ahead: Vector4) -> Bool {
   let des = GameInstance.GetDynamicEntitySystem();
   let player = GetPlayer(game);
@@ -217,20 +218,41 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
   }
   let ppos = player.GetWorldPosition();
   let fwd = player.GetWorldForward();
+  // Facing on along the route; a point a little ahead when the next one is right here.
   let dir = new Vector4(ahead.X - at.X, ahead.Y - at.Y, 0.0, 0.0);
-  let facing = Quaternion.BuildFromDirectionVector(Vector4.Length(dir) > 0.1 ? Vector4.Normalize(dir) : new Vector4(1.0, 0.0, 0.0, 0.0));
+  let toward = Vector4.Length(dir) > 1.0 ? ahead : new Vector4(at.X + 20.0, at.Y, at.Z, 1.0);
   let spots: array<Vector4>;
-  if !CBPursuitPointsAround(game, ppos, at, ArraySize(records) * 2, 4.0, 60.0, spots) {
+  if !CBPursuitPointsAround(game, ppos, at, Max(CBConfig.CarPointCandidates(), ArraySize(records) * 3), 4.0, 60.0, spots) {
     return false;
   }
+  let openAir = !CBPointCovered(game, at);
   let usable: array<Vector4>;
-  for s in spots {
-    if CBPointHiddenFrom(game, ppos, fwd, s) && !CBSafeAreaBlocksSpawn(game, s) {
-      ArrayPush(usable, s);
+  let facings: array<Quaternion>;
+  let taken: array<Bool>;
+  ArrayResize(taken, ArraySize(spots));
+  // Nearest the route first, so the cars stand where the convoy is rather than anywhere round it.
+  while ArraySize(usable) < ArraySize(records) {
+    let best = -1;
+    let k = 0;
+    while k < ArraySize(spots) {
+      if !taken[k] && (best < 0 || Vector4.Distance(spots[k], at) < Vector4.Distance(spots[best], at)) {
+        best = k;
+      }
+      k += 1;
     }
-  }
-  if ArraySize(usable) < ArraySize(records) {
-    return false;
+    if best < 0 {
+      return false;
+    }
+    taken[best] = true;
+    let ground: Vector4;
+    let pos: Vector4;
+    let ori: Quaternion;
+    if CBCarSpotOn(game, spots[best], at, CBConfig.ConvoyRoadRise(), toward, openAir, ground, pos, ori)
+       && CBPointHiddenFrom(game, ppos, fwd, ground) && !CBSafeAreaBlocksSpawn(game, ground)
+       && CBConvoySpotClear(usable, pos) {
+      ArrayPush(usable, pos);
+      ArrayPush(facings, ori);
+    }
   }
   let tag = run.Tag();
   let ci = 0;
@@ -239,7 +261,7 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
     let spec = new DynamicEntitySpec();
     spec.recordID = records[i];
     spec.position = usable[i];
-    spec.orientation = facing;
+    spec.orientation = facings[i];
     spec.persistState = false;
     spec.persistSpawn = false;
     spec.alwaysSpawned = false;
@@ -256,7 +278,7 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
       let s = 0;
       while s < Min(ArraySize(names), CBConfig.CarMaxSeats()) {
         let body: EntityID;
-        if CBCreateSpawn(des, crewRecs[ci % ArraySize(crewRecs)], n"", usable[i], facing, n"CB_Convoy", body, tag) {
+        if CBCreateSpawn(des, crewRecs[ci % ArraySize(crewRecs)], n"", usable[i], facings[i], n"CB_Convoy", body, tag) {
           ArrayPush(run.crewIds, body);
           ArrayPush(run.crewCar, carIndex);
           ArrayPush(run.crewSeat, names[s]);
@@ -268,6 +290,16 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
     i += 1;
   }
   return ArraySize(run.cars) > 0 && ArraySize(run.crewIds) > 0;
+}
+
+// The cars go in together, before any of them is in the world to be seen by the room test, so they keep their distance.
+func CBConvoySpotClear(chosen: array<Vector4>, at: Vector4) -> Bool {
+  for c in chosen {
+    if Vector4.Distance(c, at) < CBConfig.ConvoyCarSpacing() {
+      return false;
+    }
+  }
+  return true;
 }
 
 // A crew member's body is in the world (Spawn/Spawner.reds): set up as a crew, then seated in their car.

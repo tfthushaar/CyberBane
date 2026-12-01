@@ -1768,6 +1768,10 @@ public abstract class CBConfig {
   public static func ConvoyGapMin() -> Float = 6.0
   public static func ConvoyGapMax() -> Float = 18.0
   public static func ConvoyBoardTicks() -> Int32 = 20
+  // A convoy's car stands within this many metres of the height of the road it is on (a footbridge, an overpass or a
+  // raised walkway is higher), and this far from the convoy's other cars.
+  public static func ConvoyRoadRise() -> Float = 2.0
+  public static func ConvoyCarSpacing() -> Float = 7.0
   // A convoy in a fight that V has been out of reach of for this many ticks got away.
   public static func ConvoyGotAwayTicks() -> Int32 = 60
   // API level 2: CBListener.OnTick every this many settled ticks (about two seconds); add-on vehicles out at once;

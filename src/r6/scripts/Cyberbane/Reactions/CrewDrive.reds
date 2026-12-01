@@ -178,9 +178,9 @@ func CBCrewCarSpot(game: GameInstance, around: Vector4, out pos: Vector4, out or
       let ground: Vector4;
       let p = pts[i];
       i += 1;
-      if CBSettleOnGround(game, p, ground) && AbsF(ground.Z - around.Z) <= CBConfig.GroundMaxDrop()
+      if CBCarSpotOn(game, p, around, CBConfig.GroundMaxDrop(), around, openAir, ground, pos, ori)
          && Vector4.Distance(ground, ppos) >= CBConfig.CrewCarSpotMin() && !CBSafeAreaBlocksSpawn(game, ground, true)
-         && CBCarCanSitAt(game, ground, around, openAir, pos, ori) && CBPointReachable(game, around, ground) {
+         && CBPointReachable(game, around, ground) {
         return true;
       }
     }

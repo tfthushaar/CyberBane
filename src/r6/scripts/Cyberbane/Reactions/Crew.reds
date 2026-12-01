@@ -1679,6 +1679,7 @@ public func CBSetUpCrewMember(sys: ref<CyberbaneSystem>, game: GameInstance, pup
   }
   CBDisarmGodMode(game, puppet);
   CBCrewKeepLook(sys, m, puppet);
+  puppet.cbVsSide = true;
   if IsDefined(m) {
     CBKitApexSeat(puppet, m.seat);
     CBCrewApplyKit(sys, game, puppet, m);   // rank, gear, the weapon handed over, chrome (Reactions/CrewKit.reds)
@@ -2110,11 +2111,68 @@ public let cbCrewPaired: Bool;
 // V's crew against whoever is fighting V.
 public func CBVsSideHostilityTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
   let player = GetPlayer(game);
-  if !IsDefined(sys) || !IsDefined(player) || sys.GetTickCount() % 2 != 0 {
+  if !IsDefined(sys) || !IsDefined(player) {
+    return;
+  }
+  CBVsSideStaysWithV(sys, game, player);
+  if sys.GetTickCount() % 2 != 0 {
     return;
   }
   CBCrewHostilityTick(sys, game, CBCrewBook.Get(game), player);
 }
+
+// Somebody Cyberbane put on V's side: V's crew, the squads' fighters, a friendly gang's people, help V was sent, an
+// add-on's bodyguard. Marked as they come into the world, and by their tags, which stay on them after they stop
+// following V.
+@addField(ScriptedPuppet)
+public let cbVsSide: Bool;
+
+public func CBOnVsSide(des: ref<DynamicEntitySystem>, p: wref<ScriptedPuppet>) -> Bool {
+  if !IsDefined(p) || !IsDefined(des) {
+    return false;
+  }
+  let id = p.GetEntityID();
+  if des.IsTagged(id, n"CB_Turned") || des.IsTagged(id, n"CB_Spar") {
+    return false;   // turned on V, or squaring up to V for a round: hostile on purpose
+  }
+  return p.cbVsSide || CBTalkOnVsSide(des, p) || des.IsTagged(id, n"CB_WarSide") || des.IsTagged(id, n"CB_Guardian");
+}
+
+// Nobody on V's side turns on V unless V turns on them. Once they stop following V (a fight over, a call ended, sent
+// home) they are their gang's people again to the game, and the game or another mod (one that keeps a gang hostile on
+// sight) set some of them on V: after a war fight half the squads' people opened fire. Whoever turned them, they are
+// set back the moment they come up hostile, V off their list and what they saw forgotten, unless V hurt them.
+func CBVsSideStaysWithV(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>) -> Void {
+  let des = GameInstance.GetDynamicEntitySystem();
+  let pagent = player.GetAttitudeAgent();
+  if !IsDefined(des) || !IsDefined(pagent) || !des.IsPopulated(n"Cyberbane") {
+    return;
+  }
+  let ids = des.GetTaggedIDs(n"Cyberbane");   // a local, never a temporary
+  for id in ids {
+    let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
+    if CBNpcSafe(sys, p) && CBStillStanding(p) && !p.cbDamagedByPlayer && CBOnVsSide(des, p) {
+      let agent = p.GetAttitudeAgent();
+      if IsDefined(agent) && Equals(agent.GetAttitudeTowards(pagent), EAIAttitude.AIA_Hostile) {
+        CBTrace("attitude: one of V's side came up hostile; back with V");
+        let crew = des.IsTagged(id, n"CB_Own") || CBCrewPostedTag(des, id);
+        agent.SetAttitudeTowards(pagent, crew ? EAIAttitude.AIA_Friendly : EAIAttitude.AIA_Neutral);
+        CBForgetV(p, player);
+        let senses = p.GetSensesComponent();
+        if IsDefined(senses) {
+          senses.ResetDetection(player.GetEntityID());
+        }
+        if !p.cbVsSideLogged {
+          p.cbVsSideLogged = true;
+          CBLog.Info(n"Crew", "Somebody on V's side came up hostile to V without V touching them; set back with V.");
+        }
+      }
+    }
+  }
+}
+
+@addField(ScriptedPuppet)
+public let cbVsSideLogged: Bool;
 
 func CBCrewHostilityTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBCrewBook>, player: ref<PlayerPuppet>) -> Void {
   let reg = sys.GetRegistry();

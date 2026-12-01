@@ -319,7 +319,10 @@ func CBBountyRound(amount: Float) -> Int32 {
   return Max(500, RoundF(amount / 500.0) * 500);
 }
 
-func CBBountyPost(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBHuntBook>, by: CName, amount: Int32, now: Float) -> Void {
+// `byAddOn`: an add-on's price (API level 3, PostBounty), which the add-on announces in its own words; Cyberbane keeps
+// the record, the History and the signal, and says nothing of its own, or V heard of the same price twice.
+func CBBountyPost(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBHuntBook>, by: CName, amount: Int32, now: Float,
+                  opt byAddOn: Bool) -> Void {
   book.SetBounty(by, amount, now);
   // The first of them a few hours out, never straight away.
   book.SetHunterNext(now + RandRangeF(CBConfig.BountyFirstHoursMin(), CBConfig.BountyFirstHoursMax()) * CBConfig.SecondsPerHour());
@@ -327,7 +330,7 @@ func CBBountyPost(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBHun
   CBFileLog(sys, n"BountyPosted", now, CBEventDistrict(sys, game), gang, Cast<Float>(amount));
   CBEmit(n"Cyberbane/BountyPosted", gang, Cast<Float>(amount));   // [91]
   CBLog.Info(n"Spawn", s"A price on V's head: \(amount)eb from \(NameToString(by)).");
-  if !CBMessagesOn() {
+  if !CBMessagesOn() || byAddOn {
     return;
   }
   let who = CBBountyPosterName(sys, game, by);
