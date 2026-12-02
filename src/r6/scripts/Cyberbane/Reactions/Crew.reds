@@ -2185,6 +2185,7 @@ func CBCrewHostilityTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: re
   let i = 0;
   while IsDefined(book) && !book.leaving && i < book.OutCount() {
     let c = GameInstance.FindEntityByID(game, book.outBody[i]) as ScriptedPuppet;
+    CBCrewStatsFlush(game, c);   // what their hits measured, kept on the tick (Reactions/CrewStats.reds)
     if CBNpcSafe(sys, c) && CBStillStanding(c) && IsDefined(c.GetAttitudeAgent()) {
       ArrayPush(crew, c);
     }

@@ -246,8 +246,11 @@ func CBOnPuppetHit(puppet: ref<ScriptedPuppet>, evt: ref<gameHitEvent>) -> Void 
     puppet.cbLastHitVehicle = CBNoEntity();
     puppet.cbLastAttackType = evt.attackData.GetAttackType();
     if !AttackData.IsDoT(puppet.cbLastAttackType) {
+      // Whether this hit landed on somebody with their hands up (Spawn/LivingStreet.reds, cbSurrendered ends when they
+      // are down or fighting again): only then is a death from it shooting somebody who gave up.
+      puppet.cbLastHitHandsUp = puppet.cbSurrendered;
       puppet.cbLastDirectHitAt = CBSimNow(puppet.GetGame());
-      CBBarHit(puppet.GetGame(), puppet.GetEntityID(), true);
+      CBBarHit(puppet, true, CBSimNow(puppet.GetGame()));
     }
     puppet.cbScarMask = CBMaskSet(puppet.cbScarMask, CBScarBitFor(puppet.cbLastAttackType));
     puppet.cbLastMethodMask = CBMethodMaskFor(evt.attackData);
@@ -274,7 +277,7 @@ func CBOnPuppetHit(puppet: ref<ScriptedPuppet>, evt: ref<gameHitEvent>) -> Void 
   if IsDefined(attacker) && !attacker.IsPlayer() {
     puppet.cbLastAttacker = attacker;
     if puppet.IsPlayer() && !AttackData.IsDoT(evt.attackData.GetAttackType()) {
-      CBBarHit(puppet.GetGame(), attacker.GetEntityID(), false);
+      CBBarHit(attacker, false, CBSimNow(puppet.GetGame()));
     }
     // Somebody else's hit, not their own grenade going off under them.
     if !Equals(attacker.GetEntityID(), puppet.GetEntityID()) {
@@ -373,8 +376,12 @@ func CBOnPuppetDeath(puppet: ref<ScriptedPuppet>) -> Void {
     CBApiNote(CBApiQKilledBy(), killedFaction, byV, rarity, n"", 0.0, puppet.GetRecordID());
   }
   CBUntrackOnMap(game, puppet);   // no marker left hanging over a body
-  // Shot with their hands up (Spawn/LivingStreet.reds, experimental surrender).
-  if puppet.cbSurrendered && puppet.cbDamagedByPlayer && !CBDiedOfLingering(puppet) {
+  // Killed by V's hit on somebody with their hands up (Spawn/LivingStreet.reds, surrender): V's last direct hit landed
+  // while they had given up, V's side landed the killing blow, and no burn or poison started before finished them.
+  // Somebody who fought again or went down first had stopped giving up before that hit.
+  let shotHandsUp = puppet.cbLastHitHandsUp && puppet.cbDamagedByPlayer && !CBDiedOfLingering(puppet);
+  puppet.cbLastHitHandsUp = false;
+  if shotHandsUp {
     puppet.cbSurrendered = false;
     let sysS = CyberbaneSystem.Get(game);
     if IsDefined(sysS) {

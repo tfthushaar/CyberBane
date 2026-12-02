@@ -48,8 +48,8 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 ### Talking and the living street
 
 - **Talk to anybody.** Walk up to someone with empty hands and press F. Ask questions, buy a Rival's
-  hiding place, pay for safe passage, or talk down a ganger who is about to draw. They answer in their own game voice,
-  and V says V's own recorded words wherever V has them (more of them with AudioXL, below).
+  hiding place, pay for safe passage, or talk down a ganger who is about to draw. They answer in their own game voice
+  whenever it has a line for the answer, and with AudioXL V says V's own recorded words wherever V has them (below).
 - **Make the street talk.** Grab a ganger, crouch over one you put down, or scan one, and they give
   something up, sometimes a Rival's fatal flaw.
 - **Rivals with a life.** Catchphrases, family who take a fallen Rival's place, call-outs to a place
@@ -304,10 +304,11 @@ Settings, so keep Mod Settings installed with it.
 Optional: [TweakXL](https://www.nexusmods.com/cyberpunk2077/mods/4197) gives Cyberbane's map pins their own
 CYBERBANE box in the map's custom filters. Everything else works without it.
 
-Optional: [AudioXL](https://www.nexusmods.com/cyberpunk2077/mods/33442) lets V say more of the conversation options in
-V's own voice: 38 of them are V's own words from the story, and AudioXL plays them. Cyberbane brings the sounds; you only
-install AudioXL. Without it those options are subtitles alone. These recordings are in English, so they stay silent when
-V speaks another language (see Compatibility).
+Optional: [AudioXL](https://www.nexusmods.com/cyberpunk2077/mods/33442) lets V speak in conversations: 59 of the options
+are V's own recorded words, from the story and from V's own voice lines, and AudioXL plays them. Cyberbane brings the
+sounds; you only install AudioXL. Without it V's options are subtitles alone, and the people you talk to still answer in
+their own voices. These recordings are in English, so they stay silent when V speaks another language (see
+Compatibility).
 
 Use the framework versions that match your game:
 
@@ -318,7 +319,9 @@ Use the framework versions that match your game:
 
 ## Install
 
-**Vortex:** add the zip with "Install From File", enable it and Deploy.
+**Vortex:** add the zip with "Install From File", enable it and Deploy. When you update, keep only one Cyberbane in
+Vortex's mod list: if the old version is still there next to the new one, remove the old one, then Deploy. Two versions
+switched on at once mix their files, and the scripts stop loading for every mod, not only this one.
 
 **By hand:** extract the zip into your Cyberpunk 2077 folder (the one with `bin` and `r6`). The
 scripts end up in `r6\scripts\Cyberbane\`. To update, extract the new zip over the old one.
@@ -581,8 +584,8 @@ on an older Cyberbane instead of breaking every script mod on the install.
   up at Lizzie's to talk to.
 - **Change V's Native Language and Cosmopolitan Night City:** work alongside, and so does playing with the game's voices
   in another language. When V speaks a language other than English, V's English recordings in conversations stay
-  silent, and V's own voice lines come out in V's language. The people you talk to answer in the language Cosmopolitan
-  Night City gives them, with Cyberbane's words in the subtitles.
+  silent. The people you talk to answer in the language Cosmopolitan Night City gives them, with Cyberbane's words in
+  the subtitles.
 - **Night City Allies:** detected automatically, nothing to install or set. Any companion of yours, with you or waiting
   at home, gets **Join my crew** in Night City Allies' own menu, and says why when they can't join. They leave Night City
   Allies with your weapons handed back, and become one of your crew in Cyberbane, with their name, their look and how

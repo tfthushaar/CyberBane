@@ -8,6 +8,33 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 2.9
 
+### 2.9.2 (2 December 2026)
+**New**
+- **V speaks in conversations.** With AudioXL, 59 of the conversation options are now said in V's own voice, 21 more
+  than before: greetings, goodbyes, insults and threats now have V's real lines too.
+
+**Fixed**
+- The people you talk to answer in their own voices again. Almost every answer, and every line of V's own voice set,
+  used to play nothing at all.
+- Somebody who gives up now really stops fighting and stays where they are, and only counts as having given up while
+  they do. Killing someone who fought back, or someone already down, no longer counts as shooting someone who gave up.
+- Cyberbane no longer touches the police's own units in any way, a likely cause of a crash when a fight started a
+  moment after a wanted level faded.
+- A Rival waiting at their own place no longer shows a health bar before the fight starts.
+- A district an expansion holds (City Center for the corporations, the Badlands for the Nomad Nations) is no longer
+  written into your save as theirs, where it stayed after the expansion's hold ended and took the district from the
+  gang that held it. Saves where that already happened are put right.
+- Titles that change nothing in play (the expansions' titles) now say so on the Titles page.
+- Three rare causes of a crash are gone: the health bar and your crew's measured damage were updated from inside the
+  game's hit handling, and a crew car given by an expansion was read in a way that once crashed the Gangs page.
+
+**Translators:** one new line (Cyberbane-Hud-TitleNameOnly); four changed (Settings-Voices-Desc, Settings-Surrender-Desc,
+Settings-HelplessConduct-Desc, CombatSignals-YouShotSomebodyWithTheirHands).
+
+**A big thank you to ModAcctV2**, one of this mod's biggest supporters, whose ideas shaped so much of the Corpo
+Expansion. Bianca V, the corporations' middleman, is named in their honour. And **a huge thank you to enome1**, another
+one of my biggest supporters, for inspiring and laying down the foundation for the Nomad Expansion with their ideas.
+
 ### 2.9.1 (2 December 2026)
 **Fixed**
 - Your crew and the squads' people no longer turn on you after a war fight, or once a call ends and they head home.

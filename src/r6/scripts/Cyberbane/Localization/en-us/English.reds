@@ -185,7 +185,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-Surrender", "Gangers surrender");
     this.Text("Cyberbane-Settings-ClearedStreets", "Cleared streets stay clear (experimental)");
     this.Text("Cyberbane-Settings-ClearedStreets-Desc", "Wipe a gang out of a spot (six or more of theirs dead in one fight, none of them left standing there) and for three in-game days their people keep away from it: anybody of theirs who turns up there walks off, and the game takes them away once you can't see them, the way it does with somebody who runs. Story characters, vendors and anybody already fighting are never touched. Off by default.");
-    this.Text("Cyberbane-Settings-Surrender-Desc", "Some beaten gangers give up instead of running: hands up, not fighting, and your scanner says so. The Mox and the Scavengers give up often, Barghest never. Let them go and their gang thinks better of you; grab them and they talk; shoot them and the street hears about it, and their gang takes it hard.");
+    this.Text("Cyberbane-Settings-Surrender-Desc", "Some beaten gangers give up instead of running: they stop fighting and stand where they are, and your scanner says so. They count as giving up only while they stay out of the fight; one who fights again or goes down no longer does. The Mox and the Scavengers give up often, Barghest never. Let them go and their gang thinks better of you; grab them and they talk; kill one who gave up and the street hears about it, and their gang takes it hard.");
     this.Text("Cyberbane-Settings-ClaimHelp", "Nobody kills you but me (experimental)");
     this.Text("Cyberbane-Settings-ClaimHelp-Desc", "When one gang has you badly outnumbered, a Rival with a claim on you may turn up and fight at your side, then walk off with a promise of next time. Once a day at most.");
     this.Text("Cyberbane-Settings-Category-Gangs", "Gangs");
@@ -202,7 +202,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-Value-CrewPace-Hard", "Hard");
     this.Text("Cyberbane-Settings-CrewWeaponInHand", "Their own weapon in their hands (experimental)");
     this.Text("Cyberbane-Settings-CrewWeaponInHand-Desc", "A weapon you give one of your crew is the weapon they carry into a fight, rather than the way they fight and the damage it brings. They may still switch to their usual gun now and then. If they die with it, it lies where they fell, and it is yours to pick up. Off by default.");
-    this.Text("Cyberbane-Settings-Voices-Desc", "People speak in their own game voices at Cyberbane's moments: a Rival's people as they find you, somebody giving up, a crew's sergeant calling a halt. In a conversation they answer in their own voice, and V says V's own recorded words wherever V has them: from V's own voice lines, and with AudioXL installed, from V's lines in the story. Only the game's own recordings. Off, and those moments are subtitles alone.");
+    this.Text("Cyberbane-Settings-Voices-Desc", "People speak in their own game voices at Cyberbane's moments: a Rival's people as they find you, somebody giving up, a crew's sergeant calling a halt. In a conversation they answer in their own voice whenever it has a line for the answer, and with AudioXL installed V says V's own recorded words wherever V has them. Only the game's own recordings. Off, and those moments are subtitles alone.");
     this.Text("Cyberbane-Settings-MorningBrief", "Morning brief");
     this.Text("Cyberbane-Settings-MorningBrief-Desc", "At dawn each in-game day a broker texts you: what happened overnight, who is after you, and what is coming. Quiet when messages are off.");
     this.Text("Cyberbane-Settings-PanicInDark", "Panic in the dark");
@@ -544,7 +544,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-BrutalConduct", "Melee kills cost Conduct");
     this.Text("Cyberbane-Settings-BrutalConduct-Desc", "Whether killing with a blade, bare hands or a takedown counts against your Conduct. Witnessed kills only.");
     this.Text("Cyberbane-Settings-HelplessConduct", "Shooting someone who gave up costs Conduct");
-    this.Text("Cyberbane-Settings-HelplessConduct-Desc", "Whether killing somebody with their hands up counts against your Conduct. A burn, a poison or a shock you started before they gave up never counts, and neither does one that finishes somebody you put down.");
+    this.Text("Cyberbane-Settings-HelplessConduct-Desc", "Whether killing somebody who gave up counts against your Conduct. Only your killing blow on somebody still out of the fight counts: never one who fought again or was already down, and never a burn, a poison or a shock you started before they gave up. Their gang and the street hear about it either way.");
     this.Text("Cyberbane-Settings-EncounterGap", "Minutes between encounters");
     this.Text("Cyberbane-Settings-MessageHold", "How long words stay on screen");
     this.Text("Cyberbane-Settings-WordTravel", "Word travels (in-game minutes)");
@@ -3622,7 +3622,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
 
   // ---- CombatSignals ---------------------------------------------------------------------------------------
   protected func DefineCombatSignals() -> Void {
-    this.Text("Cyberbane-CombatSignals-YouShotSomebodyWithTheirHands", "You shot somebody with their hands up. People saw.");
+    this.Text("Cyberbane-CombatSignals-YouShotSomebodyWithTheirHands", "You killed somebody who had given up. People saw.");
     // {0} CBTierName(tierAfter)
     this.Text("Cyberbane-CombatSignals-PeopleHaveStoppedAskingWhoYou", "People have stopped asking who you are. On the street you are {0} now.");
     this.Text("Cyberbane-CombatSignals-YouTookDownSomebodyWhoMattered", "You took down somebody who mattered. That will be around by morning.");
@@ -4884,6 +4884,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-WHATITDOES", "\nWHAT IT DOES\n{0}\n");
     this.Text("Cyberbane-Hud-OnlyTheTitleYouGoBy", "\nOnly the title you go by has any effect.");
     this.Text("Cyberbane-Hud-TitleEffectsAreSwitchedOffIn", "\nTitle effects are switched off in Mod Settings.");
+    this.Text("Cyberbane-Hud-TitleNameOnly", "Nothing beyond the name. It is what people call you, and changes nothing in play.");
     // {0} RoundF(secs / 86400.0)
     this.Text("Cyberbane-Hud-D", "{0}d");
     this.Text("Cyberbane-Hud-STREETFILESUBJECTVNothingOn", "STREET FILE // SUBJECT: V\n\nNothing on file. Nobody has anything on you yet.");

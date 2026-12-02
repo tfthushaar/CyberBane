@@ -217,7 +217,8 @@ func CBCrewCarRequest(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<C
   let own = IsDefined(m) ? CBApiCrewCarOf(game, m.id) : TDBID.None();
   if TDBID.IsValid(own) {
     record = own;
-    seats = ArraySize(CBVehicleSeatNames(own));
+    let ownSeats = CBVehicleSeatNames(own);   // a local, never a temporary (crash rules)
+    seats = ArraySize(ownSeats);
   } else {
     record = CBArrivalVehicle(faction, ArraySize(left), RandRange(0, 4), seats);
   }

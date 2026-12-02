@@ -1,8 +1,8 @@
 // Cyberbane - Voices in a conversation
 //
-// The person V talks to answers with a line from their own voiceset. V says the picked option from V's voiceset or,
-// with AudioXL installed and V speaking English, from V's recorded story lines; options without a matching recording
-// stay text only.
+// The person V talks to answers with a line of their own voice, when their voice has one that means the answer
+// (UI/Sounds.reds, CBVoiceLineFor). V says the picked option from V's own recordings, shipped for AudioXL, when AudioXL
+// is installed and V speaks English; options without a recording, and every option without AudioXL, stay text only.
 
 public func CBTalkVoiceUnder() -> Int32 = 1
 public func CBTalkVoiceTheirs() -> Int32 = 2
@@ -17,8 +17,6 @@ public class CBTalkVoiceNow {
   public let dueAt: Float;     // when to stop waiting for theirs
   public let heard: String;    // their words, as the subtitles saw them
   public let done: Bool;       // the answer's subtitle is up
-  public let last: CName;      // the recording said last, so the next answer says another
-  public let vUntil: Float;    // sim seconds: a line of V's own voiceset before then is the option V chose
 }
 
 public func CBTalkVoiceState() -> ref<CBTalkVoiceNow> {
@@ -26,39 +24,9 @@ public func CBTalkVoiceState() -> ref<CBTalkVoiceNow> {
   return IsDefined(rt) ? rt.GetTalkVoice() : null;
 }
 
-// One recording of a name: the name itself, or its _var_1 or _var_2, picked by the answer's words so the same answer always
-// sounds the same, and never the one said just before.
-func CBTalkVoiceRecording(entry: CName, words: String, last: CName) -> CName {
-  // The words' CRC, through the same hash TweakDB names its records with.
-  let h = Cast<Int32>(TDBID.ToNumber(TDBID.Create(words)) % 3ul);
-  let pick = 0;
-  while pick < 3 {
-    let name = h == 0 ? entry : StringToName(NameToString(entry) + "_var_" + IntToString(h));
-    if NotEquals(name, last) {
-      return name;
-    }
-    h = (h + 1) % 3;
-    pick += 1;
-  }
-  return entry;
-}
-
-// Lets a crowd person's voiceset lines through for one line, and switches them off again a moment later.
-public class CBTalkVoiceReHush extends DelayCallback {
-  public let npc: wref<ScriptedPuppet>;
-  public func Call() -> Void {
-    let p = this.npc;
-    if IsDefined(p) && p.IsAttached() && p.cbTalkPartner && p.cbTalkHushedLines {
-      let quiet = new entChangeVoicesetStateEvent();
-      quiet.enableVoicesetLines = false;
-      quiet.enableVoicesetGrunts = true;
-      p.QueueEvent(quiet);
-    }
-  }
-}
-
-// Says it in their voice: `entry` the name of one of their voiceset's lines, `mode` Theirs or Under, `ours` the
-// answer's own words.
+// Says it in their voice: `entry` the line of their voice the answer names, `mode` Theirs or Under, `ours` the answer's
+// own words. The engine picks which of their recordings of that line plays. False when nothing is said: their voice has
+// no such line, or the engine would refuse it; an answer in their words then goes up in Cyberbane's at once.
 public func CBTalkVoiceSay(sys: ref<CyberbaneSystem>, game: GameInstance, npc: ref<ScriptedPuppet>, entry: CName, mode: Int32,
                            ours: String, speaker: String) -> Bool {
   let v = CBTalkVoiceState();
@@ -66,18 +34,9 @@ public func CBTalkVoiceSay(sys: ref<CyberbaneSystem>, game: GameInstance, npc: r
      || !npc.IsAttached() || CBPlayerInScene(game) || CBStoryHoldNow(game) {
     return false;
   }
-  let said = CBTalkVoiceRecording(entry, ours, v.last);
-  if npc.cbTalkHushedLines {
-    let open = new entChangeVoicesetStateEvent();
-    open.enableVoicesetLines = true;
-    open.enableVoicesetGrunts = true;
-    npc.QueueEvent(open);
-    let ds = GameInstance.GetDelaySystem(game);
-    if IsDefined(ds) {
-      let back = new CBTalkVoiceReHush();
-      back.npc = npc;
-      ds.DelayCallback(back, CBConfig.TalkVoiceLinesOpen(), false);
-    }
+  let said = CBVoiceLineFor(npc, entry);
+  if !IsNameValid(said) {
+    return false;
   }
   let now = CBSoundNow(game);
   v.who = npc.GetEntityID();
@@ -88,9 +47,10 @@ public func CBTalkVoiceSay(sys: ref<CyberbaneSystem>, game: GameInstance, npc: r
   v.dueAt = now + CBConfig.TalkVoiceWait();
   v.heard = "";
   v.done = !v.theirs;
-  v.last = said;
-  CBTrace("voice: one of their own voiceset lines under a conversation's answer");
-  GameObject.PlayVoiceOver(npc, said, n"Scripts:CBStreetTalk");
+  if !CBVoicePlay(game, npc, said) {
+    v.done = true;
+    return false;
+  }
   return true;
 }
 
@@ -106,8 +66,6 @@ public func CBTalkVoiceClear() -> Void {
     v.fallback = "";
     v.heard = "";
     v.done = true;
-    v.last = n"";
-    v.vUntil = 0.0;
   }
 }
 
@@ -133,14 +91,9 @@ public func CBTalkVoiceTick(game: GameInstance) -> String {
 // up?
 public func CBTalkVoiceTakes(line: scnDialogLineData) -> Bool {
   let v = CBTalkVoiceState();
-  if !IsDefined(v) || !IsDefined(line.speaker) {
+  // V's lines come through AudioXL, which puts up no subtitle of its own: nothing of V's is the game's to keep off.
+  if !IsDefined(v) || !IsDefined(line.speaker) || line.speaker.IsPlayer() {
     return false;
-  }
-  // V's line: Cyberbane's own subtitle already says it, word for word or in Cyberbane's words; the game's copy stays
-  // off.
-  if line.speaker.IsPlayer() {
-    let pgame = line.speaker.GetGame();
-    return !CBTalkVoiceOwnLine(line.id) && CBSoundNow(pgame) <= v.vUntil && !CBPlayerInScene(pgame) && !CBStoryHoldNow(pgame);
   }
   if !EntityID.IsDefined(v.who) || NotEquals(line.speaker.GetEntityID(), v.who) {
     return false;
@@ -160,24 +113,15 @@ public func CBTalkVoiceTakes(line: scnDialogLineData) -> Bool {
 
 // ---- V --------------------------------------------------------------------------------------------------------
 //
-// V says the option V picked when V has a recording of those words:
-//   - V's voiceset (vset_delamain): played with PlayVoiceOver, no extra mod needed.
-//   - V's story lines: shipped as OGGs under red4ext/plugins/AudioXL/sounds/Cyberbane and played through AudioXL when
-//     it's installed.
-// Options are matched by their words against the key they were built from, so translations match too. Anything else
-// stays silent.
+// V says the option V picked when V has a recording of those words: V's own takes, from the story and from V's voiceset
+// (vset_delamain), shipped as OGGs under red4ext/plugins/AudioXL/sounds/Cyberbane and played through AudioXL when it's
+// installed. The game itself has no way to play one of V's voiceset takes on demand: V's voice answers only the game's
+// own moments (player_vo_contexts), so PlayVoiceOver on V with any of these names says nothing. Options are matched by
+// their words against the key they were built from, so translations match too. Anything else stays silent.
 
 public class CBTalkVoiceV {
-  public let entry: CName;   // a line of V's voiceset
-  public let file: String;   // or one of V's recordings shipped for AudioXL, its name without the voice ("_f", "_m")
+  public let file: String;   // one of V's recordings shipped for AudioXL, its name without the voice ("_f", "_m")
   public let secs: Float;    // how long it runs, in the longer of V's two voices
-}
-
-func CBTalkVoiceVSet(entry: CName, secs: Float) -> ref<CBTalkVoiceV> {
-  let v = new CBTalkVoiceV();
-  v.entry = entry;
-  v.secs = secs;
-  return v;
 }
 
 func CBTalkVoiceVFile(file: String, secs: Float) -> ref<CBTalkVoiceV> {
@@ -197,38 +141,37 @@ func CBTalkVoiceIs(words: String, key: CName) -> Bool {
   return Equals(words, CBTalkWords(said));
 }
 
-// What V says for this option, null when V says nothing. Lengths from the game's voice-over length map (voiceset) or
-// the recordings themselves (the story's), the longer of the two voices.
+// What V says for this option, null when V says nothing. Lengths are the recordings' own, the longer of the two voices.
 public func CBTalkVoiceForV(line: ref<CBTalkLine>) -> ref<CBTalkVoiceV> {
   if !IsDefined(line) {
     return null;
   }
   let w = CBTalkWords(line.text);
-  // V's voiceset.
-  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-GreetHeyThere") { return CBTalkVoiceVSet(n"scene_holocall_start_var_1", 1.4); }   // Hey, what's up?
-  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-GreetHeyChoom") { return CBTalkVoiceVSet(n"scene_holocall_start_var_2", 1.1); }   // Hello.
-  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-DismissCatchYouLater") { return CBTalkVoiceVSet(n"interrupt_var_8", 1.7); }       // Nice talkin' to ya.
-  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-DismissGetLost") { return CBTalkVoiceVSet(n"scene_insult_var_3", 1.6); }          // Get lost.
-  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-DismissOutOfMyWay") { return CBTalkVoiceVSet(n"scene_crowd_var_1", 1.5); }        // Outta the way.
-  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-DismissNotNow") { return CBTalkVoiceVSet(n"interrupt_var_9", 1.8); }              // Got somewhere else to be.
-  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-LeaveTakeItEasy") { return CBTalkVoiceVSet(n"scene_holocall_end_var_2", 1.3); }   // Take care.
-  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-AntagonizeWhatAreYouLookingAt") { return CBTalkVoiceVSet(n"scene_insult_var_5", 1.7); }   // Eh, fuck you.
-  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-AntagonizeGotAProblem") { return CBTalkVoiceVSet(n"scene_insult_var_4", 1.7); }   // Fuckin' gonked?
-  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-AntagonizeYourCrewSAJoke") { return CBTalkVoiceVSet(n"scene_insult_var_2", 1.9); }   // Kiss my ass.
-  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-AntagonizeYourBossKnowYouRe") { return CBTalkVoiceVSet(n"scene_insult_var_1", 2.0); }   // Fuck off.
-  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-WalkAwayNow") { return CBTalkVoiceVSet(n"battlecry_curse_var_4", 2.6); }          // Wanna play rough? Gonna get rough.
-  if CBTalkVoiceIs(w, n"Cyberbane-RivalLife-SpareWalkAwayNextTimeI") { return CBTalkVoiceVSet(n"follower_end_var_3", 3.3); }   // Worked out this time...
-  if CBTalkVoiceIs(w, n"Cyberbane-RivalMoments-StareThemDownLookAtMe") { return CBTalkVoiceVSet(n"battlecry_curse_var_3", 1.9); }   // Gonna regret this.
+  // V's voiceset takes.
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-GreetHeyThere") { return CBTalkVoiceVFile("greet_whatsup", 1.4); }               // Hey, what's up?
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-GreetHeyChoom") { return CBTalkVoiceVFile("greet_hello", 1.1); }                 // Hello.
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-DismissCatchYouLater") { return CBTalkVoiceVFile("dismiss_nicetalk", 1.7); }     // Nice talkin' to ya.
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-DismissGetLost") { return CBTalkVoiceVFile("dismiss_getlost", 1.6); }            // Get lost.
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-DismissOutOfMyWay") { return CBTalkVoiceVFile("dismiss_outtaway", 1.5); }        // Outta the way.
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-DismissNotNow") { return CBTalkVoiceVFile("dismiss_elsewhere", 1.8); }           // Got somewhere else to be.
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-LeaveTakeItEasy") { return CBTalkVoiceVFile("leave_takecare", 1.3); }            // Take care.
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-AntagonizeWhatAreYouLookingAt") { return CBTalkVoiceVFile("insult_fuckyou", 1.7); }   // Eh, fuck you.
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-AntagonizeGotAProblem") { return CBTalkVoiceVFile("insult_gonked", 1.7); }       // Fuckin' gonked?
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-AntagonizeYourCrewSAJoke") { return CBTalkVoiceVFile("insult_kissass", 1.9); }   // Kiss my ass.
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-AntagonizeYourBossKnowYouRe") { return CBTalkVoiceVFile("insult_fuckoff", 2.0); }   // Fuck off.
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-WalkAwayNow") { return CBTalkVoiceVFile("threat_rough", 2.6); }                  // Wanna play rough? Gonna get rough.
+  if CBTalkVoiceIs(w, n"Cyberbane-RivalLife-SpareWalkAwayNextTimeI") { return CBTalkVoiceVFile("spare_workedout", 3.3); }     // Worked out this time...
+  if CBTalkVoiceIs(w, n"Cyberbane-RivalMoments-StareThemDownLookAtMe") { return CBTalkVoiceVFile("threat_regret", 1.9); }     // Gonna regret this.
   if CBTalkVoiceIs(w, n"Cyberbane-RivalMoments-DrawLetSGo") || CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-WantToEndUpLikeThe") {
-    return CBTalkVoiceVSet(n"battlecry_curse_var_6", 2.2);                                                                     // Any last words?
+    return CBTalkVoiceVFile("threat_lastwords", 2.2);                                                                          // Any last words?
   }
-  if CBTalkVoiceIs(w, n"Cyberbane-RivalMoments-WalkAwayNotToday") { return CBTalkVoiceVSet(n"interrupt_var_4", 1.5); }         // Gotta get goin'.
-  if CBTalkVoiceIs(w, n"Cyberbane-Allies-DrawTalkSOver") { return CBTalkVoiceVSet(n"battlecry_curse_var_1", 2.7); }            // I'ma fucking destroy you.
-  if CBTalkVoiceIs(w, n"Cyberbane-Allies-QuitTheGangIMOut") { return CBTalkVoiceVSet(n"interrupt_var_1", 1.6); }               // Right, I'm out.
-  if CBTalkVoiceIs(w, n"Cyberbane-CrewHome-AskHowAreYouHoldingUp") { return CBTalkVoiceVSet(n"combat_ally_check_var_2", 1.7); }   // Hangin' in there?
-  if CBTalkVoiceIs(w, n"Cyberbane-CrewHome-AskWhatNext") { return CBTalkVoiceVFile("crew_whatnow", 2.5); }          // So what now?
-  if CBTalkVoiceIs(w, n"Cyberbane-CrewHome-DismissBackToIt") { return CBTalkVoiceVSet(n"interrupt_var_2", 1.7); }              // We'll talk later.
-  // V's lines from the story, through AudioXL.
+  if CBTalkVoiceIs(w, n"Cyberbane-RivalMoments-WalkAwayNotToday") { return CBTalkVoiceVFile("leave_gottago", 1.5); }          // Gotta get goin'.
+  if CBTalkVoiceIs(w, n"Cyberbane-Allies-DrawTalkSOver") { return CBTalkVoiceVFile("threat_destroy", 2.7); }                  // I'ma fucking destroy you.
+  if CBTalkVoiceIs(w, n"Cyberbane-Allies-QuitTheGangIMOut") { return CBTalkVoiceVFile("quit_imout", 1.6); }                   // Right, I'm out.
+  if CBTalkVoiceIs(w, n"Cyberbane-CrewHome-AskHowAreYouHoldingUp") { return CBTalkVoiceVFile("crew_hanging", 1.7); }          // Hangin' in there?
+  if CBTalkVoiceIs(w, n"Cyberbane-CrewHome-AskWhatNext") { return CBTalkVoiceVFile("crew_whatnow", 2.5); }                    // So what now?
+  if CBTalkVoiceIs(w, n"Cyberbane-CrewHome-DismissBackToIt") { return CBTalkVoiceVFile("crew_later", 1.7); }                  // We'll talk later.
+  // V's lines from the story.
   if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-GreetGoodToSeeYouHow") { return CBTalkVoiceVFile("greet_how", 1.4); }             // How's it goin'?
   if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-GreetEasyIMJustSaying") { return CBTalkVoiceVFile("greet_calm", 2.6); }           // Hey, hey... Calm down...
   if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-CoolEasyNobodyNeedsToBleed") { return CBTalkVoiceVFile("cool_talk", 2.8); }       // Calm down. Let's just talk.
@@ -272,7 +215,7 @@ public func CBTalkVoiceForV(line: ref<CBTalkLine>) -> ref<CBTalkVoiceV> {
   if CBTalkVoiceIs(w, n"Cyberbane-CrewHeart-SayBelittle") { return CBTalkVoiceVFile("mean_talk", 1.7); }              // You talk too much.
   if CBTalkVoiceIs(w, n"Cyberbane-CrewHeart-SayWarn") { return CBTalkVoiceVFile("mean_repeat", 2.4); }                // Don't make me repeat myself.
   // Not a word, under Cyberbane's words: V's laugh at a Rival on the ground.
-  if line.act == CBTalkActHumiliate() { return CBTalkVoiceVSet(n"generic_21", 1.5); }
+  if line.act == CBTalkActHumiliate() { return CBTalkVoiceVFile("laugh_heh", 1.2); }
   return null;
 }
 
@@ -292,25 +235,18 @@ func CBVSpeaksMale(game: GameInstance, player: ref<PlayerPuppet>) -> Bool {
 public func CBTalkVoiceSayV(sys: ref<CyberbaneSystem>, game: GameInstance, line: ref<CBTalkLine>) -> Float {
   let said = CBTalkVoiceForV(line);
   let player = GetPlayer(game);
-  let v = CBTalkVoiceState();
-  if !IsDefined(said) || !IsDefined(v) || !CBVoicesOn() || !IsDefined(player) || !CBPlayerIsVHere(player)
+  if !IsDefined(said) || StrLen(said.file) == 0 || !CBVoicesOn() || !IsDefined(player) || !CBPlayerIsVHere(player)
      || CBPlayerInScene(game) || CBStoryHoldNow(game) {
     return 0.0;
   }
-  if StrLen(said.file) > 0 {
-    let name = StringToName(said.file + (CBVSpeaksMale(game, player) ? "_m" : "_f"));
-    let audio = GameInstance.GetAudioSystem(game);
-    // The recordings are English: a V who speaks another language says these options in silence (Compat/NativeLanguage.reds).
-    if !IsDefined(audio) || !CBVSpeaksEnglish(game) || !CBAudioXLHas(name) {
-      return 0.0;
-    }
-    CBTrace("voice: one of V's lines from the story, through AudioXL, for the option V chose");
-    audio.Play(name, player.GetEntityID());
-    return said.secs;
+  let name = StringToName(said.file + (CBVSpeaksMale(game, player) ? "_m" : "_f"));
+  let audio = GameInstance.GetAudioSystem(game);
+  // The recordings are English: a V who speaks another language says these options in silence (Compat/NativeLanguage.reds).
+  if !IsDefined(audio) || !CBVSpeaksEnglish(game) || !CBAudioXLHas(name) {
+    return 0.0;
   }
-  v.vUntil = CBSoundNow(game) + CBConfig.TalkVoiceVWindow();
-  CBTrace("voice: a line of V's own voiceset for the option V chose");
-  GameObject.PlayVoiceOver(player, said.entry, n"Scripts:CBStreetTalk");
+  CBTrace("voice: one of V's own recordings, through AudioXL, for the option V chose");
+  audio.Play(name, player.GetEntityID());
   return said.secs;
 }
 
@@ -345,13 +281,13 @@ public class CBAudioXLProbe {
     }
     if this.state != 1 {
       CBLog.Info(n"Talk", IsDefined(cls)
-        ? "AudioXL is installed but does not answer as the AudioXL Cyberbane knows: V's lines from the story stay silent."
-        : "AudioXL is not installed: V says the options V has a line of the story for in silence (V's own voiceset still speaks).");
+        ? "AudioXL is installed but does not answer as the AudioXL Cyberbane knows: V's options stay silent."
+        : "AudioXL is not installed: V says every option in silence (the people V talks to still answer in their own voices).");
       return false;
     }
     let loaded = this.Ask(n"cyberbane_v_ask_talk_f") && this.Ask(n"cyberbane_v_ask_talk_m");
     CBLog.Info(n"Talk", loaded
-      ? "AudioXL found, with Cyberbane's sounds loaded: V says the options V has a line of the story for in V's own voice."
+      ? "AudioXL found, with Cyberbane's sounds loaded: V says the options V has a recording for in V's own voice."
       : "AudioXL found, but Cyberbane's sounds are not loaded (red4ext/plugins/AudioXL/sounds/Cyberbane missing?): those options stay silent.");
     return true;
   }
@@ -374,18 +310,6 @@ public func CBAudioXLHas(name: CName) -> Bool {
   }
   let probe = rt.GetAudioXLProbe();
   return probe.Resolve() && probe.Ask(name);
-}
-
-// One of Cyberbane's own subtitle lines (UI/PhoneMessages.reds, CBSubtitleLineId): never one of the game's to keep off.
-func CBTalkVoiceOwnLine(id: CRUID) -> Bool {
-  let k = 0;
-  while k <= 5 {
-    if Equals(id, CBSubtitleLineId(k)) {
-      return true;
-    }
-    k += 1;
-  }
-  return false;
 }
 
 @wrapMethod(ChattersGameController)

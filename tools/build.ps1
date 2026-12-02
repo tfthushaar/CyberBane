@@ -53,6 +53,8 @@ if ($offenders) {
 & (Join-Path $PSScriptRoot 'check_talk_ids.ps1')
 # Wrapped game events call wrappedMethod as a statement (see check_wraps.ps1).
 & (Join-Path $PSScriptRoot 'check_wraps.ps1')
+# No array search or size is handed an array straight from a call (crash rule 14, see check_array_temps.ps1).
+& (Join-Path $PSScriptRoot 'check_array_temps.ps1')
 # No class a save already holds has its saved fields changed (see check_saved_fields.ps1).
 & (Join-Path $PSScriptRoot 'check_saved_fields.ps1')
 # No function is declared twice (see check_duplicates.ps1).

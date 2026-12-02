@@ -34,6 +34,10 @@ public abstract class CBSafetyGate {
     if puppet.IsDead() {
       return false;
     }
+    // The police system's own units are the police system's (Core/WorldState.reds, CBPoliceChaseUnit).
+    if CBPoliceChaseUnit(puppet) {
+      return false;
+    }
     if puppet.IsQuest() {
       return false;   // never touch quest NPCs (spec §16.1)
     }

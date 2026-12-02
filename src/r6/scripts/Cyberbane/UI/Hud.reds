@@ -8006,11 +8006,15 @@ func CBHudTitles(sys: ref<CyberbaneSystem>, id: CName) -> String {
       out += CBTf(n"Cyberbane-Hud-WHATITTAKES", [need]);
     }
   }
+  // Every title says what it does, the ones that do nothing but name V too: an add-on's titles (MADMAX, Corpo) carry no
+  // effect, and a page with no word on it read as a title whose effect was missing.
   let def = content.GetTitle(shown);
   if IsDefined(def) && StrLen(def.effect) > 0 {
     out += CBTf(n"Cyberbane-Hud-WHATITDOES", [CBDisplay(def.effect)]);
+    out += CBTitlesDoThings() ? CBT(n"Cyberbane-Hud-OnlyTheTitleYouGoBy") : CBT(n"Cyberbane-Hud-TitleEffectsAreSwitchedOffIn");
+  } else {
+    out += CBTf(n"Cyberbane-Hud-WHATITDOES", [CBT(n"Cyberbane-Hud-TitleNameOnly")]);
   }
-  out += CBTitlesDoThings() ? CBT(n"Cyberbane-Hud-OnlyTheTitleYouGoBy") : CBT(n"Cyberbane-Hud-TitleEffectsAreSwitchedOffIn");
   return out;
 }
 

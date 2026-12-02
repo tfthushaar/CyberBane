@@ -386,8 +386,11 @@ public func CBApiSetCrewCar(game: GameInstance, id: Int32, record: TweakDBID) ->
   if !IsDefined(book) || !IsDefined(CBApiMember(game, id)) {
     return false;
   }
-  if TDBID.IsValid(record) && ArraySize(CBVehicleSeatNames(record)) == 0 {
-    return false;   // not a car anybody can sit in
+  if TDBID.IsValid(record) {
+    let seatNames = CBVehicleSeatNames(record);   // a local, never a temporary (crash rules)
+    if ArraySize(seatNames) == 0 {
+      return false;   // not a car anybody can sit in
+    }
   }
   book.SetCar(id, record);
   return true;

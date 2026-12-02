@@ -302,21 +302,6 @@ public class CBThreatBar {
     CBLog.Info(n"UI", s"Threat bar tracking \(label).");
   }
 
-  // A hit between V and somebody the bar can be for (Signals/CombatSignals.reds): what the bar follows.
-  public func Hit(id: EntityID, byV: Bool, now: Float) -> Void {
-    let i = 0;
-    while i < ArraySize(this.m_ids) {
-      if Equals(this.m_ids[i], id) {
-        if byV {
-          this.m_hitByV[i] = now;
-        } else {
-          this.m_hitV[i] = now;
-        }
-        return;
-      }
-      i += 1;
-    }
-  }
 
   // The game's boss bar went up or down, for anybody (UI/BossBar.reds).
   public func GameBarUp(up: Bool) -> Void {
@@ -518,6 +503,9 @@ public class CBThreatBar {
         if !this.m_fought[i] && CBNpcSafe(sys, target) && CBInFightWithV(game, target) {
           this.m_fought[i] = true;
         }
+        // The hits between V and them, noted on them by the hit event (UI/BossBar.reds, CBBarHit): what the bar follows.
+        this.m_hitByV[i] = MaxF(this.m_hitByV[i], target.cbBarByVAt);
+        this.m_hitV[i] = MaxF(this.m_hitV[i], target.cbBarOnVAt);
       }
       i -= 1;
     }

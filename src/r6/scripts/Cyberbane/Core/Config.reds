@@ -2443,11 +2443,13 @@ public abstract class CBConfig {
   // is the answer's; an answer in their words waits this long for them before Cyberbane's own go up; a crowd person's
   // voiceset lines are let through for this long, for the one line.
   public static func TalkVoiceWindow() -> Float = 5.0
-  // V's lines are short (the longest of those used, by the game's length map, runs 3.2 seconds): only that long is a
-  // line of V's taken as the option's.
-  public static func TalkVoiceVWindow() -> Float = 3.5
   public static func TalkVoiceWait() -> Float = 1.0
   public static func TalkVoiceLinesOpen() -> Float = 2.5
+  // The engine's own limits on a greeting (UI/Sounds.reds, CBVoiceGreetFree): the same civilian, any civilian sharing
+  // the voice, the same street voice.
+  public static func VoiceGreetCrowdRepeat() -> Float = 10.0
+  public static func VoiceGreetCrowdShared() -> Float = 45.0
+  public static func VoiceGreetStreetRepeat() -> Float = 2.0
   // Who is afraid: a ganger whose fear of V beats their nerve by this much, a civilian this afraid. A
   // civilian who knows V and V is this well known (or keeps a code) is glad to meet V.
   public static func TalkAfraidMargin() -> Float = 0.2

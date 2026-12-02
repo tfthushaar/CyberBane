@@ -308,6 +308,11 @@ public func CBHeldOutOfFight(p: wref<ScriptedPuppet>) -> Bool {
   if p.cbSidedWithV && p.IsAttached() && !p.IsDead() {
     return true;
   }
+  // Gave up, and V has not hurt them since (cbGaveUp goes on V's next hit): whatever V did to them before they gave up,
+  // the fight around them does not turn them again (Spawn/LivingStreet.reds, TrySurrender).
+  if p.cbSurrendered && p.cbGaveUp && p.IsAttached() && !p.IsDead() {
+    return true;
+  }
   if p.cbDamagedByPlayer {
     return false;
   }

@@ -445,21 +445,48 @@ public func CBTurfTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
 // a bad day or the daily drift cannot do it, and once it has happened it stays happened.
 func CBTurfTickDistrict(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBTurfBook>, i: Int32, now: Float) -> Void {
   let district = CBDistrictAt(i);
+  // An add-on's fixed holder (API level 6) holds the district for as long as the add-on says, and the hold is the
+  // add-on's alone: it never goes into the saved book. Written there, a corporation stayed City Center's holder in the
+  // save after Corpo's hold had gone (the Streets page then said nobody held it), and a hold meant for a session took a
+  // district from the gang the book had.
+  if IsNameValid(CBApiFixedHolder(game, district)) {
+    return;
+  }
+  let content = sys.GetContent();
   let ids: array<CName>;
   let shares: array<Float>;
   CBTurfShares(sys, game, district, ids, shares);
+  let held = book.Holder(i);
+  // The book names somebody who is neither a gang nor V's crew: only an add-on's fixed holder written in before that
+  // rule (a corporation on City Center) gets there. The district goes back to whoever leads it now, or to nobody, as if it
+  // had never changed hands.
+  if NotEquals(held, n"") && !CBIsCrewTurf(held) && IsDefined(content) {
+    let hp = content.GetFaction(held);
+    if !IsDefined(hp) || !hp.isGang {
+      let back = n"";
+      if ArraySize(ids) > 0 {
+        let backClaims = CBTurfClaims(sys, ids, shares);
+        back = CBTurfLeader(ids, backClaims);
+      }
+      book.Restore(i, back, now);
+      let backName = "nobody";
+      if IsNameValid(back) {
+        backName = NameToString(back);
+      }
+      CBLog.Info(n"Turf", s"\(NameToString(district)) was written down as held by \(NameToString(held)), who has no streets there; it goes back to \(backName).");
+      return;
+    }
+  }
   if ArraySize(ids) == 0 {
     return;
   }
   // By claim: a gang that guards a corner leads the district only once those who run it are bled white.
   let claims = CBTurfClaims(sys, ids, shares);
   let leader = CBTurfLeader(ids, claims);
-  let held = book.Holder(i);
   if Equals(held, n"") {
     book.StartHolding(i, leader, now);
     return;
   }
-  let content = sys.GetContent();
   let def = IsDefined(content) ? content.GetDistrict(district) : null;
   let heldProf = IsDefined(content) ? content.GetFaction(held) : null;
   if IsDefined(def) && def.sealed && (!IsDefined(heldProf) || !ArrayContains(heldProf.turf, district)) {

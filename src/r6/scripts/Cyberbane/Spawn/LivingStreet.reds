@@ -109,14 +109,46 @@ func CBDebtorRecord(sys: ref<CyberbaneSystem>, district: CName, owed: CName) -> 
 @addField(ScriptedPuppet)
 public let cbFavourMark: Bool;
 
+// Out of the fight with their hands up, this moment: standing, stood down from V, held where they gave up. Ends the
+// moment they are down, fight again, are let go or walk off (CBStreetLife.Surrenders).
 @addField(ScriptedPuppet)
 public let cbSurrendered: Bool;
+
+// V's last direct hit on them landed while they had given up (Signals/CombatSignals.reds, CBOnPuppetHit). Their death
+// counts as shooting somebody who gave up only when that hit was the one that killed them.
+@addField(ScriptedPuppet)
+public let cbLastHitHandsUp: Bool;
 
 // Gave up to V, and kept when they are let go. cbSurrendered ends when the hold does, and with it everything that kept
 // them out of the fight: a Scav who said "I'm done" and was let walk was turned on V again by the vendetta's hostility
 // on sight the moment V came close to talk.
 @addField(ScriptedPuppet)
 public let cbGaveUp: Bool;
+
+// Somebody who gave up is held where they are, and the hold stands in a fight: a conversation's hold (CBTalkHold) is
+// dropped the moment its person is in combat, and anybody who gives up is in one. One order: their own move is
+// cancelled first, and the hold sits where CBTalkReleaseHold finds it.
+func CBSurrenderHold(npc: ref<ScriptedPuppet>, seconds: Float) -> Void {
+  if !IsDefined(npc) || !npc.IsAttached() {
+    return;
+  }
+  let ai = npc.GetAIControllerComponent();
+  if !IsDefined(ai) {
+    return;
+  }
+  if IsDefined(npc.cbTalkHold) {
+    CBTalkReleaseHold(npc);
+  }
+  if IsDefined(npc.cbMoveCmd) {
+    CBCancelMove(npc);
+  }
+  let cmd = new AIHoldPositionCommand();
+  cmd.duration = seconds;
+  cmd.ignoreInCombat = false;
+  npc.cbTalkHold = cmd;
+  npc.cbTalkHeld = true;
+  ai.SendCommand(cmd);
+}
 
 // Set up a moment after attaching, like everybody else of ours (Spawn/Spawner.reds, CBApplySpawnSetup).
 public func CBSetUpStreet(sys: ref<CyberbaneSystem>, game: GameInstance, puppet: ref<ScriptedPuppet>, hostile: Bool) -> Void {
@@ -1516,15 +1548,26 @@ public class CBStreetLife {
     if !IsDefined(agent) || !IsDefined(pagent) {
       return false;
     }
-    agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Neutral);
-    let data: stimInvestigateData;
-    data.fearPhase = 2;
-    StimBroadcasterComponent.SendStimDirectly(player, gamedataStimType.SpreadFear, npc, data);
-    // Held where they kneel for as long as a hold always was here: the conversation's own holds are short now.
-    CBTalkHold(npc, CBConfig.SurrenderHoldSeconds());
+    // Out of the fight in the world, the way the game stands its own people down when the police let V go
+    // (preventionSystem.script, OnStarDropToZero): neutral to V and V's side, V off their list and out of what they
+    // saw, and out of combat. Until now the surrender only marked them, the hold was dropped the moment they were in a
+    // fight, and the game turned them on V again: a ganger still shooting counted as one with their hands up.
     npc.cbSurrendered = true;
     npc.cbGaveUp = true;
     npc.cbHelplessAt = CBSimNow(game);
+    agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Neutral);
+    CBCalmTowardCompanions(sys, npc);
+    CBForgetV(npc, player);
+    let senses = npc.GetSensesComponent();
+    if IsDefined(senses) {
+      senses.ResetDetection(player.GetEntityID());
+    }
+    NPCPuppet.ChangeHighLevelState(npc, gamedataNPCHighLevelState.Relaxed);
+    let data: stimInvestigateData;
+    data.fearPhase = 2;
+    StimBroadcasterComponent.SendStimDirectly(player, gamedataStimType.SpreadFear, npc, data);
+    // Held where they gave up, a hold a fight nearby does not drop (CBSurrenderHold).
+    CBSurrenderHold(npc, CBConfig.SurrenderHoldSeconds());
     CBSayVoiced(sys, npc, n"fear_beg");   // in their own voice (Narrative/Telling.reds, [79])
     npc.SetScannerDirty(true);   // the scanner says so (UI/ScannerName.reds)
     ArrayPush(this.m_gaveUp, npc);
@@ -1568,12 +1611,32 @@ public class CBStreetLife {
 
   private func Surrenders(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>, now: Int32) -> Void {
     let i = ArraySize(this.m_gaveUp) - 1;
+    let pagent = player.GetAttitudeAgent();
     while i >= 0 {
       let p = this.m_gaveUp[i];
       let gone = !IsDefined(p) || !p.IsAttached() || p.IsDead();
-      let far = !gone && Vector4.Distance(p.GetWorldPosition(), player.GetWorldPosition()) > 25.0;
-      if gone || far || now - this.m_gaveUpTick[i] >= 60 {
-        if !gone {
+      // Giving up is what V can see: standing, out of the fight. Down, or fighting again (hostile to V once more, or in
+      // combat with anybody), and they no longer count as somebody who gave up, whoever or whatever put them there.
+      let down = false;
+      let fighting = false;
+      if !gone && CBNpcSafe(sys, p) {
+        down = !CBStillStanding(p);
+        if !down {
+          let agent = p.GetAttitudeAgent();
+          fighting = CBNpcInCombat(p) || IsDefined(agent) && IsDefined(pagent)
+                     && Equals(agent.GetAttitudeTowards(pagent), EAIAttitude.AIA_Hostile);
+        }
+      }
+      let far = !gone && !down && !fighting && Vector4.Distance(p.GetWorldPosition(), player.GetWorldPosition()) > 25.0;
+      let timeUp = now - this.m_gaveUpTick[i] >= 60;
+      if down || fighting {
+        CBTalkReleaseHold(p);
+        p.cbSurrendered = false;
+        p.SetScannerDirty(true);
+        CBLog.Info(n"Street", down ? "Somebody who gave up went down: they no longer count as giving up."
+                                   : "Somebody who gave up is fighting again: they no longer count as giving up.");
+      } else {
+        if !gone && (far || timeUp) {
           CBTalkReleaseHold(p);
           CBOrderFlee(game, p);
           // Let go is let go: shot later, it is somebody running off, not somebody with their hands up.
@@ -1589,6 +1652,8 @@ public class CBStreetLife {
             CBLog.Info(n"Street", "V let somebody with their hands up walk.");
           }
         }
+      }
+      if gone || down || fighting || far || timeUp {
         ArrayErase(this.m_gaveUp, i);
         ArrayErase(this.m_gaveUpTick, i);
       }

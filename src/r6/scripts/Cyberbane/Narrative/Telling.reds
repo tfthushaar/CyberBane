@@ -63,13 +63,12 @@ public func CBWhenTail(game: GameInstance) -> String {
 
 // ---- [79] Voices ------------------------------------------------------------------------------------------------
 
-// One of the game's voiceset lines from this person, through the context Cyberbane's talk wrap lets through.
+// One of the game's voice lines from this person, when their voice has it (UI/Sounds.reds, CBVoiceLine).
 public func CBSayVoiced(sys: ref<CyberbaneSystem>, npc: wref<ScriptedPuppet>, line: CName) -> Void {
-  if !CBVoicesOn() || !CBNpcSafe(sys, npc) || npc.IsDead() {
+  if !IsDefined(npc) {
     return;
   }
-  CBTrace("voice: a game voiceset line for one of Cyberbane's moments");
-  GameObject.PlayVoiceOver(npc, line, n"Scripts:CBStreetTalk");
+  CBVoiceLine(sys, npc.GetGame(), npc, line);
 }
 
 // The nearest of a tag to V who is standing, for a voice.

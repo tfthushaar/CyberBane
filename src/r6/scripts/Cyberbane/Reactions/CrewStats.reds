@@ -202,6 +202,21 @@ public class CBCrewHitMeasure {
   public let lastAt: Float;
   public let hits: Int32;
   public let sized: Bool;       // said in the log once a call
+  public let pendingDps: Float; // measured in the hit, kept in CBCrewStatBook on the next crew tick (CBCrewStatsFlush)
+}
+
+// What the hits measured goes into the crew's book here, on the tick: the hit itself runs on a worker thread, several at
+// once, where a shared book must never be written (crash rules).
+public func CBCrewStatsFlush(game: GameInstance, crew: ref<ScriptedPuppet>) -> Void {
+  let mm = IsDefined(crew) ? crew.cbCrewMeasure : null;
+  if !IsDefined(mm) || mm.pendingDps <= 0.0 {
+    return;
+  }
+  let book = CBCrewStatBook.Get(game);
+  if IsDefined(book) {
+    book.NoteDps(mm.member, mm.pendingDps);
+  }
+  mm.pendingDps = 0.0;
 }
 
 public func CBCrewStartMeasuring(puppet: ref<ScriptedPuppet>, member: Int32, n: ref<CBCrewKitNumbers>) -> Void {
@@ -234,10 +249,7 @@ func CBCrewNoteHit(crew: ref<ScriptedPuppet>, raw: Float) -> Void {
   let own = mm.dealt / mm.engaged;
   crew.cbCrewHitMult = CBCrewDamageMult(mm.coreNoV, mm.gear, mm.targetDps, mm.capDps, mm.ceilNoV, own);
   if mm.hits % CBConfig.CrewHitSampleHits() == 0 {
-    let book = CBCrewStatBook.Get(crew.GetGame());
-    if IsDefined(book) {
-      book.NoteDps(mm.member, own);
-    }
+    mm.pendingDps = own;   // into the book on the tick (CBCrewStatsFlush), never from here
   }
   if !mm.sized {
     mm.sized = true;

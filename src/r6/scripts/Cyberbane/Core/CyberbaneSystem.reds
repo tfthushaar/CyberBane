@@ -490,6 +490,11 @@ public class CyberbaneSystem extends ScriptableSystem {
     // A conversation's voice from the last session is nobody's in this one (Reactions/TalkVoice.reds): the runtime
     // outlives a load, and an answer still waiting for its words would put them up in the new world.
     CBTalkVoiceClear();
+    // Whether V's recordings can play is said in every session's log, before anybody is spoken to (once a launch).
+    let rtVoice = CyberbaneRuntime.Get();
+    if IsDefined(rtVoice) {
+      rtVoice.GetAudioXLProbe().Resolve();
+    }
     // V's chrome and clothes are read on the first settled tick, not here.
     this.m_wornReady = false;
     this.m_wornDue = true;
@@ -564,33 +569,11 @@ public class CyberbaneSystem extends ScriptableSystem {
       if !CBWorldStable(this.GetGameInstance()) {
         return;
       }
-      // Our own spawned hostiles (hit squads, Rival encounters) start aggressive toward V.
+      // Everything about one of ours - a crew member's seat, turning it hostile, telling it to come, its buffs, its kit,
+      // its squad, a Rival's build and the health bar - is deferred rather than done here (CBApplySpawnSetup). Nothing
+      // in this event touches the body's stats, records or AI: it has only just attached.
       if IsDefined(des) {
-        let id = puppet.GetEntityID();
-        // Everything about one of ours - a crew member's seat, turning it hostile, telling it to come, its
-        // buffs, its kit, its squad and its health bar - is deferred rather than done here.
         CBQueueSpawnSetup(this.GetGameInstance(), des, puppet);
-
-        // Somebody who runs a crew should take more killing than the rank and file do.
-        if des.IsTagged(id, n"CB_Rival") {
-          // Whose body this is first, as setup asks (CBApplySpawnSetup): a Rival who came with the
-          // active one is somebody else, with their own build, and still has it once the one who
-          // led them in is down and nobody is the active Rival for a moment.
-          let who = CBFindRivalByBody(this, id);
-          if !IsDefined(who) && this.GetActiveRivalId() > 0 {
-            who = this.FindRivalById(this.GetActiveRivalId());
-          }
-          if IsDefined(who) {
-            // Built to apex grade, scaled by how far up the ladder they have climbed: every
-            // escape and every mercy makes the one who comes back harder than the one who
-            // left, and the chair-of-the-crew bonus is one term inside the same build.
-            CBApplyRivalApexBuff(this, this.GetGameInstance(), puppet, who, CBRivalRole(this, who));
-            // Every Rival gets the bar, because every Rival is built to apex grade.
-            if CBRivalGrade(who) >= CBConfig.RivalBossBarGrade() {
-              CBShowBossBar(puppet);
-            }
-          }
-        }
       }
     }
   }

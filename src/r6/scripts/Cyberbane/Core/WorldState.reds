@@ -181,10 +181,37 @@ public func CBNpcSafe(sys: ref<CyberbaneSystem>, npc: wref<ScriptedPuppet>) -> B
   if !IsDefined(npc) || !npc.IsAttached() {
     return false;
   }
-  if !IsDefined(sys) {
-    return true;
+  if IsDefined(sys) && (sys.GetTickCount() - npc.cbSeenTick) < CBConfig.NpcReadyTicks() {
+    return false;
   }
-  return (sys.GetTickCount() - npc.cbSeenTick) >= CBConfig.NpcReadyTicks();
+  // Never one of the police system's own units: nothing of Cyberbane's reads or touches them (crash rules: no police
+  // system).
+  return !CBPoliceChaseUnit(npc);
+}
+
+// One of the police system's own units, by the mark their records carry (prevention_unit_base and the rest:
+// InActivePoliceChase, the game's own test in aiSquadHelper and targetTrackingComponent). The population system
+// spawns, recycles and teleports them for the police on its own schedule, most of all as a star drops; the Rocky Ridge
+// crash (2026-12-02) was the population system finishing a request for somebody already gone, a minute after a star
+// faded, with Cyberbane's side set against whoever was still hostile to V. Read once a time in the world, behind the
+// attach check.
+@addField(ScriptedPuppet)
+public let cbPoliceState: Int32;   // 0 not read, 1 one of the police system's units, 2 not
+
+public func CBPoliceChaseUnit(npc: wref<ScriptedPuppet>) -> Bool {
+  if !IsDefined(npc) || !npc.IsAttached() {
+    return false;
+  }
+  if npc.cbPoliceState == 0 {
+    let rec = TweakDBInterface.GetCharacterRecord(npc.GetRecordID());
+    let police = false;
+    if IsDefined(rec) {
+      let tags = rec.Tags();
+      police = ArrayContains(tags, n"InActivePoliceChase");
+    }
+    npc.cbPoliceState = police ? 1 : 2;
+  }
+  return npc.cbPoliceState == 1;
 }
 
 // The player's own state-machine blackboard.

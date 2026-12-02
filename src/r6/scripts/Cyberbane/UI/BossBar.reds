@@ -74,12 +74,22 @@ public func CBShowThreatBar(npc: ref<ScriptedPuppet>) -> Void {
   sys.GetThreatBar().Track(npc, label + "   -   " + name, label + "   -   " + name);
 }
 
-// A hit between V and somebody: the bar follows the fight (UI/ThreatBar.reds). From the hit event, so nothing but a
-// note: who and when.
-public func CBBarHit(game: GameInstance, id: EntityID, byV: Bool) -> Void {
-  let sys = CyberbaneSystem.Get(game);
-  if IsDefined(sys) && EntityID.IsDefined(id) {
-    sys.GetThreatBar().Hit(id, byV, CBSimNow(game));
+// A hit between V and somebody: the bar follows the fight (UI/ThreatBar.reds). From the hit event, which runs on a worker
+// thread, several at once: so only a note on the person, read by the bar on its own tick. The bar's lists were searched
+// and written from here while its tick erased from them (crash rules: no shared state in a hit event).
+@addField(ScriptedPuppet)
+public let cbBarByVAt: Float;   // when V last hit them
+@addField(ScriptedPuppet)
+public let cbBarOnVAt: Float;   // when they last hit V
+
+public func CBBarHit(p: ref<ScriptedPuppet>, byV: Bool, now: Float) -> Void {
+  if !IsDefined(p) {
+    return;
+  }
+  if byV {
+    p.cbBarByVAt = now;
+  } else {
+    p.cbBarOnVAt = now;
   }
 }
 
