@@ -27,6 +27,8 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 - Titles that change nothing in play (the expansions' titles) now say so on the Titles page.
 - Three rare causes of a crash are gone: the health bar and your crew's measured damage were updated from inside the
   game's hit handling, and a crew car given by an expansion was read in a way that once crashed the Gangs page.
+- When nobody can be placed near you (no way through, nowhere out of sight), Cyberbane waits a few seconds, or until you
+  move, before looking again. It used to look again every second for each person, which could cost frames.
 
 **Translators:** one new line (Cyberbane-Hud-TitleNameOnly); four changed (Settings-Voices-Desc, Settings-Surrender-Desc,
 Settings-HelplessConduct-Desc, CombatSignals-YouShotSomebodyWithTheirHands).

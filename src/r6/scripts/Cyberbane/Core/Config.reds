@@ -1405,6 +1405,10 @@ public abstract class CBConfig {
   // the scheduler arrange a fresh one. Without this, one badly timed expiry blocks every future
   // squad and apex for the rest of the session.
   public static func PendingHoldGiveUpTicks() -> Int32 = 120
+  // A placement that found nowhere is not asked again for this long (sim seconds), unless V moves this far
+  // (Spawn/Spawner.reds, CBSpawnGroup).
+  public static func SpawnRestSeconds() -> Float = 4.0
+  public static func SpawnRestMove() -> Float = 15.0
 
   // ---- Can a car even get here (spec 9.9) ------------------------------
 

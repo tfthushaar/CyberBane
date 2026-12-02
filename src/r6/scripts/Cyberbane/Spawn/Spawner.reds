@@ -568,6 +568,15 @@ public func CBSpawnGroup(game: GameInstance, record: TweakDBID, appearance: CNam
   let openAir = CBArrivalOpenAir(game, ppos);
   // On V's side (CBSafeAreaBlocksSpawn): V's crew and people lent to V go where their own gate lets them.
   let side = Equals(squadTag, n"CB_Own") || Equals(squadTag, n"CB_Ally");
+  // The same placement that found nowhere a moment ago, with V still about where V was: nowhere again. Answered from
+  // that try, with its reason, instead of asking the navmesh and the path finder the same questions every tick (a crew
+  // holding for its apex squad asked them for each of its four people every second, and said so four times).
+  let now = CBSimNow(game);
+  if player.cbSpawnRestUntil > now && Equals(player.cbSpawnRestSide, side) && Equals(player.cbSpawnRestInSight, inSightOk)
+     && AbsF(player.cbSpawnRestDist - dist) < 1.0 && Vector4.Distance(ppos, player.cbSpawnRestAt) <= CBConfig.SpawnRestMove() {
+    CBNoteSpawnBlock(player.cbSpawnRestWhy);
+    return 0;
+  }
   let minAway = CBArrivalMinAway(dist);
 
   // Where the group forms up. The navmesh anchor is the good answer; the flat offset behind V
@@ -795,9 +804,30 @@ public func CBSpawnGroup(game: GameInstance, record: TweakDBID, appearance: CNam
       tallyLine = rtTally.SpawnBlockTallyLine();
     }
     CBLog.Info(n"Spawn", s"Nothing could be placed: \(CBBlockLabel(CBLastSpawnBlock())) (spots refused: \(tallyLine)).");
+    // Remembered for a few seconds, for the same kind of placement from about the same place (above).
+    player.cbSpawnRestUntil = now + CBConfig.SpawnRestSeconds();
+    player.cbSpawnRestAt = ppos;
+    player.cbSpawnRestSide = side;
+    player.cbSpawnRestInSight = inSightOk;
+    player.cbSpawnRestDist = dist;
+    player.cbSpawnRestWhy = CBLastSpawnBlock();
   }
   return spawned;
 }
+
+// A placement that found nowhere to put anybody (CBSpawnGroup): when, from where, and of what kind.
+@addField(PlayerPuppet)
+public let cbSpawnRestUntil: Float;
+@addField(PlayerPuppet)
+public let cbSpawnRestAt: Vector4;
+@addField(PlayerPuppet)
+public let cbSpawnRestSide: Bool;
+@addField(PlayerPuppet)
+public let cbSpawnRestInSight: Bool;
+@addField(PlayerPuppet)
+public let cbSpawnRestDist: Float;
+@addField(PlayerPuppet)
+public let cbSpawnRestWhy: Int32;
 
 // The gate that last refused an arrival, for the Hub and the log.
 public func CBLastSpawnBlock() -> Int32 {

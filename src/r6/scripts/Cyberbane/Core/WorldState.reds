@@ -203,13 +203,9 @@ public func CBPoliceChaseUnit(npc: wref<ScriptedPuppet>) -> Bool {
     return false;
   }
   if npc.cbPoliceState == 0 {
+    // The same mark CBRecordDrawsPolice keeps out of every template Cyberbane spawns from, so none of its own is one.
     let rec = TweakDBInterface.GetCharacterRecord(npc.GetRecordID());
-    let police = false;
-    if IsDefined(rec) {
-      let tags = rec.Tags();
-      police = ArrayContains(tags, n"InActivePoliceChase");
-    }
-    npc.cbPoliceState = police ? 1 : 2;
+    npc.cbPoliceState = IsDefined(rec) && rec.TagsContains(n"InActivePoliceChase") ? 1 : 2;
   }
   return npc.cbPoliceState == 1;
 }
