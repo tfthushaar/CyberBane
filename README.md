@@ -80,8 +80,8 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   the streets your crew holds. Each squad has one job: **fighters**, **lookouts**, **hitters**, **hustlers**, **guards**
   or **medics**, and a new one takes a job the crew still lacks. In a war they work together and a few of them fight
   beside you; between wars each has work of its own. They cost wages from the crew fund, except hustlers.
-- **The crew as a gang.** Put a Lieutenant in charge of each district your crew holds, make a cleared gig place
-  your crew's own, and spend the crew fund on a training room, an armoury, a second car or a stronghold. Your crew grows from
+- **The crew as a gang.** Put a Lieutenant in charge of each district your crew holds, make a place you cleared
+  on a gig or an NCPD job your crew's own, and spend the crew fund on a training room, an armoury, a second car or a stronghold. Your crew grows from
   a few friends to a power in the city, and veterans can retire alive.
 - **Streets by neighbourhood.** A war takes the gang's neighbourhoods one at a time, and gangs clash where their
   people really meet.
@@ -160,8 +160,8 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   it out or put your own money in at home or at your crew's place, or have one of them run it to your place. The Tyger Claws and the Valentinos sometimes challenge your crew,
   one of theirs against one of yours, and a robbed bag can hold goods to sell to another gang.
 - **Rivals worth their names.** A Rival who climbs comes back as one of their gang's signature fighters: mantis
-  blades, gorilla arms, a heavy machine gun, a netrunner's deck. A top Rival may take over a place you cleared on a gig,
-  with lieutenants and a squad, and wait there for you; kill them and the gang loses it, and what they kept there is on
+  blades, gorilla arms, a heavy machine gun, a netrunner's deck. A top Rival may take over a place you cleared on a gig or
+  an NCPD job on their gang's streets, with lieutenants and a squad, and wait there for you; kill them and the gang loses it, and what they kept there is on
   the floor to go through.
 - **Meetings you can watch.** Turn up early to a sit-down or a deal and watch: they walk in from further out
   now, and if they spot you watching, the street tells you.

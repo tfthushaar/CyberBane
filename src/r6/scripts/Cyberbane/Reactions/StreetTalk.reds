@@ -2643,7 +2643,10 @@ public func CBTalkRead(sys: ref<CyberbaneSystem>, game: GameInstance, npc: ref<S
       if Equals(posture, ECBPosture.Allied) || Equals(posture, ECBPosture.Friendly) {
         t.mood = CBTalkFriendly();
       } else {
-        if npc.cbHoldState == 1 || fear - t.nerve * CBConfig.HoldBackNerveWeight() >= CBConfig.TalkAfraidMargin() {
+        // Hands up to V is afraid of V. They used to count as hostile when their gang was, so "You work for me now"
+        // never came up for the gangers who had just given up.
+        if npc.cbHoldState == 1 || npc.cbSurrendered || npc.cbGaveUp
+           || fear - t.nerve * CBConfig.HoldBackNerveWeight() >= CBConfig.TalkAfraidMargin() {
           t.mood = CBTalkAfraid();
         } else {
           if Equals(posture, ECBPosture.Hostile) || Equals(posture, ECBPosture.Vendetta) {

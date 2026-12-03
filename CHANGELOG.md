@@ -8,6 +8,42 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 2.9
 
+### 2.9.3 (3 December 2026)
+**Fixed**
+- Your crew stays on your side. Crew at a post or on their way home could be pulled into a fight with the gang they
+  came from and turn on you, even when you only walked up to talk. They now stay out of it, and one who turned comes
+  straight back.
+- Friends who came over from Night City Allies stay in your crew. Every load marked them as on loan from a gang, and
+  with no gang to go back to they were sent home. Anyone this already happened to is your friend again.
+- Your crew can take districts. Fighting a gang on its own streets now gives your crew a foothold there, and other
+  gangs move in less where your crew already stands. Before, beating a gang only opened its streets to its neighbours.
+  A crew with nobody in it no longer counts as holding anything.
+- Squads take on new people. They recruit on streets your crew holds, and your crew can now hold streets.
+- Changing a squad's job on the Hub costs it people once, however many jobs you click through, and clicking back to
+  its old job gives them back. Every click used to cost half the squad.
+- Rivals you have spared more than once are more willing to work for you. Sparing them again used to make a no more
+  likely.
+- Gangers who put their hands up or give up can be asked to work for you.
+- Enemy strongholds and your crew's own place can now be set up where you cleared a fixer's gig, as the mod always
+  said. Only NCPD jobs counted before, so many players never saw a stronghold. Gigs finished before this update don't
+  count.
+- A place you cleared is filed under the district it is in, even when the job ends with you somewhere else. It used
+  to go under whichever district you were standing in, so a stronghold could turn up on the wrong gang's streets. The
+  expansions get the same answer when they ask where a place is: the Corpo Expansion's extra pay for City Center
+  contracts now goes by where the contract is.
+- Gangs no longer send squads made of copies of a story character: Maelstrom's had all become Dum Dum. Saves where
+  that happened are put right.
+- Rare+, Epic+, Legendary+ and Legendary++ chrome now counts for its grade in how chromed you look. It counted as the
+  lowest grade.
+- The crew place's description on the Hub says what it does: a gang at war raids it instead of your home, and you can
+  reach the crew fund there.
+
+**Translators:** three changed lines (Settings-Strongholds-Desc, HubWar-PlaceIntro, HubWar-NoPlaceYet).
+
+**A big thank you to ModAcctV2**, one of this mod's biggest supporters, whose ideas shaped so much of the Corpo
+Expansion. Bianca V, the corporations' middleman, is named in their honour. And **a huge thank you to enome1**, another
+one of my biggest supporters, for inspiring and laying down the foundation for the Nomad Expansion with their ideas.
+
 ### 2.9.2 (2 December 2026)
 **New**
 - **V speaks in conversations.** With AudioXL, 59 of the conversation options are now said in V's own voice, 21 more

@@ -73,8 +73,9 @@ public func CBGangStrengthWord(strength: Float) -> String {
   return CBT(n"Cyberbane-Territory-Strong");
 }
 
-// V has cost this gang something.
-public func CBWeakenGang(sys: ref<CyberbaneSystem>, game: GameInstance, faction: CName, amount: Float, opt at: CName) -> Void {
+// V has cost this gang something. `crewGround`: V did it in person, so V's crew gets a hold where it landed.
+public func CBWeakenGang(sys: ref<CyberbaneSystem>, game: GameInstance, faction: CName, amount: Float, opt at: CName,
+                         opt crewGround: Bool) -> Void {
   if !IsDefined(sys) || Equals(faction, n"") || amount <= 0.0 || !CBTurfWarsOn()
      || !CBGangHoldsTurf(sys, faction) {
     return;
@@ -88,7 +89,7 @@ public func CBWeakenGang(sys: ref<CyberbaneSystem>, game: GameInstance, faction:
   let dealt = amount * sys.WornPerk().turfMult;
   let after = MaxF(CBConfig.GangStrengthFloor(), before - dealt);
   svc.NoteGangPower(pid, faction, after, CBGameSeconds(game));
-  CBTurfNoteLocalLoss(sys, game, faction, dealt, at);
+  CBTurfNoteLocalLoss(sys, game, faction, dealt, at, crewGround);
   // Said once, as they cross: the street notices a gang thinning out before the map does.
   if !CBMessagesOn() {
     return;
@@ -216,7 +217,9 @@ public func CBTurfContenders(sys: ref<CyberbaneSystem>, game: GameInstance, dist
      || !IsDefined(def) || sealed {
     return;
   }
-  let openness = 1.0 - weakestNative / CBConfig.TurfOpenStrength();
+  // Weak natives leave the streets open, but not the part V's crew already stands on.
+  let crewFoot = CBCrewWeight(game) > 0.0 && CBCrewTurfOn() ? CBCrewFoothold(game, district) : 0.0;
+  let openness = (1.0 - weakestNative / CBConfig.TurfOpenStrength()) * (1.0 - crewFoot);
   let j = 0;
   while j < ArraySize(factions) {
     let g = factions[j];
@@ -349,7 +352,8 @@ public func CBGangStrengthIn(sys: ref<CyberbaneSystem>, faction: CName, district
 }
 
 // Hurting a gang on its own streets hurts it there twice: once everywhere, once on that block.
-func CBTurfNoteLocalLoss(sys: ref<CyberbaneSystem>, game: GameInstance, faction: CName, amount: Float, opt at: CName) -> Void {
+func CBTurfNoteLocalLoss(sys: ref<CyberbaneSystem>, game: GameInstance, faction: CName, amount: Float, opt at: CName,
+                         opt crewGround: Bool) -> Void {
   let book = CBTurfBook.Get(game);
   let content = sys.GetContent();
   let here = NotEquals(at, n"") ? at : CBEventDistrict(sys, game);
@@ -360,6 +364,11 @@ func CBTurfNoteLocalLoss(sys: ref<CyberbaneSystem>, game: GameInstance, faction:
   let prof = content.GetFaction(faction);
   if IsDefined(prof) && (ArrayContains(prof.turf, here) || Equals(book.Holder(index), faction)) {
     book.AddLocalLoss(here, faction, amount * CBConfig.TurfLocalShare(), CBGameSeconds(game));
+    // Streets V clears are streets V's crew can stand on. Before this only crew wars gave a hold, so a district V
+    // emptied by hand went to whichever neighbour moved in.
+    if crewGround && CBCrewWeight(game) > 0.0 {
+      CBCrewTurfRaise(sys, game, here, amount * CBConfig.CrewFootPerLoss());
+    }
   }
 }
 

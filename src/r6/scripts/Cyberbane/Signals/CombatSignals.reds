@@ -547,7 +547,7 @@ func CBOnPuppetDeath(puppet: ref<ScriptedPuppet>) -> Void {
         CBPayApexBounty(sysE, game);
         CBTerrorDeed(sysE, CBConfig.TerrorApexSquad());
         // Their best, all four, put down: the gang feels it (Model/Territory.reds).
-        CBWeakenGang(sysE, game, CBClassifyFaction(puppet), CBConfig.GangLossApexSquad());
+        CBWeakenGang(sysE, game, CBClassifyFaction(puppet), CBConfig.GangLossApexSquad(), n"", true);
       }
     }
     // A gang's best at a sit-down carries what its apex squad does. Not counted as an apex kill, and no

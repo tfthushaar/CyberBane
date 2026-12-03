@@ -176,7 +176,7 @@ public func CBApplyKill(sys: ref<CyberbaneSystem>, info: ref<CBKillInfo>) -> Voi
     if info.victimClass == EnumInt(ECBVictimClass.Officer) { fs.officersKilled += 1; }
     if info.victimClass == EnumInt(ECBVictimClass.Boss) { fs.bossesKilled += 1; }
     // And it thins their numbers on the street (Model/Territory.reds).
-    CBWeakenGang(sys, GetGameInstance(), info.faction, CBGangLossForKill(info.victimClass, info.lethal));
+    CBWeakenGang(sys, GetGameInstance(), info.faction, CBGangLossForKill(info.victimClass, info.lethal), n"", true);
     if !info.lethal {
       fs.spared += 1;
       // And it counts for something. fs.spared was tallied from the beginning and read by
@@ -185,9 +185,9 @@ public func CBApplyKill(sys: ref<CyberbaneSystem>, info: ref<CBKillInfo>) -> Voi
     }
     fs.lastIncidentAt = info.at;
     // Remember a real combatant record so a later hit squad spawns their kind (S-08). Generic gang archetypes only.
+    // The same test every spawn asks of a template, so what is filed here is what can be sent.
     if info.victimClass != EnumInt(ECBVictimClass.Civilian) && TDBID.IsValid(info.recordID)
-       && !info.victimIsUnique && CBRecordIsPerson(info.recordID)
-       && !CBRecordDrawsPolice(info.recordID) {
+       && !info.victimIsUnique && !CBRecordUnfitTemplate(info.recordID) {
       // Never a netrunner as the crew's template. A crew is copies of this one record, so the last kill being a
       // netrunner - often, with More Netrunners - sent a whole crew of them, weak in the open.
       let netrunner = CBRecordIsNetrunner(info.recordID);

@@ -35,6 +35,13 @@ public class CBSquadBook extends ScriptableSystem {
   // Session only: what the day's report will say.
   public let reportHeads: Int32;
   public let reportWork: array<String>;
+  // Session only: the squad whose kind is being clicked through on the Hub, and its kind, heads and skill before the
+  // first click (CBSquadChangeKind).
+  public let changeLeader: Int32;
+  public let changeKind: Int32;
+  public let changeHeads: Int32;
+  public let changeSkill: Float;
+  public let changeAt: Float;
 
   public static func Get(game: GameInstance) -> ref<CBSquadBook> {
     let c = GameInstance.GetScriptableSystemsContainer(game);
@@ -44,6 +51,7 @@ public class CBSquadBook extends ScriptableSystem {
   private func OnRestored(saveVersion: Int32, gameVersion: Int32) -> Void {
     this.reportHeads = 0;
     ArrayClear(this.reportWork);
+    this.changeLeader = 0;
   }
 
   public func Clear() -> Void {
@@ -754,14 +762,35 @@ func CBSquadBreakUp(sys: ref<CyberbaneSystem>, game: GameInstance, sb: ref<CBSqu
   }
 }
 
-// Changed while it is small, at the cost of the heads who leave over it (S3).
+// Changed while it is small, at the cost of the heads who leave over it (S3). The Hub's button steps one kind per click,
+// and each step used to halve the squad again: medics to guards is five steps, and the squad came out empty. Now the
+// cost is counted once from what it had before the first click, and clicking back round to its old kind undoes it.
 public func CBSquadChangeKind(game: GameInstance, s: ref<CBSquad>, kind: Int32) -> Bool {
-  if !IsDefined(s) || s.kind == kind || s.heads > CBConfig.SquadChangeMaxHeads() {
+  let sb = CBSquadBook.Get(game);
+  if !IsDefined(s) || !IsDefined(sb) || s.kind == kind {
     return false;
   }
+  let now = CBGameSeconds(game);
+  // The game is paused on the Hub, so clicks in one visit share a game minute.
+  if sb.changeLeader != s.leader || now - sb.changeAt > 60.0 {
+    if s.heads > CBConfig.SquadChangeMaxHeads() {
+      return false;
+    }
+    sb.changeLeader = s.leader;
+    sb.changeKind = s.kind;
+    sb.changeHeads = s.heads;
+    sb.changeSkill = s.skill;
+  }
+  sb.changeAt = now;
   s.kind = kind;
-  s.heads = s.heads / 2;
-  s.skill = MaxF(0.0, s.skill * 0.5);
+  if kind == sb.changeKind {
+    s.heads = sb.changeHeads;
+    s.skill = sb.changeSkill;
+  } else {
+    // Half walk; a squad of one keeps its one.
+    s.heads = Max(Min(sb.changeHeads, 1), sb.changeHeads / 2);
+    s.skill = MaxF(0.0, sb.changeSkill * 0.5);
+  }
   return true;
 }
 

@@ -23,13 +23,15 @@ func CBVisibleChromeWeight(area: gamedataEquipmentArea) -> Float {
 }
 
 // Quality to the tier number CBTierMult expects.
+// The plus grades count as the grade they build on: they fell through to Common, so Legendary++ chrome weighed least.
 public func CBQualityTier(q: gamedataQuality) -> Int32 {
   if Equals(q, gamedataQuality.Iconic) { return 6; }
-  if Equals(q, gamedataQuality.Legendary) { return 5; }
-  if Equals(q, gamedataQuality.Epic) { return 4; }
-  if Equals(q, gamedataQuality.Rare) { return 3; }
-  if Equals(q, gamedataQuality.Uncommon) { return 2; }
-  return 1;   // Common, and anything the game adds later
+  if Equals(q, gamedataQuality.Legendary) || Equals(q, gamedataQuality.LegendaryPlus)
+     || Equals(q, gamedataQuality.LegendaryPlusPlus) { return 5; }
+  if Equals(q, gamedataQuality.Epic) || Equals(q, gamedataQuality.EpicPlus) { return 4; }
+  if Equals(q, gamedataQuality.Rare) || Equals(q, gamedataQuality.RarePlus) { return 3; }
+  if Equals(q, gamedataQuality.Uncommon) || Equals(q, gamedataQuality.UncommonPlus) { return 2; }
+  return 1;   // Common, Common+, and anything the game adds later
 }
 
 public func CBUpdateChrome(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {

@@ -308,6 +308,11 @@ public func CBHeldOutOfFight(p: wref<ScriptedPuppet>) -> Bool {
   if p.cbSidedWithV && p.IsAttached() && !p.IsDead() {
     return true;
   }
+  // V's own crew. Off the follower role (at a post, walking home) the game has them back in their old gang, and a
+  // fight with that gang took them along with it. Only Cyberbane turns one of them (a betrayal, a spar).
+  if p.IsAttached() && !p.IsDead() && CBVsOwnCrew(GameInstance.GetDynamicEntitySystem(), p.GetEntityID()) {
+    return true;
+  }
   // Gave up, and V has not hurt them since (cbGaveUp goes on V's next hit): whatever V did to them before they gave up,
   // the fight around them does not turn them again (Spawn/LivingStreet.reds, TrySurrender).
   if p.cbSurrendered && p.cbGaveUp && p.IsAttached() && !p.IsDead() {

@@ -654,6 +654,8 @@ public abstract class CBConfig {
   public static func CrewFootFadePerDay() -> Float = 0.03
   public static func CrewFootLivesHere() -> Float = 0.02
   public static func CrewFootGuard() -> Float = 0.03
+  // Hold gained per point of strength V takes off a gang on its own streets: a ganger 0.015, a boss 0.24.
+  public static func CrewFootPerLoss() -> Float = 0.03
   public static func CrewTurfPush() -> Float = 1.0
   public static func CrewTurfTaxPerDistrict() -> Float = 250.0
   // In a district the crew holds, the gang that lost it breaks this much sooner (Reactions/Morale.reds); and the crew's
@@ -1031,6 +1033,9 @@ public abstract class CBConfig {
   public static func CrewFriendOfferPrice() -> Float = 0.6
   public static func MyCrewOfferChance() -> Float = 0.35   // a solo on offer, a day (0.15 was one in twenty hours)
   public static func MyCrewRecruitBase() -> Float = 0.8
+  // Each time V spares a Rival after the first, on top of that. It was 0.05, less than the Humiliated and Grudge-Bearer
+  // that sparing itself hands out, so the more often V showed mercy the surer the no.
+  public static func MyCrewRecruitPerSpare() -> Float = 0.15
   public static func MyCrewRenown() -> Float = 5.0
   public static func MyCrewPastKept() -> Int32 = 12
   // The map remembers (UI/MapPins.reds): a day, twelve places at most, one per 40 m of each kind.
@@ -1741,6 +1746,8 @@ public abstract class CBConfig {
   public static func StrongholdDays() -> Float = 7.0
   public static func StrongholdChancePerDay() -> Float = 0.25
   public static func StrongholdReach() -> Float = 150.0
+  // A point this close to V is in V's district; further off, in the district of the fast travel point nearest it.
+  public static func DistrictOwnNear() -> Float = 150.0
   // Within this of a stronghold's base, finding no walk from V to it counts against the base (Rivals/Strongholds.reds).
   // Further off, a long route may just not be found yet, so it is asked again as V comes closer.
   public static func StrongholdWayInCheck() -> Float = 60.0

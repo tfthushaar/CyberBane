@@ -247,6 +247,12 @@ public func CBBaseName(game: GameInstance, hash: Int32) -> String {
 
 // ---- Learning bases from finished gigs ---------------------------------------------------------------------------------
 
+// A job whose place can become a base: a fixer's gig or an NCPD job. The game files gigs as StreetStory and NCPD jobs as
+// Contract (questLog.script). Only Contract was watched, so no gig ever counted.
+func CBBaseJobType(t: gameJournalQuestType) -> Bool {
+  return Equals(t, gameJournalQuestType.StreetStory) || Equals(t, gameJournalQuestType.Contract);
+}
+
 func CBBaseLearnTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBBaseBook>) -> Void {
   let journal = GameInstance.GetJournalManager(game);
   let ms = GameInstance.GetMappinSystem(game);
@@ -260,7 +266,7 @@ func CBBaseLearnTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CB
   journal.GetQuests(ctx, quests);
   for q in quests {
     let quest = q as JournalQuest;
-    if IsDefined(quest) && Equals(quest.GetType(), gameJournalQuestType.Contract) {
+    if IsDefined(quest) && CBBaseJobType(quest.GetType()) {
       let hash = journal.GetEntryHash(q);
       if !book.Watching(hash) && book.BaseIndex(hash) < 0 {
         let found = false;
@@ -306,9 +312,17 @@ func CBBaseLearnTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CB
   }
 }
 
-// The district a point is in: V's own when V is near it, else the district V is in now (gigs are finished on the spot).
+// The district a point is in: V's own when V is near it, else the district of the fast travel point nearest it
+// (CBDistrictNear). It used to be V's district wherever the point was, so a gig handed in across town filed its place
+// under the wrong district, and an add-on asking about a far place was told the one V stood in.
 func CBDistrictAtPoint(sys: ref<CyberbaneSystem>, game: GameInstance, at: Vector4) -> CName {
-  return sys.GetCurrentDistrict();
+  let here = sys.GetCurrentDistrict();
+  let player = GetPlayer(game);
+  if IsNameValid(here) && IsDefined(player) && Vector4.Distance(player.GetWorldPosition(), at) <= CBConfig.DistrictOwnNear() {
+    return here;
+  }
+  let near = CBDistrictNear(sys, game, at);
+  return IsNameValid(near) ? near : here;
 }
 
 // ---- Taking one ------------------------------------------------------------------------------------------------------
@@ -661,8 +675,8 @@ func CBStrongholdLeave(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<
 // Its Rival dead with V there: the gang loses the place and ground in the district, and it pays.
 func CBStrongholdCleared(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName, place: String) -> Void {
   CBEmit(n"Cyberbane/StrongholdCleared", gang, 1.0);   // to add-ons (API level 6)
-  CBWeakenGang(sys, game, gang, CBConfig.StrongholdGangLoss());
-  CBTurfNoteLocalLoss(sys, game, gang, CBConfig.StrongholdTurfLoss());
+  CBWeakenGang(sys, game, gang, CBConfig.StrongholdGangLoss(), n"", true);
+  CBTurfNoteLocalLoss(sys, game, gang, CBConfig.StrongholdTurfLoss(), n"", true);
   let pay = CBReward(CBConfig.StrongholdPay());
   CBStreetGiveMoney(game, pay);
   CBFileLog(sys, n"StrongholdCleared", CBGameSeconds(game), CBEventDistrict(sys, game), gang, Cast<Float>(pay));

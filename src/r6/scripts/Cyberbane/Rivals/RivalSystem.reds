@@ -534,7 +534,22 @@ public func CBRecordIsPerson(recordID: TweakDBID) -> Bool {
 // Not fit to be a gang's template: somebody the story owns, or not a person at all.
 public func CBRecordUnfitTemplate(recordID: TweakDBID) -> Bool {
   return CBRecordIsUniqueCharacter(recordID) || !CBRecordIsPerson(recordID)
-      || CBRecordDrawsPolice(recordID);
+      || CBRecordDrawsPolice(recordID) || CBRecordQuestPlaced(recordID);
+}
+
+// Spawned by a quest. Dum Dum is filed as a plain Maelstrom grunt with no quest tag, so he passed as the gang's face
+// and every Maelstrom squad after came as copies of him. A job's own copies of gangers carry it too, and the gang has
+// plenty of ordinary faces to use instead. Only for templates: a Rival is still made from whoever V met.
+public func CBRecordQuestPlaced(recordID: TweakDBID) -> Bool {
+  if !TDBID.IsValid(recordID) {
+    return false;
+  }
+  let rec = TweakDBInterface.GetCharacterRecord(recordID);
+  if !IsDefined(rec) {
+    return false;
+  }
+  let priority = rec.Priority();
+  return IsDefined(priority) && Equals(priority.Type(), gamedataSpawnableObjectPriority.Quest);
 }
 
 // Would shooting this person bring the law down on V?
@@ -1237,7 +1252,7 @@ public func CBRivalSlain(sys: ref<CyberbaneSystem>, game: GameInstance, rival: r
   CBLogRival(sys, byV ? n"RivalSlain" : n"RivalDied", at, district, rival.faction, Cast<Float>(rival.rank), rival.id);
   // A name of theirs in the ground costs a gang more than a body does (Model/Territory.reds).
   CBWeakenGang(sys, game, rival.faction,
-               CBConfig.GangLossRival() + CBConfig.GangLossRivalPerRank() * Cast<Float>(rival.rank));
+               CBConfig.GangLossRival() + CBConfig.GangLossRivalPerRank() * Cast<Float>(rival.rank), district, byV);
   // Their chair does not stay empty (spec §10.1).
   CBHierarchyOnSlain(sys, game, rival);
   let content = CBContent(game);

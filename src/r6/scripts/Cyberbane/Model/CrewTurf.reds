@@ -168,7 +168,8 @@ public func CBDistrictHasGangs(sys: ref<CyberbaneSystem>, district: CName) -> Bo
 
 // The crew's push for a district in the turf model, 0 when it has no foothold there (Model/Territory.reds).
 public func CBCrewTurfWeight(sys: ref<CyberbaneSystem>, game: GameInstance, district: CName, dIdx: Int32) -> Float {
-  if !CBCrewTurfOn() {
+  // No members, no push: the gangs' strength floor used to give an empty crew a share.
+  if !CBCrewTurfOn() || CBCrewWeight(game) <= 0.0 {
     return 0.0;
   }
   let f = CBCrewFoothold(game, district);

@@ -109,6 +109,12 @@ public func CBCrewPostedTag(des: ref<DynamicEntitySystem>, id: EntityID) -> Bool
   return IsDefined(des) && (des.IsTagged(id, n"CB_Guard") || des.IsTagged(id, n"CB_Loiter") || des.IsTagged(id, n"CB_Home"));
 }
 
+// One of V's own crew, out with V or at a post, and not one who turned on V or is squaring up for a spar.
+public func CBVsOwnCrew(des: ref<DynamicEntitySystem>, id: EntityID) -> Bool {
+  return IsDefined(des) && (des.IsTagged(id, n"CB_Own") || CBCrewPostedTag(des, id))
+      && !des.IsTagged(id, n"CB_Turned") && !des.IsTagged(id, n"CB_Spar");
+}
+
 // A body of V's crew put somewhere (a post, a corner, home) that the world no longer has: deleted, or dead. One still in
 // the world's books but not streamed in yet, V a street away, is still there: taken for gone, it was dropped from its
 // book while it lived on, and another was put down every tick until V came close.

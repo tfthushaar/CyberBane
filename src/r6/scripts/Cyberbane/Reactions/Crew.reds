@@ -231,7 +231,13 @@ public class CBCrewBook extends ScriptableSystem {
       } else {
         m.loyalty = Clamp(m.loyalty, 0, 100);
         m.seat = Clamp(m.seat, 0, 3);
-        m.kind = Clamp(m.kind, 0, 3);
+        // Up to the last kind there is. This stopped at 3, so every load turned a Night City Allies friend (4) into a
+        // gang's loan, and a loan from no gang was called home.
+        m.kind = Clamp(m.kind, CBCrewOwed(), CBCrewAlly());
+        // Saves where that already happened: a real loan always has its gang.
+        if m.kind == CBCrewLent() && !IsNameValid(m.faction) {
+          m.kind = CBCrewAlly();
+        }
         if m.id >= this.m_nextId {
           this.m_nextId = m.id + 1;
         }
@@ -875,7 +881,7 @@ func CBCrewRivalAccepts(r: ref<CBRival>) -> Bool {
   if CBRivalHasTrait(r, n"GrudgeBearer") { chance -= 0.35; }
   if CBRivalHasTrait(r, n"Humiliated") { chance -= 0.2; }
   if CBRivalHasTrait(r, n"Shaken") { chance += 0.1; }
-  chance += 0.05 * Cast<Float>(r.sparedByV - 1);
+  chance += CBConfig.MyCrewRecruitPerSpare() * Cast<Float>(Max(r.sparedByV - 1, 0));
   return RandF() < ClampF(chance, 0.05, 0.95);
 }
 
@@ -2142,6 +2148,8 @@ public func CBOnVsSide(des: ref<DynamicEntitySystem>, p: wref<ScriptedPuppet>) -
 // home) they are their gang's people again to the game, and the game or another mod (one that keeps a gang hostile on
 // sight) set some of them on V: after a war fight half the squads' people opened fire. Whoever turned them, they are
 // set back the moment they come up hostile, V off their list and what they saw forgotten, unless V hurt them.
+// V's own crew come back even then. The game stops V's shots on a friend, so V can only hit one after something else
+// has turned them, and that one hit left them fighting V for good.
 func CBVsSideStaysWithV(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>) -> Void {
   let des = GameInstance.GetDynamicEntitySystem();
   let pagent = player.GetAttitudeAgent();
@@ -2151,11 +2159,14 @@ func CBVsSideStaysWithV(sys: ref<CyberbaneSystem>, game: GameInstance, player: r
   let ids = des.GetTaggedIDs(n"Cyberbane");   // a local, never a temporary
   for id in ids {
     let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-    if CBNpcSafe(sys, p) && CBStillStanding(p) && !p.cbDamagedByPlayer && CBOnVsSide(des, p) {
+    let crew = CBNpcSafe(sys, p) && CBVsOwnCrew(des, id);
+    if CBNpcSafe(sys, p) && CBStillStanding(p) && (crew || !p.cbDamagedByPlayer) && CBOnVsSide(des, p) {
       let agent = p.GetAttitudeAgent();
       if IsDefined(agent) && Equals(agent.GetAttitudeTowards(pagent), EAIAttitude.AIA_Hostile) {
         CBTrace("attitude: one of V's side came up hostile; back with V");
-        let crew = des.IsTagged(id, n"CB_Own") || CBCrewPostedTag(des, id);
+        if crew {
+          p.cbDamagedByPlayer = false;   // a shot that landed while they were turned is not V turning on them
+        }
         agent.SetAttitudeTowards(pagent, crew ? EAIAttitude.AIA_Friendly : EAIAttitude.AIA_Neutral);
         CBForgetV(p, player);
         let senses = p.GetSensesComponent();

@@ -6027,7 +6027,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-RivalSignature", "Signature chrome");
     this.Text("Cyberbane-Settings-RivalSignature-Desc", "Rivals who climb high enough come back on their gang's signature fighters: mantis blades for Maelstrom and the Mox, gorilla arms for the Tyger Claws and the Wraiths, heavy machine guns, a Voodoo Boys netrunner. The street tells you first, their file says how they fight now, they get a boss bar, and they are likelier to drop an iconic.");
     this.Text("Cyberbane-Settings-Strongholds", "Strongholds");
-    this.Text("Cyberbane-Settings-Strongholds-Desc", "A gang that hates you may put one of its top Rivals in a place you cleared on a gig, with lieutenants and a full squad. The street tells you where and it goes on your map. While they hold it, that Rival waits there instead of coming after you. Kill them to take it down for good: the gang loses the place and ground in the district, you get paid, and once the fight is over what they kept there is on the floor to go through. Left alone, they move on after a week, or sooner once that gang is no longer hostile to you. Only gigs finished with Cyberbane installed count.");
+    this.Text("Cyberbane-Settings-Strongholds-Desc", "A gang that hates you may put one of its top Rivals in a place you cleared on a gig or an NCPD job on that gang's own streets, with lieutenants and a full squad. The street tells you where and it goes on your map. While they hold it, that Rival waits there instead of coming after you. Kill them to take it down for good: the gang loses the place and ground in the district, you get paid, and once the fight is over what they kept there is on the floor to go through. Left alone, they move on after a week, or sooner once that gang is no longer hostile to you. Only jobs finished with Cyberbane installed count.");
     // Said on the street. {0} is the Rival, {1} what they fight with now ("mantis blades").
     this.Text("Cyberbane-Signature-WordIs", "Word is {0} is back, with {1}.");
     this.Text("Cyberbane-Signature-Mantis", "mantis blades");
@@ -7229,8 +7229,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-HubWar-NoStreetsYet", "The crew holds no streets yet. Win ground in its wars and the districts it takes show here.");
     this.Text("Cyberbane-HubWar-OurPlace", "our place");
     this.Text("Cyberbane-HubWar-MakeItOurs", "make it ours");
-    this.Text("Cyberbane-HubWar-PlaceIntro", "A gig place you cleared, on streets the crew holds, can be the crew's own: off duty they are there, and it is where a gang at war comes for them.");
-    this.Text("Cyberbane-HubWar-NoPlaceYet", "No place to choose yet: it has to be a gig place you cleared, on streets the crew holds.");
+    this.Text("Cyberbane-HubWar-PlaceIntro", "A place you cleared on a gig or an NCPD job, on streets the crew holds, can be the crew's own: a gang at war raids it instead of your home, and you can get at the crew fund there.");
+    this.Text("Cyberbane-HubWar-NoPlaceYet", "No place to choose yet: it has to be a place you cleared on a gig or an NCPD job, on streets the crew holds.");
     this.Text("Cyberbane-HubWar-Bought", "bought");
     // {0} eddies in the kitty, {1} wages a week
     this.Text("Cyberbane-HubWar-UpgradesIntro", "The crew fund: {0} eddies. The squads' wages come first, {1} a week; whatever is left can buy these.");
