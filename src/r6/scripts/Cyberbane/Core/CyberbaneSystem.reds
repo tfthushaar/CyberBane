@@ -497,6 +497,7 @@ public class CyberbaneSystem extends ScriptableSystem {
     }
     // V's chrome and clothes are read on the first settled tick, not here.
     this.m_wornReady = false;
+    this.m_lastLoggedChrome = -1;   // the first reading is always logged, 0 too
     this.m_wornDue = true;
     this.m_worn = null;
     // They Will Remember's answers were the last save's; asked again on the first settled tick.
@@ -1124,6 +1125,10 @@ public class CyberbaneSystem extends ScriptableSystem {
     CBConvoyTick(this, game);           // the next car for a group too big for one
     CBProcessCarTopUp(this, game);      // anybody a car was meant to bring and did not walks in
     CBApexMusterTick(this, game);       // and an apex squad is always four, chair by chair
+    CBGangHurtTick(this);               // who stands near one of their own V has hurt (Reactions/TalkTruce.reds)
+    if this.m_tickCount % 10 == 3 {
+      CBApiRivalWatch(this);            // a Rival off the board, told to the add-ons whichever way they went
+    }
     CBHuntTick(this, game);             // the people after you search, find you, lose you
     CBRivalHuntTick(this, game);        // confirms a queued rival actually arrived
     CBWhereaboutsTick(this, game);      // a Rival waiting where they were last seen, and its pin
@@ -3597,6 +3602,10 @@ public class CyberbaneSystem extends ScriptableSystem {
     if !IsDefined(entry) {
       return;
     }
+    let tally = CBLogTallyBook.Get(this.GetGameInstance());
+    if IsDefined(tally) {
+      tally.Note(entry.kind, CBLogCount(this, entry.kind));
+    }
     ArrayPush(this.m_log, entry);
     while ArraySize(this.m_log) > CBConfig.CapLog() {
       ArrayErase(this.m_log, 0);
@@ -3791,6 +3800,14 @@ public class CyberbaneSystem extends ScriptableSystem {
     let payouts = CBPayoutBook.Get(this.GetGameInstance());
     if IsDefined(payouts) {
       payouts.Clear();    // nor is anybody paying for what the old name did
+    }
+    let tallyClear = CBLogTallyBook.Get(this.GetGameInstance());
+    if IsDefined(tallyClear) {
+      tallyClear.Clear();
+    }
+    let crewOut = CBCrewOutBook.Get(this.GetGameInstance());
+    if IsDefined(crewOut) {
+      crewOut.Clear();    // and nobody of the old crew is out with V
     }
     let hunt = CBHuntBook.Get(this.GetGameInstance());
     if IsDefined(hunt) {

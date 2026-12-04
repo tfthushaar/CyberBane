@@ -75,29 +75,24 @@ public func CBProcessPendingSquad(sys: ref<CyberbaneSystem>, game: GameInstance)
     return;
   }
   let infamous = IsDefined(score) && EnumInt(score.GetTier()) >= EnumInt(ECBRenownTier.Infamous);
-  // Only a crew that actually set off ends the appointment.
+  // Only a crew that actually set off ends the appointment; one that could not be placed holds a little longer.
   if CBSpawnHitSquad(sys, game, fs, infamous, CBGameSeconds(game)) {
     sys.ClearPendingSquad();
+  } else {
+    sys.AgePendingSquadHold();
   }
 }
 
-// Bring the crew in: the gang's apex squad first, then the rest of them. True when anybody was
-// sent; false means nobody could be placed this tick, the hold has been aged, and the
-// appointment stands for another try.
+// The lane's crew: how many, and whether they come as one killer, wait on V's road, or lie in wait ahead of V's car.
+// An ambush comes without the apex squad, so it is decided first: with every crew bringing its apex squad, as it does by
+// default, no crew was ever left to lie in wait. False when nobody could be placed this tick.
 func CBSpawnHitSquad(sys: ref<CyberbaneSystem>, game: GameInstance, fs: ref<CBFactionState>, infamous: Bool, now: Float) -> Bool {
   // How many: the one formula the warning also uses (Spawn/Queue.reds, CBCrewSizeFor), so the
   // number they texted is the number that turns up.
   let size = CBCrewSizeFor(sys, fs, infamous);
-  let squadEntity: EntityID;
-  sys.ClearSquadAnchor();   // this crew is its own squad, not a late joiner to the last one
-
-  // Their best come first: four, one in each chair, the way a MaxTac drop reads - a heavy, a shooter, a blade and a
-  // netrunner (Spawn/ApexSquad.reds).
-  let team = CBConfig.ApexStrikeTeamSize();
   let assassin = CBClawsAssassin(game, fs.id);
-  let withApex = !assassin && CBCrewBringsApex(sys, fs);
   // On foot with a job tracked far away: they may wait for V there instead (Spawn/HuntGrows.reds, [47]).
-  if !withApex && !assassin && CBTryWaitOnRoad(sys, game, fs, size) {
+  if !assassin && CBTryWaitOnRoad(sys, game, fs, size) {
     fs.lastHitSquadAt = now;
     let cdRoad = sys.GetCooldowns();
     if IsDefined(cdRoad) {
@@ -107,6 +102,19 @@ func CBSpawnHitSquad(sys: ref<CyberbaneSystem>, game: GameInstance, fs: ref<CBFa
     CBLog.Info(n"Spawn", s"\(NameToString(fs.id)) are waiting for you on the road to your job.");
     return true;
   }
+  let waiting = !assassin && CBCrewLiesInWait(sys, game, fs, false);
+  return CBSendHitSquad(sys, game, fs, size, !assassin && !waiting && CBCrewBringsApex(sys, fs), assassin, waiting, now);
+}
+
+// Bring a crew in: the gang's apex squad first when it comes, then the rest of them. The lane's crews and a war's waves
+// (Reactions/GangWarFight.reds) both come this way. True when anybody was sent.
+public func CBSendHitSquad(sys: ref<CyberbaneSystem>, game: GameInstance, fs: ref<CBFactionState>, size: Int32, withApex: Bool,
+                           assassin: Bool, waiting: Bool, now: Float) -> Bool {
+  let squadEntity: EntityID;
+  sys.ClearSquadAnchor();   // this crew is its own squad, not a late joiner to the last one
+  // Their best come first: four, one in each chair, the way a MaxTac drop reads - a heavy, a shooter, a blade and a
+  // netrunner (Spawn/ApexSquad.reds).
+  let team = CBConfig.ApexStrikeTeamSize();
   let apexFuture = 0;   // chairs a car has yet to bring into the world
   if withApex {
     let apexRecord = CBApexRecordFor(fs);
@@ -121,7 +129,6 @@ func CBSpawnHitSquad(sys: ref<CyberbaneSystem>, game: GameInstance, fs: ref<CBFa
         // will not take the rest either, and a crew that is promised with its best should arrive with them.
         sys.ClearApexMuster();
         CBLog.Info(n"Spawn", s"Crew from \(NameToString(fs.id)) is holding for its apex squad: \(CBSpawnBlockWhy()).");
-        sys.AgePendingSquadHold();
         return false;
       }
       CBApexArrivalSound(game);
@@ -135,7 +142,7 @@ func CBSpawnHitSquad(sys: ref<CyberbaneSystem>, game: GameInstance, fs: ref<CBFa
   let spawned = 0;
   let crewFuture = 0;   // crew a car has yet to bring into the world
   if crew > 0 {
-    sys.SetAmbushWanted(CBCrewLiesInWait(sys, game, fs, withApex));
+    sys.SetAmbushWanted(waiting);
     let byCar = CBSendByCar(sys, game, fs, fs.sampleRecord, crew, n"CB_Squad");
     sys.SetAmbushWanted(false);
     spawned = byCar;
@@ -163,10 +170,8 @@ func CBSpawnHitSquad(sys: ref<CyberbaneSystem>, game: GameInstance, fs: ref<CBFa
     }
   }
   if spawned <= 0 && !withApex {
-    // Nothing queued, so the cooldown does not start - but the appointment has to be aged or it stands for ever, and a
-    // standing appointment keeps the lane busy.
+    // Nothing queued, so the cooldown does not start.
     CBLog.Info(n"Spawn", s"Crew from \(NameToString(fs.id)) could not be placed: \(CBSpawnBlockWhy()).");
-    sys.AgePendingSquadHold();
     return false;
   }
 

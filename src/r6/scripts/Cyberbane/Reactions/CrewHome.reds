@@ -109,10 +109,18 @@ public func CBCrewPostedTag(des: ref<DynamicEntitySystem>, id: EntityID) -> Bool
   return IsDefined(des) && (des.IsTagged(id, n"CB_Guard") || des.IsTagged(id, n"CB_Loiter") || des.IsTagged(id, n"CB_Home"));
 }
 
-// One of V's own crew, out with V or at a post, and not one who turned on V or is squaring up for a spar.
+// One of V's own crew, out with V, at a post or walking home from either (CB_Mine, put on at spawn and never taken off),
+// and not one who turned on V or is squaring up for a spar.
 public func CBVsOwnCrew(des: ref<DynamicEntitySystem>, id: EntityID) -> Bool {
-  return IsDefined(des) && (des.IsTagged(id, n"CB_Own") || CBCrewPostedTag(des, id))
+  return IsDefined(des) && (des.IsTagged(id, n"CB_Own") || CBCrewPostedTag(des, id) || des.IsTagged(id, n"CB_Mine"))
       && !des.IsTagged(id, n"CB_Turned") && !des.IsTagged(id, n"CB_Spar");
+}
+
+// A body of theirs stands somewhere for V right now: out with V, at the door, in the stronghold, on a corner, or squaring
+// up for a spar. One person, one body: everything that puts one of the crew in the world asks this.
+public func CBCrewStandingSomewhere(game: GameInstance, book: ref<CBCrewBook>, id: Int32) -> Bool {
+  return (IsDefined(book) && book.IsOut(id)) || CBGuardPosted(game, id) || CBCrewAtHQ(game, id) || CBCrewLoitering(game, id)
+      || CBCrewSparring(game, id);
 }
 
 // A body of V's crew put somewhere (a post, a corner, home) that the world no longer has: deleted, or dead. One still in
@@ -138,10 +146,19 @@ public func CBGuardPosted(game: GameInstance, id: Int32) -> Bool {
 // Off house watch (the Work row moved on, they left the roster, or a hard reset), and off their post.
 public func CBGuardStandDown(game: GameInstance, id: Int32) -> Void {
   let gb = CBGuardBook.Get(game);
+  if IsDefined(gb) {
+    gb.Remove(id);
+  }
+  CBGuardLeavePost(game, id);
+}
+
+// Off their post for now (sent to a war's order, coming to V's side), still on the watch: the post is theirs again when
+// they are back.
+public func CBGuardLeavePost(game: GameInstance, id: Int32) -> Void {
+  let gb = CBGuardBook.Get(game);
   if !IsDefined(gb) {
     return;
   }
-  gb.Remove(id);
   let k = gb.BodyIndexOfMember(id);
   if k >= 0 {
     // Through the one safe removal, never straight out of the world: a guard sent off their post while V stood in the
@@ -295,9 +312,14 @@ public func CBGuardTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
     let m = book.Find(id);
     if IsDefined(m) {
       if gb.BodyIndexOfMember(id) >= 0 {
-        slot += 1;
+        // Sent off since they took the post: they leave it, out of V's sight, and are posted again when back.
+        if CBCrewAway(game, id, now) || book.IsOut(id) {
+          CBGuardLeavePost(game, id);
+        } else {
+          slot += 1;
+        }
       } else {
-        let free = !CBCrewHurt(m, now) && !book.IsOut(id) && !CBCrewAway(game, id, now) && !CBCrewSparring(game, id);
+        let free = !CBCrewHurt(m, now) && !CBCrewAway(game, id, now) && !CBCrewStandingSomewhere(game, book, id);
         let post = CBGuardPost(homes, here, slot);
         // Nothing until a post is learned at this home.
         if free && (post.X != 0.0 || post.Y != 0.0) {
@@ -560,7 +582,7 @@ public func CBArmoryGive(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<
   if !IsDefined(ab) || !IsDefined(data) || !IsDefined(m) {
     return false;
   }
-  let seat = CBCrewSeatForWeapon(data.GetItemType());
+  let seat = CBCrewSeatWithWeapon(game, m, data.GetItemType());
   if seat < 0 {
     return false;
   }
@@ -572,14 +594,11 @@ public func CBArmoryGive(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<
   k.weaponType = EnumInt(data.GetItemType());
   k.weaponTier = tier;
   ab.Assign(m.id, item);
-  if seat != m.seat {
-    if m.rival == 0 && NotEquals(m.faction, n"") {
-      CBCrewSwitchBody(game, m, seat, CBApexRosterRecord(m.faction, seat, m.seed));
-    } else {
-      m.seat = seat;
-    }
-  }
+  CBCrewTakeSeat(game, m, seat);
   CBCrewText(sys, game, m, CBTf(n"Cyberbane-CrewHome-FromTheLocker", [CBCrewItemName(ItemID.GetTDBID(item))]));
+  // A gun they asked for, out of the stash, answers the ask as one out of V's pocket does.
+  CBCrewLifeNote(game, m.id, CBLifeWeapon(), n"", tier);
+  CBCrewAskDone(sys, game, CBAskGun(), m.id, tier);
   CBLog.Info(n"Crew", s"V gave one of the crew a weapon from the stash (\(CBCrewSeatWord(seat)), tier \(tier)); it stays there.");
   return true;
 }
@@ -593,6 +612,7 @@ public func CBArmoryReturn(game: GameInstance, k: ref<CBCrewKit>) -> Bool {
   ab.Release(k.id);
   k.hasWeapon = false;
   k.weaponTier = 0;
+  CBCrewSeatBack(game, k.id);
   return true;
 }
 

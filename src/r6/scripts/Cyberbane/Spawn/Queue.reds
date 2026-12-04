@@ -849,6 +849,10 @@ public func CBApexEligible(sys: ref<CyberbaneSystem>, fs: ref<CBFactionState>) -
   if NotEquals(posture, ECBPosture.Hostile) && NotEquals(posture, ECBPosture.Vendetta) {
     return false;   // a gang V is square with does not send its best
   }
+  // Nor one with nobody left to field them: the warning said they were coming and nobody could.
+  if CBGrudgeManpower(sys, fs.id) < CBConfig.GrudgeApexMinManpower() {
+    return false;
+  }
   // Set by hand to Vendetta (How gangs see you): their best come on their own, within How often they come. The kills
   // that earn an apex squad are how Earned in play, and a Hostile set by hand, decide it.
   if CBGangViewVendetta(fs.id) {
@@ -884,7 +888,7 @@ public func CBEnsureHuntingGangs(sys: ref<CyberbaneSystem>) -> Void {
     if IsDefined(prof) && prof.isGang && CBFactionFieldsSquads(prof.id) && CBGangViewHunts(prof.id) {
       let fs = sys.EnsureFaction(prof.id);
       if IsDefined(fs) && !TDBID.IsValid(fs.sampleRecord) {
-        fs.sampleRecord = CBApexRosterRecord(fs.id, 1);
+        fs.sampleRecord = CBGangRankRecord(fs.id);
       }
     }
   }
@@ -901,6 +905,9 @@ public func CBApexProgressLine(sys: ref<CyberbaneSystem>, fs: ref<CBFactionState
   let posture = IsDefined(score) ? score.GetPosture(fs.id) : ECBPosture.Neutral;
   if NotEquals(posture, ECBPosture.Hostile) && NotEquals(posture, ECBPosture.Vendetta) {
     return "";
+  }
+  if CBGrudgeManpower(sys, fs.id) < CBConfig.GrudgeApexMinManpower() {
+    return CBT(n"Cyberbane-Queue-TooBrokenForTheirBest");
   }
   // A corporation sends nobody: it pays the ladder (Spawn/Bounty.reds).
   if CBCorpHiresKillers(fs.id) {
@@ -940,7 +947,9 @@ public func CBOnCrewBeaten(sys: ref<CyberbaneSystem>, game: GameInstance, factio
   if !IsDefined(sys) || Equals(faction, n"") {
     return;
   }
-  CBCrewCounterBeaten(sys, game, faction);   // a counterattack on the crew's corners held
+  // A war fight's wave (Reactions/GangWarFight.reds): the war settles it on its own tick, a counterattack too, and sends
+  // its own next wave, so nothing here promises the gang's best.
+  let warWave = CBWarCrewBeaten(game, faction);
   // Their apex squad came with them and is down too: nobody else of it walks into a fight that
   // is over. Read before the line below, which forgets that it came.
   let cameWithApex = sys.ActiveSquadHasApex();
@@ -953,7 +962,7 @@ public func CBOnCrewBeaten(sys: ref<CyberbaneSystem>, game: GameInstance, factio
     return;
   }
   // A crew that came with its apex squad has had its answer.
-  if !cameWithApex {
+  if !cameWithApex && !warWave {
     sys.NoteCrewBeaten(faction);
   }
   CBWeakenGang(sys, game, faction, CBConfig.GangLossCrew());   // a whole crew gone is felt on the street
@@ -967,7 +976,7 @@ public func CBOnCrewBeaten(sys: ref<CyberbaneSystem>, game: GameInstance, factio
               CBPayoutCrew(), 0);
   // Only promise what can follow: a gang that fields an apex, while the apex lane is on and nothing is already on its
   // way. Nor from a gang whose code never sends its best, or with Apex squads off.
-  if !CBToastsOn() || !CBHitSquadsOn() || CBLaneDailyCap(CBLaneApex()) <= 0 || !CBApexOnSetting() || !CBCodeSendsApex(faction)
+  if warWave || !CBToastsOn() || !CBHitSquadsOn() || CBLaneDailyCap(CBLaneApex()) <= 0 || !CBApexOnSetting() || !CBCodeSendsApex(faction)
      || !TDBID.IsValid(CBApexRecordFor(fs)) || NotEquals(sys.GetPendingApexFaction(), n"") {
     return;
   }
@@ -1342,6 +1351,9 @@ public func CBApexBlocker(sys: ref<CyberbaneSystem>, game: GameInstance, fs: ref
   // The switch as well as the per-day slider: with Apex squads off the Hub still said "ready to send their best".
   if !CBApexOnSetting() || CBLaneDailyCap(CBLaneApex()) <= 0 {
     return CBT(n"Cyberbane-Queue-ApexSquadsAreOffInMod");
+  }
+  if CBGrudgeManpower(sys, fs.id) < CBConfig.GrudgeApexMinManpower() {
+    return CBT(n"Cyberbane-Queue-TooBrokenForTheirBest");
   }
   let queued = sys.GetLaneTarget(CBLaneApex());
   if NotEquals(queued, n"") && NotEquals(queued, fs.id) {

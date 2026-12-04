@@ -35,13 +35,13 @@ public class CBSquadBook extends ScriptableSystem {
   // Session only: what the day's report will say.
   public let reportHeads: Int32;
   public let reportWork: array<String>;
-  // Session only: the squad whose kind is being clicked through on the Hub, and its kind, heads and skill before the
-  // first click (CBSquadChangeKind).
-  public let changeLeader: Int32;
-  public let changeKind: Int32;
-  public let changeHeads: Int32;
-  public let changeSkill: Float;
-  public let changeAt: Float;
+  // Session only: the squads whose kind is being clicked through on the Hub, each with its kind, heads and skill before
+  // its first click (CBSquadChangeKind).
+  public let changeLeader: array<Int32>;
+  public let changeKind: array<Int32>;
+  public let changeHeads: array<Int32>;
+  public let changeSkill: array<Float>;
+  public let changeAt: array<Float>;
 
   public static func Get(game: GameInstance) -> ref<CBSquadBook> {
     let c = GameInstance.GetScriptableSystemsContainer(game);
@@ -51,7 +51,11 @@ public class CBSquadBook extends ScriptableSystem {
   private func OnRestored(saveVersion: Int32, gameVersion: Int32) -> Void {
     this.reportHeads = 0;
     ArrayClear(this.reportWork);
-    this.changeLeader = 0;
+    ArrayClear(this.changeLeader);
+    ArrayClear(this.changeKind);
+    ArrayClear(this.changeHeads);
+    ArrayClear(this.changeSkill);
+    ArrayClear(this.changeAt);
   }
 
   public func Clear() -> Void {
@@ -432,8 +436,10 @@ func CBSquadStandingDay(sys: ref<CyberbaneSystem>, game: GameInstance, s: ref<CB
     let content = sys.GetContent();
     for fs in sys.GetFactionStates() {
       if IsDefined(fs) && CBCrewStandingWith(game, fs.id) < 0 && IsDefined(content) {
-        CBWarLooseTongue(sys, game, fs.id);
-        return CBT(n"Cyberbane-GangWar-ReportLead");
+        // Nobody of this gang's to find: the next one with bad blood.
+        if CBWarLooseTongue(sys, game, fs.id) {
+          return CBT(n"Cyberbane-GangWar-ReportLead");
+        }
       }
     }
   }
@@ -469,10 +475,18 @@ func CBSquadStandingDay(sys: ref<CyberbaneSystem>, game: GameInstance, s: ref<CB
     return CBTf(n"Cyberbane-GangWar-ReportRunners", [s"\(earned)"]);
   }
   if s.kind == CBSquadRunners() && s.standing == 1 && IsDefined(jb) {
+    // Keeping the cut paid: the fund pays it, and when it falls short their takings make up the difference. It took the
+    // cut out of V's own pocket, and said it was paid when it was not.
     let book2 = CBCrewBook.Get(game);
-    if IsDefined(book2) && book2.CutOwed() > 0 && jb.Kitty() >= book2.CutOwed() {
-      let paid = CBCrewPayCut(sys, game);
-      return StrLen(paid) > 0 ? CBT(n"Cyberbane-GangWar-ReportCutPaid") : "";
+    let owed = IsDefined(book2) ? book2.CutOwed() : 0;
+    if owed > 0 {
+      if jb.Kitty() < owed {
+        jb.AddKitty(Min(owed - jb.Kitty(), CBReward(RoundF(CBConfig.SquadRunnerIncome() * str))));
+      }
+      if jb.Kitty() >= owed {
+        CBKittyPaysCut(sys, game, jb, book2);
+        return CBT(n"Cyberbane-GangWar-ReportCutPaid");
+      }
     }
   }
   if s.kind == CBSquadWatch() && s.standing == 1 {
@@ -772,24 +786,33 @@ public func CBSquadChangeKind(game: GameInstance, s: ref<CBSquad>, kind: Int32) 
   }
   let now = CBGameSeconds(game);
   // The game is paused on the Hub, so clicks in one visit share a game minute.
-  if sb.changeLeader != s.leader || now - sb.changeAt > 60.0 {
+  let k = ArrayFindFirst(sb.changeLeader, s.leader);
+  if k < 0 || now - sb.changeAt[k] > 60.0 {
     if s.heads > CBConfig.SquadChangeMaxHeads() {
       return false;
     }
-    sb.changeLeader = s.leader;
-    sb.changeKind = s.kind;
-    sb.changeHeads = s.heads;
-    sb.changeSkill = s.skill;
+    if k < 0 {
+      ArrayPush(sb.changeLeader, s.leader);
+      ArrayPush(sb.changeKind, s.kind);
+      ArrayPush(sb.changeHeads, s.heads);
+      ArrayPush(sb.changeSkill, s.skill);
+      ArrayPush(sb.changeAt, now);
+      k = ArraySize(sb.changeLeader) - 1;
+    } else {
+      sb.changeKind[k] = s.kind;
+      sb.changeHeads[k] = s.heads;
+      sb.changeSkill[k] = s.skill;
+    }
   }
-  sb.changeAt = now;
+  sb.changeAt[k] = now;
   s.kind = kind;
-  if kind == sb.changeKind {
-    s.heads = sb.changeHeads;
-    s.skill = sb.changeSkill;
+  if kind == sb.changeKind[k] {
+    s.heads = sb.changeHeads[k];
+    s.skill = sb.changeSkill[k];
   } else {
     // Half walk; a squad of one keeps its one.
-    s.heads = Max(Min(sb.changeHeads, 1), sb.changeHeads / 2);
-    s.skill = MaxF(0.0, sb.changeSkill * 0.5);
+    s.heads = Max(Min(sb.changeHeads[k], 1), sb.changeHeads[k] / 2);
+    s.skill = MaxF(0.0, sb.changeSkill[k] * 0.5);
   }
   return true;
 }

@@ -218,7 +218,9 @@ public func CBTurfContenders(sys: ref<CyberbaneSystem>, game: GameInstance, dist
     return;
   }
   // Weak natives leave the streets open, but not the part V's crew already stands on.
-  let crewFoot = CBCrewWeight(game) > 0.0 && CBCrewTurfOn() ? CBCrewFoothold(game, district) : 0.0;
+  // As far as the crew could take them itself: a small crew's foothold shut every neighbour out of streets it could never hold.
+  let crewCould = ClampF(CBCrewTurfWeight(sys, game, district, dIdx) / MaxF(weakestNative * weakestNative, 1.0), 0.0, 1.0);
+  let crewFoot = CBCrewWeight(game) > 0.0 && CBCrewTurfOn() ? CBCrewFoothold(game, district) * crewCould : 0.0;
   let openness = (1.0 - weakestNative / CBConfig.TurfOpenStrength()) * (1.0 - crewFoot);
   let j = 0;
   while j < ArraySize(factions) {

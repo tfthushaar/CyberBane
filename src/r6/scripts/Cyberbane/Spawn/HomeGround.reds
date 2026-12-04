@@ -78,6 +78,9 @@ public class CBHomeBook extends ScriptableSystem {
   private let m_stepTick: Int32;
   // A flat forgotten while V stood in it, by kind: not learned again until V has left it.
   private let m_forgotKind: Int32;
+  // The name of each home's fast travel terminal, read on the game's tick for the Hub, which reads it paused.
+  private let m_names: array<String>;
+  private let m_namesRead: Bool;
 
   public static func Get(game: GameInstance) -> ref<CBHomeBook> {
     let c = GameInstance.GetScriptableSystemsContainer(game);
@@ -92,6 +95,7 @@ public class CBHomeBook extends ScriptableSystem {
     this.m_rested = false;
     this.m_stepHome = 0;
     this.m_forgotKind = 0;
+    this.m_namesRead = false;
   }
 
   public func Count() -> Int32 {
@@ -116,6 +120,24 @@ public class CBHomeBook extends ScriptableSystem {
   // Which of V's apartments a home is (CBHomeKindOf), 0 for one known only from its bed or a mark.
   public func KindAt(i: Int32) -> Int32 {
     return i >= 0 && i < this.Count() ? this.m_kind[i] : 0;
+  }
+
+  // The name of a home's fast travel terminal, "" when none is known yet (CBHomeTerminal).
+  public func NameAt(i: Int32) -> String {
+    return i >= 0 && i < ArraySize(this.m_names) ? this.m_names[i] : "";
+  }
+
+  private func ReadNames(game: GameInstance) -> Void {
+    ArrayClear(this.m_names);
+    let i = 0;
+    while i < this.Count() {
+      let at: Vector4;
+      let name = "";
+      CBHomeTerminal(game, this.At(i), this.KindAt(i), at, name);
+      ArrayPush(this.m_names, name);
+      i += 1;
+    }
+    this.m_namesRead = true;
   }
 
   public func PeaceUntil() -> Float {
@@ -310,6 +332,9 @@ public class CBHomeBook extends ScriptableSystem {
     let at = player.GetWorldPosition();
     this.m_here = this.HomeAt(at) + 1;
     let tick = sys.GetTickCount();
+    if (!this.m_namesRead || tick % 30 == 7) && !heavyStreaming && CBWorldStable(game) {
+      this.ReadNames(game);
+    }
     // The flat V is in: every ten ticks, every other one while V is inside a flat, so the spot V steps out of it is close
     // to its door.
     if !heavyStreaming && (tick % 10 == 4 || (this.m_inFlat > 0 && tick % 2 == 0)) {
@@ -410,6 +435,56 @@ public class CBHomeBook extends ScriptableSystem {
   }
 }
 
+// The game's own fast travel terminal at each of V's apartments that has one (fasttravelpoints.tweak, the dlc6_apart_
+// records; Japantown's is filed under Westbrook). None for Megabuilding H10 and for homes the game does not name: they
+// take the nearest terminal.
+public func CBHomeTerminalRecord(kind: Int32) -> TweakDBID {
+  if kind == 2 { return t"FastTravelPoints.dlc6_apart_wbr_jpn_dataterm"; }
+  if kind == 3 { return t"FastTravelPoints.dlc6_apart_wat_nid_dataterm"; }
+  if kind == 4 { return t"FastTravelPoints.dlc6_apart_hey_gle_dataterm"; }
+  if kind == 5 { return t"FastTravelPoints.dlc6_apart_cct_dtn_dataterm"; }
+  return TDBID.None();
+}
+
+// A home's fast travel terminal and its name: the apartment's own when V has found it, else the nearest V has found
+// within HomeTerminalReach, never a metro station. Read the way the street events read theirs (CBFastTravelPlaces), and
+// only on a steady world: the travel points are put back during a load.
+public func CBHomeTerminal(game: GameInstance, home: Vector4, kind: Int32, out at: Vector4, out name: String) -> Bool {
+  if !CBWorldStable(game) {
+    return false;
+  }
+  let container = GameInstance.GetScriptableSystemsContainer(game);
+  let fts = IsDefined(container) ? container.Get(n"FastTravelSystem") as FastTravelSystem : null;
+  let ms = GameInstance.GetMappinSystem(game);
+  if !IsDefined(fts) || !IsDefined(ms) {
+    return false;
+  }
+  let own = CBHomeTerminalRecord(kind);
+  let best = -1.0;
+  let points = fts.GetFastTravelPoints();
+  for pt in points {
+    if IsDefined(pt) {
+      let id = pt.GetPointRecord();
+      let rec = TDBID.IsValid(id) ? TweakDBInterface.GetFastTravelPointRecord(id) : null;
+      let pin = IsDefined(rec) && !rec.SubwayStation() ? ms.GetMappin(pt.mappinID) : null;
+      if IsDefined(pin) {
+        let p = pin.GetWorldPosition();
+        let d = Vector4.Distance(home, p);
+        let isOwn = TDBID.IsValid(own) && id == own;
+        if isOwn || (d <= CBConfig.HomeTerminalReach() && (best < 0.0 || d < best)) {
+          at = p;
+          name = GetLocalizedText(rec.DisplayName());
+          if isOwn {
+            return true;
+          }
+          best = d;
+        }
+      }
+    }
+  }
+  return best >= 0.0;
+}
+
 // Is V standing on home ground? The setting aside.
 public func CBOnHomeGround(game: GameInstance) -> Bool {
   let book = CBHomeBook.Get(game);
@@ -432,6 +507,10 @@ public func CBHomeHolds(sys: ref<CyberbaneSystem>, faction: CName) -> Bool {
   if !IsDefined(sys) || !CBOnHomeGround(sys.GetGameInstance()) {
     return false;
   }
+  // A gang at war with the crew raiding its home, while the raid lasts (Reactions/GangWarFight.reds).
+  if IsNameValid(faction) && Equals(faction, CBHomeRaidGang(sys.GetGameInstance())) {
+    return false;
+  }
   let mode = CBHomeGroundMode();
   if Equals(mode, ECBHomeGround.Open) {
     return false;
@@ -450,6 +529,11 @@ public func CBHomeHolds(sys: ref<CyberbaneSystem>, faction: CName) -> Bool {
 // Is this point inside home ground, where nobody of Cyberbane's against V is put (Quiet only)?
 public func CBHomePointQuiet(game: GameInstance, at: Vector4) -> Bool {
   if !Equals(CBHomeGroundMode(), ECBHomeGround.Quiet) {
+    return false;
+  }
+  // Open to the raid on the crew's home while it lasts: every other lane is held off home ground already
+  // (CBHomeKeepsOut, CBHomeHoldsAll), so the raid's hit squad is the one placed here.
+  if IsNameValid(CBHomeRaidGang(game)) {
     return false;
   }
   let book = CBHomeBook.Get(game);

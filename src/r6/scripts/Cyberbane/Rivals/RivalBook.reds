@@ -26,6 +26,7 @@ public func CBRivalFlagHumiliated() -> Int32 = 3
 public func CBRivalFlagBondSettled() -> Int32 = 4
 public func CBRivalFlagPlace() -> Int32 = 5
 public func CBRivalFlagBondTried() -> Int32 = 6
+public func CBRivalFlagTurned() -> Int32 = 7     // a prisoner V turned to the crew's side (Reactions/GangWar.reds)
 
 public class CBRivalBook extends ScriptableSystem {
   private persistent let m_id: array<Int32>;

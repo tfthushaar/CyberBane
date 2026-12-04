@@ -354,9 +354,9 @@ public func CBMapMemoryTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
     let m = book.At(i);
     i += 1;
     if IsDefined(m) {
-      let show = m.kind == CBMemGangHome() ? CBGangHomeShown(sys, game, m.a)
+      let show = CBMapMarkersOn() && (m.kind == CBMemGangHome() ? CBGangHomeShown(sys, game, m.a)
                  : (m.kind == CBMemStronghold() ? CBStrongholdShown(game, m.subject)
-                 : (CBMemoryIsSpoils(m.kind) || remember));
+                 : (CBMemoryIsSpoils(m.kind) || remember)));
       if !show && book.IsPinned(m.id) {
         book.Unpin(ms, m.id);
       } else {

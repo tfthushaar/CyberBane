@@ -1275,7 +1275,9 @@ public func CBReturnedEpithet(r: ref<CBRival>) -> String {
 // [61] One who left Night City is heard from again, once, weeks later.
 func CBRivalEndedUpTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBRivalBook>, now: Float, days: Float) -> Void {
   for r in sys.GetRivals() {
-    if IsDefined(r) && r.state == EnumInt(ECBRivalState.Retired) && !book.HasFlag(r.id, CBRivalFlagEndedUp()) {
+    // Never one the crew keeps (on the roster, in its past, held) or one V turned: they are not out of the life.
+    if IsDefined(r) && r.state == EnumInt(ECBRivalState.Retired) && !book.HasFlag(r.id, CBRivalFlagEndedUp())
+       && !sys.RivalKeptByCrew(r.id) && !book.HasFlag(r.id, CBRivalFlagTurned()) {
       // Retired before the book knew: from now.
       if book.EndedAt(r.id) <= 0.0 {
         book.SetEnding(r.id, CBEndingRetired(), now);

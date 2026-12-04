@@ -312,9 +312,7 @@ public func CBApiHoldPlace(game: GameInstance, rivalId: Int32, at: Vector4, name
     return false;
   }
   let hash = CBApiBaseHash(rivalId);
-  if book.BaseIndex(hash) < 0 {
-    book.AddBase(hash, at, CBDistrictAtPoint(sys, game, at));
-  }
+  book.PutBase(hash, at, CBDistrictAtPoint(sys, game, at));
   names.NameBase(hash, nameKey);
   let now = CBGameSeconds(game);
   book.AddHold(hash, rivalId, r.faction, now + ClampF(days, 0.25, 30.0) * CBConfig.SecondsPerDay());

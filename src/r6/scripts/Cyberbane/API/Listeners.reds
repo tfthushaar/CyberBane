@@ -188,7 +188,30 @@ public func CBApiNote(kind: Int32, name: CName, a: Int32, b: Int32, opt name2: C
   }
 }
 
+// Off the board: dead, out of the life, or V's.
+public func CBRivalStateGone(state: Int32) -> Bool {
+  return state == EnumInt(ECBRivalState.Slain) || state == EnumInt(ECBRivalState.Retired) || state == EnumInt(ECBRivalState.Debtor);
+}
+
+// Now and then: a Rival who has left the board without the add-ons being told (joined the crew, taken prisoner, spared
+// twice, killed in a feud) is told of here, whichever of the many ways they went.
+public func CBApiRivalWatch(sys: ref<CyberbaneSystem>) -> Void {
+  for r in sys.GetRivals() {
+    if IsDefined(r) {
+      let gone = CBRivalStateGone(r.state);
+      if gone && r.apiSeen && !r.apiGone {
+        CBApiNote(CBApiQRival(), r.state == EnumInt(ECBRivalState.Slain) ? n"Slain" : n"Retired", r.id, 0);
+      }
+      r.apiGone = gone;
+      r.apiSeen = true;
+    }
+  }
+}
+
 public func CBApiRivalEvent(r: ref<CBRival>, kind: CName) -> Void {
+  if IsDefined(r) && (Equals(kind, n"Slain") || Equals(kind, n"Retired")) {
+    r.apiGone = true;   // told here (CBApiRivalWatch)
+  }
   if IsDefined(r) && r.id > 0 {
     CBApiNote(CBApiQRival(), kind, r.id, 0);
     // Every moment of a Rival's comes through here, so their timeline is written here too (Rivals/RivalTimeline.reds).

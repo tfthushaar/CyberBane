@@ -675,10 +675,9 @@ func CBKittyPaysCut(sys: ref<CyberbaneSystem>, game: GameInstance, jb: ref<CBCre
   CBLog.Info(n"Crew", s"The crew's cut (\(owed)eb) was paid out of the kitty.");
 }
 
-// Where V can get at the crew fund: at home or at the crew's own place. The Hub offered it at the crew's place and the
-// take answered only at home, so the click there did nothing.
+// Where V can get at the crew fund: on home ground, the stronghold's among them.
 public func CBKittyReachable(game: GameInstance) -> Bool {
-  return CBOnHomeGround(game) || CBAtCrewPlace(game);
+  return CBOnHomeGround(game);
 }
 
 // On the Hub, where V can get at it: the crew fund into V's pocket.

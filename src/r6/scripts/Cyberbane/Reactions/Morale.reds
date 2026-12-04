@@ -345,7 +345,9 @@ func CBMoraleBreak(sys: ref<CyberbaneSystem>, game: GameInstance, npc: wref<Scri
   CBLog.Info(n"Reactions", s"An enemy broke and ran (\(RoundF(chance * 100.0))% chance).");
   // Made a Rival here, on the spot, they were a survivor even if V shot them in the back a second
   // later. Same road as anybody else who runs, which also keeps them from counting twice.
-  if NotEquals(faction, n"") && !npc.cbLowHealthFled {
+  // Always: one record per person is kept, and somebody badly hurt long ago was off the list by the time they broke, so
+  // nobody saw them get away and they counted as broken for good.
+  if NotEquals(faction, n"") {
     npc.cbLowHealthFled = true;
     CBAddEscapee(sys, game, npc, faction);
   }

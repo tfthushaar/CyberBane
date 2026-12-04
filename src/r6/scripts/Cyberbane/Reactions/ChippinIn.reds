@@ -156,9 +156,11 @@ public class CBChipInCallback extends DelayCallback {
       return;   // V still gets up, on their own (CBChipInWatchDown)
     }
     CBLog.Info(n"Crew", "Chippin' In: a blow that would have killed V was caught; one of the crew is coming.");
-    // Off the house watch: the job is dropped.
-    if CBGuardPosted(game, m.id) {
-      CBGuardStandDown(game, m.id);
+    // Off their post at the door, still on the watch; one standing in the stronghold or on a corner is already there,
+    // and a second of them is not put down.
+    CBGuardLeavePost(game, m.id);
+    if CBCrewAtHQ(game, m.id) || CBCrewLoitering(game, m.id) {
+      return;
     }
     let record = m.record;
     if (!TDBID.IsValid(record) || !CBRecordIsPerson(record)) && NotEquals(m.faction, n"") {

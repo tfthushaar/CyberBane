@@ -349,6 +349,10 @@ class CBWarBook
   m_openUntil: Float
   m_oneOfTheirs: CName
 
+class CBLogTallyBook
+  m_kind: array<CName>
+  m_count: array<Int32>
+
 class CBCrewMember
   id: Int32
   kind: Int32
@@ -387,6 +391,9 @@ class CBCrewBook
   m_cutDueAt: Float
   m_cutOwed: Int32
   m_dayDone: Int32
+
+class CBCrewOutBook
+  m_ids: array<Int32>
 
 class CBCrewFallen
   id: Int32

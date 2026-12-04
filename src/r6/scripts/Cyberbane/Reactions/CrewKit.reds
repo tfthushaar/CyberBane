@@ -517,6 +517,40 @@ public func CBCrewRankWord(rank: Int32) -> String {
 
 // How somebody fights with a weapon of this kind: 0 heavy, 1 shooter, 2 blade; -1 for anything that is not a weapon a
 // person carries into a street fight (fists, a car's guns).
+// The way a member fights with a weapon given to them: a netrunner's sidearm (a pistol, a revolver or an SMG, what the
+// game's own netrunners carry) leaves them a netrunner; anything else is fought the way the weapon is.
+public func CBCrewSeatWithWeapon(game: GameInstance, m: ref<CBCrewMember>, t: gamedataItemType) -> Int32 {
+  let seat = CBCrewSeatForWeapon(t);
+  let sidearm = Equals(t, gamedataItemType.Wea_Handgun) || Equals(t, gamedataItemType.Wea_Revolver)
+             || Equals(t, gamedataItemType.Wea_SubmachineGun);
+  return sidearm && CBCrewOwnSeat(game, m) == 3 ? 3 : seat;
+}
+
+// The way they fought before anybody gave them a weapon (Reactions/CrewBodies.reds), else the way they fight now.
+public func CBCrewOwnSeat(game: GameInstance, m: ref<CBCrewMember>) -> Int32 {
+  let bb = CBCrewBodyBook.Get(game);
+  let k = IsDefined(bb) && IsDefined(m) ? bb.Find(m.id) : -1;
+  return k >= 0 ? bb.OwnSeat(k) : (IsDefined(m) ? m.seat : 0);
+}
+
+// A member takes up a way of fighting: a body of their gang's that fights that way; one who was a Rival, or of no gang,
+// keeps their own body, who they are, and only the way they fight follows. Their own way is remembered first, so taking
+// the weapon back gives it back (CBCrewReturnWeapon).
+public func CBCrewTakeSeat(game: GameInstance, m: ref<CBCrewMember>, seat: Int32) -> Void {
+  if !IsDefined(m) || seat < 0 || seat == m.seat {
+    return;
+  }
+  if m.rival == 0 && NotEquals(m.faction, n"") {
+    CBCrewSwitchBody(game, m, seat, CBApexRosterRecord(m.faction, seat, m.seed));
+    return;
+  }
+  let bb = CBCrewBodyBook.Get(game);
+  if IsDefined(bb) {
+    bb.Remember(m);
+  }
+  m.seat = seat;
+}
+
 public func CBCrewSeatForWeapon(t: gamedataItemType) -> Int32 {
   switch t {
     case gamedataItemType.Wea_LightMachineGun:
@@ -1290,6 +1324,11 @@ public func CBCrewTrainHours(k: ref<CBCrewKit>) -> Float {
 public func CBCrewAway(game: GameInstance, id: Int32, now: Float) -> Bool {
   let kb = CBCrewKitBook.Get(game);
   let k = IsDefined(kb) ? kb.Find(id) : null;
+  let fb = CBWarFrontBook.Get(game);
+  // Held by a gang (Reactions/GangWar.reds, CBWarTakeCaptive): nowhere V can see them, not at home, not on the phone.
+  if IsDefined(fb) && IsDefined(fb.FindCaptive(id)) {
+    return true;
+  }
   return (IsDefined(k) && (k.trainUntil > now || (k.warUntil > now && !CBCrewWarHere(game, k.warOn))))
       || CBCrewJobAway(game, id, now)
       || CBCrewResting(game, id, now);   // a day off V gave them; a war's party can come on the war's own streets
@@ -1749,7 +1788,17 @@ public func CBCrewReturnWeapon(game: GameInstance, k: ref<CBCrewKit>) -> Bool {
   CBCrewGunRestore(game, player, k);
   k.hasWeapon = false;
   k.weaponTier = 0;
+  CBCrewSeatBack(game, k.id);
   return true;
+}
+
+// Their weapon back with V: they fight their own way again. A netrunner handed a rifle was a shooter for good.
+public func CBCrewSeatBack(game: GameInstance, id: Int32) -> Void {
+  let book = CBCrewBook.Get(game);
+  let m = IsDefined(book) ? book.Find(id) : null;
+  if IsDefined(m) {
+    CBCrewTakeSeat(game, m, CBCrewOwnSeat(game, m));
+  }
 }
 
 // Off the roster (CBCrewBook.Remove): their weapon comes back to V, and their kit is forgotten.
@@ -1915,6 +1964,10 @@ public func CBCrewSparBlocked(sys: ref<CyberbaneSystem>, game: GameInstance, m: 
   }
   if book.IsOut(m.id) || CBCrewAway(game, m.id, now) {
     return CBT(n"Cyberbane-CrewKit-TheyAreNotHere");
+  }
+  // Standing at the door, in the stronghold or on a corner: a round would put a second of them down.
+  if CBCrewStandingSomewhere(game, book, m.id) {
+    return CBT(n"Cyberbane-CrewKit-TheyAreStandingSomewhere");
   }
   if CBCrewHurt(m, now) {
     return CBT(n"Cyberbane-CrewKit-TheyAreHurt");
@@ -2190,7 +2243,7 @@ func CBCrewGiveWeapon(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<CBC
     CBMenuNote(game, CBT(n"Cyberbane-CrewKit-ThatWeaponIsNotInYour"), 4.0);
     return;
   }
-  let seat = CBCrewSeatForWeapon(data.GetItemType());
+  let seat = CBCrewSeatWithWeapon(game, m, data.GetItemType());
   if seat < 0 {
     return;
   }
@@ -2220,15 +2273,8 @@ func CBCrewGiveWeapon(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<CBC
   k.weapon = item;
   k.weaponType = EnumInt(data.GetItemType());
   k.weaponTier = tier;
-  // How they fight from the next call: a body of their gang's that fights that way. One who was a Rival keeps their
-  // own body, who they are; only the way they fight follows the weapon.
-  if seat != m.seat {
-    if m.rival == 0 && NotEquals(m.faction, n"") {
-      CBCrewSwitchBody(game, m, seat, CBApexRosterRecord(m.faction, seat, m.seed));
-    } else {
-      m.seat = seat;
-    }
-  }
+  // How they fight from the next call (CBCrewTakeSeat).
+  CBCrewTakeSeat(game, m, seat);
   let what = CBCrewItemName(ItemID.GetTDBID(item));
   // What it really does: the way they fight and the damage its grade brings, unless they carry it themselves.
   let how = CBCrewWeaponInHandOn() ? CBTf(n"Cyberbane-CrewKit-InTheirHands", [CBLowFirst(CBCrewSeatWord(seat))])

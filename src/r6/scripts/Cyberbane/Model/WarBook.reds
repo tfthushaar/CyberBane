@@ -63,6 +63,7 @@ public class CBWarBook extends ScriptableSystem {
   public let crewAway: Int32;
   public let crewLeaving: Bool;
   public let crewDay: Int32;               // the game day + 1 a crew was lent; 0 never
+  public let crewSentTick: Int32;          // the tick it was sent, so nobody is judged gone before they arrive
   public let joinOffer: CName;             // a gang that has offered to make V one of theirs
   public let ransomNpc: wref<ScriptedPuppet>;
   public let ransomGang: CName;

@@ -6,26 +6,35 @@
 // they were last seen, as any lead is. Won when their last wave breaks or their lieutenant falls, and what they had on
 // them is V's.
 
+// The kind name a war fight's street event had: no longer used, kept so an add-on can never take it (API/EventKinds.reds).
 public func CBEvWarFight() -> CName = n"WarFight"
 
-// One fight at a time, for the session: whose war, an order or their move, a rescue, the waves, and the squads' people
-// who came. The squads' people outlive the fight until they have walked off (CBWarSquadsLeave).
+// One fight at a time, for the session: whose war, an order, their move, a rescue or a counterattack, the waves, and the
+// squads' people who came. Each wave is one of their hit squads, sent the way the lane sends one (Spawn/HitSquad.reds,
+// CBSendHitSquad), its apex squad with the last wave, and beaten when the hit squad is (Spawn/Queue.reds,
+// CBOnCrewBeaten). The squads' people outlive the fight until they have walked off (CBWarSquadsLeave).
 public class CBWarFightBook extends ScriptableSystem {
   public let gang: CName;
   public let isOrder: Bool;
   public let order: Int32;         // the order fought, kept for the spoils once the war has moved on
   public let rescue: Int32;        // the member being rescued, 0 for none
   public let counter: Bool;        // a counterattack on the crew's corners (Reactions/CrewLife.reds)
+  public let raid: Bool;           // their raid on the crew's home: home ground stands open to them while it lasts
   public let on: Bool;
-  public let markedTick: Int32;
   public let cuttersUsed: Bool;
   public let wave: Int32;
   public let waves: Int32;
   public let size: Int32;
-  public let apex: Int32;
+  public let apex: Int32;          // above 0: their apex squad comes with the last wave
+  public let bestCame: Bool;       // and it did, with this wave
   public let at: Vector4;
-  public let downTotal: Int32;     // their people down in the waves before this one
-  public let byVTotal: Int32;      // and how many of them by V's hand
+  public let arrived: Bool;        // somebody of theirs has stood in the world this fight
+  public let waveBeaten: Bool;     // this wave's hit squad is beaten (CBWarCrewBeaten)
+  public let emptyLooks: Int32;    // looks in a row with nobody of theirs in the world or on the way
+  public let downTotal: Int32;     // their people down this fight
+  public let byVTotal: Int32;      // and how many of them by V's side
+  public let nextTry: Int32;       // tick: a fight nobody could be sent to is tried again from here
+  public let toldHeld: Float;      // the deadline of the fight V was told is holding off
   public let squadIds: array<EntityID>;
 
   public static func Get(game: GameInstance) -> ref<CBWarFightBook> {
@@ -35,6 +44,7 @@ public class CBWarFightBook extends ScriptableSystem {
 
   private func OnRestored(saveVersion: Int32, gameVersion: Int32) -> Void {
     this.Reset();
+    this.nextTry = 0;
     ArrayClear(this.squadIds);
   }
 
@@ -44,13 +54,17 @@ public class CBWarFightBook extends ScriptableSystem {
     this.order = 0;
     this.rescue = 0;
     this.counter = false;
+    this.raid = false;
     this.on = false;
-    this.markedTick = 0;
     this.cuttersUsed = false;
     this.wave = 0;
     this.waves = 0;
     this.size = 0;
     this.apex = 0;
+    this.bestCame = false;
+    this.arrived = false;
+    this.waveBeaten = false;
+    this.emptyLooks = 0;
     this.downTotal = 0;
     this.byVTotal = 0;
   }
@@ -71,7 +85,71 @@ public func CBWarFightOnFor(game: GameInstance, gang: CName, isOrder: Bool) -> B
   return IsDefined(wf) && wf.on && !wf.counter && wf.rescue == 0 && Equals(wf.gang, gang) && Equals(wf.isOrder, isOrder);
 }
 
-// Is V there for the order (isOrder) or their move? True while a fight on screen is under way or waiting on the story,
+// The gang raiding the crew's home right now, n"" for none: home ground stands open to them while the fight lasts
+// (Spawn/HomeGround.reds, CBHomeHolds and CBHomePointQuiet), and to nobody else.
+public func CBHomeRaidGang(game: GameInstance) -> CName {
+  let wf = CBWarFightBook.Get(game);
+  return IsDefined(wf) && wf.on && wf.raid ? wf.gang : n"";
+}
+
+// Is a hit squad of this gang one of the war fight's waves?
+public func CBWarFightCrew(game: GameInstance, gang: CName) -> Bool {
+  let wf = CBWarFightBook.Get(game);
+  return IsDefined(wf) && wf.on && IsNameValid(gang) && Equals(wf.gang, gang);
+}
+
+// Their hit squad is beaten (Spawn/Queue.reds, CBOnCrewBeaten): the wave is over, and the war tick sends the next or
+// settles it. True when it was the war's.
+public func CBWarCrewBeaten(game: GameInstance, gang: CName) -> Bool {
+  if !CBWarFightCrew(game, gang) {
+    return false;
+  }
+  CBWarFightBook.Get(game).waveBeaten = true;
+  return true;
+}
+
+// One of the war fight's people down (Signals/CombatSignals.reds): counted for how it went, and whose hand it was.
+public func CBWarCrewDown(game: GameInstance, puppet: ref<ScriptedPuppet>) -> Void {
+  let wf = CBWarFightBook.Get(game);
+  if !IsDefined(wf) || !wf.on || !IsDefined(puppet) {
+    return;
+  }
+  wf.downTotal += 1;
+  if CBTakenOutByVSide(game, puppet) {
+    wf.byVTotal += 1;
+  }
+}
+
+// Nothing of a war is fought while V cannot be: the story, a scene, a job, somewhere safe, the police, another mod's
+// event; nor while another crew or apex squad is out or on its way, which the one hit squad at a time would mix with
+// theirs; nor on home ground that holds them back, unless it is the home they are raiding.
+func CBWarFightHeld(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName, raid: Bool) -> Bool {
+  return !CBWorldStable(game) || CBArrivalsHeldBase(sys, game) || sys.IsInSafeZone()
+      || CBLaneBusy(sys, game, CBLaneSquad()) || CBLaneBusy(sys, game, CBLaneApex())
+      || (!raid && CBHomeHolds(sys, gang));
+}
+
+// One wave: a hit squad of theirs, its apex squad with the last when the war's best are coming and the gang can send
+// them (the four chairs then come out of the wave's size). They come to the place V is holding, found already, as a
+// crew whose car pulls up beside V is. False when nobody could be sent.
+func CBWarSendWave(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWarFightBook>) -> Bool {
+  let fs = sys.FindFaction(wf.gang);
+  if !IsDefined(fs) || !TDBID.IsValid(fs.sampleRecord) || !CBFactionFieldsSquads(wf.gang) {
+    return false;
+  }
+  let best = wf.wave >= wf.waves && wf.apex > 0 && CBCrewBringsApex(sys, fs);
+  let crew = best ? Max(2, wf.size - CBConfig.ApexStrikeTeamSize()) : wf.size;
+  if !CBSendHitSquad(sys, game, fs, crew, best, false, false, CBGameSeconds(game)) {
+    return false;
+  }
+  wf.bestCame = best;
+  wf.waveBeaten = false;
+  CBHuntBegin(sys, game, wf.gang);
+  CBHuntCrewPulledUp(sys, game);
+  return true;
+}
+
+// Is V there for the order (isOrder) or their move? True while a fight on screen is under way or waiting on the moment,
 // so the war does not settle it off screen meanwhile. V reaching the place before the deadline starts it at once.
 public func CBWarFightNear(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarFront>, isOrder: Bool, now: Float) -> Bool {
   let wf = CBWarFightBook.Get(game);
@@ -84,69 +162,77 @@ public func CBWarFightNear(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref
   }
   let at = isOrder ? f.OrderPlace() : f.MovePlace();
   let deadline = isOrder ? f.orderAt : f.moveAt;
-  if wf.on || !CBWarSpotKnown(at) || deadline <= 0.0 || now > deadline {
+  if wf.on || !CBWarSpotKnown(at) || deadline <= 0.0 {
     return false;
   }
   let dist = CBWarDistTo(player, at);
   // A lieutenant seen somewhere is the Rival at that place: the lead brings them, and the war waits on how that meeting
-  // goes. One nobody has seen is fought for like any order, among their people.
+  // goes, past its hour too while they are out. One nobody has seen is fought for like any order, among their people.
   if isOrder && f.order == CBWarOrderLieutenant() && CBWarLieutenantSeen(sys, f) {
-    return CBWarLieutenantWatch(sys, game, f, dist);
+    return CBWarLieutenantWatch(sys, game, f, dist, now > deadline);
   }
-  if dist > CBConfig.WarFightReach() {
+  if now > deadline || dist > CBConfig.WarFightReach() {
     return false;
   }
-  if !CBWorldStable(game) || sys.GetStoryHold() != CBStoryNone() || CBPlayerInScene(game) {
-    return true;   // the story has the stage: it waits until its deadline
+  let raid = !isOrder && f.move == CBWarMoveRaid();
+  if CBWarFightHeld(sys, game, f.gang, raid) {
+    CBWarSayHeld(sys, game, wf, f.gang, deadline, raid);
+    return true;   // it waits for the moment, until its deadline
   }
-  return CBWarFightStart(sys, game, wf, f, isOrder, at);
+  if sys.GetTickCount() < wf.nextTry {
+    return false;
+  }
+  return CBWarFightStart(sys, game, wf, f, isOrder, at, raid);
 }
 
-func CBWarFightStart(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWarFightBook>, f: ref<CBWarFront>, isOrder: Bool, at: Vector4) -> Bool {
-  let life = CBStreetLifeFor(game);
-  if !IsDefined(life) {
-    return false;
+// V is at the place and nobody comes: told why, once for each fight. Standing on the pin with no word read as broken.
+func CBWarSayHeld(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWarFightBook>, gang: CName, deadline: Float, raid: Bool) -> Void {
+  if wf.toldHeld == deadline || !CBMessagesOn() || !CBWorldStable(game) || sys.GetStoryHold() != CBStoryNone() || CBPlayerInScene(game) {
+    return;
   }
-  let engine = life.Events();
-  // The war comes before the street's own business: an event still waiting for its people gives way.
-  let live = engine.Live();
-  if IsDefined(live) {
-    if live.placed || !CBEventKindIsOwn(live.kind) {
-      return false;   // something placed, or an add-on's: it happens off screen
-    }
-    engine.End(game);
+  let why = sys.IsInSafeZone() ? CBT(n"Cyberbane-SafeAreas-YouAreSomewhereSafe") : "";
+  if StrLen(why) == 0 && (CBArrivalsHeldBase(sys, game) || (!raid && CBHomeHolds(sys, gang))) {
+    why = CBArrivalsHeldWhy(sys, game);
   }
-  let waves = CBWarWaves(f, isOrder);
-  let size = CBWarFightSize(game, f, isOrder);
-  let apex = isOrder && f.order == CBWarOrderStorm() ? CBConfig.WarStormApex() : (CBSquadKindOn(game, CBSquadKnives()) ? 0 : 1);
-  // Their best come with the last wave.
-  if !engine.StartWarFight(sys, game, f.gang, at, size, waves > 1 ? 0 : apex) {
-    return false;
+  if StrLen(why) > 0 {
+    wf.toldHeld = deadline;
+    CBSystemNote(game, CBTf(n"Cyberbane-GangWar-FightHeld", [CBCapFirst(CBFactionLabel(gang)), why]), 7.0);
   }
+}
+
+func CBWarFightStart(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWarFightBook>, f: ref<CBWarFront>, isOrder: Bool,
+                     at: Vector4, raid: Bool) -> Bool {
   wf.Reset();
   wf.gang = f.gang;
   wf.isOrder = isOrder;
   wf.order = isOrder ? f.order : 0;
-  wf.on = true;
+  wf.raid = raid;
   wf.wave = 1;
-  wf.waves = waves;
-  wf.size = size;
-  wf.apex = apex;
+  wf.waves = CBWarWaves(f, isOrder);
+  wf.size = CBWarFightSize(game, f, isOrder);
+  // Their best come with the last wave, at their boss's always, otherwise unless the knives got to them first.
+  wf.apex = (isOrder && f.order == CBWarOrderStorm()) || !CBSquadKindOn(game, CBSquadKnives()) ? 1 : 0;
   wf.at = at;
+  wf.on = true;   // first: a raid's home ground opens for the wave (CBHomeRaidGang)
+  if !CBWarSendWave(sys, game, wf) {
+    wf.Reset();
+    wf.nextTry = sys.GetTickCount() + CBConfig.WarFightRetryTicks();
+    return false;
+  }
   CBSkipTimeWithdraw(game, n"War");
   // The crew comes: everybody free, and the party on this war's streets; then the squads' own, then a friend gang's.
   if StrLen(CBCrewCallBlocked(sys, game, true)) == 0 {
     CBCrewCall(sys, game, true);
   }
-  CBWarSquadsJoin(sys, game, wf, isOrder ? f.order : 0, f.gang, size);
+  CBWarSquadsJoin(sys, game, wf, isOrder ? f.order : 0, f.gang, wf.size);
   if IsNameValid(f.ally) {
     CBWarAllyComes(sys, game, f.ally);
   }
   if CBMessagesOn() {
     let label = CBFactionLabel(f.gang);
-    CBCrewText(sys, game, CBCrewSecond(game), waves > 1 ? CBTf(n"Cyberbane-GangWar-FightHereWaves", [label]) : CBTf(n"Cyberbane-GangWar-FightHere", [label]), true, true);
+    CBCrewText(sys, game, CBCrewSecond(game), wf.waves > 1 ? CBTf(n"Cyberbane-GangWar-FightHereWaves", [label]) : CBTf(n"Cyberbane-GangWar-FightHere", [label]), true, true);
   }
-  CBLog.Info(n"War", s"V is there: the fight with \(NameToString(f.gang)) is on screen (\(size) of theirs in the first of \(waves) waves, order \(isOrder), \(ArraySize(wf.squadIds)) of the squads with V).");
+  CBLog.Info(n"War", s"V is there: the fight with \(NameToString(f.gang)) is on screen (\(wf.size) of theirs in the first of \(wf.waves) waves, order \(isOrder), raid \(raid), \(ArraySize(wf.squadIds)) of the squads with V).");
   return true;
 }
 
@@ -179,48 +265,92 @@ func CBWarFightSize(game: GameInstance, f: ref<CBWarFront>, isOrder: Bool) -> In
   return Clamp(RoundF(n), 2, CBConfig.WarStormSize());
 }
 
-// While the fight is on: a wave broken brings the next, the last broken is a win; V down or gone is a loss.
-func CBWarFightWatch(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWarFightBook>, f: ref<CBWarFront>, now: Float) -> Bool {
-  let life = CBStreetLifeFor(game);
-  let ev = IsDefined(life) ? life.Events().Live() : null;
+// Somebody of a hit squad down in the world near V, dead or knocked out.
+func CBWarAnyLying(game: GameInstance) -> Bool {
+  let des = GameInstance.GetDynamicEntitySystem();
+  if !IsDefined(des) {
+    return false;
+  }
+  let tags: array<CName> = [n"CB_Squad", n"CB_Apex"];
+  for tag in tags {
+    let ids = des.GetTaggedIDs(tag);
+    for id in ids {
+      let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
+      if IsDefined(p) && !CBStillStanding(p) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+// How a wave of a war fight stands: 0 still on, 1 beaten, 2 lost (V down, or gone after somebody of theirs came),
+// 3 let go (nobody of theirs ever came before V left, or their hit squad lost V or was called off).
+func CBWarWaveState(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWarFightBook>) -> Int32 {
   let player = GetPlayer(game);
-  if !IsDefined(ev) || !Equals(ev.kind, CBEvWarFight()) || !IsDefined(player) {
-    // The engine let it go (out of time, never placed): settled off screen, as its deadline would. Only resetting the
-    // fight left the order standing with V still at its place, so the same fight started again a tick later, squads,
-    // crew call and all.
+  if !IsDefined(player) {
+    return 0;
+  }
+  if !wf.arrived && (CBLiveTaggedPresent(game, n"CB_Squad") || CBLiveTaggedPresent(game, n"CB_Apex")) {
+    wf.arrived = true;
+  }
+  let far = CBWarDistTo(player, wf.at) > CBConfig.WarFightLeave();
+  if wf.arrived && CBVDown(game) {
+    return 2;
+  }
+  if wf.waveBeaten {
+    return 1;
+  }
+  if wf.arrived && far {
+    return 2;
+  }
+  // Nobody of theirs in the world or on the way for a while: a car and the walk-in after it both came to nothing, or the
+  // story took them out of the world. Their hit squad can stay on the books then, and the fight with it.
+  let anyone = CBLiveTaggedPresent(game, n"CB_Squad") || CBLiveTaggedPresent(game, n"CB_Apex") || CBHuntPending(sys)
+            || sys.GetTopUpWanted() > 0;
+  wf.emptyLooks = anyone ? 0 : wf.emptyLooks + 1;
+  // Nobody left standing and some of them lying here: beaten. The last one knocked out, not killed, tells nobody.
+  // Not while any of them is only out of the world, V a street away.
+  if wf.arrived && wf.emptyLooks >= 2 && CBWarAnyLying(game)
+     && !CBHuntersLeftBehind(sys, game, GameInstance.GetDynamicEntitySystem()) {
+    sys.SetActiveSquadFaction(n"");
+    return 1;
+  }
+  if far || !Equals(sys.GetActiveSquadFaction(), wf.gang) || wf.emptyLooks > CBConfig.WarWaveEmptyLooks() {
+    return 3;
+  }
+  return 0;
+}
+
+// While the fight is on: a wave beaten brings the next, the last beaten is a win; V down or gone is a loss.
+func CBWarFightWatch(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWarFightBook>, f: ref<CBWarFront>, now: Float) -> Bool {
+  let state = CBWarWaveState(sys, game, wf);
+  if state == 0 {
+    return true;
+  }
+  if state == 3 {
+    // Settled off screen, as its deadline would. Only resetting the fight left the order standing with V still at its
+    // place, so the same fight started again a moment later, squads, crew call and all.
     let wasOrder = wf.isOrder;
-    let live = IsDefined(ev) ? NameToString(ev.kind) : "nothing";
     CBWarFightOver(sys, game, wf);
     if wasOrder {
       CBWarResolveOrder(sys, game, f, 0);
     } else {
       CBWarResolveMove(sys, game, f, false);
     }
-    CBLog.Info(n"War", s"The fight with \(NameToString(f.gang)) was let go by the street (now: \(live)); settled off screen.");
+    CBLog.Info(n"War", s"The fight with \(NameToString(f.gang)) came to nothing on screen; settled off screen.");
     return true;
   }
-  CBWarFightMarks(sys, game, wf, ev);
-  let up: Int32;
-  let byV: Int32;
-  CBSideCount(game, ev, 0, up, byV);
-  let far = CBWarDistTo(player, ev.at) > CBConfig.WarFightLeave();
-  // Their side broken: down, fled or given up, whoever's hand it was. Nobody else is in a war fight.
-  let broken = ev.placed && ArraySize(ev.ids) > 0 && up == 0;
-  let lost = CBVDown(game) || far;
-  if !broken && !lost {
+  let lost = state == 2;
+  if !lost && wf.wave < wf.waves && CBWarNextWave(sys, game, wf) {
     return true;
   }
-  if broken && !lost && wf.wave < wf.waves && CBWarNextWave(sys, game, wf, life, ev, byV) {
-    return true;
-  }
-  let down = wf.downTotal + ArraySize(ev.ids);
-  let mine = wf.byVTotal + byV;
+  let down = wf.downTotal;
+  let mine = wf.byVTotal;
   let outcome = lost ? CBWarOutcomeLost() : (mine * 2 >= down ? CBWarOutcomeDecisive() : CBWarOutcomeWon());
   let isOrder = wf.isOrder;
   let order = wf.order;
-  let at = ev.at;
   CBWarFightOver(sys, game, wf);
-  life.Events().End(game);
   if isOrder {
     CBWarResolveOrder(sys, game, f, outcome + 10);
   } else {
@@ -230,31 +360,34 @@ func CBWarFightWatch(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWa
     }
   }
   if !lost {
-    CBWarFightSpoils(sys, game, isOrder, order, at);
+    CBWarFightSpoils(sys, game, isOrder, order);
   }
   CBLog.Info(n"War", s"The fight with \(NameToString(f.gang)) is over: \(lost ? "V lost it" : "their side broke") (\(down) of theirs down, \(mine) by V).");
   return true;
 }
 
-// Their wave broken and more of them coming: the next, at the same place, a little smaller, their best with the last.
-// False when nobody more could be sent; then it is won as it stands.
-func CBWarNextWave(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWarFightBook>, life: ref<CBStreetLife>, ev: ref<CBStreetEvent>, byV: Int32) -> Bool {
-  let count = ArraySize(ev.ids);
-  let next = Max(2, RoundF(Cast<Float>(wf.size) * CBConfig.WarWaveShare()));
-  let last = wf.wave + 1 >= wf.waves;
-  life.Events().End(game);
-  if !life.Events().StartWarFight(sys, game, wf.gang, wf.at, next, last ? wf.apex : 0) {
-    return false;   // counted with the last wave by the caller
+// Their wave beaten and more of them coming: the next, a little smaller, their best with the last. False when nobody
+// more could be sent; then it is won as it stands.
+func CBWarNextWave(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWarFightBook>) -> Bool {
+  // V has left the place: it is won as it stands.
+  let player = GetPlayer(game);
+  if !IsDefined(player) || CBWarDistTo(player, wf.at) > CBConfig.WarFightLeave() {
+    return false;
   }
-  wf.downTotal += count;
-  wf.byVTotal += byV;
+  let was = wf.size;
   wf.wave += 1;
-  wf.size = next;
+  wf.size = Max(2, RoundF(Cast<Float>(was) * CBConfig.WarWaveShare()));
+  if !CBWarSendWave(sys, game, wf) {
+    wf.wave -= 1;
+    wf.size = was;
+    return false;
+  }
+  wf.emptyLooks = 0;
   if CBMessagesOn() {
     let label = CBFactionLabel(wf.gang);
-    CBCrewText(sys, game, CBCrewSecond(game), last ? CBTf(n"Cyberbane-GangWar-WaveLast", [label]) : CBTf(n"Cyberbane-GangWar-WaveMore", [label]), true, true);
+    CBCrewText(sys, game, CBCrewSecond(game), wf.bestCame ? CBTf(n"Cyberbane-GangWar-WaveLast", [label]) : CBTf(n"Cyberbane-GangWar-WaveMore", [label]), true, true);
   }
-  CBLog.Info(n"War", s"Wave \(wf.wave) of \(wf.waves) from \(NameToString(wf.gang)): \(next) more.");
+  CBLog.Info(n"War", s"Wave \(wf.wave) of \(wf.waves) from \(NameToString(wf.gang)): \(wf.size) more\(wf.bestCame ? ", their apex squad with them" : "").");
   return true;
 }
 
@@ -264,9 +397,13 @@ func CBWarFightOver(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWar
   wf.Reset();
 }
 
-// A fight won on screen leaves what they had on them: a bag at the place, as a stronghold's stash does, better for a
+// A fight won on screen leaves what they had on them: a bag where V stands, as a stronghold's stash does, better for a
 // bigger fight.
-func CBWarFightSpoils(sys: ref<CyberbaneSystem>, game: GameInstance, isOrder: Bool, order: Int32, at: Vector4) -> Void {
+func CBWarFightSpoils(sys: ref<CyberbaneSystem>, game: GameInstance, isOrder: Bool, order: Int32) -> Void {
+  let player = GetPlayer(game);
+  if !IsDefined(player) {
+    return;
+  }
   let tiers: array<Int32>;
   if isOrder && order == CBWarOrderStorm() {
     ArrayPush(tiers, 3);
@@ -279,22 +416,8 @@ func CBWarFightSpoils(sys: ref<CyberbaneSystem>, game: GameInstance, isOrder: Bo
       ArrayPush(tiers, 2);
     }
   }
-  if CBLootBagAt(sys, game, GetPlayer(game), at, tiers) > 0 && CBMessagesOn() {
+  if CBLootBagAt(sys, game, player, player.GetWorldPosition(), tiers) > 0 && CBMessagesOn() {
     CBSystemNote(game, CBT(n"Cyberbane-GangWar-FightSpoils"), 5.0);
-  }
-}
-
-// Lookouts marked their people (S6): on the map and over their heads, as hunters are.
-func CBWarFightMarks(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWarFightBook>, ev: ref<CBStreetEvent>) -> Void {
-  if !ev.placed || !CBSquadKindOn(game, CBSquadEyes()) || sys.GetTickCount() - wf.markedTick < 5 {
-    return;
-  }
-  wf.markedTick = sys.GetTickCount();
-  for id in ev.ids {
-    let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-    if CBNpcSafe(sys, p) && CBStillStanding(p) && !p.cbMapped {
-      CBTrackOnMap(game, p);
-    }
   }
 }
 
@@ -304,8 +427,9 @@ func CBWarLieutenantSeen(sys: ref<CyberbaneSystem>, f: ref<CBWarFront>) -> Bool 
 }
 
 // A lieutenant on screen: V near the lead's place, and the Rival still out there. Their fall while the order is on, by
-// whoever's hand, settles it as won.
-func CBWarLieutenantWatch(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarFront>, dist: Float) -> Bool {
+// whoever's hand, settles it as won. Past its hour (`late`) the war waits only while they are out with V: a meeting under
+// way, never one not begun.
+func CBWarLieutenantWatch(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarFront>, dist: Float, late: Bool) -> Bool {
   let r = sys.FindRivalById(f.orderTarget);
   if !IsDefined(r) {
     return false;
@@ -315,6 +439,9 @@ func CBWarLieutenantWatch(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<
     f.theirWeary = ClampF(f.theirWeary + 10.0, 0.0, 100.0);
     CBWarResolveOrder(sys, game, f, CBWarOutcomeWon() + 10);
     return true;
+  }
+  if late {
+    return CBRivalBodyPresent(game, r);
   }
   return dist <= CBConfig.LairLeaveDistance();
 }
@@ -337,6 +464,7 @@ func CBWarAllyComes(sys: ref<CyberbaneSystem>, game: GameInstance, ally: CName) 
   }
   if ArraySize(war.crewIds) > 0 {
     let now = CBGameSeconds(game);
+    war.crewSentTick = sys.GetTickCount();
     war.crewGang = ally;
     war.crewUntil = now + 2.0 * CBConfig.SecondsPerHour();
     war.crewAway = 0;
@@ -443,7 +571,8 @@ public func CBWarCuttersSaveOnce(game: GameInstance) -> Bool {
 
 // ---- A rescue (W6) ---------------------------------------------------------------------------------------------------
 
-// V at the place where one of the crew is held, with the rescue on: their guards come, and beating them frees them.
+// V at the place where one of the crew is held, with the rescue on: their guards come as one of their hit squads, and
+// beating it frees them. A rescue that came to nothing is tried again only after a rest.
 public func CBWarRescueTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
   let fb = CBWarFrontBook.Get(game);
   let wf = CBWarFightBook.Get(game);
@@ -451,32 +580,22 @@ public func CBWarRescueTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
   if !IsDefined(fb) || !IsDefined(wf) || !IsDefined(player) || fb.CaptiveCount() == 0 {
     return;
   }
-  let life = CBStreetLifeFor(game);
   if wf.on && wf.rescue > 0 {
-    let ev = IsDefined(life) ? life.Events().Live() : null;
     let c = fb.FindCaptive(wf.rescue);
-    if !IsDefined(ev) || !Equals(ev.kind, CBEvWarFight()) || !IsDefined(c) {
-      CBWarFightOver(sys, game, wf);
+    let state = IsDefined(c) ? CBWarWaveState(sys, game, wf) : 3;
+    if state == 0 {
       return;
     }
-    let up: Int32;
-    let byV: Int32;
-    CBSideCount(game, ev, 0, up, byV);
-    if ev.placed && ArraySize(ev.ids) > 0 && up == 0 {
-      let at = ev.at;
-      CBWarFightOver(sys, game, wf);
-      life.Events().End(game);
+    CBWarFightOver(sys, game, wf);
+    if state == 1 {
       CBWarFreeCaptive(sys, game, c, 3);
-      CBWarFightSpoils(sys, game, false, 0, at);
+      CBWarFightSpoils(sys, game, false, 0);
       return;
     }
-    if CBVDown(game) || CBWarDistTo(player, ev.at) > CBConfig.WarFightLeave() {
-      CBWarFightOver(sys, game, wf);
-      life.Events().End(game);
-    }
+    wf.nextTry = sys.GetTickCount() + CBConfig.WarRescueRetryTicks();
     return;
   }
-  if wf.on || !CBWorldStable(game) || sys.GetStoryHold() != CBStoryNone() || player.IsInCombat() || !IsDefined(life) {
+  if wf.on || player.IsInCombat() || sys.GetTickCount() < wf.nextTry {
     return;
   }
   let i = 0;
@@ -484,27 +603,27 @@ public func CBWarRescueTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
     let c = fb.CaptiveAt(i);
     i += 1;
     if IsDefined(c) && c.rescue && CBWarSpotKnown(c.Place()) && CBWarDistTo(player, c.Place()) <= CBConfig.WarFightReach() {
-      let live = life.Events().Live();
-      if IsDefined(live) && (live.placed || !CBEventKindIsOwn(live.kind)) {
+      if CBWarFightHeld(sys, game, c.gang, false) {
         return;
       }
-      if IsDefined(live) {
-        life.Events().End(game);
-      }
-      if life.Events().StartWarFight(sys, game, c.gang, c.Place(), CBConfig.WarRescueSize(), 1) {
+      wf.Reset();
+      wf.gang = c.gang;
+      wf.rescue = c.member;
+      wf.wave = 1;
+      wf.waves = 1;
+      wf.size = CBConfig.WarRescueSize();
+      wf.at = c.Place();
+      wf.on = true;
+      if !CBWarSendWave(sys, game, wf) {
         wf.Reset();
-        wf.gang = c.gang;
-        wf.rescue = c.member;
-        wf.on = true;
-        wf.wave = 1;
-        wf.waves = 1;
-        wf.at = c.Place();
-        if StrLen(CBCrewCallBlocked(sys, game, true)) == 0 {
-          CBCrewCall(sys, game, true);
-        }
-        CBWarSquadsJoin(sys, game, wf, CBWarOrderLieutenant(), c.gang, CBConfig.WarRescueSize());
-        CBLog.Info(n"War", s"V came for member \(c.member), held by \(NameToString(c.gang)).");
+        wf.nextTry = sys.GetTickCount() + CBConfig.WarFightRetryTicks();
+        return;
       }
+      if StrLen(CBCrewCallBlocked(sys, game, true)) == 0 {
+        CBCrewCall(sys, game, true);
+      }
+      CBWarSquadsJoin(sys, game, wf, CBWarOrderLieutenant(), c.gang, CBConfig.WarRescueSize());
+      CBLog.Info(n"War", s"V came for member \(c.member), held by \(NameToString(c.gang)).");
       return;
     }
   }

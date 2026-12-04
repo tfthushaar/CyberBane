@@ -77,7 +77,8 @@ public class CBDeathCallback extends DelayCallback {
       }
       return;
     }
-    if IsDefined(this.puppet) {
+    // Still in the world: a body streamed out meanwhile has nothing left to read.
+    if IsDefined(this.puppet) && this.puppet.IsAttached() {
       CBOnPuppetDeath(this.puppet);
       return;
     }
@@ -562,6 +563,9 @@ func CBOnPuppetDeath(puppet: ref<ScriptedPuppet>) -> Void {
     let crewBody = IsDefined(desE) && !desE.IsTagged(puppet.GetEntityID(), n"CB_Bounty")
                    && (desE.IsTagged(puppet.GetEntityID(), n"CB_Squad")
                        || (squadApex && desE.IsTagged(puppet.GetEntityID(), n"CB_Apex")));
+    if crewBody && CBWarFightCrew(game, sysE.GetActiveSquadFaction()) {
+      CBWarCrewDown(game, puppet);   // one of a war fight's wave (Reactions/GangWarFight.reds)
+    }
     if crewBody && NotEquals(sysE.GetActiveSquadFaction(), n"") {
       CBSquadLostOne(sysE, game, puppet.GetEntityID());   // losing badly, they may pull back (Spawn/Regroup.reds)
     }

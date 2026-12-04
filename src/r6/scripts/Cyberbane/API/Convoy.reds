@@ -604,12 +604,11 @@ func CBConvoyRelease(game: GameInstance, reg: ref<CBApiConvoys>, run: ref<CBConv
   CBApiPairsRelease(game, CBApiSideConvoy(), run.handle);
   let seated = 0;
   for id in run.crewIds {
-    if VehicleComponent.IsMountedToVehicle(game, id) {
+    // Only the living: a driver shot in the seat stays in it, and the convoy was never taken off the road.
+    let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
+    if CBStillStanding(p) && VehicleComponent.IsMountedToVehicle(game, id) {
       seated += 1;
-      let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-      if CBStillStanding(p) {
-        CBUnmountOnce(game, p);
-      }
+      CBUnmountOnce(game, p);
     }
   }
   if seated > 0 {

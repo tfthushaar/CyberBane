@@ -847,7 +847,11 @@ func CBCrewJoined(sys: ref<CyberbaneSystem>, game: GameInstance, m: ref<CBCrewMe
   let now = CBGameSeconds(game);
   let book = CBCrewBook.Get(game);
   // The first one sets the week the cut is counted from.
-  if IsDefined(book) && book.CutDueAt() <= 0.0 {
+  // The first of a new crew owes nothing to people long gone: the cut starts afresh with them.
+  if IsDefined(book) && book.Count() <= 1 {
+    book.SetCutOwed(0);
+  }
+  if IsDefined(book) && (book.CutDueAt() <= 0.0 || book.Count() <= 1) {
     book.SetCutDueAt(now + 7.0 * CBConfig.SecondsPerDay());
   }
   sys.AddRenownPoints(CBConfig.MyCrewRenown());   // people working for V is a name of its own
@@ -908,6 +912,11 @@ public func CBCrewRivalOffBoard(sys: ref<CyberbaneSystem>, game: GameInstance, r
   }
   r.state = EnumInt(ECBRivalState.Retired);
   CBHierarchyFill(sys, r.faction);
+  // Revenge on them asked by somebody of the crew can never be done now.
+  let lbAsk = CBCrewLifeBook.Get(game);
+  if IsDefined(lbAsk) && lbAsk.AskKind() == CBAskRevenge() && lbAsk.AskValue() == r.id {
+    lbAsk.ClearAsk();
+  }
   let rb = CBRivalBook.Get(game);
   if IsDefined(rb) {
     rb.SetEnding(r.id, CBEndingRetired(), CBGameSeconds(game));
@@ -984,6 +993,7 @@ public func CBCrewRecruitDebtor(sys: ref<CyberbaneSystem>, game: GameInstance, r
   if !IsDefined(m) {
     return CBT(n"Cyberbane-Crew-CanTNotNow");
   }
+  m.calledAt = now;   // standing right here: called now, a second of them walked up beside them
   CBCrewRivalOffBoard(sys, game, r);
   CBFileLog(sys, n"CrewJoined", now, CBEventDistrict(sys, game), m.faction, Cast<Float>(m.id));
   CBCrewLifeNote(game, m.id, CBLifeJoined(), CBEventDistrict(sys, game), 0);   // the first line of their story, as in person
@@ -1031,6 +1041,7 @@ public func CBCrewFrightenedJoins(sys: ref<CyberbaneSystem>, game: GameInstance,
   if !IsDefined(m) {
     return null;
   }
+  m.calledAt = now;   // standing right here: called now, a second of them walked up beside them
   // One of V's crew now: they stand down here and now, by the game's rules as well as Cyberbane's.
   CBStandDownFromV(game, t.npc);
   CBCrewJoined(sys, game, m, CBTf(n"Cyberbane-Crew-ItSMeFromIDon", [s"\(CBHere(sys))"]));
@@ -1246,7 +1257,8 @@ public func CBCrewHire(sys: ref<CyberbaneSystem>, game: GameInstance) -> String 
   let record = CBCrewOfferRecord(book);
   let gang = CBCrewOfferGang(book);
   let bb = CBCrewBannerBook.Get(game);
-  let m = book.Add(CBCrewPaid(), record, n"", gang, 0, CBConfig.MyCrewLoyaltyPaid(), CBEventDistrict(sys, game), now, 0);
+  // What V has done to their gang before they joined is what they start knowing, as for everybody else who joins.
+  let m = book.Add(CBCrewPaid(), record, n"", gang, 0, CBConfig.MyCrewLoyaltyPaid(), CBEventDistrict(sys, game), now, CBCrewKillsOf(sys, gang));
   if IsDefined(m) {
     m.seed = book.offerSeed;   // the name on the offer is the name they go by
     m.seat = CBCrewSeatOf(record, m.seed);
@@ -1565,7 +1577,8 @@ public func CBCrewCall(sys: ref<CyberbaneSystem>, game: GameInstance, unasked: B
   // V's own call brings everybody who can come, as far as there is room in the world for them; with nothing to fight
   // they walk with V until V sends them home. The ones who come on their own (unasked) come fewer.
   let joining = book.OutCount() > 0;
-  let escort = joining ? book.escort : (!unasked && !CBCrewTrouble(sys, game));
+  // Calm unless there is trouble, asked or not: the crew coming to a funeral arrived shouting as if for a fight.
+  let escort = joining ? book.escort : !CBCrewTrouble(sys, game);
   let few = escort ? CBConfig.MyCrewEscortOut() : CBConfig.MyCrewOut();
   let want = only > 0 ? Min(1, CBSpawnRoom(game)) : Min(unasked ? few : book.Count(), CBSpawnRoom(game));
   let order: array<ref<CBCrewMember>>;
@@ -1773,6 +1786,7 @@ public func CBMyCrewTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void 
     CBCrewTurnedTick(sys, game, book, des, player);
   }
   CBCrewServiceHub(sys, game, book);
+  CBCrewOutTick(sys, game, book);
   // Their looks, kept the first time each body stands in the world settled (CBCrewLearnLooks).
   if sys.GetTickCount() % 5 == 2 {
     CBCrewLearnLooks(sys, game);
@@ -2311,7 +2325,22 @@ public class CBCrewDeathCallback extends DelayCallback {
 
   public func Call() -> Void {
     let p = GameInstance.FindEntityByID(this.game, this.body) as ScriptedPuppet;
-    if !IsDefined(p) || !p.IsAttached() || p.IsDead() || !p.cbCrewDying || !CBWorldStable(this.game) {
+    if !IsDefined(p) || !p.IsAttached() || p.IsDead() || !p.cbCrewDying {
+      return;
+    }
+    // V mid-takedown or the like: asked again a moment later, and let go after a while, never left marked as dying (that
+    // kept them out of every car and out of the count of the hurt for the rest of the call).
+    if !CBWorldStable(this.game) {
+      let ds = GameInstance.GetDelaySystem(this.game);
+      if this.tries < CBConfig.CallbackStableWaits() && IsDefined(ds) {
+        let again = new CBCrewDeathCallback();
+        again.game = this.game;
+        again.body = this.body;
+        again.tries = this.tries + 1;
+        ds.DelayCallback(again, 0.5, false);
+      } else {
+        p.cbCrewDying = false;
+      }
       return;
     }
     StatusEffectHelper.RemoveStatusEffectsWithTag(p, n"FollowerDefeated");
@@ -3518,6 +3547,7 @@ public func CBCrewEndWord(end: Int32) -> String {
   if end == CBCrewEndLetGo() { return CBT(n"Cyberbane-Crew-LETGO"); }
   if end == CBCrewEndWalked() { return CBT(n"Cyberbane-Crew-WALKED"); }
   if end == CBCrewEndSold() { return CBT(n"Cyberbane-Crew-SOLDYOUOUT"); }
+  if end == CBCrewEndRetired() { return CBT(n"Cyberbane-Crew-RETIRED"); }
   return CBT(n"Cyberbane-Crew-TURNEDONYOU");
 }
 
@@ -3556,6 +3586,7 @@ public func CBCrewFile(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<
     out += next + "\n";
   }
   out += CBTf(n"Cyberbane-Crew-LoyaltyOf100", [s"\(m.loyalty)", s"\(CBCrewLoyaltyWord(m.loyalty))"]);
+  out += CBT(n"Cyberbane-Crew-LoyaltyHow");
   let worry = CBCrewWorry(m);
   if CBCrewRestless(m) && StrLen(worry) > 0 {
     out += CBTf(n"Cyberbane-Crew-WhatSEatingThem", [s"\(worry)"]);
@@ -3576,4 +3607,84 @@ public func CBCrewFile(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<
     out += CBT(n"Cyberbane-Crew-CallThemLikeThisAndThey");
   }
   return out;
+}
+
+// ---- Out with V across a save ----------------------------------------------------------------------------------------
+
+// Who was out with V when the game was saved. Nothing Cyberbane puts in the world is saved, so a load sent the crew home
+// and held them a quarter hour from being called again. Its own book: a field on the crew's would wipe what that saves.
+public class CBCrewOutBook extends ScriptableSystem {
+  private persistent let m_ids: array<Int32>;
+  // Session only: handed back yet, and how many settled ticks it has tried.
+  public let restored: Bool;
+  public let tries: Int32;
+
+  public static func Get(game: GameInstance) -> ref<CBCrewOutBook> {
+    let c = GameInstance.GetScriptableSystemsContainer(game);
+    return IsDefined(c) ? c.Get(n"CBCrewOutBook") as CBCrewOutBook : null;
+  }
+
+  private func OnRestored(saveVersion: Int32, gameVersion: Int32) -> Void {
+    this.restored = false;
+    this.tries = 0;
+  }
+
+  public func Keep(book: ref<CBCrewBook>) -> Void {
+    ArrayClear(this.m_ids);
+    if book.leaving {
+      return;
+    }
+    let i = 0;
+    while i < book.OutCount() {
+      ArrayPush(this.m_ids, book.outMember[i]);
+      i += 1;
+    }
+  }
+
+  public func Ids() -> array<Int32> {
+    return this.m_ids;
+  }
+
+  public func Clear() -> Void {
+    ArrayClear(this.m_ids);
+  }
+}
+
+// Every tick: after a load, once the world round V has settled, whoever was out with V is called back, each one by name
+// (others V had sent home stay home); then the book keeps up with who is out now.
+func CBCrewOutTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBCrewBook>) -> Void {
+  let ob = CBCrewOutBook.Get(game);
+  if !IsDefined(ob) {
+    return;
+  }
+  if !ob.restored {
+    if !CBWorldStable(game) || sys.SettledTicks() < CBConfig.StreetSettleTicks() || sys.GetTickCount() % 5 != 0 {
+      return;
+    }
+    let ids = ob.Ids();
+    let now = CBGameSeconds(game);
+    let came = 0;
+    let waiting = 0;
+    for id in ids {
+      let m = book.Find(id);
+      if IsDefined(m) && !book.IsOut(id) {
+        m.calledAt = 0.0;   // they never left V: no quarter hour's rest
+        if StrLen(CBCrewCall(sys, game, false, id)) == 0 {
+          came += 1;
+        } else {
+          waiting += 1;
+        }
+      }
+    }
+    ob.tries += 1;
+    // A load into a scene, at the wheel or on a crowded street: tried again for a few minutes, then let go.
+    if waiting == 0 || ob.tries >= CBConfig.CrewOutRestoreTries() {
+      ob.restored = true;
+      if came > 0 {
+        CBLog.Info(n"Crew", s"\(came) of the crew who were out with V before the load are back with V.");
+      }
+    }
+    return;
+  }
+  ob.Keep(book);
 }

@@ -90,6 +90,10 @@ public class CBRumor {
 }
 
 public class CBRival {
+  // Session only: V's side put them down; and what the add-ons have been told (API/Listeners.reds).
+  public let slainByV: Bool;
+  public let apiSeen: Bool;
+  public let apiGone: Bool;
   public persistent let id: Int32;
   public persistent let recordID: TweakDBID;       // character record snapshot
   public persistent let appearance: CName;         // appearance name snapshot

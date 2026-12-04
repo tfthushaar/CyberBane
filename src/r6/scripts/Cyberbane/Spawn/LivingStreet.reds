@@ -125,6 +125,10 @@ public let cbLastHitHandsUp: Bool;
 @addField(ScriptedPuppet)
 public let cbGaveUp: Bool;
 
+// V has been close to them since they gave up (Surrenders).
+@addField(ScriptedPuppet)
+public let cbGaveUpNear: Bool;
+
 // Somebody who gave up is held where they are, and the hold stands in a fight: a conversation's hold (CBTalkHold) is
 // dropped the moment its person is in combat, and anybody who gives up is in one. One order: their own move is
 // cancelled first, and the hold sits where CBTalkReleaseHold finds it.
@@ -361,6 +365,7 @@ public class CBStreetLife {
   private let m_allyCalm: Int32;
   private let m_allyDay: Int32;
   private let m_allyRival: Int32;   // who came ([E4]), for their parting words
+  private let m_allyIds: array<EntityID>;   // and their bodies, the ones the clean-up takes
 
   public func Tick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
     let player = GetPlayer(game);
@@ -547,6 +552,7 @@ public class CBStreetLife {
     ArrayClear(this.m_gaveUp);
     ArrayClear(this.m_gaveUpTick);
     this.m_allyOut = false;
+    ArrayClear(this.m_allyIds);
     this.m_allyEnemy = n"";
     this.m_allyCalm = 0;
   }
@@ -1266,6 +1272,18 @@ public class CBStreetLife {
         ArrayPush(out, g);
       }
     }
+    // No rival of theirs the player has on (Kang Tao's only one is Arasaka): any gang V is not on good terms with, or a
+    // corporation that likes V never had work at all.
+    if ArraySize(out) == 0 {
+      let score = sys.GetScore();
+      for prof in sys.GetContent().GetFactions() {
+        if IsDefined(prof) && prof.isGang && NotEquals(prof.id, client) && CBFactionOn(prof.id) && CBFactionFieldsSquads(prof.id)
+           && IsDefined(score) && !Equals(score.GetPosture(prof.id), ECBPosture.Friendly)
+           && !Equals(score.GetPosture(prof.id), ECBPosture.Allied) && TDBID.IsValid(this.ContractRecord(sys, prof.id, true)) {
+          ArrayPush(out, prof.id);
+        }
+      }
+    }
     return ArraySize(out) > 0 ? out[RandRange(0, ArraySize(out))] : n"";
   }
 
@@ -1623,11 +1641,21 @@ public class CBStreetLife {
         down = !CBStillStanding(p);
         if !down {
           let agent = p.GetAttitudeAgent();
-          fighting = CBNpcInCombat(p) || IsDefined(agent) && IsDefined(pagent)
-                     && Equals(agent.GetAttitudeTowards(pagent), EAIAttitude.AIA_Hostile);
+          let onV = IsDefined(agent) && IsDefined(pagent) && Equals(agent.GetAttitudeTowards(pagent), EAIAttitude.AIA_Hostile);
+          fighting = CBNpcInCombat(p) || onV;
+          // After V again: they no longer gave up, so V is not offered a talk with somebody shooting at them.
+          if onV {
+            p.cbGaveUp = false;
+          }
         }
       }
-      let far = !gone && !down && !fighting && Vector4.Distance(p.GetWorldPosition(), player.GetWorldPosition()) > 25.0;
+      // Walked away from only once V has been near them: one who gave up across the street ran off the next second, and V
+      // was thanked for a mercy never chosen.
+      let away = gone ? 0.0 : Vector4.Distance(p.GetWorldPosition(), player.GetWorldPosition());
+      if !gone && away <= 25.0 {
+        p.cbGaveUpNear = true;
+      }
+      let far = !gone && !down && !fighting && away > 25.0 && (p.cbGaveUpNear || away > 120.0);
       let timeUp = now - this.m_gaveUpTick[i] >= 60;
       if down || fighting {
         CBTalkReleaseHold(p);
@@ -1680,7 +1708,7 @@ public class CBStreetLife {
           CBIntelSay(game, 3, CBRivalDisplayName(sys.GetContent(), ally), CBPick3(CBT(n"Cyberbane-LivingStreet-WeReSquareForTodayNext"),
             CBT(n"Cyberbane-LivingStreet-DonTThankMeNobodyElse"), CBT(n"Cyberbane-LivingStreet-EnjoyItTheNextFightS")), 4.0);
         }
-        for id in des.GetTaggedIDs(n"CB_Ally") {
+        for id in this.m_allyIds {
           let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
           if IsDefined(p) && CBStillStanding(p) {
             CBOrderFlee(game, p);
@@ -1688,8 +1716,16 @@ public class CBStreetLife {
         }
       }
       if this.m_allyCalm >= CBConfig.ClaimCalmTicks() + 30 {
-        CBDeleteTaggedSafe(game, n"CB_Ally", true, true);
-        if !CBLiveTaggedPresent(game, n"CB_Ally") {
+        // Only theirs: a borrowed crew and the squads' people in a war fight are CB_Ally too.
+        CBRemoveIdsSafe(game, this.m_allyIds, true, true, n"CB_Ally");
+        let k = ArraySize(this.m_allyIds) - 1;
+        while k >= 0 {
+          if !des.IsSpawning(this.m_allyIds[k]) && !IsDefined(GameInstance.FindEntityByID(game, this.m_allyIds[k])) {
+            ArrayErase(this.m_allyIds, k);
+          }
+          k -= 1;
+        }
+        if ArraySize(this.m_allyIds) == 0 {
           this.m_allyOut = false;
         }
       }
@@ -1742,10 +1778,14 @@ public class CBStreetLife {
          && !CBRivalBodyPresent(game, r) && CBSpawnRoom(game) >= 2 {
         let body: EntityID;
         if CBSpawnGroup(game, r.recordID, r.appearance, 1, n"CB_Ally", 30.0, body) > 0 {
+          ArrayClear(this.m_allyIds);
+          ArrayPush(this.m_allyIds, body);
           let withThem = CBGangTemplate(sys, r.faction);
           if TDBID.IsValid(withThem) {
             let second: EntityID;
-            CBSpawnGroup(game, withThem, n"", 1, n"CB_Ally", 32.0, second);
+            if CBSpawnGroup(game, withThem, n"", 1, n"CB_Ally", 32.0, second) > 0 {
+              ArrayPush(this.m_allyIds, second);
+            }
           }
           // On their cooldown while they are out helping, as after any fight of theirs: the Rival lane
           // picking them meanwhile put a second of them in the street, after V.

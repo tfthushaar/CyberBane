@@ -144,7 +144,7 @@ public func CBTrackOnMap(game: GameInstance, puppet: ref<ScriptedPuppet>) -> Voi
   // The variant is here for the map's filters alone, because GenericRole is in none of them. Everything that draws this
   // pin elsewhere goes by the role data, and the map draws it from the caption (UI/RivalPin.reds).
   data.mappinType = t"Mappins.DeviceWorldMapMappinDefinition";
-  data.variant = gamedataMappinVariant.ApartmentVariant;
+  data.variant = CBMapFilterReady() ? gamedataMappinVariant.CPO_PingLootVariant : gamedataMappinVariant.ApartmentVariant;
   data.active = true;
   data.visibleThroughWalls = false;
   data.scriptData = look;

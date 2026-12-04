@@ -300,7 +300,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-SleepPeace", "Quiet after a night at home (game hours)");
     this.Text("Cyberbane-Settings-SleepPeace-Desc", "Sleep in one of your own beds and nobody is sent after you for this many in-game hours afterwards. Anybody already on their way still comes. 0 turns it off.");
     this.Text("Cyberbane-Settings-HomeGround", "Home ground");
-    this.Text("Cyberbane-Settings-HomeGround-Desc", "The building around each of your apartments, with its lobby, corridors and car park: about a hundred metres around the apartment, at any height. Cyberbane learns each one the first time you are inside it or sleep there. Quiet: nobody Cyberbane sends comes for you there, people already looking for you won't find you there, and no bagmen, gang events or street fights start there. A fight that followed you in carries on. Quiet except a vendetta: the same, except a gang at Vendetta may still come for you there. Open: home ground is like anywhere else.");
+    this.Text("Cyberbane-Settings-HomeGround-Desc", "The building around each of your apartments, with its lobby, corridors and car park: about a hundred metres around the apartment, at any height. Cyberbane learns each one the first time you are inside it or sleep there. Quiet: nobody Cyberbane sends comes for you there, people already looking for you won't find you there, and no bagmen, gang events or street fights start there. A fight that followed you in carries on, and a gang at war with your crew raiding your stronghold comes for it while the raid lasts. Quiet except a vendetta: the same, except a gang at Vendetta may still come for you there. Open: home ground is like anywhere else.");
     this.Text("Cyberbane-Settings-MarkHome", "Make where I stand a home");
     this.Text("Cyberbane-Settings-MarkHome-Desc", "Stand in a home Cyberbane doesn't know about, like a house from another mod, and turn this on: the building around you becomes home ground, the same as your apartments. Turn it off before you mark another place.");
     this.Text("Cyberbane-Settings-ForgetHome", "Forget the home I stand in");
@@ -2513,6 +2513,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Crew-FELL", "FELL");
     this.Text("Cyberbane-Crew-LETGO", "LET GO");
     this.Text("Cyberbane-Crew-WALKED", "WALKED");
+    this.Text("Cyberbane-Crew-RETIRED", "RETIRED");
     this.Text("Cyberbane-Crew-SOLDYOUOUT", "SOLD YOU OUT");
     // {0} StrLower(CBCrewRankWord(CBCrewRank(bbOffer.offerWins)))
     this.Text("Cyberbane-Crew-YourRecruiterFoundThemTheyCome", "Your recruiter found them: they come as a {0}, more loyal than most. ");
@@ -2537,6 +2538,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // m.seed))\"": "")
     this.Text("Cyberbane-Crew-RankOf6", "{0}{1}. {2}, rank {3} of 6{4}.\n");
     // {0} m.loyalty, {1} CBCrewLoyaltyWord(m.loyalty)
+    this.Text("Cyberbane-Crew-LoyaltyHow", " It grows when you win fights together, stand by them when they go down, pay the cut, sit or drink with them, give them what they ask for, come to a funeral, or make them your second.");
     this.Text("Cyberbane-Crew-LoyaltyOf100", "Loyalty {0} of 100: {1}.");
     // {0} worry
     this.Text("Cyberbane-Crew-WhatSEatingThem", " What's eating them: {0}.");
@@ -2695,6 +2697,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewKit-NobodyToSparWith", "nobody to spar with");
     this.Text("Cyberbane-CrewKit-ARoundIsAlreadyOn", "a round is already on");
     this.Text("Cyberbane-CrewKit-YourCrewIsOutWithYou", "your crew is out with you");
+    this.Text("Cyberbane-CrewKit-TheyAreStandingSomewhere", "They're standing watch for you right now. Pick somebody else.");
     this.Text("Cyberbane-CrewKit-TheyAreNotHere", "they are not here");
     this.Text("Cyberbane-CrewKit-TheyAreHurt", "they are hurt");
     this.Text("Cyberbane-CrewKit-OnceADayEach", "once a day each");
@@ -4005,6 +4008,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Queue-Eight", "Eight");
     // {0} CBRememberModName
     this.Text("Cyberbane-Queue-SendsTheGangs", "{0} sends the gangs");
+    this.Text("Cyberbane-Queue-TooBrokenForTheirBest", "too broken to send their best");
     this.Text("Cyberbane-Queue-ApexSquadsAreOffInMod", "apex squads are off in Mod Settings");
     this.Text("Cyberbane-Queue-AnotherGangSBestGoesFirst", "another gang's best goes first");
     this.Text("Cyberbane-Queue-OneSquadIsAlreadyOut", "one squad is already out");
@@ -4373,6 +4377,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} other
     this.Text("Cyberbane-HubWeb-FoughtToday", "Fought {0} today");
     // {0} other
+    this.Text("Cyberbane-HubWeb-AddOnPages", " Your add-ons keep pages of their own here: Show as a list.");
     this.Text("Cyberbane-HubWeb-AtWarWith", "At war with {0}");
     // {0} other
     this.Text("Cyberbane-HubWeb-TruceWithAgainstYou", "Truce with {0} against you");
@@ -5959,7 +5964,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewJobs-YouPutIn", "you put {0} eddies into the crew fund.");
     // {0} eddies in the fund, {1} eddies V has
     this.Text("Cyberbane-CrewJobs-FundIntro", "The crew fund holds {0} eddies, and you have {1}. What the crew earns goes in here: street tax, jobs, what it takes in a war. It pays the crew's cut and the squads' wages, and buys what the crew needs. Put your own money in to keep it going between jobs. You can only take money out or put it in at home or at your crew's place.");
-    this.Text("Cyberbane-CrewJobs-AtHomeOnly", "at home or your crew's place");
+    this.Text("Cyberbane-CrewJobs-AtHomeOnly", "at one of your homes");
     // {0} is the gang's, possessive (the Valentinos').
     this.Text("Cyberbane-CrewJobs-AnswerChallenge", "Answer {0} challenge");
     this.Text("Cyberbane-CrewJobs-ChallengeHoursLeft", "{0}h to answer");
@@ -6672,12 +6677,12 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-GangWar-WearyTired", "tired");
     this.Text("Cyberbane-GangWar-WearyDone", "spent");
     // {0} a gang
+    this.Text("Cyberbane-GangWar-FightHeld", "{0} won't come at you yet: {1}.");
     this.Text("Cyberbane-GangWar-FightHere", "Here they come: {0}, all of them. We're with you.");
     this.Text("Cyberbane-GangWar-FightHereWaves", "Here come {0}, and there's more behind them. Hold this place!");
     this.Text("Cyberbane-GangWar-WaveMore", "More of {0} coming in! Stay on them!");
     this.Text("Cyberbane-GangWar-WaveLast", "That's the last of {0}, and they brought their best. Finish it!");
     this.Text("Cyberbane-GangWar-FightSpoils", "They left their gear behind. The crew grabbed what was worth taking: it's yours.");
-    this.Text("Cyberbane-GangWar-FightCaption", "War with {0}");
     // {0} the order, {1} a gang, {2} the hour
     this.Text("Cyberbane-GangWar-OrderPin", "{0}: {1}, by {2}");
     // {0} a gang, {1} the hour
@@ -6687,8 +6692,6 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} a first name, {1} a district
     this.Text("Cyberbane-GangWar-RunsIt", "{0} runs {1}");
     // {0} a place
-    this.Text("Cyberbane-GangWar-PlaceMade", "{0} is ours now. Come by.");
-    this.Text("Cyberbane-GangWar-PlaceLost", "We lost the street our place is on. It's not ours anymore.");
     this.Text("Cyberbane-GangWar-UpgradeTraining", "A training room");
     this.Text("Cyberbane-GangWar-UpgradeArmoury", "An armoury");
     this.Text("Cyberbane-GangWar-UpgradeCar", "A second car");
@@ -6696,7 +6699,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-GangWar-UpgradeTrainingHelp", "Training a member up a rank takes less time.");
     this.Text("Cyberbane-GangWar-UpgradeArmouryHelp", "Crates of guns and chrome at the best quality you can find right now, delivered to your stronghold's stash every week. Every member also counts for more in a war.");
     this.Text("Cyberbane-GangWar-UpgradeCarHelp", "A car of the crew's own is always ready when they follow you.");
-    this.Text("Cyberbane-GangWar-UpgradeSafehouseHelp", "One of your homes becomes the crew's: a few of them are there whenever you come home, and the hurt heal faster. Pick which home on the next screen.");
+    this.Text("Cyberbane-GangWar-UpgradeSafehouseHelp", "One of your homes becomes the crew's: a few of them are there whenever you come home, and the hurt heal faster. A gang at war with the crew raids it: you meet them at the building's fast travel terminal. Pick which home on the next screen.");
     this.Text("Cyberbane-GangWar-NoKitty", "the crew fund is empty.");
     this.Text("Cyberbane-GangWar-AlreadyBought", "the crew already has that.");
     // {0} eddies, {1} eddies a week
@@ -7198,7 +7201,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-HubWar-HelpStanding", "What the squad does when no war needs it. Click for the next of its three.");
     // {0} a kind of squad
     this.Text("Cyberbane-HubWar-MakeThem", "Make them {0}");
-    this.Text("Cyberbane-HubWar-HelpChangeKind", "Only while the squad is small: half its people leave over it, and it starts its new work green.");
+    this.Text("Cyberbane-HubWar-HelpChangeKind", "Only while the squad is small: half its people leave over it, and it starts its new work at half its skill.");
     this.Text("Cyberbane-HubWar-RenameSquad", "Rename the squad");
     this.Text("Cyberbane-HubWar-HelpRenameSquad", "A name of your choosing. Empty gives it back its leader's.");
     this.Text("Cyberbane-HubWar-ANameForTheSquad", "A name for the squad");
@@ -7219,18 +7222,11 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-HubWar-OneDistrict", "one district");
     // {0} a number
     this.Text("Cyberbane-HubWar-Districts", "{0} districts");
-    this.Text("Cyberbane-HubWar-OurPlaceRow", "The crew's place");
-    this.Text("Cyberbane-HubWar-PlaceSetWord", "set");
-    this.Text("Cyberbane-HubWar-PlaceNone", "none yet");
     this.Text("Cyberbane-HubWar-Nobody", "nobody");
     this.Text("Cyberbane-HubWar-HelpRunner", "Click for the next Lieutenant or better. Whoever runs a district brings in its tax by their temper, leads its defence and hangs out on its corner.");
     // {0} a rank
     this.Text("Cyberbane-HubWar-RunnersIntro", "Each district the crew holds can have somebody of {0} rank or more in charge. Nobody in charge, its tax comes in at half.");
     this.Text("Cyberbane-HubWar-NoStreetsYet", "The crew holds no streets yet. Win ground in its wars and the districts it takes show here.");
-    this.Text("Cyberbane-HubWar-OurPlace", "our place");
-    this.Text("Cyberbane-HubWar-MakeItOurs", "make it ours");
-    this.Text("Cyberbane-HubWar-PlaceIntro", "A place you cleared on a gig or an NCPD job, on streets the crew holds, can be the crew's own: a gang at war raids it instead of your home, and you can get at the crew fund there.");
-    this.Text("Cyberbane-HubWar-NoPlaceYet", "No place to choose yet: it has to be a place you cleared on a gig or an NCPD job, on streets the crew holds.");
     this.Text("Cyberbane-HubWar-Bought", "bought");
     // {0} eddies in the kitty, {1} wages a week
     this.Text("Cyberbane-HubWar-UpgradesIntro", "The crew fund: {0} eddies. The squads' wages come first, {1} a week; whatever is left can buy these.");
@@ -7308,7 +7304,9 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Stronghold-HomeGlen", "The Glen apartment");
     this.Text("Cyberbane-Stronghold-HomeCorpoPlaza", "Corpo Plaza apartment");
     // {0} a number
+    this.Text("Cyberbane-Api-PricedAnswer", "{0} [Pay {1} eddies]");
     this.Text("Cyberbane-Stronghold-HomeOther", "Your place no. {0}");
+    this.Text("Cyberbane-Stronghold-HomeBy", "Your place by {0}");
     this.Text("Cyberbane-Stronghold-NoSuchHome", "that home is not one Cyberbane knows any more.");
     this.Text("Cyberbane-Stronghold-AlreadyThere", "the crew already live there.");
     // {0} the home's name
@@ -7320,7 +7318,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Stronghold-MoveHere", "Move the crew here");
     // {0} eddies
     this.Text("Cyberbane-Stronghold-MakeItForEb", "Make it theirs: {0} eddies");
-    this.Text("Cyberbane-Stronghold-PickIntro", "One of your homes becomes the crew's. Whenever you come home to it, a few of them are there: to talk to, to drink with, healing up when they're hurt. The armoury's crates are delivered to its stash. Bought once from the crew fund; moving it later costs nothing.");
+    this.Text("Cyberbane-Stronghold-PickIntro", "One of your homes becomes the crew's. Whenever you come home to it, a few of them are there: to talk to, to drink with, healing up when they're hurt. The armoury's crates are delivered to its stash, and a gang at war with the crew comes for it: you meet them at the building's fast travel terminal. Bought once from the crew fund; moving it later costs nothing.");
     this.Text("Cyberbane-Stronghold-NoHomesYet", "Cyberbane doesn't know any of your homes yet. Walk into one of your apartments, sleep in your bed, or mark a place as home in Mod Settings, then come back here.");
     this.Text("Cyberbane-Stronghold-HurtAtHome", "They came for us at the house. I'm hurt, I'll heal. Watch yourself.");
     this.Text("Cyberbane-Stronghold-HelloFirst1", "Welcome home. Took the couch, hope that's fine.");

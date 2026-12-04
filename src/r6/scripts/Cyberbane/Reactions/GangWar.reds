@@ -877,9 +877,7 @@ public func CBGangWarGiveOrder(sys: ref<CyberbaneSystem>, game: GameInstance, ga
     let k = kb.Kit(id);
     k.warOn = gang;
     k.warUntil = f.orderAt + CBConfig.WarFightHours() * CBConfig.SecondsPerHour();
-    if CBGuardPosted(game, id) {
-      CBGuardStandDown(game, id);
-    }
+    CBGuardLeavePost(game, id);
   }
   if placeNow {
     CBWarOrderPlaced(sys, game, f, waits);
@@ -1005,7 +1003,7 @@ public func CBWarOrderDistrict(sys: ref<CyberbaneSystem>, game: GameInstance, f:
   return CBWarTargetDistrict(sys, game, f.gang);
 }
 
-// Where their move lands, in a few words: a corner's district, the crew's place or V's home.
+// Where their move lands, in a few words: a corner's district, or the crew's home.
 public func CBWarMoveWhere(f: ref<CBWarFront>) -> String {
   if f.move == CBWarMoveCorner() {
     return CBPlacePhrase(CBDistrictAt(f.moveTarget), f.MovePlace());
@@ -1704,7 +1702,7 @@ func CBWarPickMove(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarFr
   if ArraySize(held) > 0 { ArrayPush(kinds, CBWarMoveCorner()); ArrayPush(kinds, CBWarMoveCorner()); }
   if CBWarAmbushTarget(game) > 0 { ArrayPush(kinds, CBWarMoveAmbush()); }
   let gb = CBGuardBook.Get(game);
-  if (IsDefined(gb) && gb.Count() > 0) || CBCrewPlaceSet(game) { ArrayPush(kinds, CBWarMoveRaid()); ArrayPush(kinds, CBWarMoveRaid()); }
+  if (IsDefined(gb) && gb.Count() > 0) || CBWarHasHome(game) { ArrayPush(kinds, CBWarMoveRaid()); ArrayPush(kinds, CBWarMoveRaid()); }
   if CBCrewSecondId(game) > 0 { ArrayPush(kinds, CBWarMovePrice()); }
   if IsNameValid(f.ally) || IsNameValid(CBWarFriendOfV(sys, game, f.gang)) { ArrayPush(kinds, CBWarMoveLean()); }
   if !IsNameValid(f.theirAlly) && IsNameValid(CBWarCoalitionPartner(sys, game, f.gang)) { ArrayPush(kinds, CBWarMoveCoalition()); }
@@ -1932,14 +1930,35 @@ func CBWarAmbushTarget(game: GameInstance) -> Int32 {
   return 0;
 }
 
-// The crew's place, or V's home door.
+// The crew has a home a raid can come to: the stronghold, or the crew's home.
+func CBWarHasHome(game: GameInstance) -> Bool {
+  let lb = CBCrewLifeBook.Get(game);
+  return CBHQHome(game) >= 0 || (IsDefined(lb) && lb.HomeSet());
+}
+
+// Where a raid on the crew's home is met: the stronghold, else the crew's home, at its building's fast travel terminal
+// (Spawn/HomeGround.reds, CBHomeTerminal), else at the door V walks out of. Home ground opens to the raiding gang while
+// the fight lasts (CBHomeRaidGang). False with none: the raid lands as news.
 func CBWarRaidSpot(game: GameInstance, out at: Vector4) -> Bool {
-  if CBCrewPlaceAt(game, at) {
+  let homes = CBHomeBook.Get(game);
+  if !IsDefined(homes) {
+    return false;
+  }
+  let k = CBHQHome(game);
+  if k < 0 {
+    let lb = CBCrewLifeBook.Get(game);
+    k = IsDefined(lb) && lb.HomeSet() ? homes.HomeAt(lb.HomeAt()) : -1;
+  }
+  if k < 0 {
+    return false;
+  }
+  let name: String;
+  if CBHomeTerminal(game, homes.At(k), homes.KindAt(k), at, name) {
     return true;
   }
-  let lb = CBCrewLifeBook.Get(game);
-  if IsDefined(lb) && lb.HomeSet() {
-    at = lb.HomeAt();
+  let door = homes.DoorAt(k);
+  if CBWarSpotKnown(door) {
+    at = door;
     return true;
   }
   return false;
@@ -2199,6 +2218,13 @@ public func CBWarEnd(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWar
   if !IsDefined(fb) || !IsDefined(f) {
     return;
   }
+  // A fight of this war on screen ends with it: their people in the field stand down, the squads' people go home. Left
+  // on, it held every later war fight back until a load.
+  let wf = CBWarFightBook.Get(game);
+  if IsDefined(wf) && wf.on && Equals(wf.gang, f.gang) {
+    CBWarFightOver(sys, game, wf);
+    CBCallOffGang(sys, game, f.gang);
+  }
   CBWarReleaseParty(game, CBCrewKitBook.Get(game), f.gang);
   let won = how == CBWarEndTerms() || how == CBWarEndBroken();
   let label = CBCapFirst(CBFactionLabel(f.gang));
@@ -2292,7 +2318,8 @@ public func CBWarClientsDaily(sys: ref<CyberbaneSystem>, game: GameInstance) -> 
         }
       }
       let wb = CBWarBook.Get(game);
-      if !IsNameValid(broke) && IsDefined(wb) && wb.Men(c.gang) >= 80.0 && CBGangStrength(sys, c.gang) >= 70.0
+      // Only while the crew could be at war with them: past its limit the threat came, the tribute stopped and nobody did.
+      if !IsNameValid(broke) && fb.Count() < CBCrewWarsAtOnce(game) && IsDefined(wb) && wb.Men(c.gang) >= 80.0 && CBGangStrength(sys, c.gang) >= 70.0
          && now - c.since > 14.0 * CBConfig.SecondsPerDay() && RandF() < CBConfig.WarClientBreakChance() {
         broke = c.gang;
       }
@@ -2480,6 +2507,21 @@ public func CBWarCaptiveDeadline(game: GameInstance, c: ref<CBWarCaptive>) -> Fl
 
 // Held too long: killed, or they talk and the gang knows the crew's next order.
 func CBWarCaptivesTick(sys: ref<CyberbaneSystem>, game: GameInstance, fb: ref<CBWarFrontBook>, now: Float) -> Void {
+  // Taken where no place was known: one is found now, or going to get them pinned nothing and never started a fight.
+  let k = 0;
+  while k < fb.CaptiveCount() {
+    let lost = fb.CaptiveAt(k);
+    k += 1;
+    if IsDefined(lost) && !CBWarSpotKnown(lost.Place()) && CBWorldStable(game) {
+      let found: Vector4;
+      let theirs = CBWarTargetDistrict(sys, game, lost.gang);
+      if CBWarBaseIn(sys, game, theirs, found) || CBWarPlaceIn(sys, game, theirs, found) {
+        lost.x = found.X;
+        lost.y = found.Y;
+        lost.z = found.Z;
+      }
+    }
+  }
   let i = 0;
   while i < fb.CaptiveCount() {
     let c = fb.CaptiveAt(i);
@@ -2548,6 +2590,10 @@ public func CBWarTurnPrisoner(sys: ref<CyberbaneSystem>, game: GameInstance, i: 
     return false;
   }
   r.state = EnumInt(ECBRivalState.Retired);
+  let rb = CBRivalBook.Get(game);
+  if IsDefined(rb) {
+    rb.SetFlag(r.id, CBRivalFlagTurned());
+  }
   if r.rank >= CBConfig.LieutenantMinRank() && CBWarOfferTurned(sys, game, r) {
     return true;
   }
@@ -2558,12 +2604,12 @@ public func CBWarTurnPrisoner(sys: ref<CyberbaneSystem>, game: GameInstance, i: 
 // The best of them get a place on the crew: a broker's offer, cheap, with fights behind them.
 func CBWarOfferTurned(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>) -> Bool {
   let book = CBCrewBook.Get(game);
-  let now = CBGameSeconds(game);
-  if !IsDefined(book) || !book.HasRoom() || book.offerUntil > now {
+  if !IsDefined(book) || !book.HasRoom() {
     return false;
   }
-  CBWarDefector(sys, game, book, r.faction);
-  return book.offerUntil > now;
+  // The one V turned, not a stranger in their place.
+  CBCrewTakeRival(sys, game, r, null);
+  return CBRivalRunsWithV(game, r);
 }
 
 // ---- For the Hub and the rest of the mod ----------------------------------------------------------------------------

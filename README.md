@@ -157,7 +157,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   time a weapon or arm chrome changes how they fight. Going back to their old way of fighting brings their own body back.
 - **Crew jobs and the crew fund.** Send one of your crew on a hit on one of your Rivals or after a gang's bag,
   with their chance shown before you pick. What the crew brings in goes into the crew fund, which pays their cut; take
-  it out or put your own money in at home or at your crew's place, or have one of them run it to your place. The Tyger Claws and the Valentinos sometimes challenge your crew,
+  it out or put your own money in at any of your homes, or have one of them run it to your place. The Tyger Claws and the Valentinos sometimes challenge your crew,
   one of theirs against one of yours, and a robbed bag can hold goods to sell to another gang.
 - **Rivals worth their names.** A Rival who climbs comes back as one of their gang's signature fighters: mantis
   blades, gorilla arms, a heavy machine gun, a netrunner's deck. A top Rival may take over a place you cleared on a gig or
@@ -347,7 +347,7 @@ knockouts too. **Netrunner**: quickhacks. **Chromed**: fighting with a Sandevist
   map two ways: who holds each district, and where your name carries. The Crew page has five views: **Roster** (pick one of your crew: the first
   button calls just them, **Orders for** them kits them out, trains, renames or retires them, and **Call your crew**
   calls everybody), **Member** (their numbers, slots and story), **War** (your wars, the crew's orders, terms and anybody
-  taken alive), **Squads**, and **Crew** (the cut, the crew fund and what it buys, who runs your streets, your crew's place,
+  taken alive), **Squads**, and **Crew** (the cut, the crew fund and what it buys, who runs your streets,
   its name, colours, home and the fallen). **Show as a list** on a page turns its cards into a list.
 - **Skipping time:** when something you came for happens at a set hour and you are there early, a note says when. The
   **Skip to** button on the Hub's first page jumps straight to it, or set a key for it (Mod Settings > Cyberbane >
@@ -383,8 +383,8 @@ knockouts too. **Netrunner**: quickhacks. **Chromed**: fighting with a Sandevist
   you for.
 - **Jobs, the crew fund and challenges:** on a member's **Orders**, **Send them on a job** lists the Rivals they can
   go after (from Veteran) and the gangs whose bag they can take (from Soldier), each with their chance. The crew fund,
-  and a challenge waiting for an answer, are on the Crew page's **Crew** view; money goes in or out at home or at your
-  crew's place. **Running the money** is a kind of work on the Work row. Goods from a robbed bag are sold by
+  and a challenge waiting for an answer, are on the Crew page's **Crew** view; money goes in or out at any of your
+  homes. **Running the money** is a kind of work on the Work row. Goods from a robbed bag are sold by
   talking to somebody of another gang.
 - **Finding a gang:** ask one of theirs **Where do your people hang out?**, or just go. A gang's home goes on the map
   the first time you are there, hidden while that gang is hostile to you.

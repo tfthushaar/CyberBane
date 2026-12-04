@@ -46,10 +46,20 @@ public func CBCharacterRecordName(record: TweakDBID) -> String {
   return StrLen(text) > 0 ? text : "";
 }
 
-// They join. `look` is the appearance they wear in the other mod, `name` what it calls them (their record's own name
+// The faction a character record belongs to, n"" for none.
+public func CBRecordFactionOf(game: GameInstance, record: TweakDBID) -> CName {
+  let rec = TweakDBInterface.GetCharacterRecord(record);
+  let aff = IsDefined(rec) ? rec.Affiliation() : null;
+  let content = CBContent(game);
+  return IsDefined(aff) && IsDefined(content) ? content.FactionForAffiliation(aff.EnumName()) : n"";
+}
+
+// They join. `faction` is the gang or nation they come from, for somebody an add-on sends (an Aldecaldo MADMAX sends as
+// kin has to be one); a companion of another mod comes as themselves. `look` is the appearance they wear in the other mod, `name` what it calls them (their record's own name
 // when empty), `source` the mod they come from, for the log, and `loyalty` how much they think of V there (0..100; at
 // least what an ally starts on here). The new member's id, or 0 when they could not come.
-public func CBCrewJoinFrom(game: GameInstance, record: TweakDBID, look: CName, name: String, source: CName, loyalty: Int32) -> Int32 {
+public func CBCrewJoinFrom(game: GameInstance, record: TweakDBID, look: CName, name: String, source: CName, loyalty: Int32,
+                           opt faction: CName) -> Int32 {
   if StrLen(CBCrewJoinBlocked(game, record)) > 0 {
     return 0;
   }
@@ -59,8 +69,8 @@ public func CBCrewJoinFrom(game: GameInstance, record: TweakDBID, look: CName, n
     return 0;
   }
   let now = CBGameSeconds(game);
-  let m = book.Add(CBCrewAlly(), record, look, n"", 0, Max(Clamp(loyalty, 0, 100), CBConfig.MyCrewLoyaltyAlly()),
-                   CBEventDistrict(sys, game), now, 0);
+  let m = book.Add(CBCrewAlly(), record, look, faction, 0, Max(Clamp(loyalty, 0, 100), CBConfig.MyCrewLoyaltyAlly()),
+                   CBEventDistrict(sys, game), now, IsNameValid(faction) ? CBCrewKillsOf(sys, faction) : 0);
   if !IsDefined(m) {
     return 0;
   }

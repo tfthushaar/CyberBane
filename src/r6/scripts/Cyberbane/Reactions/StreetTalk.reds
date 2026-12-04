@@ -287,8 +287,9 @@ func CBTalkHold(npc: ref<ScriptedPuppet>, opt seconds: Float) -> Void {
   let cmd = new AIHoldPositionCommand();
   // A short order, renewed while the conversation lasts (CBTalkRenewHold), never one that outlives it.
   cmd.duration = seconds > 0.0 ? seconds : CBConfig.TalkHoldSeconds();
-  // Dropped the moment they are in a fight (aiComponent.script, OnCommandStateChanged: ignoreInCombatMoveCommand).
-  cmd.ignoreInCombat = true;
+  // Dropped the moment they are in a fight (aiComponent.script, OnCommandStateChanged: ignoreInCombatMoveCommand), but
+  // not somebody with their hands up, whose hold stands in one (CBSurrenderHold).
+  cmd.ignoreInCombat = !npc.cbSurrendered;
   npc.cbTalkHold = cmd;
   npc.cbTalkHeld = true;
   ai.SendCommand(cmd);
@@ -2391,9 +2392,10 @@ public func CBTalkWhyDowned() -> String = "they are down: questioned by crouchin
 public func CBTalkWhyVInCombat() -> String = "V is in combat"
 
 // Somebody a fight is for, who can be spoken to in the middle of it: down at V's feet for the mercy choice, hands up,
-// or standing for a facedown or a parley. Our own fields only.
+// standing for a facedown or a parley, or a witness running to a gang, who has seconds.
 public func CBTalkMidFight(npc: wref<ScriptedPuppet>) -> Bool {
-  return IsDefined(npc) && (npc.cbMercyOpen || npc.cbSurrendered || npc.cbGaveUp || npc.cbFacedownOpen);
+  return IsDefined(npc) && (npc.cbMercyOpen || npc.cbSurrendered || npc.cbGaveUp || npc.cbFacedownOpen
+                            || (npc.IsAttached() && CBIsTeller(npc.GetGame(), npc)));
 }
 
 // What V is told when somebody will not talk for a reason V cannot see, "" for the rest: a fight, a weapon, a car,

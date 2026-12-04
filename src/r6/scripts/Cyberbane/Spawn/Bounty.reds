@@ -523,7 +523,6 @@ public func CBBountyTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void 
   if CBHunterTrait(seed) == 2 && !CBIsNight(game) {
     return;
   }
-  book.SetHunterNext(now + CBBountyGapHours(sys, book) * CBConfig.SecondsPerHour() * RandRangeF(0.75, 1.25));
   book.comingSlot = next + 1;
   book.comingPair = 0;
   // A big enough price brings two, the next one down with them.
@@ -594,6 +593,8 @@ func CBBountySend(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBHun
     CBLog.Info(n"Spawn", s"A bounty hunter could not be placed: \(CBSpawnBlockWhy()).");
     return;
   }
+  // The next one's time starts with this one sent, not with their text: a save and a load between the two lost them.
+  book.SetHunterNext(now + CBBountyGapHours(sys, book) * CBConfig.SecondsPerHour() * RandRangeF(0.75, 1.25));
   // Nobody's crew: a hunter going down is not a crew of whoever paid beaten.
   sys.SetActiveSquadFaction(n"");
   sys.SetActiveSquadApex(false);

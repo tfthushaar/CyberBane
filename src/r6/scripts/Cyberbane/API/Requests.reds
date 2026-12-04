@@ -385,10 +385,16 @@ public func CBApiGroupAlive(game: GameInstance, handle: Int32) -> Int32 {
     return 0;
   }
   let n = 0;
+  let sys = CyberbaneSystem.Get(game);
+  let dead: array<EntityID>;
+  if IsDefined(sys) {
+    dead = sys.GetDeadOurs();
+  }
   let ids = des.GetTaggedIDs(CBApiGroupTag(handle));
   for id in ids {
     let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-    if des.IsSpawning(id) || CBStillStanding(p) {
+    // One who streamed out with V a street away is alive too: read as dead, a post V drove away from counted as beaten.
+    if des.IsSpawning(id) || CBStillStanding(p) || (!IsDefined(p) && des.IsManaged(id) && !ArrayContains(dead, id)) {
       n += 1;
     }
   }
@@ -633,7 +639,7 @@ public func CBApiAskChoices(game: GameInstance, name: String) -> array<String> {
   let options = asks.Options(name);
   let i = 0;
   for o in options {
-    ArrayPush(out, i == 0 && price > 0 ? o + "  (" + IntToString(price) + "eb)" : o);
+    ArrayPush(out, i == 0 && price > 0 ? CBTf(n"Cyberbane-Api-PricedAnswer", [o, IntToString(price)]) : o);
     i += 1;
   }
   return out;

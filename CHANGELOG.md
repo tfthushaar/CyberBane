@@ -8,6 +8,33 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 2.9
 
+### 2.9.4 (4 December 2026)
+**Changed**
+- One place for your crew. The crew's place is gone, and your stronghold does its job: gangs at war with you raid it, and
+  you reach the crew fund at any of your homes.
+- War fights are proper hit squads now. They drive in or come on foot, wave after wave, and the last wave brings the
+  gang's best. A raid on your stronghold is met at the building's own fast travel terminal.
+
+**Fixed**
+- War fights that never started. A pin saying "War with the Mox, now" could stay up with nobody there, however long you
+  waited. Enemies now always come, and if something is holding them off you're told what.
+- Your crew is still with you after you load a save.
+- A netrunner you hand a pistol stays a netrunner, and taking any weapon back puts them back to how they fought before.
+- The homes on the stronghold list say where they are.
+- Corporations that like you have work for you, even with their usual rivals switched off.
+- Crew walking home can't be turned on you, the same person no longer turns up in two places, and somebody held by a gang
+  is no longer sitting in your flat.
+- A Rival who joined your crew no longer texts that they're coming to finish it.
+- The cut is paid out of the crew fund by your hustlers, not out of your pocket.
+- Calling off a war in the middle of a fight no longer stops every later one.
+- Gangs lie in wait for you again, as their setting says.
+- Enemies who give up stay put until you reach them.
+- A preset picked in Mod Settings is still there after you restart the game.
+- A crew member's page says how their loyalty grows.
+- Plus a long list of smaller fixes across the whole mod, and one possible crash in crowded fights.
+
+**Translators:** 8 new lines, 5 changed and 10 gone: Cyberbane-Api-PricedAnswer, Cyberbane-Crew-LoyaltyHow, Cyberbane-Crew-RETIRED, Cyberbane-CrewJobs-AtHomeOnly, Cyberbane-CrewKit-TheyAreStandingSomewhere, Cyberbane-GangWar-FightHeld, Cyberbane-GangWar-UpgradeSafehouseHelp, Cyberbane-HubWar-HelpChangeKind, Cyberbane-HubWeb-AddOnPages, Cyberbane-Queue-TooBrokenForTheirBest, Cyberbane-Settings-HomeGround-Desc, Cyberbane-Stronghold-HomeBy, Cyberbane-Stronghold-PickIntro.
+
 ### 2.9.3 (3 December 2026)
 **Fixed**
 - Your crew stays on your side. Crew at a post or on their way home could be pulled into a fight with the gang they

@@ -608,7 +608,7 @@ public func CBPruneUniqueRivals(sys: ref<CyberbaneSystem>) -> Void {
       // A gang left with no crew template would stop sending anybody until V next killed one of
       // theirs, so it falls back on its own rank and file.
       if !TDBID.IsValid(fs.sampleRecord) && CBFactionFieldsSquads(fs.id) {
-        fs.sampleRecord = CBApexRosterRecord(fs.id, 1);
+        fs.sampleRecord = CBGangRankRecord(fs.id);
       }
     }
   }
@@ -1227,6 +1227,7 @@ public func CBRivalSlain(sys: ref<CyberbaneSystem>, game: GameInstance, rival: r
   if !IsDefined(sys) || !IsDefined(rival) {
     return;
   }
+  rival.slainByV = byV;   // a stronghold they held is V's only then (Rivals/Strongholds.reds)
   rival.state = EnumInt(ECBRivalState.Slain);
   rival.lastSeenAt = at;
   CBApiRivalEvent(rival, n"Slain");

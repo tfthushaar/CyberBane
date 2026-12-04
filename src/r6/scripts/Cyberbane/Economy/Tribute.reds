@@ -45,7 +45,8 @@ public func CBTributeTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void
     let prof = content.GetFaction(fs.id);
     // Feared, not yet at war, and known to the gang; corps and cops never pay (spec §9.8). Nor a faction switched off
     // in Mod Settings.
-    let eligible = IsDefined(prof) && prof.isGang && CBFactionOn(fs.id)
+    // Nor a gang V is paying to stay away.
+    let eligible = IsDefined(prof) && prof.isGang && CBFactionOn(fs.id) && !CBPaidToStayAway(game, fs.id)
       && CBActingStanding(fs.id, fs.standing) >= -60.0 && CBActingStanding(fs.id, fs.standing) <= 40.0
       && fs.renown >= CBConfig.TributeRenownThreshold()
       && score.GetFactionFear(fs.id) >= CBConfig.TributeFearThreshold()

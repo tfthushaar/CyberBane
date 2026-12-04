@@ -29,6 +29,7 @@ public class CBCrewHQBook extends ScriptableSystem {
   public let nextBanterAt: Float;  // and the next remark between two of them
   public let walkWhyTold: Bool;    // no free spot to walk to, said once a visit
   public let walkTold: Bool;       // and that they are walking about
+  public let emptyAsked: Bool;     // moved on the Hub: whoever is home goes (CBHQTick)
 
   public static func Get(game: GameInstance) -> ref<CBCrewHQBook> {
     let c = GameInstance.GetScriptableSystemsContainer(game);
@@ -54,6 +55,7 @@ public class CBCrewHQBook extends ScriptableSystem {
     this.wasHome = false;
     this.walkWhyTold = false;
     this.walkTold = false;
+    this.emptyAsked = false;
   }
 
   public func IsSet() -> Bool { return this.m_set; }
@@ -197,7 +199,7 @@ public func CBInHQFlat(game: GameInstance) -> Bool {
   return AbsF(player.GetWorldPosition().Z - sb.At().Z) <= CBConfig.HQFloorTolerance();
 }
 
-// What a home is called on the Hub: the apartment's own name, else where it is.
+// What a home is called on the Hub: the apartment's own name, else the fast travel terminal it is by.
 public func CBHomeName(game: GameInstance, i: Int32) -> String {
   let homes = CBHomeBook.Get(game);
   let kind = IsDefined(homes) ? homes.KindAt(i) : 0;
@@ -206,7 +208,8 @@ public func CBHomeName(game: GameInstance, i: Int32) -> String {
   if kind == 3 { return CBT(n"Cyberbane-Stronghold-HomeNorthside"); }
   if kind == 4 { return CBT(n"Cyberbane-Stronghold-HomeGlen"); }
   if kind == 5 { return CBT(n"Cyberbane-Stronghold-HomeCorpoPlaza"); }
-  return CBTf(n"Cyberbane-Stronghold-HomeOther", [s"\(i + 1)"]);
+  let by = IsDefined(homes) ? homes.NameAt(i) : "";
+  return StrLen(by) > 0 ? CBTf(n"Cyberbane-Stronghold-HomeBy", [by]) : CBTf(n"Cyberbane-Stronghold-HomeOther", [s"\(i + 1)"]);
 }
 
 // Picked on the Hub (UI/Hud.reds): bought from the fund the first time, moved for nothing after. "" when done, otherwise
@@ -226,8 +229,9 @@ public func CBHQPick(sys: ref<CyberbaneSystem>, game: GameInstance, home: Int32)
       return why;
     }
   }
-  // The crew at the old place go, out of V's sight, and the new one starts empty.
-  CBHQEmpty(game, sb);
+  // The crew at the old place go on the next tick, out of V's sight, and the new one starts empty: this is a click in a
+  // paused menu, where nobody is taken out of the world.
+  sb.emptyAsked = true;
   sb.SetHome(homes.At(home), homes.KindAt(home));
   CBLog.Info(n"Crew", s"The stronghold is home \(home + 1) now (kind \(homes.KindAt(home))).");
   let book = CBCrewBook.Get(game);
@@ -337,6 +341,10 @@ public func CBHQTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
   if !IsDefined(sb) || !IsDefined(book) || !IsDefined(player) || !IsDefined(des) {
     return;
   }
+  if sb.emptyAsked && CBWorldStable(game) {
+    sb.emptyAsked = false;
+    CBHQEmpty(game, sb);
+  }
   // Bodies the world no longer has.
   let b = Min(ArraySize(sb.bodies), ArraySize(sb.members)) - 1;
   while b >= 0 {
@@ -346,6 +354,18 @@ public func CBHQTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
     b -= 1;
   }
   let now = CBGameSeconds(game);
+  // Somebody sent off since they came home (training, a job, a war, taken) goes, out of V's sight: they walked about the
+  // flat for the whole job.
+  let leaving: array<Int32>;
+  for id in sb.members {
+    let mh = book.Find(id);
+    if !IsDefined(mh) || CBCrewAway(game, id, now) || book.IsOut(id) || CBGuardPosted(game, id) || CBCrewLoitering(game, id) || CBCrewSparring(game, id) {
+      ArrayPush(leaving, id);
+    }
+  }
+  for id in leaving {
+    CBHQMemberLeaves(game, id);
+  }
   let here = CBHQOn(game) && CBAtHQ(game);
   if !here {
     if sb.wasHome {

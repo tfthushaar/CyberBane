@@ -215,8 +215,8 @@ public func CBCrewWarPartyLed(game: GameInstance, book: ref<CBCrewBook>, party: 
 
 // "2 wars under way" for the Crew page's Go to war row, "" when there are none.
 public func CBCrewWarsOnWord(game: GameInstance) -> String {
-  let wb = CBCrewWarBook.Get(game);
-  let n = IsDefined(wb) ? wb.Count() : 0;
+  let fb = CBWarFrontBook.Get(game);
+  let n = IsDefined(fb) ? fb.Count() : 0;
   if n <= 0 {
     return "";
   }
@@ -652,7 +652,7 @@ public func CBSecretStashTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> 
 }
 
 // A tongue loosened: where one of their Rivals was last seen, made a lead (the one the Hub and the map already follow).
-func CBWarLooseTongue(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName) -> Void {
+func CBWarLooseTongue(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName) -> Bool {
   let now = CBGameSeconds(game);
   for r in sys.GetRivals() {
     if IsDefined(r) && Equals(r.faction, gang)
@@ -664,10 +664,11 @@ func CBWarLooseTongue(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName
           CBCrewText(sys, game, null, CBTf(n"Cyberbane-CrewWar-TongueLoosened", [CBRivalDisplayName(sys.GetContent(), r), CBPlacePhrase(s.district, CBSightingPos(s))]));
         }
         CBLog.Info(n"Crew", s"A war loosened a tongue: a lead on rival \(r.id).");
-        return;
+        return true;
       }
     }
   }
+  return false;
 }
 
 // After a decisive win somebody of theirs walks out and wants in: a broker's offer, cheap, with fights behind them.

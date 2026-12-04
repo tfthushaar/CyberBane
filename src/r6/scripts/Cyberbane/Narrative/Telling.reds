@@ -449,5 +449,53 @@ public func CBLogCount(sys: ref<CyberbaneSystem>, kind: CName) -> Int32 {
       n += 1;
     }
   }
-  return n;
+  // The log keeps its last 200: what it has let go of is in the tally.
+  let tally = CBLogTallyBook.Get(sys.GetGameInstance());
+  return IsDefined(tally) ? Max(n, tally.Count(kind)) : n;
+}
+
+// How many times each kind of entry was ever written to the Legend Log, for the titles that count them.
+public class CBLogTallyBook extends ScriptableSystem {
+  private persistent let m_kind: array<CName>;
+  private persistent let m_count: array<Int32>;
+
+  public static func Get(game: GameInstance) -> ref<CBLogTallyBook> {
+    let c = GameInstance.GetScriptableSystemsContainer(game);
+    return IsDefined(c) ? c.Get(n"CBLogTallyBook") as CBLogTallyBook : null;
+  }
+
+  private func Index(kind: CName) -> Int32 {
+    let i = 0;
+    while i < Min(ArraySize(this.m_kind), ArraySize(this.m_count)) {
+      if Equals(this.m_kind[i], kind) {
+        return i;
+      }
+      i += 1;
+    }
+    return -1;
+  }
+
+  public func Count(kind: CName) -> Int32 {
+    let i = this.Index(kind);
+    return i >= 0 ? this.m_count[i] : 0;
+  }
+
+  // `before`: how many of this kind the log already held, what a save from before the tally starts from.
+  public func Note(kind: CName, before: Int32) -> Void {
+    let i = this.Index(kind);
+    if i >= 0 {
+      this.m_count[i] += 1;
+      return;
+    }
+    let n = Min(ArraySize(this.m_kind), ArraySize(this.m_count));
+    ArrayResize(this.m_kind, n);
+    ArrayResize(this.m_count, n);
+    ArrayPush(this.m_kind, kind);
+    ArrayPush(this.m_count, before + 1);
+  }
+
+  public func Clear() -> Void {
+    ArrayClear(this.m_kind);
+    ArrayClear(this.m_count);
+  }
 }

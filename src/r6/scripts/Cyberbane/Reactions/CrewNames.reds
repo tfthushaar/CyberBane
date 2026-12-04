@@ -73,7 +73,15 @@ public class CBCrewNameBook extends ScriptableSystem {
 // The name V gave this member, or "".
 public func CBCrewGivenNameOf(id: Int32) -> String {
   let nb = CBCrewNameBook.Get(GetGameInstance());
-  return IsDefined(nb) ? nb.NameOf(id) : "";
+  let given = IsDefined(nb) ? nb.NameOf(id) : "";
+  if StrLen(given) > 0 {
+    return given;
+  }
+  // A friend from another mod goes by the game's own name for them: names are kept in Latin letters, so one in another
+  // script was lost and they were given a stranger's.
+  let book = CBCrewBook.Get(GetGameInstance());
+  let m = IsDefined(book) ? book.Find(id) : null;
+  return IsDefined(m) && m.kind == CBCrewAlly() ? CBCharacterRecordName(m.record) : "";
 }
 
 // The first word of a name.

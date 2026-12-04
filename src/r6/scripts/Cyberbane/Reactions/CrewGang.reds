@@ -1,6 +1,6 @@
 // Cyberbane - The crew as a gang
 //
-// Who runs each district the crew holds, the crew's own place, what the kitty buys, how big the crew has grown, the
+// Who runs each district the crew holds, what the kitty buys, how big the crew has grown, the
 // marks a war leaves on a member, and members who retire alive.
 
 // What the kitty can buy, one bit each.
@@ -19,6 +19,7 @@ public func CBCrewEndRetired() -> Int32 = 5
 public class CBCrewGangBook extends ScriptableSystem {
   private persistent let m_runDistrict: array<CName>;
   private persistent let m_runMember: array<Int32>;
+  // The crew's place, merged into the stronghold in 2.9.4: kept only so saves keep the rest of this book.
   private persistent let m_placeSet: Bool;
   private persistent let m_placeX: Float;
   private persistent let m_placeY: Float;
@@ -125,19 +126,6 @@ public class CBCrewGangBook extends ScriptableSystem {
     }
     return n"";
   }
-
-  // ---- The crew's place ----
-  public func PlaceSet() -> Bool { return this.m_placeSet; }
-  public func PlaceAt() -> Vector4 { return new Vector4(this.m_placeX, this.m_placeY, this.m_placeZ, 1.0); }
-  public func PlaceDistrict() -> CName { return this.m_placeDistrict; }
-  public func SetPlace(at: Vector4, d: CName) -> Void {
-    this.m_placeSet = true;
-    this.m_placeX = at.X;
-    this.m_placeY = at.Y;
-    this.m_placeZ = at.Z;
-    this.m_placeDistrict = d;
-  }
-  public func ClearPlace() -> Void { this.m_placeSet = false; }
 
   // ---- Upgrades ----
   public func Has(bit: Int32) -> Bool { return (this.m_upgrades & bit) != 0; }
@@ -250,60 +238,6 @@ public func CBCrewGangMemberLeaves(game: GameInstance, id: Int32) -> Void {
 public func CBRunnerLine(sys: ref<CyberbaneSystem>, game: GameInstance, d: CName) -> String {
   let m = CBRunnerOf(game, d);
   return IsDefined(m) ? CBTf(n"Cyberbane-GangWar-RunsIt", [CBCrewFirst(sys, m), CBDistrictLabel(d)]) : "";
-}
-
-// ---- The crew's place (C3) -------------------------------------------------------------------------------------------
-
-public func CBCrewPlaceSet(game: GameInstance) -> Bool {
-  let gb = CBCrewGangBook.Get(game);
-  return IsDefined(gb) && gb.PlaceSet();
-}
-
-public func CBCrewPlaceAt(game: GameInstance, out at: Vector4) -> Bool {
-  let gb = CBCrewGangBook.Get(game);
-  if !IsDefined(gb) || !gb.PlaceSet() {
-    return false;
-  }
-  at = gb.PlaceAt();
-  return true;
-}
-
-// The cleared gig places in districts the crew holds, which could be the crew's place: indexes into the base book.
-public func CBCrewPlaceChoices(sys: ref<CyberbaneSystem>, game: GameInstance) -> array<Int32> {
-  let out: array<Int32>;
-  let bases = CBBaseBook.Get(game);
-  if !IsDefined(bases) {
-    return out;
-  }
-  let held = CBCrewHeldDistricts(sys, game);
-  let i = 0;
-  while i < bases.BaseCount() {
-    if ArrayContains(held, bases.BaseDistrictAt(i)) {
-      ArrayPush(out, i);
-    }
-    i += 1;
-  }
-  return out;
-}
-
-public func CBCrewMakePlace(sys: ref<CyberbaneSystem>, game: GameInstance, baseIndex: Int32) -> Bool {
-  let bases = CBBaseBook.Get(game);
-  let gb = CBCrewGangBook.Get(game);
-  if !IsDefined(bases) || !IsDefined(gb) || baseIndex < 0 || baseIndex >= bases.BaseCount() {
-    return false;
-  }
-  gb.SetPlace(bases.BaseAt(baseIndex), bases.BaseDistrictAt(baseIndex));
-  if CBMessagesOn() {
-    CBCrewText(sys, game, CBCrewSecond(game), CBTf(n"Cyberbane-GangWar-PlaceMade", [CBBaseName(game, bases.BaseHashAt(baseIndex))]), true);
-  }
-  return true;
-}
-
-// V at the crew's place.
-public func CBAtCrewPlace(game: GameInstance) -> Bool {
-  let player = GetPlayer(game);
-  let at: Vector4;
-  return IsDefined(player) && CBCrewPlaceAt(game, at) && Vector4.Distance(player.GetWorldPosition(), at) <= CBConfig.CrewPlaceReach();
 }
 
 // ---- What the kitty buys (C4) ---------------------------------------------------------------------------------------
@@ -590,11 +524,4 @@ public func CBCrewGangDaily(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
   CBWarTheyDeclareDaily(sys, game);
   CBCrewTierDaily(sys, game);
   CBCrewRetiredDaily(sys, game);
-  // The crew's place stops being theirs if the district is lost.
-  if gb.PlaceSet() && !CBCrewHoldsDistrict(sys, game, gb.PlaceDistrict()) {
-    gb.ClearPlace();
-    if CBMessagesOn() {
-      CBCrewText(sys, game, CBCrewSecond(game), CBT(n"Cyberbane-GangWar-PlaceLost"), true);
-    }
-  }
 }

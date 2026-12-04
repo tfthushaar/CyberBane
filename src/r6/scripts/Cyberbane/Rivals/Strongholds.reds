@@ -91,6 +91,20 @@ public class CBBaseBook extends ScriptableSystem {
     return -1;
   }
 
+  // An add-on's place (API/Level6.reds): where it says, whatever stands near, and moved when its Rival gets another.
+  public func PutBase(hash: Int32, at: Vector4, district: CName) -> Void {
+    let old = this.BaseIndex(hash);
+    if old >= 0 {
+      this.DropBase(old);
+    }
+    ArrayPush(this.m_bHash, hash);
+    ArrayPush(this.m_bX, at.X);
+    ArrayPush(this.m_bY, at.Y);
+    ArrayPush(this.m_bZ, at.Z);
+    ArrayPush(this.m_bDistrict, district);
+    ArrayPush(this.m_bFails, 0);
+  }
+
   public func AddBase(hash: Int32, at: Vector4, district: CName) -> Void {
     if this.BaseIndex(hash) >= 0 {
       return;
@@ -517,7 +531,8 @@ public func CBStrongholdTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> V
     let bi = book.BaseIndex(hash);
     let place = CBBaseName(game, hash);
     if !IsDefined(r) || r.state == EnumInt(ECBRivalState.Slain) {
-      let byV = book.placedBase == hash;
+      // V's only when V's side put them down: the police, another gang, a fall or a Rival forgotten on the Hub paid V too.
+      let byV = book.placedBase == hash && IsDefined(r) && r.slainByV;
       if byV {
         CBStrongholdCleared(sys, game, gang, place);
         CBHoldStashOwe(game, bi >= 0 ? book.BaseAt(bi) : player.GetWorldPosition(), hash);
@@ -623,6 +638,12 @@ func CBStrongholdPlace(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<
     book.nextTryTick = sys.GetTickCount() + 30;
     CBLog.Info(n"Rivals", "No way in to a stronghold's base from where V stands.");
     if book.BaseFailed(bi) {
+      // An add-on's hold ends and the add-on decides; only Cyberbane's own moves to another of its bases.
+      if CBApiIsAddOnBase(game, book.HoldBaseAt(h)) {
+        CBStrongholdUnpin(game, book.HoldRivalAt(h));
+        book.EndHold(h);
+        return;
+      }
       CBStrongholdReroll(sys, game, book, h, r, CBBaseName(game, book.HoldBaseAt(h)));
     }
     return;

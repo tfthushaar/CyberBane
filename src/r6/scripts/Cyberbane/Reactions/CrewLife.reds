@@ -767,9 +767,20 @@ public func CBCrewMakeSecond(sys: ref<CyberbaneSystem>, game: GameInstance, m: r
     CBCrewText(sys, game, m, CBT(n"Cyberbane-CrewLife-SecondStepsDown"));
     return;
   }
+  // Their loyalty grows the first time only: naming the same one back and forth took anybody to 100.
+  let before = false;
+  let h = 0;
+  while h < lb.HistCount() {
+    if lb.HistId(h) == m.id && lb.HistKind(h) == CBLifeSecond() {
+      before = true;
+    }
+    h += 1;
+  }
   lb.SetSecond(m.id);
   CBCrewLifeNote(game, m.id, CBLifeSecond(), CBEventDistrict(sys, game), 0);
-  CBCrewLoyalty(m, CBConfig.CrewSecondLoyalty(), CBCrewWhyNone());
+  if !before {
+    CBCrewLoyalty(m, CBConfig.CrewSecondLoyalty(), CBCrewWhyNone());
+  }
   CBCrewText(sys, game, null, CBTf(n"Cyberbane-CrewLife-SecondNamed", [CBCrewFirst(sys, m)]), true);
 }
 
@@ -837,15 +848,16 @@ public func CBCrewWarNoteVKill(sys: ref<CyberbaneSystem>, game: GameInstance, ga
 // V walks onto the streets of a gang the crew is at war with: the crew says so once, and the ones at that war can be
 // called there (CBCrewAway lets them come while V is on that gang's ground).
 func CBCrewWarHereTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CBCrewLifeBook>) -> Void {
-  let wb = CBCrewWarBook.Get(game);
-  if !IsDefined(wb) || wb.Count() == 0 {
+  let fb = CBWarFrontBook.Get(game);
+  if !IsDefined(fb) || fb.Count() == 0 {
     return;
   }
   let here = sys.GetCurrentDistrict();
   let i = 0;
-  while i < wb.Count() {
-    let gang = wb.Gang(i);
-    if Equals(CBGangHomeDistrict(sys, game, gang), here) && !lb.WarHereSaid(gang) {
+  while i < fb.Count() {
+    let f = fb.At(i);
+    let gang = IsDefined(f) ? f.gang : n"";
+    if IsNameValid(gang) && Equals(f.place, here) && !lb.WarHereSaid(gang) {
       lb.NoteWarHereSaid(gang);
       if CBMessagesOn() {
         CBCrewText(sys, game, CBCrewSecond(game), CBTf(n"Cyberbane-CrewWar-YouAreOnTheirStreets", [CBFactionLabel(gang)]), true);
@@ -996,66 +1008,46 @@ func CBCrewCounterTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CB
   }
 }
 
-// Their people round V, through the street events' spawner. True when the fight is set.
+// Their people come for V as one of their hit squads, as a war's wave does (Reactions/GangWarFight.reds). True when
+// the fight is set.
 func CBCrewCounterStart(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName) -> Bool {
-  let life = CBStreetLifeFor(game);
   let wf = CBWarFightBook.Get(game);
   let player = GetPlayer(game);
-  if !IsDefined(life) || !IsDefined(wf) || !IsDefined(player) || wf.on {
-    return false;
-  }
-  let live = life.Events().Live();
-  if IsDefined(live) {
-    if live.placed || !CBEventKindIsOwn(live.kind) {
-      return false;
-    }
-    life.Events().End(game);
-  }
-  if !life.Events().StartWarFight(sys, game, gang, player.GetWorldPosition(), CBConfig.WarFightSize(), 0) {
+  if !IsDefined(wf) || !IsDefined(player) || wf.on || sys.GetTickCount() < wf.nextTry || CBWarFightHeld(sys, game, gang, false) {
     return false;
   }
   wf.Reset();
   wf.gang = gang;
   wf.counter = true;
-  wf.on = true;
   wf.wave = 1;
   wf.waves = 1;
+  wf.size = CBConfig.WarFightSize();
   wf.at = player.GetWorldPosition();
+  wf.on = true;
+  if !CBWarSendWave(sys, game, wf) {
+    wf.Reset();
+    wf.nextTry = sys.GetTickCount() + CBConfig.WarFightRetryTicks();
+    return false;
+  }
   // The fighters and the guards come to hold the crew's own corners (Reactions/GangWarFight.reds).
   CBWarSquadsJoin(sys, game, wf, 0, gang, CBConfig.WarFightSize());
   return true;
 }
 
-// 0 still on, 1 their side broken, 2 over without it (V gone or down, or the engine let it go).
+// 0 still on, 1 their side broken, 2 over without it (V gone or down, or their crew lost V).
 func CBCrewCounterWatch(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName) -> Int32 {
-  let life = CBStreetLifeFor(game);
   let wf = CBWarFightBook.Get(game);
-  let player = GetPlayer(game);
-  let ev = IsDefined(life) ? life.Events().Live() : null;
-  if !IsDefined(wf) || !wf.counter || !IsDefined(ev) || !Equals(ev.kind, CBEvWarFight()) || !Equals(ev.a, gang) || !IsDefined(player) {
+  if !IsDefined(wf) || !wf.on || !wf.counter || !Equals(wf.gang, gang) {
     return 2;
   }
-  let up: Int32;
-  let byV: Int32;
-  CBSideCount(game, ev, 0, up, byV);
-  if ev.placed && ArraySize(ev.ids) > 0 && up == 0 {
-    return 1;
-  }
-  if CBVDown(game) || CBWarDistTo(player, ev.at) > CBConfig.WarFightLeave() {
-    return 2;
-  }
-  return 0;
+  let state = CBWarWaveState(sys, game, wf);
+  return state == 0 ? 0 : (state == 1 ? 1 : 2);
 }
 
 func CBCrewCounterStop(game: GameInstance) -> Void {
   let wf = CBWarFightBook.Get(game);
-  let life = CBStreetLifeFor(game);
   if IsDefined(wf) && wf.counter {
     CBWarFightOver(CyberbaneSystem.Get(game), game, wf);
-    let ev = IsDefined(life) ? life.Events().Live() : null;
-    if IsDefined(ev) && Equals(ev.kind, CBEvWarFight()) {
-      life.Events().End(game);
-    }
   }
 }
 
@@ -1135,6 +1127,7 @@ public func CBCrewLifeDaily(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
     let hurt = book.At(r);
     r += 1;
     if IsDefined(hurt) && hurt.hurtUntil - now >= CBConfig.CrewRipperAskHours() * CBConfig.SecondsPerHour() && !book.IsOut(hurt.id)
+       && !CBCrewAway(game, hurt.id, now)
        && RandF() < CBConfig.CrewRipperAskChance() {
       CBCrewStartAsk(sys, game, lb, hurt, CBAskRipper(), now);
       return;
@@ -1186,7 +1179,9 @@ func CBCrewScarRival(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CBCr
   while i >= 0 {
     if lb.HistId(i) == m.id && lb.HistKind(i) == CBLifeScar() && lb.HistValue(i) > 0 {
       let r = sys.FindRivalById(lb.HistValue(i));
-      if IsDefined(r) && r.state != EnumInt(ECBRivalState.Slain) {
+      // Only one still out there against V: not one who joined the crew, is held by it or owes V.
+      if IsDefined(r) && (r.state == EnumInt(ECBRivalState.Active) || r.state == EnumInt(ECBRivalState.Hunting)
+                          || r.state == EnumInt(ECBRivalState.Dormant)) && !sys.RivalKeptByCrew(r.id) {
         return r.id;
       }
     }
@@ -1633,6 +1628,10 @@ func CBCrewFrontPinsTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<
       ArrayPush(wantText, CBTf(n"Cyberbane-CrewLife-CounterPin", [CBCapFirst(CBFactionLabel(lb.CaGang()))]));
       ArrayPush(wantDesc, CBT(n"Cyberbane-MapPins-CounterDesc"));
     }
+  }
+  // Map markers off: none of them.
+  if !CBMapMarkersOn() {
+    ArrayClear(wantKey);
   }
   // Down: what is no longer wanted.
   let k = ArraySize(lb.frontKey) - 1;

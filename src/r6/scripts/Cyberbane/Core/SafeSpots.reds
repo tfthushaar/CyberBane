@@ -48,6 +48,19 @@ public class CBSafeSpotBook extends ScriptableSystem {
     return false;
   }
 
+  // V stands here and it is no safe place now: whatever made it one is over.
+  public func Forget(at: Vector4, radius: Float) -> Void {
+    let i = this.Count() - 1;
+    while i >= 0 {
+      if Vector4.Distance(at, new Vector4(this.m_x[i], this.m_y[i], this.m_z[i], 1.0)) <= radius {
+        ArrayErase(this.m_x, i);
+        ArrayErase(this.m_y, i);
+        ArrayErase(this.m_z, i);
+      }
+      i -= 1;
+    }
+  }
+
   // A spot more, unless one is already this close; the oldest goes once the list is full.
   public func Learn(at: Vector4) -> Bool {
     if this.Near(at, CBConfig.SafeSpotSpacing()) {
@@ -85,10 +98,23 @@ public func CBPointInSafeArea(game: GameInstance, at: Vector4) -> Bool {
 // Every tick: V standing in a safe zone the engine's test does not know is a spot to remember.
 public func CBSafeSpotTick(game: GameInstance) -> Void {
   let player = GetPlayer(game);
-  if !IsDefined(player) || !player.cbZoneSafe || !CBWorldStable(game) {
+  if !IsDefined(player) || !CBWorldStable(game) {
+    return;
+  }
+  // The story's own moments (hands forced empty in a lift, on a ride, in a scene) are not places: each closed thirty
+  // metres of street to everybody for the rest of the save.
+  let sys = CyberbaneSystem.Get(game);
+  if !IsDefined(sys) || sys.GetStoryHold() != CBStoryNone() || CBPlayerInScene(game) || IsDefined(player.GetMountedVehicle()) {
     return;
   }
   let at = player.GetWorldPosition();
+  if !player.cbZoneSafe {
+    let kept = CBSafeSpotBook.Get(game);
+    if IsDefined(kept) {
+      kept.Forget(at, CBConfig.SafeSpotForget());
+    }
+    return;
+  }
   let sam = GameInstance.GetSafeAreaManager(game);
   if !IsDefined(sam) || sam.IsPointInSafeArea(at) {
     return;

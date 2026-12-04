@@ -588,7 +588,7 @@ public abstract class CyberbaneAPI {
   // Still breathing: not slain (one who left town is alive).
   public static func RivalAlive(game: GameInstance, id: Int32) -> Bool {
     let r = CBApiRival(game, id);
-    return IsDefined(r) && r.state != EnumInt(ECBRivalState.Slain);
+    return IsDefined(r) && !CBRivalStateGone(r.state);
   }
 
   // ---- A line in the History that moves no standing: a promise kept or broken. The key is the add-on's localization key
@@ -665,7 +665,7 @@ public abstract class CyberbaneAPI {
   // away. `look` is their appearance (n"" for the record's own), `name` what you call them ("" for the record's own
   // name), `source` your mod, for the log, `loyalty` 0..100. The member's id, or 0 when they could not join.
   public static func JoinCrew(game: GameInstance, record: TweakDBID, look: CName, name: String, source: CName, loyalty: Int32) -> Int32 {
-    return CBCrewJoinFrom(game, record, look, name, source, loyalty);
+    return CBCrewJoinFrom(game, record, look, name, source, loyalty, CBRecordFactionOf(game, record));
   }
 
   // ---- True while Cyberbane's own clocks stand still (a load, a menu, the story on stage, V down): stop yours too.

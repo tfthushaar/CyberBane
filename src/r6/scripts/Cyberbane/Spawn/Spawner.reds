@@ -418,6 +418,11 @@ func CBCreateSpawn(des: ref<DynamicEntitySystem>, record: TweakDBID, appearance:
   if IsNameValid(extraTag) {
     ArrayPush(tags, extraTag);
   }
+  // A body of V's own crew carries that for good: the removal hands one V can still see to the orphan sweep and takes
+  // its post's tag off, and walking home it was then nobody's, free to turn on V with its old gang (CBVsOwnCrew).
+  if Equals(squadTag, n"CB_Own") || Equals(squadTag, n"CB_Guard") || Equals(squadTag, n"CB_Loiter") || Equals(squadTag, n"CB_Home") {
+    ArrayPush(tags, n"CB_Mine");
+  }
   spec.tags = tags;
   CBTrace("spawn: creating an NPC");
   created = des.CreateEntity(spec);
@@ -954,8 +959,19 @@ public func CBDeleteTaggedSafe(game: GameInstance, tag: CName, opt livingOnly: B
   if !IsDefined(des) {
     return 0;
   }
-  let crewSeated = CBAnyCrewSeated(game, des);
   let ids = des.GetTaggedIDs(tag);
+  return CBRemoveIdsSafe(game, ids, livingOnly, unseenOnly, tag);
+}
+
+// The same for a list of bodies: those V would see removed, or still seated or spawning, are left to the orphan sweep,
+// `tag` (when given) taken off them.
+public func CBRemoveIdsSafe(game: GameInstance, ids: array<EntityID>, opt livingOnly: Bool, opt unseenOnly: Bool,
+                            opt tag: CName) -> Int32 {
+  let des = GameInstance.GetDynamicEntitySystem();
+  if !IsDefined(des) {
+    return 0;
+  }
+  let crewSeated = CBAnyCrewSeated(game, des);
   let kept = 0;
   let i = 0;
   while i < ArraySize(ids) {
@@ -968,7 +984,7 @@ public func CBDeleteTaggedSafe(game: GameInstance, tag: CName, opt livingOnly: B
     }
     if !dead && !CBRemoveOne(game, des, id, crewSeated, unseenOnly) {
       kept += 1;
-      if NotEquals(tag, n"Cyberbane") && NotEquals(tag, n"CB_Orphan") {
+      if IsNameValid(tag) && NotEquals(tag, n"Cyberbane") && NotEquals(tag, n"CB_Orphan") {
         des.UnassignTag(id, tag);
       }
       des.AssignTag(id, n"CB_Orphan");

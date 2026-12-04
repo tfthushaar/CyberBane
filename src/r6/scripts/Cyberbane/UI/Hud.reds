@@ -767,6 +767,12 @@ public class CBHud {
       i += 1;
     }
     this.Unhook(this.m_actionBox);
+    this.Unhook(this.m_webToggle);
+    i = 0;
+    while i < ArraySize(this.m_webBox) {
+      this.Unhook(this.m_webBox[i]);
+      i += 1;
+    }
     i = 0;
     while i < ArraySize(this.m_extraBox) {
       this.Unhook(this.m_extraBox[i]);
@@ -2230,12 +2236,6 @@ public class CBHud {
       }
       return;
     }
-    if mode == 26 {
-      kb.deferTexts = true;
-      CBCrewMakePlace(sys, game, code - 1);
-      kb.deferTexts = false;
-      return;
-    }
     if mode == 27 {
       // The stronghold is one of V's homes: picked on a screen of its own, and bought there.
       if code == CBUpgradeSafehouse() {
@@ -2347,7 +2347,7 @@ public class CBHud {
       return;
     }
     // Back: the war's screens to the War view, the crew's places to the Crew view, the stronghold's homes to the upgrades.
-    this.m_crewMode = mode == 29 ? 27 : (mode == 25 || mode == 26 || mode == 27 || mode == 28 ? 7 : 20);
+    this.m_crewMode = mode == 29 ? 27 : (mode == 25 || mode == 27 || mode == 28 ? 7 : 20);
     this.m_listTop = 0;
   }
 
@@ -2841,7 +2841,7 @@ public class CBHud {
     if m == CBHudCrewMemberMode() { return 1; }
     if m == 20 || m == 21 || m == 22 || m == 11 || m == 12 { return 2; }
     if m == 23 || m == 24 { return 3; }
-    if m == 7 || m == 25 || m == 26 || m == 27 || m == 28 || m == 29 { return 4; }
+    if m == 7 || m == 25 || m == 27 || m == 28 || m == 29 { return 4; }
     return -1;
   }
 
@@ -3685,7 +3685,7 @@ public class CBHud {
     if Equals(this.m_pickFaction, n"") {
       this.SetAction("", false);
       // Under the web, only what its lines mean; the page's own words are the list's.
-      this.SetBody(CBHudMarginX(), top, CBHudContentW(), this.m_webShown ? CBWebLegend() : CBHudFactions(sys),
+      this.SetBody(CBHudMarginX(), top, CBHudContentW(), this.m_webShown ? CBWebLegend() + CBHudAddOnPages() : CBHudFactions(sys),
                    CBHudMaxLinesFor(this.m_tab));
       return;
     }
@@ -5506,11 +5506,6 @@ public class CBHud {
       this.RenderRunners(sys, game, book);
       return true;
     }
-    if this.m_crewMode == 26 {
-      this.ShowCrewViews(true);
-      this.RenderCrewPlace(sys, game);
-      return true;
-    }
     if this.m_crewMode == 27 {
       this.ShowCrewViews(true);
       this.RenderUpgrades(sys, game);
@@ -6327,29 +6322,6 @@ public class CBHud {
                  CBHudMaxLinesFor(this.m_tab));
   }
 
-  private func RenderCrewPlace(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
-    this.PlaceRows(CBHudLayoutCrew());
-    let choices = CBCrewPlaceChoices(sys, game);
-    let bases = CBBaseBook.Get(game);
-    let here: Vector4;
-    let has = CBCrewPlaceAt(game, here);
-    let row = 0;
-    for idx in choices {
-      if row < CBHudListRows() && IsDefined(bases) {
-        let at = bases.BaseAt(idx);
-        let ours = has && Vector4.Distance(at, here) < 5.0;
-        this.SetRow(row, CBHudLayoutCrew(), ours ? CBHudCyan() : CBHudLabel(), !ours, ours, CBBaseName(game, bases.BaseHashAt(idx)),
-                    CBDistrictLabel(bases.BaseDistrictAt(idx)), "", ours ? CBT(n"Cyberbane-HubWar-OurPlace") : CBT(n"Cyberbane-HubWar-MakeItOurs"), "", "");
-        this.m_rowCrew[row] = idx + 1;
-        row += 1;
-      }
-    }
-    this.SetAction(CBT(n"Cyberbane-Hud-Back"), true, CBT(n"Cyberbane-Hud-HelpBack"));
-    let bodyTop = CBHudContentTop() + Cast<Float>(Max(row, 1)) * CBHudRowHeight() + 24.0;
-    this.SetBody(CBHudMarginX(), bodyTop, CBHudContentW() - CBHudActionW() - 40.0,
-                 row > 0 ? CBT(n"Cyberbane-HubWar-PlaceIntro") : CBT(n"Cyberbane-HubWar-NoPlaceYet"), CBHudMaxLinesFor(this.m_tab));
-  }
-
   private func RenderUpgrades(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
     this.PlaceRows(CBHudLayoutCrew());
     let jb = CBCrewJobBook.Get(game);
@@ -6538,7 +6510,7 @@ public class CBHud {
         row += 1;
       }
     }
-    // What the kitty buys, who runs the crew's streets, the crew's own place.
+    // What the kitty buys, and who runs the crew's streets.
     let bought = 0;
     let ub: array<Int32> = [1, 2, 4, 8];
     for bit in ub {
@@ -6556,11 +6528,6 @@ public class CBHud {
       this.SetRow(row, CBHudLayoutCrew(), CBHudLabel(), true, false, CBT(n"Cyberbane-HubWar-WhoRunsOurStreets"), "", "",
                   heldCount == 1 ? CBT(n"Cyberbane-HubWar-OneDistrict") : CBTf(n"Cyberbane-HubWar-Districts", [s"\(heldCount)"]), "", "");
       this.m_rowCrew[row] = 10;
-      row += 1;
-      let placeAt: Vector4;
-      this.SetRow(row, CBHudLayoutCrew(), CBHudLabel(), true, false, CBT(n"Cyberbane-HubWar-OurPlaceRow"), "", "",
-                  CBCrewPlaceAt(game, placeAt) ? CBT(n"Cyberbane-HubWar-PlaceSetWord") : CBT(n"Cyberbane-HubWar-PlaceNone"), "", "");
-      this.m_rowCrew[row] = 11;
       row += 1;
     }
     // Its name, its colours, the memorial.
@@ -6636,8 +6603,8 @@ public class CBHud {
 
   private func CrewRecordClicked(game: GameInstance, code: Int32) -> Void {
     // The crew's places and the kitty's upgrades: screens of their own.
-    if code == 10 || code == 11 || code == 12 {
-      this.m_crewMode = code == 10 ? 25 : (code == 11 ? 26 : 27);
+    if code == 10 || code == 12 {
+      this.m_crewMode = code == 10 ? 25 : 27;
       this.m_listTop = 0;
       return;
     }
@@ -8810,3 +8777,9 @@ public func CBTreeCardX(k: Int32) -> Float = 160.0 + Cast<Float>(k) * 293.0
 public func CBCrewCardW() -> Float = 252.0
 public func CBCrewCardH() -> Float = 110.0
 public func CBCrewCardGap() -> Float = 15.0
+
+// Pages the add-ons keep on the Gangs page, which its picture has no room for.
+func CBHudAddOnPages() -> String {
+  let hub = CBApiHub.Get(GetGameInstance());
+  return IsDefined(hub) && hub.Count() > 0 ? CBT(n"Cyberbane-HubWeb-AddOnPages") : "";
+}

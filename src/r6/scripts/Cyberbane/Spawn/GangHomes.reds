@@ -143,7 +143,7 @@ public func CBGangHomeTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Voi
     st.homeInsideAt = at;
     st.homeInsideWhen = now;
   } else {
-    if st.homeInside > 0 && now - st.homeInsideWhen <= 60.0
+    if st.homeInside > 0 && now - st.homeInsideWhen <= 480.0
        && Vector4.Distance(at, st.homeInsideAt) <= CBConfig.GangHomeStepOut() {
       i = st.homeInside - 1;
     }

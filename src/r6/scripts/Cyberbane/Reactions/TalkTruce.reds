@@ -348,23 +348,42 @@ public func CBSidesWithV(p: wref<ScriptedPuppet>) -> Bool {
   }
   // V turned on their own, close by: then it is their fight too, as it is for any gang. Held regardless, V could cut down a
   // friendly gang's people one at a time while the rest stood and watched.
-  return !CBGangHurtByVNear(sys, p, gang);
+  return !p.cbGangHurtNear;
 }
 
-// Somebody of this gang near them that V has hurt and who is still on their feet, or down here now.
-func CBGangHurtByVNear(sys: ref<CyberbaneSystem>, p: wref<ScriptedPuppet>, gang: CName) -> Bool {
-  let reg = sys.GetRegistry();
+// Somebody of their gang near them that V has hurt, still on their feet or down here now: worked out on the tick
+// (CBGangHurtTick), never in the attitude hooks below. The game calls those from worker threads, several at once, and a
+// walk over the list of people there ran while the tick was changing it.
+@addField(ScriptedPuppet)
+public let cbGangHurtNear: Bool;
+
+// Every tick: who stands near one of their own that V has hurt.
+public func CBGangHurtTick(sys: ref<CyberbaneSystem>) -> Void {
+  let reg = IsDefined(sys) ? sys.GetRegistry() : null;
   if !IsDefined(reg) {
-    return false;
+    return;
   }
-  let at = p.GetWorldPosition();
-  for other in reg.GetAll() {
-    if IsDefined(other) && other.cbDamagedByPlayer && CBNpcSafe(sys, other)
-       && Vector4.Distance(other.GetWorldPosition(), at) <= CBConfig.AllyHurtNearRange() && Equals(CBClassifyFaction(other), gang) {
-      return true;
+  let people = reg.GetAll();
+  let gangs: array<CName>;
+  let at: array<Vector4>;
+  for other in people {
+    if IsDefined(other) && other.cbDamagedByPlayer && CBNpcSafe(sys, other) {
+      ArrayPush(gangs, CBClassifyFaction(other));
+      ArrayPush(at, other.GetWorldPosition());
     }
   }
-  return false;
+  for p in people {
+    if IsDefined(p) && (ArraySize(gangs) > 0 || p.cbGangHurtNear) && CBNpcSafe(sys, p) {
+      let near = false;
+      let gang = CBClassifyFaction(p);
+      let k = 0;
+      while k < ArraySize(gangs) && !near {
+        near = Equals(gangs[k], gang) && Vector4.Distance(at[k], p.GetWorldPosition()) <= CBConfig.AllyHurtNearRange();
+        k += 1;
+      }
+      p.cbGangHurtNear = near;
+    }
+  }
 }
 
 // The game turns people on V by this one door (aiActionHelper.script): somebody seeing a squad mate in danger, a hit

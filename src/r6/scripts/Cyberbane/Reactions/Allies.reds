@@ -215,6 +215,7 @@ func CBWatchMyBack(sys: ref<CyberbaneSystem>, game: GameInstance, war: ref<CBWar
     return CBTalkSay(CBT(n"Cyberbane-Allies-NobodyCanGetHereTryAgain"), n"");
   }
   let now = CBGameSeconds(game);
+  war.crewSentTick = sys.GetTickCount();
   war.crewGang = t.faction;
   war.crewUntil = now + CBConfig.CrewHours() * CBConfig.SecondsPerHour();
   war.crewAway = 0;
@@ -237,8 +238,9 @@ func CBCrewTick(sys: ref<CyberbaneSystem>, game: GameInstance, war: ref<CBWarBoo
     return;
   }
   if war.crewLeaving {
-    // Gone once V cannot see them; the list empties as they do.
-    CBDeleteTaggedSafe(game, n"CB_Follower", true, true);
+    // Gone once V cannot see them; the list empties as they do. Only these: the squads' people in a war fight are
+    // followers too, and went home with them.
+    CBRemoveIdsSafe(game, war.crewIds, true, true, n"CB_Follower");
     let tagged = des.GetTaggedIDs(n"CB_Follower");   // a local, never a temporary (UI/HubWeb.reds, CBWebPair)
     let i = ArraySize(war.crewIds) - 1;
     while i >= 0 {
@@ -299,7 +301,7 @@ func CBCrewTick(sys: ref<CyberbaneSystem>, game: GameInstance, war: ref<CBWarBoo
   }
   // Nobody left standing, and nobody still on the way: a crew just asked for is all still spawning, and it went home on
   // the tick it was sent.
-  if up == 0 && far {
+  if up == 0 && far && sys.GetTickCount() - war.crewSentTick > CBConfig.CrewArriveGraceTicks() {
     why = "-";
   }
   if shot {
@@ -733,7 +735,8 @@ func CBParleyTick(sys: ref<CyberbaneSystem>, game: GameInstance, war: ref<CBWarB
     return;
   }
   let faction = sys.GetActiveSquadFaction();
-  if Equals(faction, n"") || tick % 2 != 0
+  // Never a war fight's wave: they came to take the place (Reactions/GangWarFight.reds).
+  if Equals(faction, n"") || CBWarFightCrew(game, faction) || tick % 2 != 0
      || (war.parleyDoneTick > 0 && tick - war.parleyDoneTick < CBConfig.ParleyGapTicks()) {
     return;
   }

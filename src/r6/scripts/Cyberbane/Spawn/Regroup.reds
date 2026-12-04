@@ -1,13 +1,13 @@
 // Cyberbane - Hunters who regroup
 //
 // A crew that's losing badly (two thirds down) breaks and runs, and its gang sends another one a little later through
-// the usual lane. Once per crew, never with an apex squad.
+// the usual lane. Once per crew, never with an apex squad, and never a war fight's wave: the war sends its own.
 
 // One of the crew sent after V went down (Signals/CombatSignals.reds, a frame after the death).
 public func CBSquadLostOne(sys: ref<CyberbaneSystem>, game: GameInstance, gone: EntityID) -> Void {
   let faction = sys.GetActiveSquadFaction();
   let des = GameInstance.GetDynamicEntitySystem();
-  if !IsNameValid(faction) || !IsDefined(des) || sys.ActiveSquadHasApex() {
+  if !IsNameValid(faction) || !IsDefined(des) || sys.ActiveSquadHasApex() || CBWarFightCrew(game, faction) {
     return;
   }
   sys.squadDown += 1;

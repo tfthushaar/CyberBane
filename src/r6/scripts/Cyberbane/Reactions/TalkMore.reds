@@ -51,7 +51,7 @@ public func CBTalkRecentNews(sys: ref<CyberbaneSystem>, game: GameInstance) -> S
 }
 
 func CBTalkNewsKind(kind: CName) -> Bool {
-  return Equals(kind, n"CrewWarWon") || Equals(kind, n"CrewWarLost") || Equals(kind, n"TurfTaken") || Equals(kind, n"RivalSlain")
+  return Equals(kind, n"WarEnded") || Equals(kind, n"CrewWarWon") || Equals(kind, n"CrewWarLost") || Equals(kind, n"TurfTaken") || Equals(kind, n"RivalSlain")
       || Equals(kind, n"CrewFell") || Equals(kind, n"CrewJoined") || Equals(kind, n"Massacre") || Equals(kind, n"BossKill");
 }
 

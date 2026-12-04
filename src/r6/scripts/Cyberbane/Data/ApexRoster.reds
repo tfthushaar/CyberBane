@@ -113,6 +113,30 @@ public func CBGangTemplate(sys: ref<CyberbaneSystem>, faction: CName) -> TweakDB
   if IsDefined(fs) && TDBID.IsValid(fs.sampleRecord) {
     return fs.sampleRecord;
   }
+  return CBGangRankRecord(faction);
+}
+
+// One of a gang's rank and file (the game's own lowest grade), for a gang V has nobody of to go by yet: the apex squad's
+// shooter stood in for them, and a whole crew came as copies of one elite. That shooter still does for the gangs that
+// have no lower grade here.
+public func CBGangRankRecord(faction: CName) -> TweakDBID {
+  let picks: array<TweakDBID>;
+  switch faction {
+    case n"TygerClaws": picks = [t"Character.tyger_claws_biker1_ranged1_nue_ma"]; break;
+    case n"Maelstrom": picks = [t"Character.maelstrom_grunt1_ranged1_copperhead_ma", t"Character.maelstrom_grunt1_ranged1_lexington_wa"]; break;
+    case n"Valentinos": picks = [t"Character.valentinos_grunt1_ranged1_nue_ma", t"Character.valentinos_grunt1_ranged1_nova_wa"]; break;
+    case n"Wraiths": picks = [t"Character.wraiths_grunt1_ranged1_pulsar_ma", t"Character.wraiths_grunt1_ranged1_nova_wa"]; break;
+    case n"Scavengers": picks = [t"Character.scavenger_grunt1_ranged1_nova_ma"]; break;
+    case n"Animals": picks = [t"Character.animals_grunt1_melee1_fists_mb"]; break;
+    case n"Arasaka": picks = [t"Character.arasaka_security1_ranged1_kenshin_ma"]; break;
+    case n"Militech": picks = [t"Character.militech_ranger1_ranged1_saratoga_ma", t"Character.militech_ranger1_ranged1_lexington_ma"]; break;
+    default: break;
+  }
+  for id in picks {
+    if IsDefined(TweakDBInterface.GetCharacterRecord(id)) && CBRecordIsPerson(id) && !CBRecordUnfitTemplate(id) {
+      return id;
+    }
+  }
   return CBApexRosterRecord(faction, 1);
 }
 

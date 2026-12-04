@@ -757,7 +757,7 @@ public abstract class CBConfig {
   public static func LieHours() -> Float = 8.0
   public static func InformantFoundChancePerDay() -> Float = 0.06
   public static func InformantSavedTips() -> Int32 = 2
-  public static func SergeantParleyRange() -> Float = 18.0
+  public static func SergeantParleyRange() -> Float = 40.0
   public static func ParleyGapTicks() -> Int32 = 300
   public static func ParleyScareBase() -> Float = 0.2
   public static func ParleyScareFear() -> Float = 0.4
@@ -1990,6 +1990,7 @@ public abstract class CBConfig {
   public static func EventOffTerminalMin() -> Float = 10.0
   public static func EventOffTerminalMax() -> Float = 22.0
   public static func SafeSpotRadius() -> Float = 30.0
+  public static func SafeSpotForget() -> Float = 4.0
   public static func SafeSpotsKept() -> Int32 = 96
   public static func MaxLiveSpawnsPolice() -> Int32 = 18
   // Within this many metres of the tracked objective's map pins, V is on a job (Core/SafeAreas.reds).
@@ -2771,7 +2772,6 @@ public abstract class CBConfig {
   public static func WarFightSize() -> Int32 = 7
   public static func WarStormSize() -> Int32 = 12
   public static func WarRescueSize() -> Int32 = 5
-  public static func WarStormApex() -> Int32 = 3
   public static func WarWaveShare() -> Float = 0.8
   public static func WarPlaceMinAway() -> Float = 80.0
   // A war's place counts as on the street when it is level with the nearest fast travel point within this of it.
@@ -2780,6 +2780,17 @@ public abstract class CBConfig {
   // leaving room for this many more of theirs.
   public static func WarSquadFightersMax() -> Int32 = 6
   public static func WarFightRoomKept() -> Int32 = 2
+  // A war fight nobody could be sent to is tried again this many ticks on; a rescue that came to nothing, this many.
+  public static func WarFightRetryTicks() -> Int32 = 5
+  public static func WarRescueRetryTicks() -> Int32 = 120
+  // A wave with nobody of theirs in the world or on the way for this many looks in a row has come to nothing.
+  public static func WarWaveEmptyLooks() -> Int32 = 10
+  // A crew lent to V is not judged gone before this many ticks: on the tick it is sent nobody is in the world yet.
+  public static func CrewArriveGraceTicks() -> Int32 = 10
+  // After a load, the crew who were out with V are called back on this many settled ticks at most.
+  public static func CrewOutRestoreTries() -> Int32 = 60
+  // A home's fast travel terminal, where a raid on it is met: the nearest within this, when the game names none.
+  public static func HomeTerminalReach() -> Float = 300.0
   // Counterattacks from a grudge (F3): a gang needs this much of its manpower to come.
   public static func CounterMinMen() -> Float = 40.0
   // Clashes (F4): a gang seen by V within this many ticks is on these streets.
@@ -2820,7 +2831,6 @@ public abstract class CBConfig {
   public static func RunnerTaxSteady() -> Float = 1.2
   public static func RunnerTaxGreedy() -> Float = 0.8
   public static func RunnerLostFoot() -> Float = 0.08
-  public static func CrewPlaceReach() -> Float = 40.0
   // What the kitty buys, and what each does.
   public static func UpgradeTrainingPrice() -> Int32 = 4000
   public static func UpgradeTrainingFactor() -> Float = 0.6

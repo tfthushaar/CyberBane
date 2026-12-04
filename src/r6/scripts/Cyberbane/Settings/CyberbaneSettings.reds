@@ -2047,8 +2047,38 @@ public class CyberbaneSettings {
     // What was just read back is the choice already made, along with whatever was tuned after it.
     // m_appliedPreset is not saved, so on every launch a saved Subtle or Dramatic looked newly
     // picked and wrote its numbers over the sliders the note above says are kept.
-    this.m_appliedPreset = this.preset;
+    // Mod Settings keeps the sliders as they stood in its menu, never what a preset wrote over them: with every one still
+    // at Default's number nothing was tuned, and the preset is expanded again, or it was gone after a restart.
+    this.m_appliedPreset = this.PresetUntuned() ? ECBPreset.Default : this.preset;
     this.Apply();
+  }
+
+  // Every slider a preset sets still reads as the Default preset has it.
+  private func PresetUntuned() -> Bool {
+    let a = this.civIntensity;
+    let b = this.maxReactingCivilians;
+    let c = this.moraleIntensity;
+    let d = this.maxFleeFraction;
+    let e = this.hostileOnSight;
+    let f = this.hitSquadFrequencyMult;
+    let g = this.rivalFrequencyMult;
+    let h = this.tributeMult;
+    let i = this.gangLifeOften;
+    this.ApplyPreset(ECBPreset.Default);
+    let same = AbsF(a - this.civIntensity) < 0.01 && b == this.maxReactingCivilians && AbsF(c - this.moraleIntensity) < 0.01
+            && AbsF(d - this.maxFleeFraction) < 0.01 && Equals(e, this.hostileOnSight)
+            && AbsF(f - this.hitSquadFrequencyMult) < 0.01 && AbsF(g - this.rivalFrequencyMult) < 0.01
+            && AbsF(h - this.tributeMult) < 0.01 && AbsF(i - this.gangLifeOften) < 0.01;
+    this.civIntensity = a;
+    this.maxReactingCivilians = b;
+    this.moraleIntensity = c;
+    this.maxFleeFraction = d;
+    this.hostileOnSight = e;
+    this.hitSquadFrequencyMult = f;
+    this.rivalFrequencyMult = g;
+    this.tributeMult = h;
+    this.gangLifeOften = i;
+    return same;
   }
 
   public func Unregister() -> Void {
