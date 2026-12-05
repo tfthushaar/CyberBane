@@ -1,0 +1,111 @@
+{
+  "Header": {
+    "WolvenKitVersion": "9.1.0",
+    "WKitJsonVersion": "0.0.9",
+    "GameVersion": 2310,
+    "DataType": "CR2W",
+    "ArchiveFileName": "cyberbane\\poses\\hands_up.ent"
+  },
+  "Data": {
+    "Version": 195,
+    "BuildVersion": 0,
+    "RootChunk": {
+      "$type": "entEntityTemplate",
+      "appearances": [],
+      "backendDataOverrides": [],
+      "bindingOverrides": [],
+      "compiledData": {
+        "BufferId": "0",
+        "Flags": 7471104,
+        "Type": "WolvenKit.RED4.Archive.Buffer.RedPackage, WolvenKit.RED4, Version=9.1.0.0, Culture=neutral, PublicKeyToken=null",
+        "Data": {
+          "Version": 4,
+          "Sections": 6,
+          "CruidIndex": 0,
+          "CruidDict": {
+            "0": "0",
+            "1": "4336216330563485441"
+          },
+          "Chunks": [
+            {
+              "$type": "gameObject",
+              "customCameraTarget": "ECCTV_All",
+              "renderSceneLayerMask": "Default"
+            },
+            {
+              "$type": "workWorkspotResourceComponent",
+              "deviceWorkspotResourceSync": { "DepotPath": { "$type": "ResourcePath", "$storage": "uint64", "$value": "0" }, "Flags": "Default" },
+              "id": "4336216330563485441",
+              "isReplicable": 0,
+              "localTransform": {
+                "$type": "WorldTransform",
+                "Orientation": { "$type": "Quaternion", "i": 0, "j": 0, "k": 0, "r": 1 },
+                "Position": {
+                  "$type": "WorldPosition",
+                  "x": { "$type": "FixedPoint", "Bits": 0 },
+                  "y": { "$type": "FixedPoint", "Bits": 0 },
+                  "z": { "$type": "FixedPoint", "Bits": 0 }
+                }
+              },
+              "name": { "$type": "CName", "$storage": "string", "$value": "cbHandsUp" },
+              "npcWorkspotResourceSync": { "DepotPath": { "$type": "ResourcePath", "$storage": "uint64", "$value": "0" }, "Flags": "Default" },
+              "parentTransform": null,
+              "shouldCrouch": 0,
+              "syncSlotName": { "$type": "CName", "$storage": "string", "$value": "None" },
+              "workspotResource": {
+                "DepotPath": { "$type": "ResourcePath", "$storage": "string", "$value": "base\\workspots\\common\\ground\\generic__stand_ground__hands_up__03.workspot" },
+                "Flags": "Default"
+              }
+            }
+          ]
+        }
+      },
+      "compiledEntityLODFlags": 0,
+      "componentResolveSettings": [],
+      "components": [
+        {
+          "$type": "workWorkspotResourceComponent",
+          "deviceWorkspotResourceSync": { "DepotPath": { "$type": "ResourcePath", "$storage": "uint64", "$value": "0" }, "Flags": "Default" },
+          "id": "4336216330563485441",
+          "isReplicable": 0,
+          "localTransform": {
+            "$type": "WorldTransform",
+            "Orientation": { "$type": "Quaternion", "i": 0, "j": 0, "k": 0, "r": 1 },
+            "Position": {
+              "$type": "WorldPosition",
+              "x": { "$type": "FixedPoint", "Bits": 0 },
+              "y": { "$type": "FixedPoint", "Bits": 0 },
+              "z": { "$type": "FixedPoint", "Bits": 0 }
+            }
+          },
+          "name": { "$type": "CName", "$storage": "string", "$value": "cbHandsUp" },
+          "npcWorkspotResourceSync": { "DepotPath": { "$type": "ResourcePath", "$storage": "uint64", "$value": "0" }, "Flags": "Default" },
+          "parentTransform": null,
+          "shouldCrouch": 0,
+          "syncSlotName": { "$type": "CName", "$storage": "string", "$value": "None" },
+          "workspotResource": {
+            "DepotPath": { "$type": "ResourcePath", "$storage": "string", "$value": "base\\workspots\\common\\ground\\generic__stand_ground__hands_up__03.workspot" },
+            "Flags": "Default"
+          }
+        }
+      ],
+      "cookingPlatform": "PLATFORM_PC",
+      "defaultAppearance": { "$type": "CName", "$storage": "string", "$value": "default" },
+      "entity": {
+        "HandleId": "0",
+        "Data": {
+          "$type": "gameObject",
+          "customCameraTarget": "ECCTV_All",
+          "renderSceneLayerMask": "Default"
+        }
+      },
+      "includeInstanceBuffer": null,
+      "includes": [],
+      "inplaceResources": [],
+      "localData": null,
+      "resolvedDependencies": [],
+      "visualTagsSchema": null
+    },
+    "EmbeddedFiles": []
+  }
+}

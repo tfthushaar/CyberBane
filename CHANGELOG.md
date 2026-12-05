@@ -8,6 +8,38 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 2.9
 
+### 2.9.5 (5 December 2026)
+**Added**
+- Friends who joined from Night City Allies (or another mod) no longer die or turn on you, unless you switch that on under
+  **Your crew**. Cyberbane's own recruits play by the old rules.
+- Gangers who put their hands up through the Hands Up mod can be talked into joining your crew, like anybody who gives up
+  to you.
+- Gangers who give up now drop their gun and stand with their hands up, facing you, in the game's own hands-up pose. The
+  idea comes from the Hands Up mod; Cyberbane uses a pose file of its own, built from the game's animation, and works
+  alongside Hands Up. The pose comes in a new file, **archive\pc\mod\Cyberbane.archive**: extract the whole zip as
+  always. Without it they still give up, standing where they are.
+- A Rival can give up on their knees when their crew falls around them, not only when they are hurt themselves (with
+  **Mercy is your choice** on).
+- A gang's best (an officer, an elite, an apex fighter, a Rival who never runs) keeps the people around them from
+  breaking while they stand. Take the best down first and the rest lose their nerve.
+
+**Fixed**
+- Gangers no longer come at you in the common areas of your own building, where you can't draw a weapon.
+- The line at the top of the screen no longer stays up while a mission stops time. Shown briefly, it now fades on time
+  whatever the game's clock is doing.
+- A cyberdeck's Overclock spread (the Tetratronic Rippler) no longer hacks your own crew.
+- Somebody who gave up stays out of the fight when their own crew drags them back into it.
+- Somebody who gave up is no longer pulled into a street clash, or sent walking off a street you cleared.
+- Drones, mechs and androids never run or give up.
+- A Rival's plea as they break no longer plays when they had nowhere to run and kept fighting.
+- The expansions' History lines show as text in a translated game, not as their keys.
+- The home settings (**Mark where I stand as home** and the rest) have a **Home** section of their own in Mod Settings.
+  They used to sit under Pacing. Check them once after updating.
+
+**Translators:** 5 new lines: Cyberbane-Settings-Category-Home, Cyberbane-Settings-AlliesCanDie,
+Cyberbane-Settings-AlliesCanDie-Desc, Cyberbane-Settings-AlliesCanTurn, Cyberbane-Settings-AlliesCanTurn-Desc. One changed:
+Cyberbane-Settings-Surrender-Desc.
+
 ### 2.9.4 (4 December 2026)
 **Changed**
 - One place for your crew. The crew's place is gone, and your stronghold does its job: gangs at war with you raid it, and

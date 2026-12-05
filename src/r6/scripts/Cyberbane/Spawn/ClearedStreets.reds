@@ -136,7 +136,7 @@ public func CBClearedStreetsTick(sys: ref<CyberbaneSystem>, game: GameInstance) 
   }
   for p in reg.GetAll() {
     if IsDefined(p) && !p.cbClearedOff && CBNpcSafe(sys, p) && !p.IsDead() && CBStillStanding(p) && !p.IsCrowd()
-       && !CBNpcInCombat(p) && !CBSentByUs(des, p) && CBSafetyGate.CanAffect(p) {
+       && !CBNpcInCombat(p) && !CBSentByUs(des, p) && !CBHeldOutOfIt(p) && CBSafetyGate.CanAffect(p) {
       let gang = CBClassifyFaction(p);
       let pos = p.GetWorldPosition();
       let i = 0;

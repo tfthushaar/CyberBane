@@ -76,7 +76,10 @@ public abstract class CBSafetyGate {
     // NPCs driving a workspot are usually in a scripted beat (scenes, sitting,
     // leaning, performances). Safe default: leave them be (spec §16, S-13).
     let ws = GameInstance.GetWorkspotSystem(puppet.GetGame());
-    if workspots && IsDefined(ws) && ws.IsActorInWorkspot(puppet) {
+    // Not somebody standing in our hands-up pose (Spawn/LivingStreet.reds, HandsUp): held by it the way they were held
+    // by an order before there was a pose, so whatever reached them then reaches them now (sparing them is scored). Another
+    // mod's pose (Hands Up) stays somebody else's beat, left alone as it always was.
+    if workspots && IsDefined(ws) && ws.IsActorInWorkspot(puppet) && !EntityID.IsDefined(puppet.cbPoseId) {
       return false;
     }
     // Somewhere the game protects, and indoors with it. This is the game's test, and it is per NPC rather than per

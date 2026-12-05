@@ -117,6 +117,10 @@ func CBMoraleEligible(npc: wref<ScriptedPuppet>) -> Bool {
   if npc.IsBoss() || npc.IsCrowd() {
     return false;
   }
+  // A person: a drone, a mech or an android neither breaks nor gives up (the Rivals' own test, Rivals/RivalSystem.reds).
+  if !CBRecordIsPerson(npc.GetRecordID()) {
+    return false;
+  }
   // An apex squad holds its ground the way MaxTac does; that is what it is for. A Rival who is
   // Hard to Scare does too.
   if CBHoldsGround(npc) {
@@ -167,6 +171,10 @@ public func CBBreakChance(sys: ref<CyberbaneSystem>, npc: wref<ScriptedPuppet>, 
   }
   if brutal {
     chance += CBConfig.MoraleBrutalBonus();
+  }
+  // Their best still standing with them keeps them in it; kill the best first and the rest lose their nerve.
+  if CBBestStandsNear(sys, npc, faction) {
+    chance *= CBConfig.MoraleBestNearMult();
   }
   // Rank and file are 0.5, so they take this as it stands; an elite takes half of it.
   chance *= (1.0 - nerve) * 2.0;
@@ -225,6 +233,40 @@ public func CBRoomToBreak(sys: ref<CyberbaneSystem>, npc: wref<ScriptedPuppet>) 
     }
   }
   return broken < Max(1, RoundF(share * Cast<Float>(total)));
+}
+
+// Their best still on their feet and in the fight beside them: an apex fighter or a Rival who never runs (CBHoldsGround),
+// or an officer or an elite of the same gang. One tough one near keeps everybody in line.
+public func CBBestStandsNear(sys: ref<CyberbaneSystem>, npc: wref<ScriptedPuppet>, faction: CName) -> Bool {
+  let reg = IsDefined(sys) ? sys.GetRegistry() : null;
+  if !IsDefined(reg) || !IsDefined(npc) || Equals(faction, n"") {
+    return false;
+  }
+  let here = npc.GetWorldPosition();
+  let id = npc.GetEntityID();
+  let all = reg.GetAll();
+  let i = 0;
+  while i < ArraySize(all) {
+    let other = all[i];
+    i += 1;
+    if CBNpcSafe(sys, other) && NotEquals(other.GetEntityID(), id) && !other.cbMoraleBroken && !other.cbSurrendered
+       && Vector4.Distance(here, other.GetWorldPosition()) <= CBConfig.MoraleShockRadius() && CBStillStanding(other)
+       && Equals(CBClassifyFaction(other), faction) && (CBNpcRanked(other) || CBHoldsGround(other)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// An officer or an elite by the game's own rarity (CBNerve reads the same).
+func CBNpcRanked(npc: wref<ScriptedPuppet>) -> Bool {
+  let rec = IsDefined(npc) ? npc.GetRecord() : null;
+  let rarity = IsDefined(rec) ? rec.Rarity() : null;
+  if !IsDefined(rarity) {
+    return false;
+  }
+  let t = rarity.Type();
+  return Equals(t, gamedataNPCRarity.Officer) || Equals(t, gamedataNPCRarity.Elite);
 }
 
 // How many others who could break are standing near this one.
@@ -321,9 +363,20 @@ func CBMoraleHeldAtJob(sys: ref<CyberbaneSystem>, game: GameInstance, npc: wref<
 
 // True when they really ran. Nowhere to go is a reason to keep fighting.
 func CBMoraleBreak(sys: ref<CyberbaneSystem>, game: GameInstance, npc: wref<ScriptedPuppet>, faction: CName, chance: Float) -> Bool {
+  // Only a person breaks, whichever way it came (a death nearby, CBMoraleOnKill, or their own wounds, CBCombatFleeCheck,
+  // which never asks CBMoraleEligible): a drone, a mech or an android neither runs nor gives up.
+  if !IsDefined(npc) || !CBRecordIsPerson(npc.GetRecordID()) {
+    return false;
+  }
   if CBMoraleHeldAtJob(sys, game, npc) {
     CBLog.Verbose(n"Reactions", "An enemy would have broken, but it is a job's ground: they hold.");
     return false;
+  }
+  // A Rival breaks the way only a Rival does: down on their knees, V's to decide (Reactions/CombatFlee.reds,
+  // CBRivalYields). Whichever way they broke: one watching their crew die always ran, and gave up only when hurt.
+  if CBRivalYields(sys, game, npc) {
+    npc.cbMoraleBroken = true;
+    return true;
   }
   // Some give up instead (Spawn/LivingStreet.reds, experimental).
   let life = CBStreetLifeFor(game);

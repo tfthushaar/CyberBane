@@ -180,7 +180,7 @@ func CBClashStart(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBWar
 
 func CBClashCandidate(sys: ref<CyberbaneSystem>, p: ref<ScriptedPuppet>, ppos: Vector4) -> Bool {
   if !CBNpcSafe(sys, p) || !CBStillStanding(p) || p.IsCrowd() || CBNpcInCombat(p) || p.cbTalkPartner
-     || p.cbHostileByCyberbane || !CBSafetyGate.CanAffect(p) {
+     || p.cbHostileByCyberbane || CBHeldOutOfIt(p) || !CBSafetyGate.CanAffect(p) {
     return false;
   }
   let d = Vector4.Distance(p.GetWorldPosition(), ppos);

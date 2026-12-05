@@ -203,12 +203,10 @@ public func CBCombatFleeCheck(sys: ref<CyberbaneSystem>, game: GameInstance, pup
   let shaken = MaxF(CBConfig.MoraleHurtShock(), puppet.cbMorale > 0.0 ? 1.0 - puppet.cbMorale : 0.0);
   let chance = CBBreakChance(sys, puppet, faction, shaken, CBAlliesNear(sys, puppet), false, false, intensity);
   if RandF() < chance {
-    if CBRivalYields(sys, game, puppet) {
-      return;
-    }
-    if CBRoomToBreak(sys, puppet) {
-      CBMoraleBreak(sys, game, puppet, faction, chance);
-      // A Rival V knows, breaking: they beg as they go, in their own voice.
+    // A Rival may give up on their knees instead of running (CBMoraleBreak, CBRivalYields).
+    if CBRoomToBreak(sys, puppet) && CBMoraleBreak(sys, game, puppet, faction, chance) {
+      // A Rival V knows, breaking: they beg as they go, or where they kneel, in their own voice. Only one who broke:
+      // it used to play for one with nowhere to run, who stayed and fought.
       let desBreak = GameInstance.GetDynamicEntitySystem();
       if IsDefined(desBreak) && desBreak.IsTagged(puppet.GetEntityID(), n"CB_Rival") {
         CBVoice(sys, game, puppet, n"fear_beg", n"RivalFlees", 20.0);

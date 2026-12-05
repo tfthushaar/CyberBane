@@ -1625,7 +1625,7 @@ public func CBCrewCall(sys: ref<CyberbaneSystem>, game: GameInstance, unasked: B
         // spawn and never place it.
         book.AddOut(body, m.id, sys.GetTickCount());
         sent += 1;
-        if turns {
+        if turns && CBCrewMayTurn(m) {
           book.turnMember = m.id;
           book.turnTicks = 0;
         }
@@ -2274,6 +2274,21 @@ func CBCrewHostilityTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: re
 }
 
 // Your crew can die (on by default).
+// A friend from another mod (Night City Allies) dies or turns only when the player says so: they are somebody, not one
+// of the street's.
+public func CBCrewMayDie(m: ref<CBCrewMember>) -> Bool {
+  if !CBCrewCanDie() || !IsDefined(m) {
+    return false;
+  }
+  let rt = CyberbaneRuntime.Get();
+  return m.kind != CBCrewAlly() || (IsDefined(rt) && rt.HasSettings() && rt.GetSettings().alliesCanDie);
+}
+
+public func CBCrewMayTurn(m: ref<CBCrewMember>) -> Bool {
+  let rt = CyberbaneRuntime.Get();
+  return IsDefined(m) && (m.kind != CBCrewAlly() || (IsDefined(rt) && rt.HasSettings() && rt.GetSettings().alliesCanTurn));
+}
+
 public func CBCrewCanDie() -> Bool {
   let rt = CyberbaneRuntime.Get();
   return !IsDefined(rt) || !rt.HasSettings() || rt.GetSettings().crewCanDie;
@@ -2289,6 +2304,11 @@ public let cbCrewFellOnce: Bool;
 // Down by the game's follower rule, and to die of it. True when it was.
 func CBCrewDiesOfIt(game: GameInstance, p: ref<ScriptedPuppet>) -> Bool {
   if !CBCrewCanDie() || !IsDefined(p) || p.IsDead() || !StatusEffectSystem.ObjectHasStatusEffectWithTag(p, n"FollowerDefeated") {
+    return false;
+  }
+  let who = CBCrewBook.Get(game);
+  let id = IsDefined(who) ? CBCrewMemberOfBody(who, p.GetEntityID()) : 0;
+  if id > 0 && !CBCrewMayDie(who.Find(id)) {
     return false;
   }
   // Easy: the first fall of a call is a wound, the game's knock-down; the second is a death. In a war fight the cutters
@@ -2569,6 +2589,9 @@ func CBCrewFriendlyToV(game: GameInstance, p: ref<ScriptedPuppet>) -> Void {
 // They stay away and tell the people after V where V is: a scout's work is done for them, a search becomes a find, and
 // with nobody after V yet, their old gang hears where to send a crew.
 func CBCrewSellOut(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBCrewBook>, m: ref<CBCrewMember>) -> Void {
+  if !CBCrewMayTurn(m) {
+    return;
+  }
   let player = GetPlayer(game);
   let now = CBGameSeconds(game);
   let district = CBEventDistrict(sys, game);

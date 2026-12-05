@@ -1089,6 +1089,17 @@ public abstract class CBConfig {
   public static func MoraleBrutalBonus() -> Float = 0.04
   public static func MoraleSwornMult() -> Float = 0.6
   public static func MoraleBreakMaxChance() -> Float = 0.4
+  // Their best still standing beside them (an apex fighter, a Rival who never runs, an officer or an elite of the gang):
+  // rank and file are this much less likely to break (Reactions/Morale.reds, CBBestStandsNear).
+  public static func MoraleBestNearMult() -> Float = 0.5
+  // Somebody who gave up, pulled back into the fight by their own people: stood down again this many times (LivingStreet).
+  public static func SurrenderRecalms() -> Int32 = 3
+  // The hands-up pose (Spawn/LivingStreet.reds, HandsUp): ticks to wait for it to appear, plays before giving up on it,
+  // ticks in it before a slip out is no longer a try, ticks before an empty pose is cleared.
+  public static func PoseWaitTicks() -> Int32 = 5
+  public static func PoseTries() -> Int32 = 3
+  public static func PoseSettledTicks() -> Int32 = 15
+  public static func PoseClearTicks() -> Int32 = 3
   // On streets they have just lost, nobody is sure what they are still fighting for.
   public static func MoraleLostGroundMult() -> Float = 1.4
   // A gang V has broken (Model/Territory.reds, GangBrokenStrength) breaks sooner still, and its vendetta no longer

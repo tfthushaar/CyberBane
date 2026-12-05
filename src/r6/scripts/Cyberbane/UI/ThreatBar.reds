@@ -20,6 +20,8 @@ public class CBThreatBar {
   private let m_status: ref<inkText>;
   // The line is the game's icon for whoever it is about, then the words, centred together (CBHuntLineIcon).
   private let m_line: ref<inkHorizontalPanel>;
+  private let m_lineAnim: ref<inkAnimProxy>;
+  private let m_lineText: String;
   private let m_icon: ref<inkImage>;
   private let m_iconRec: TweakDBID;
   // Parallel arrays rather than one struct per entry, for the same reason the rest of the mod
@@ -316,6 +318,32 @@ public class CBThreatBar {
   }
 
   // The line and the bars off the screen, keeping who is on the stack.
+  // Fully there, no fade under way.
+  private func LineSolid() -> Void {
+    if IsDefined(this.m_lineAnim) {
+      this.m_lineAnim.Stop();
+      this.m_lineAnim = null;
+    }
+    if IsDefined(this.m_line) {
+      this.m_line.SetOpacity(1.0);
+    }
+  }
+
+  private func FadeLineAfter(seconds: Float) -> Void {
+    if !IsDefined(this.m_line) {
+      return;
+    }
+    this.LineSolid();
+    let fade = new inkAnimTransparency();
+    fade.SetStartTransparency(1.0);
+    fade.SetEndTransparency(0.0);
+    fade.SetStartDelay(MaxF(seconds, 1.0));
+    fade.SetDuration(0.6);
+    let anim = new inkAnimDef();
+    anim.AddInterpolator(fade);
+    this.m_lineAnim = this.m_line.PlayAnimation(anim);
+  }
+
   public func Conceal() -> Void {
     if IsDefined(this.m_line) {
       this.m_line.SetVisible(false);
@@ -436,7 +464,8 @@ public class CBThreatBar {
     let rt = CyberbaneRuntime.Get();
     // V's line and V's enemies, so nothing of it while the player is somebody else (Johnny, in a flashback): the price on
     // V's head stayed on the screen through Never Fade Away.
-    if sys.GetStoryHold() == CBStoryNotV() {
+    // Nor while the story has the stage at all: a mission that stops time stopped the line's own clock with it.
+    if sys.GetStoryHold() != CBStoryNone() {
       this.Conceal();
       return;
     }
@@ -462,6 +491,15 @@ public class CBThreatBar {
         this.SetIcon(CBHuntLineIcon(sys, game, hunt));
         if IsDefined(this.m_line) {
           this.m_line.SetVisible(StrLen(line) > 0 && !sys.IsHubOpen());
+          // Shown briefly, the district line fades on the UI's clock, which runs while the game's stands still.
+          let brief = !hunt && StrLen(line) > 0 && Equals(CBDistrictLineMode(), ECBDistrictLine.Briefly);
+          if brief && NotEquals(line, this.m_lineText) {
+            this.FadeLineAfter(Cast<Float>(CBDistrictLineSeconds()));
+          }
+          if !brief {
+            this.LineSolid();
+          }
+          this.m_lineText = line;
         }
       }
     }

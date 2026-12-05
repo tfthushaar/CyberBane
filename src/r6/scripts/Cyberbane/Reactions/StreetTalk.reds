@@ -273,7 +273,8 @@ func CBTalkNoteLeaned(game: GameInstance, npc: ref<ScriptedPuppet>) -> Void {
 // Keep somebody where they are while V talks to them: the game's hold-position order (aiCommand.script,
 // AIHoldPositionCommand, what the police's arrest flow uses).
 func CBTalkHold(npc: ref<ScriptedPuppet>, opt seconds: Float) -> Void {
-  if !IsDefined(npc) || IsDefined(npc.cbTalkHold) || !npc.IsAttached() {
+  // Somebody in a hands-up pose is held by it (Spawn/LivingStreet.reds, HandsUp); a second order would pull them out.
+  if !IsDefined(npc) || IsDefined(npc.cbTalkHold) || !npc.IsAttached() || EntityID.IsDefined(npc.cbPoseId) {
     return;
   }
   let ai = npc.GetAIControllerComponent();
@@ -2647,7 +2648,7 @@ public func CBTalkRead(sys: ref<CyberbaneSystem>, game: GameInstance, npc: ref<S
       } else {
         // Hands up to V is afraid of V. They used to count as hostile when their gang was, so "You work for me now"
         // never came up for the gangers who had just given up.
-        if npc.cbHoldState == 1 || npc.cbSurrendered || npc.cbGaveUp
+        if npc.cbHoldState == 1 || npc.cbSurrendered || npc.cbGaveUp || CBHandsUpElsewhere(npc)
            || fear - t.nerve * CBConfig.HoldBackNerveWeight() >= CBConfig.TalkAfraidMargin() {
           t.mood = CBTalkAfraid();
         } else {
@@ -3535,6 +3536,10 @@ func CBTalkSendOff(game: GameInstance, t: ref<CBTalkTarget>) -> Bool {
   CBStandDownFromV(game, npc);
   npc.cbTalkPartner = false;
   CBTalkReleaseHold(npc);
+  // Hands down first: the pose is a workspot, and somebody "at work" is only frightened where they are.
+  if CBPoseEnd(game, npc) {
+    t.atWork = false;
+  }
   if t.safe {
     return false;
   }
@@ -3919,4 +3924,32 @@ func CBTalkShakedown(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<
   CBFileLog(sys, n"ShakeDown", CBGameSeconds(game), CBEventDistrict(sys, game), t.faction, Cast<Float>(amount));
   CBLog.Info(n"Talk", s"Shook down one of \(NameToString(t.faction)) for \(amount)eb.");
   return amount;
+}
+
+// Somebody another mod has put their hands up (Hands Up plays a pose on them and sets them neutral to V): one of a gang
+// V hurt, standing, held in that pose and no longer hostile to V. Afraid of V, so they can be talked into the crew.
+public func CBHandsUpElsewhere(npc: wref<ScriptedPuppet>) -> Bool {
+  if !IsDefined(npc) || !npc.IsAttached() || !CBStillStanding(npc) {
+    return false;
+  }
+  let ws = GameInstance.GetWorkspotSystem(npc.GetGame());
+  return IsDefined(ws) && ws.IsActorInWorkspot(npc) && CBPosedForV(npc);
+}
+
+// Somebody standing with their hands up for V: in our pose (Spawn/LivingStreet.reds, HandsUp), or hurt by V and not
+// hostile to V, which is how another mod's pose finds them (Hands Up, through CBHandsUpElsewhere).
+public func CBPosedForV(npc: wref<ScriptedPuppet>) -> Bool {
+  if !IsDefined(npc) {
+    return false;
+  }
+  if EntityID.IsDefined(npc.cbPoseId) {
+    return true;
+  }
+  if !npc.cbDamagedByPlayer || !npc.IsAttached() {
+    return false;
+  }
+  let player = GetPlayer(npc.GetGame());
+  let agent = npc.GetAttitudeAgent();
+  let pagent = IsDefined(player) ? player.GetAttitudeAgent() : null;
+  return IsDefined(agent) && IsDefined(pagent) && !Equals(agent.GetAttitudeTowards(pagent), EAIAttitude.AIA_Hostile);
 }

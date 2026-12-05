@@ -129,6 +129,81 @@ public let cbGaveUp: Bool;
 @addField(ScriptedPuppet)
 public let cbGaveUpNear: Bool;
 
+// The hands-up pose of somebody who gave up (CBStreetLife.HandsUp): the place they stand in, made from the game's own
+// workspot (tools/pose, archive/pc/mod/Cyberbane.archive), how often they were played into it and when, and whether it
+// is over for this surrender. A pose is the only thing holding them while it lasts; the hold comes back when it ends
+// without them being let go.
+@addField(ScriptedPuppet)
+public let cbPoseId: EntityID;
+
+@addField(ScriptedPuppet)
+public let cbPosePlays: Int32;
+
+@addField(ScriptedPuppet)
+public let cbPoseTick: Int32;
+
+@addField(ScriptedPuppet)
+public let cbPoseDone: Bool;
+
+// Their gun dropped on giving up, and how often their own people pulled them back into the fight (Surrenders).
+@addField(ScriptedPuppet)
+public let cbDisarmed: Bool;
+
+@addField(ScriptedPuppet)
+public let cbRecalms: Int32;
+
+// Out of the fight in the world, the way the game stands its own people down when the police let V go
+// (preventionSystem.script, OnStarDropToZero): neutral to V and V's side, V off their list and out of what they saw,
+// and out of combat. On giving up, and again when their own people pull them back in (CBStreetLife.Surrenders).
+func CBStandDown(sys: ref<CyberbaneSystem>, npc: wref<ScriptedPuppet>, player: ref<PlayerPuppet>) -> Void {
+  if !IsDefined(npc) || !IsDefined(player) || !npc.IsAttached() {
+    return;
+  }
+  let agent = npc.GetAttitudeAgent();
+  let pagent = player.GetAttitudeAgent();
+  if IsDefined(agent) && IsDefined(pagent) {
+    agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Neutral);
+  }
+  CBCalmTowardCompanions(sys, npc);
+  CBForgetV(npc, player);
+  let senses = npc.GetSensesComponent();
+  if IsDefined(senses) {
+    senses.ResetDetection(player.GetEntityID());
+  }
+  NPCPuppet.ChangeHighLevelState(npc, gamedataNPCHighLevelState.Relaxed);
+}
+
+// Hands down: out of the pose, and the place they stood in cleared a few ticks later, once they are out of it
+// (CBStreetLife.PoseSweep). Over for this surrender either way. True when there was a pose to end. Every way out of a
+// surrender comes through here: let go, fighting again, down, a conversation's send-off, the street's reset.
+public func CBPoseEnd(game: GameInstance, p: wref<ScriptedPuppet>) -> Bool {
+  if !IsDefined(p) {
+    return false;
+  }
+  p.cbPoseDone = true;
+  if !EntityID.IsDefined(p.cbPoseId) {
+    return false;
+  }
+  let id = p.cbPoseId;
+  let none: EntityID;
+  p.cbPoseId = none;
+  let ws = GameInstance.GetWorkspotSystem(game);
+  if p.IsAttached() && IsDefined(ws) && ws.IsActorInWorkspot(p) {
+    ws.StopNpcInWorkspot(p);
+  }
+  let life = CBStreetLifeFor(game);
+  let sys = CyberbaneSystem.Get(game);
+  if IsDefined(life) && IsDefined(sys) {
+    life.PoseDone(id, sys.GetTickCount());
+  } else {
+    let des = GameInstance.GetDynamicEntitySystem();
+    if IsDefined(des) {
+      des.DeleteEntity(id);
+    }
+  }
+  return true;
+}
+
 // Somebody who gave up is held where they are, and the hold stands in a fight: a conversation's hold (CBTalkHold) is
 // dropped the moment its person is in combat, and anybody who gives up is in one. One order: their own move is
 // cancelled first, and the hold sits where CBTalkReleaseHold finds it.
@@ -359,6 +434,11 @@ public class CBStreetLife {
   // Surrendered people, and when they gave up.
   private let m_gaveUp: array<wref<ScriptedPuppet>>;
   private let m_gaveUpTick: array<Int32>;
+  // Beside m_gaveUp: the pose each one stands in, so a pose is cleared when its person is gone too (Surrenders).
+  private let m_gaveUpPose: array<EntityID>;
+  // Poses whose person is out of them, cleared once a few ticks have passed (PoseSweep).
+  private let m_poseOld: array<EntityID>;
+  private let m_poseOldTick: array<Int32>;
   // The Rival with a claim on V.
   private let m_allyOut: Bool;
   private let m_allyEnemy: CName;
@@ -543,14 +623,21 @@ public class CBStreetLife {
     while i < ArraySize(this.m_gaveUp) {
       let p = this.m_gaveUp[i];
       if IsDefined(p) && p.IsAttached() && !p.IsDead() {
+        CBPoseEnd(game, p);
         CBTalkReleaseHold(p);
         CBOrderFlee(game, p);
         p.cbSurrendered = false;
       }
       i += 1;
     }
+    let sysReset = CyberbaneSystem.Get(game);
+    let tickReset = IsDefined(sysReset) ? sysReset.GetTickCount() : 0;
+    for poseId in this.m_gaveUpPose {
+      this.PoseDone(poseId, tickReset);
+    }
     ArrayClear(this.m_gaveUp);
     ArrayClear(this.m_gaveUpTick);
+    ArrayClear(this.m_gaveUpPose);
     this.m_allyOut = false;
     ArrayClear(this.m_allyIds);
     this.m_allyEnemy = n"";
@@ -1573,14 +1660,11 @@ public class CBStreetLife {
     npc.cbSurrendered = true;
     npc.cbGaveUp = true;
     npc.cbHelplessAt = CBSimNow(game);
-    agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Neutral);
-    CBCalmTowardCompanions(sys, npc);
-    CBForgetV(npc, player);
-    let senses = npc.GetSensesComponent();
-    if IsDefined(senses) {
-      senses.ResetDetection(player.GetEntityID());
-    }
-    NPCPuppet.ChangeHighLevelState(npc, gamedataNPCHighLevelState.Relaxed);
+    npc.cbRecalms = 0;
+    npc.cbDisarmed = false;
+    npc.cbPoseDone = false;
+    npc.cbPosePlays = 0;
+    CBStandDown(sys, npc, player);
     let data: stimInvestigateData;
     data.fearPhase = 2;
     StimBroadcasterComponent.SendStimDirectly(player, gamedataStimType.SpreadFear, npc, data);
@@ -1590,6 +1674,8 @@ public class CBStreetLife {
     npc.SetScannerDirty(true);   // the scanner says so (UI/ScannerName.reds)
     ArrayPush(this.m_gaveUp, npc);
     ArrayPush(this.m_gaveUpTick, sys.GetTickCount());
+    let noPose: EntityID;
+    ArrayPush(this.m_gaveUpPose, noPose);
     this.HandOffSurrendered(sys, game, des, npc);
     CBIntelSay(game, 3, CBIntelSpeaker(CBClassifyFaction(npc)), CBGangSurrenderLine(CBClassifyFaction(npc)), 3.5);
     CBLog.Info(n"Street", "An enemy gave up instead of running.");
@@ -1628,6 +1714,7 @@ public class CBStreetLife {
   }
 
   private func Surrenders(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>, now: Int32) -> Void {
+    this.PoseSweep(now);
     let i = ArraySize(this.m_gaveUp) - 1;
     let pagent = player.GetAttitudeAgent();
     while i >= 0 {
@@ -1643,6 +1730,15 @@ public class CBStreetLife {
           let agent = p.GetAttitudeAgent();
           let onV = IsDefined(agent) && IsDefined(pagent) && Equals(agent.GetAttitudeTowards(pagent), EAIAttitude.AIA_Hostile);
           fighting = CBNpcInCombat(p) || onV;
+          // In combat while still neutral to V: their own people pulled them back in (the squad shares its target), not
+          // anything they or V did. Stood down again, a few times; past that they are fighting. Hostile to V again (V
+          // shot them, or they turned) is fighting at once.
+          if fighting && !onV && p.cbRecalms < CBConfig.SurrenderRecalms() {
+            p.cbRecalms += 1;
+            CBStandDown(sys, p, player);
+            fighting = false;
+            CBLog.Verbose(n"Street", "Somebody who gave up was pulled back into the fight by their own people: stood down again.");
+          }
           // After V again: they no longer gave up, so V is not offered a talk with somebody shooting at them.
           if onV {
             p.cbGaveUp = false;
@@ -1658,13 +1754,18 @@ public class CBStreetLife {
       let far = !gone && !down && !fighting && away > 25.0 && (p.cbGaveUpNear || away > 120.0);
       let timeUp = now - this.m_gaveUpTick[i] >= 60;
       if down || fighting {
+        CBPoseEnd(game, p);
         CBTalkReleaseHold(p);
         p.cbSurrendered = false;
         p.SetScannerDirty(true);
         CBLog.Info(n"Street", down ? "Somebody who gave up went down: they no longer count as giving up."
                                    : "Somebody who gave up is fighting again: they no longer count as giving up.");
       } else {
+        if !gone && !far && !timeUp {
+          this.HandsUp(game, player, p, i, now);
+        }
         if !gone && (far || timeUp) {
+          CBPoseEnd(game, p);
           CBTalkReleaseHold(p);
           CBOrderFlee(game, p);
           // Let go is let go: shot later, it is somebody running off, not somebody with their hands up.
@@ -1682,10 +1783,138 @@ public class CBStreetLife {
         }
       }
       if gone || down || fighting || far || timeUp {
+        if i < ArraySize(this.m_gaveUpPose) {
+          this.PoseDone(this.m_gaveUpPose[i], now);
+          ArrayErase(this.m_gaveUpPose, i);
+        }
         ArrayErase(this.m_gaveUp, i);
         ArrayErase(this.m_gaveUpTick, i);
       }
       i -= 1;
+    }
+  }
+
+  // Somebody who gave up, still out of the fight and not yet let go: their gun on the ground, then their hands up in the
+  // game's own hands-up workspot (base\workspots\common\ground\generic__stand_ground__hands_up__03.workspot, held by
+  // cyberbane\poses\hands_up.ent in Cyberbane.archive), facing V. The pose is a place spawned at their feet; they are
+  // played into it once it is there. Whatever goes wrong (no archive, a pose they keep leaving), the hold they gave up
+  // with stands, as it did before there was a pose.
+  private func HandsUp(game: GameInstance, player: ref<PlayerPuppet>, p: wref<ScriptedPuppet>, i: Int32, now: Int32) -> Void {
+    if !IsDefined(p) || !p.IsAttached() || !p.cbSurrendered || p.cbPoseDone {
+      return;
+    }
+    // In a seat, the car keeps them.
+    if VehicleComponent.IsMountedToVehicle(game, p.GetEntityID()) {
+      return;
+    }
+    // In V's grip (the game's grapple, which questioning uses: Reactions/StreetIntel.reds, Squeeze): the pose is over for
+    // this surrender, and they are never played back into it out of V's hands.
+    if ScriptedPuppet.IsBeingGrappled(p) {
+      CBPoseEnd(game, p);
+      return;
+    }
+    // The gun first, the game's own way (scriptedPuppet.script drops a defeated puppet's weapons the same way). It stays
+    // on the ground for V, and hands that are up are empty.
+    if !p.cbDisarmed {
+      p.cbDisarmed = true;
+      p.DropWeapons();
+    }
+    let des = GameInstance.GetDynamicEntitySystem();
+    let ws = GameInstance.GetWorkspotSystem(game);
+    if !IsDefined(des) || !IsDefined(ws) {
+      return;
+    }
+    if !EntityID.IsDefined(p.cbPoseId) {
+      let face = player.GetWorldPosition() - p.GetWorldPosition();
+      face.Z = 0.0;
+      if Vector4.Length(face) < 0.1 {
+        face = p.GetWorldForward();
+      }
+      let spec = new DynamicEntitySpec();
+      spec.templatePath = r"cyberbane\\poses\\hands_up.ent";
+      spec.position = p.GetWorldPosition();
+      spec.orientation = Quaternion.BuildFromDirectionVector(Vector4.Normalize(face));
+      spec.persistState = false;
+      spec.persistSpawn = false;
+      spec.alwaysSpawned = false;
+      // Nothing to see: a place to stand, where they already stand.
+      spec.spawnInView = true;
+      spec.active = true;
+      let id = des.CreateEntity(spec);
+      if !EntityID.IsDefined(id) {
+        p.cbPoseDone = true;
+        return;
+      }
+      des.AssignTag(id, n"Cyberbane");
+      des.AssignTag(id, n"CB_Pose");
+      p.cbPoseId = id;
+      p.cbPoseTick = now;
+      p.cbPosePlays = 0;
+      if i >= 0 && i < ArraySize(this.m_gaveUpPose) {
+        this.m_gaveUpPose[i] = id;
+      }
+      return;
+    }
+    if ws.IsActorInWorkspot(p) {
+      // Standing in it a while: a later slip out (the pose's loop ends now and then) is not one of the tries.
+      if now - p.cbPoseTick >= CBConfig.PoseSettledTicks() {
+        p.cbPosePlays = 0;
+      }
+      return;
+    }
+    let device = GameInstance.FindEntityByID(game, p.cbPoseId) as GameObject;
+    if !IsDefined(device) {
+      // Not there yet, or never: an install without Cyberbane.archive. They keep the hold they have.
+      if now - p.cbPoseTick > CBConfig.PoseWaitTicks() || now < p.cbPoseTick {
+        CBPoseEnd(game, p);
+        if !IsDefined(p.cbTalkHold) {
+          CBSurrenderHold(p, CBConfig.SurrenderHoldSeconds());
+        }
+        CBLog.Verbose(n"Street", "A hands-up pose never appeared (is archive/pc/mod/Cyberbane.archive installed?): held instead.");
+      }
+      return;
+    }
+    if p.cbPosePlays >= CBConfig.PoseTries() {
+      // Out of it again and again: no pose for them, the hold instead.
+      CBPoseEnd(game, p);
+      if !IsDefined(p.cbTalkHold) {
+        CBSurrenderHold(p, CBConfig.SurrenderHoldSeconds());
+      }
+      return;
+    }
+    // One order at a time: the pose holds them now, so the hold and any walk go first.
+    CBTalkReleaseHold(p);
+    if IsDefined(p.cbMoveCmd) {
+      CBCancelMove(p);
+    }
+    p.cbPosePlays += 1;
+    p.cbPoseTick = now;
+    ws.PlayInDeviceSimple(device, p, false, n"cbHandsUp", n"", n"", 0.3, WorkspotSlidingBehaviour.PlayAtResourcePosition);
+  }
+
+  // A pose whose person is out of it, to be cleared (CBPoseEnd, Surrenders, the reset). Once each.
+  public func PoseDone(id: EntityID, tick: Int32) -> Void {
+    if !EntityID.IsDefined(id) || ArrayContains(this.m_poseOld, id) {
+      return;
+    }
+    ArrayPush(this.m_poseOld, id);
+    ArrayPush(this.m_poseOldTick, tick);
+  }
+
+  // Cleared a few ticks after its person left it, never while they could still be stepping out. Invisible, so V's sight
+  // does not matter (crash rule 5 is about what V can see go).
+  private func PoseSweep(now: Int32) -> Void {
+    let des = GameInstance.GetDynamicEntitySystem();
+    let k = ArraySize(this.m_poseOld) - 1;
+    while k >= 0 {
+      if now - this.m_poseOldTick[k] >= CBConfig.PoseClearTicks() || now < this.m_poseOldTick[k] {
+        if IsDefined(des) {
+          des.DeleteEntity(this.m_poseOld[k]);
+        }
+        ArrayErase(this.m_poseOld, k);
+        ArrayErase(this.m_poseOldTick, k);
+      }
+      k -= 1;
     }
   }
 

@@ -399,10 +399,9 @@ public class CBReactionDirector {
     if !CBFactionFieldsSquads(faction) {
       return false;
     }
-    // Never somebody out of it: hands up, down for V's mercy, in a conversation with V, or standing for a facedown.
-    // Asked every pass, a vendetta gang's ganger who had just given up was turned on V again by this.
-    if npc.cbSurrendered || npc.cbGaveUp || npc.cbMercyOpen || npc.cbFacedownOpen || npc.cbFacedownHeld || npc.cbFacedownWait
-       || npc.cbTruceHeld || (npc.cbTalkPartner && !npc.cbHostileByCyberbane) {
+    // Never somebody out of it (CBHeldOutOfIt). Asked every pass, a vendetta gang's ganger who had just given up was
+    // turned on V again by this.
+    if CBHeldOutOfIt(npc) {
       return false;
     }
     // Let go of a fight they held V in from out of reach (Spawn/Hunt.reds, CBReleaseHeldThreats): turned again only by V
@@ -883,4 +882,13 @@ public class CBFastTickCallback extends DelayCallback {
       sys.OnFastTick(this.generation);
     }
   }
+}
+
+// Out of it for now, and V's to deal with: hands up, down for V's mercy, in a conversation with V, standing for a
+// facedown, or held by a truce. Nothing of ours turns them, drafts them into a street clash or walks them off a
+// street V cleared (Spawn/Clashes.reds, Spawn/ClearedStreets.reds): each gave somebody who had given up an order
+// of its own, over the hold or the hands-up pose.
+public func CBHeldOutOfIt(npc: wref<ScriptedPuppet>) -> Bool {
+  return IsDefined(npc) && (npc.cbSurrendered || npc.cbGaveUp || npc.cbMercyOpen || npc.cbFacedownOpen || npc.cbFacedownHeld
+                            || npc.cbFacedownWait || npc.cbTruceHeld || (npc.cbTalkPartner && !npc.cbHostileByCyberbane));
 }

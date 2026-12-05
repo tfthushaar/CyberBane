@@ -13,9 +13,10 @@ public func CBT(key: CName) -> String {
 }
 
 // Text worked out once and kept (a title's name, a trait's), shown now: still a key if it was kept before the game's
-// localization had loaded, so it is looked up again.
+// localization had loaded, so it is looked up again. The expansions' keys as well (CyberbaneCorpo-, CyberbaneMadmax-):
+// in a translated game their History lines showed the key.
 public func CBDisplay(kept: String) -> String {
-  return StrBeginsWith(kept, "Cyberbane-") ? CBT(StringToName(kept)) : kept;
+  return StrBeginsWith(kept, "Cyberbane") && StrContains(kept, "-") && !StrContains(kept, " ") ? CBT(StringToName(kept)) : kept;
 }
 
 // A slot that opens a sentence starts it with a capital: "Heads up. the Tyger Claws just sent people your way." 207

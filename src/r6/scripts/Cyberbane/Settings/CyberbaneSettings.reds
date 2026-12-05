@@ -211,16 +211,16 @@ public class CyberbaneSettings {
   // One rest for every lane: The gap above was a rest per lane, so a Rival, a crew and an apex squad could each come
   // off their own clock in a row.
   @runtimeProperty("ModSettings.mod", "Cyberbane")
-  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Pacing")
-  @runtimeProperty("ModSettings.category.order", "2")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Home")
+  @runtimeProperty("ModSettings.category.order", "3")
   @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-RestTogether")
   @runtimeProperty("ModSettings.description", "Cyberbane-Settings-RestTogether-Desc")
   public let restTogether: Bool = true;
 
   // A night in V's own bed buys some quiet (Spawn/HomeGround.reds), in game hours. 0 is off.
   @runtimeProperty("ModSettings.mod", "Cyberbane")
-  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Pacing")
-  @runtimeProperty("ModSettings.category.order", "2")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Home")
+  @runtimeProperty("ModSettings.category.order", "3")
   @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-SleepPeace")
   @runtimeProperty("ModSettings.description", "Cyberbane-Settings-SleepPeace-Desc")
   @runtimeProperty("ModSettings.min", "0")
@@ -230,8 +230,8 @@ public class CyberbaneSettings {
 
   // The building around V's apartments (Spawn/HomeGround.reds).
   @runtimeProperty("ModSettings.mod", "Cyberbane")
-  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Pacing")
-  @runtimeProperty("ModSettings.category.order", "2")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Home")
+  @runtimeProperty("ModSettings.category.order", "3")
   @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-HomeGround")
   @runtimeProperty("ModSettings.description", "Cyberbane-Settings-HomeGround-Desc")
   @runtimeProperty("ModSettings.displayValues.Open", "Cyberbane-Settings-Value-HomeGround-Open")
@@ -242,15 +242,15 @@ public class CyberbaneSettings {
   // Homes Cyberbane cannot find on its own (a house from another mod): marked where V stands, or forgotten there. Each
   // acts on the way from off to on, as the reset switch does.
   @runtimeProperty("ModSettings.mod", "Cyberbane")
-  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Pacing")
-  @runtimeProperty("ModSettings.category.order", "2")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Home")
+  @runtimeProperty("ModSettings.category.order", "3")
   @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-MarkHome")
   @runtimeProperty("ModSettings.description", "Cyberbane-Settings-MarkHome-Desc")
   public let markHomeHere: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Cyberbane")
-  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Pacing")
-  @runtimeProperty("ModSettings.category.order", "2")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Home")
+  @runtimeProperty("ModSettings.category.order", "3")
   @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-ForgetHome")
   @runtimeProperty("ModSettings.description", "Cyberbane-Settings-ForgetHome-Desc")
   public let forgetHomeHere: Bool = false;
@@ -601,6 +601,22 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.description", "Cyberbane-Settings-CrewCanDie-Desc")
   @runtimeProperty("ModSettings.dependency", "myCrew")
   public let crewCanDie: Bool = true;   // the game's companion knock-down is where they die
+
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-MyCrew")
+  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-AlliesCanDie")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-AlliesCanDie-Desc")
+  @runtimeProperty("ModSettings.dependency", "myCrew")
+  public let alliesCanDie: Bool = false;
+
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-MyCrew")
+  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-AlliesCanTurn")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-AlliesCanTurn-Desc")
+  @runtimeProperty("ModSettings.dependency", "myCrew")
+  public let alliesCanTurn: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Cyberbane")
   @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-MyCrew")

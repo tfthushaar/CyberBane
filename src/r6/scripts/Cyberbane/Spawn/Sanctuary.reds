@@ -11,7 +11,9 @@ public func CBComputeSanctuary(sys: ref<CyberbaneSystem>, game: GameInstance) ->
   if sys.IsInSafeZone() {
     return true;
   }
-  return CBPlayerZone(game) == EnumInt(gamePSMZones.Safe) && CBPlayerCannotFight(game);
+  // A safe zone, or the common areas of V's own building, wherever V's hands are forced empty: gangers walked up to V in
+  // an apartment block's lobby, where V could not shoot back.
+  return (CBPlayerZone(game) == EnumInt(gamePSMZones.Safe) || CBOnHomeGround(game)) && CBPlayerCannotFight(game);
 }
 
 // Somewhere nobody of ours is sent to look, wherever V is standing.

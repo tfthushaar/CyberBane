@@ -435,3 +435,15 @@ public func CBTruceStopMeter(pools: ref<StatPoolsSystem>, sid: StatsObjectID) ->
 public func CBTruceNeverHolds(faction: CName) -> Bool {
   return Equals(faction, n"NCPD") || Equals(faction, n"MaxTac") || Equals(faction, n"Police");
 }
+
+// A quickhack V spreads (the Tetratronic Rippler's Overclock) goes to everybody near who is not friendly to V, and V's crew
+// are neutral to V so they can be hurt: it uploaded Reboot Optics to them. V's own side is skipped, as V's friends are
+// (quickhackEffectors.script, EffectExecutor_Spread).
+@wrapMethod(EffectExecutor_Spread)
+public func Process(ctx: EffectScriptContext, applierCtx: EffectExecutionScriptContext) -> Bool {
+  let target = EffectExecutionScriptContext.GetTarget(applierCtx) as ScriptedPuppet;
+  if IsDefined(target) && target.IsAttached() && CBOnVsSide(target.GetGame(), target) {
+    return true;
+  }
+  return wrappedMethod(ctx, applierCtx);
+}
