@@ -26,7 +26,16 @@ public func CBHomeKindOf(districtName: String) -> Int32 {
   if Equals(n, "northside_apartment") { return 3; }
   if Equals(n, "glen_apartment") { return 4; }
   if Equals(n, "corpoplaza_apartment") { return 5; }
+  if Equals(n, "dogtown_hideout") { return 6; }   // Phantom Liberty's hideout in Dogtown (ep1 districts.tweak)
   return 0;
+}
+
+// Standing at an apartment's map pin: on its floor or one either side, a few rooms across.
+public func CBNearApartmentPin(at: Vector4, pin: Vector4) -> Bool {
+  let dx = at.X - pin.X;
+  let dy = at.Y - pin.Y;
+  let r = CBConfig.ApartmentPinReach();
+  return dx * dx + dy * dy <= r * r && AbsF(at.Z - pin.Z) <= CBConfig.ApartmentPinFloor();
 }
 
 // The district of the game's V is standing in, by its enum name, unfolded: "" when the game has not said. The game's
@@ -78,6 +87,11 @@ public class CBHomeBook extends ScriptableSystem {
   private let m_stepTick: Int32;
   // A flat forgotten while V stood in it, by kind: not learned again until V has left it.
   private let m_forgotKind: Int32;
+  // The apartment pin V stands at (PinFlat), and where V last forgot a home: no pin learned until V is off that ground.
+  private let m_pinSet: Bool;
+  private let m_pinAt: Vector4;
+  private let m_pinForgot: Bool;
+  private let m_pinForgotAt: Vector4;
   // The name of each home's fast travel terminal, read on the game's tick for the Hub, which reads it paused.
   private let m_names: array<String>;
   private let m_namesRead: Bool;
@@ -96,6 +110,8 @@ public class CBHomeBook extends ScriptableSystem {
     this.m_stepHome = 0;
     this.m_forgotKind = 0;
     this.m_namesRead = false;
+    this.m_pinSet = false;
+    this.m_pinForgot = false;
   }
 
   public func Count() -> Int32 {
@@ -265,6 +281,7 @@ public class CBHomeBook extends ScriptableSystem {
       return;
     }
     this.m_forgotKind = 0;
+    this.m_pinForgot = false;
     this.m_here = made + 1;
     CBLog.Info(n"Spawn", s"A home marked where V stands (kind \(kind)): \(this.Count()) known.");
     CBMenuNote(game, CBT(n"Cyberbane-Home-Marked"), 6.0);
@@ -278,6 +295,10 @@ public class CBHomeBook extends ScriptableSystem {
     }
     let at = player.GetWorldPosition();
     let flat = CBHomeKindOf(CBSubDistrictName(game));
+    // Not learned again from an apartment pin (PinFlat) until V is off this ground: the pin at the door of a flat forgotten
+    // from inside learned it straight back as V stepped out.
+    this.m_pinForgot = true;
+    this.m_pinForgotAt = at;
     let gone = 0;
     let i = this.HomeAt(at);
     while i >= 0 && gone < CBConfig.HomeMax() {
@@ -352,16 +373,22 @@ public class CBHomeBook extends ScriptableSystem {
         }
         this.m_inFlat = known + 1;
       } else {
-        if this.m_inFlat > 0 {
-          let was = this.m_inFlat - 1;
-          // Out of the flat and still in its building: the door is looked for from here (DoorWatch).
-          if was < this.Count() && this.HomeAt(at) == was {
-            this.m_stepHome = was + 1;
-            this.m_stepFrom = at;
-            this.m_stepTick = tick;
+        // Not one of the game's apartment districts: an apartment pin of V's right here (PinFlat).
+        let pinFlat = kind == 0 ? this.PinFlat(game, at, tick) : -1;
+        if pinFlat >= 0 {
+          this.m_inFlat = pinFlat + 1;
+        } else {
+          if this.m_inFlat > 0 {
+            let was = this.m_inFlat - 1;
+            // Out of the flat and still in its building: the door is looked for from here (DoorWatch).
+            if was < this.Count() && this.HomeAt(at) == was {
+              this.m_stepHome = was + 1;
+              this.m_stepFrom = at;
+              this.m_stepTick = tick;
+            }
           }
+          this.m_inFlat = 0;
         }
-        this.m_inFlat = 0;
       }
     }
     if this.m_stepHome > 0 {
@@ -425,6 +452,55 @@ public class CBHomeBook extends ScriptableSystem {
     this.m_peaceUntil = CBGameSeconds(game) + Cast<Float>(hours) * CBConfig.SecondsPerHour();
     CBLog.Info(n"Spawn", s"V slept at home: nobody new is sent for \(hours) game hours.");
     CBSystemNote(game, CBTf(n"Cyberbane-Home-Rested", [IntToString(hours)]), 6.0);
+  }
+
+  // An apartment of V's that the game's districts do not name: one whose map pin V stands at. Another mod's apartment
+  // says it is one the way the game's own do, with the game's ApartmentVariant pin (Vault 404 registers one at its door),
+  // which the game gives only to a flat V owns; one still for sale has a variant of its own. The pins are read every ten
+  // ticks, the one found kept while V stays at it, and the home is learned at the pin, so the same flat is found again
+  // there (Learn keeps one home per building). -1 when V is at none.
+  private func PinFlat(game: GameInstance, at: Vector4, tick: Int32) -> Int32 {
+    if this.m_pinForgot && Vector4.Distance2D(at, this.m_pinForgotAt) > CBConfig.HomeRadius() {
+      this.m_pinForgot = false;
+    }
+    if !this.m_pinSet || !CBNearApartmentPin(at, this.m_pinAt) {
+      this.m_pinSet = false;
+      if tick % 10 != 4 {
+        return -1;
+      }
+      let ms = GameInstance.GetMappinSystem(game);
+      if !IsDefined(ms) {
+        return -1;
+      }
+      let pins: array<ref<IMappin>>;
+      ms.GetMappins(gamemappinsMappinTargetType.Map, pins);
+      for p in pins {
+        // Never one of Cyberbane's own pins, which wear the apartment icon where TweakXL is missing (UI/MapPins.reds).
+        if !this.m_pinSet && IsDefined(p) && Equals(p.GetVariant(), gamedataMappinVariant.ApartmentVariant)
+           && !CBIsRivalPin(p) && CBNearApartmentPin(at, p.GetWorldPosition()) {
+          this.m_pinAt = p.GetWorldPosition();
+          this.m_pinSet = true;
+        }
+      }
+      if !this.m_pinSet {
+        return -1;
+      }
+    }
+    if this.m_pinForgot {
+      return -1;
+    }
+    // One of the game's own flats (kinds 1 to 6) wears the same pin at its door: the district says when V is in it, and
+    // the doorstep outside is not.
+    let named = this.HomeAt(this.m_pinAt);
+    if named >= 0 && this.KindAt(named) > 0 {
+      return -1;
+    }
+    let before = this.Count();
+    let known = this.Learn(0, this.m_pinAt);
+    if known >= before {
+      this.Noticed(game, 0);
+    }
+    return known;
   }
 
   private func Noticed(game: GameInstance, kind: Int32) -> Void {

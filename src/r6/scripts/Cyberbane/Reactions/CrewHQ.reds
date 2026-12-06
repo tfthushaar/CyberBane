@@ -208,6 +208,7 @@ public func CBHomeName(game: GameInstance, i: Int32) -> String {
   if kind == 3 { return CBT(n"Cyberbane-Stronghold-HomeNorthside"); }
   if kind == 4 { return CBT(n"Cyberbane-Stronghold-HomeGlen"); }
   if kind == 5 { return CBT(n"Cyberbane-Stronghold-HomeCorpoPlaza"); }
+  if kind == 6 { return CBT(n"Cyberbane-Stronghold-HomeDogtown"); }
   let by = IsDefined(homes) ? homes.NameAt(i) : "";
   return StrLen(by) > 0 ? CBTf(n"Cyberbane-Stronghold-HomeBy", [by]) : CBTf(n"Cyberbane-Stronghold-HomeOther", [s"\(i + 1)"]);
 }

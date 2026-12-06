@@ -368,6 +368,11 @@ func CBMoraleBreak(sys: ref<CyberbaneSystem>, game: GameInstance, npc: wref<Scri
   if !IsDefined(npc) || !CBRecordIsPerson(npc.GetRecordID()) {
     return false;
   }
+  // Somebody already giving up breaks no further, and somebody in a seat belongs to the car until it stops: a second
+  // surrender sent a second hold to somebody in the pose, and a hold in a seat fought the car's own way out.
+  if npc.cbSurrendered || VehicleComponent.IsMountedToVehicle(game, npc.GetEntityID()) {
+    return false;
+  }
   if CBMoraleHeldAtJob(sys, game, npc) {
     CBLog.Verbose(n"Reactions", "An enemy would have broken, but it is a job's ground: they hold.");
     return false;

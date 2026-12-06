@@ -297,7 +297,7 @@ public func CBApiPostBounty(game: GameInstance, payer: CName, amount: Int32, rea
   let hunt = CBHuntBook.Get(game);
   let book = CBApiBountyBook.Get(game);
   if !IsDefined(sys) || !IsDefined(hunt) || !IsDefined(book) || !CBPriceOnHeadOn() || amount <= 0
-     || !CBApiFactionRegistered(payer) || !CBFactionOn(payer) {
+     || !CBApiFactionRegistered(payer) || !CBFactionOn(payer) || CBGangViewPeaceful(payer) {
     return false;
   }
   // One price at a time; the same payer may raise or lower its own.
@@ -426,7 +426,10 @@ public func CBApiPostureLayers(faction: CName) -> Float {
 public func CBApiAddPostureLayer(game: GameInstance, faction: CName, delta: Float, untilGameSeconds: Float, reasonKey: CName) -> Int32 {
   let layers = CBApiLayers.Get(game);
   let now = CBGameSeconds(game);
-  if !IsDefined(layers) || !CBApiFactionRegistered(faction) || untilGameSeconds <= now || AbsF(delta) < 0.01 {
+  // Never while the player has set that faction's view by hand (it would not be read: CBActingStanding), so the add-on
+  // hears no and takes nothing for it.
+  if !IsDefined(layers) || !CBApiFactionRegistered(faction) || untilGameSeconds <= now || AbsF(delta) < 0.01
+     || CBGangViewSet(faction) {
     return 0;
   }
   let until = MinF(untilGameSeconds, now + CBConfig.ApiLayerMaxDays() * CBConfig.SecondsPerDay());

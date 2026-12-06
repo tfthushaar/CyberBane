@@ -168,7 +168,9 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - **Home ground.** The building around each of your apartments counts as home: the lobby, the corridors and the
   car park. Nobody Cyberbane sends comes for you there, people already looking for you don't find you there, and no
   bagmen, gang events or street fights start there. A fight that followed you in carries on. Cyberbane learns each home
-  the first time you are inside it or sleep there; a house from another mod you mark yourself (see Settings). **Home
+  the first time you are inside it or sleep there, Phantom Liberty's Dogtown hideout included. An apartment from
+  another mod is learned the same way when the mod puts the game's apartment icon on the map for it (Vault 404 does):
+  walk up to its door once. Any other house you mark yourself (see Settings). **Home
   ground** under **How often they come** sets it, and can let a gang at Vendetta through.
 - **A moment of peace.** After any fight, everybody rests: no Rival, crew or apex squad is lined up until the
   breather is over, and **Minutes between encounters** now goes up to 120. A night in your own bed buys a few quiet
@@ -272,7 +274,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 Two optional expansions, each a download of its own beside Cyberbane. Install either, both or neither; they work
 together. Everything marked **[Nomad]** or **[Corpo]** is only in that expansion. Both need Cyberbane 2.9.0 for
-everything they do.
+everything they do; 2.9.6 keeps a stance you set by hand from being overridden by either.
 
 **[CyberBane MADMAX - Nomad Expansion](https://github.com/tfthushaar/CyberBane-MADMAX)** ([changelog](https://github.com/tfthushaar/CyberBane-MADMAX/blob/main/CHANGELOG.md))
 - **[Nomad]** The Nomad Nations (the Snake Nation, MetaCorp, the Jodes and Thelas) keep a standing with you, and the
@@ -415,8 +417,11 @@ at the top of the screen, and map markers. The pages after it go deeper, one sub
 - **Words gone before you can read them:** raise **How long words stay on screen**, first on the
   **Messages and HUD** page. It covers messages, phone pop-ups, what you overhear and every line of a
   conversation.
-- **Set how the gangs see you:** **How gangs see you** puts every gang, or any one of them, at Allied,
-  Friendly, Neutral, Hostile or Vendetta, whatever you have done. **Earned in play** puts it back.
+- **Set how the gangs and corporations see you:** **How gangs and corps see you** puts every gang, or any one of them,
+  at Allied, Friendly, Neutral, Hostile or Vendetta, whatever you have done. Arasaka, Militech and Kang Tao each have a
+  setting of their own there, which **All gangs** never moves: set Arasaka to Neutral and its people stop shooting on
+  sight. **Earned in play** puts it back. A stance you set holds for the expansions too, and nothing they keep for good
+  (a title, kinship, a partner code) comes from it.
 - **Leave a gang alone:** switch it off under **Factions**. Cyberbane stops reacting for that gang
   and keeps your standing for later. The NCPD can be switched off the same way.
 - **How often you are hunted:** each gang comes by its own grudge against you, and Rivals by theirs. **How eager gangs
@@ -494,6 +499,15 @@ on an older Cyberbane instead of breaking every script mod on the install.
   - Names and records: `FactionName`, `FactionLabel` (a registered faction's `nameKey` and `labelKey`), `RivalIds`,
     `RivalFaction`, `RivalRank`, `RivalName`, `RivalAlive`, `FileHistory` (a History line that moves no standing; keys
     carry a dash), `StartEventFrom` (an event announced by your own contact).
+- **API level 7 (`Cyberbane.Api7`, 2.9.6):** what V earned, apart from a stance the player set by hand.
+  - `EarnedStanding(game, faction)`: what V earned with a faction, with no stance set by hand under **How gangs and
+    corps see you** and no posture layers. Read it for anything you keep for good (a title, kinship, a code) or work out
+    from what V owes; `GetStanding` and `PostureOf` stay the answer for how a faction acts now.
+  - `StanceSetByHand(faction)`: true while the player sets that faction's stance by hand.
+  - From 2.9.6, a faction set by hand to Allied, Friendly or Neutral sends nobody at V for an add-on either:
+    `RequestGroup` refuses a group placed near V that is neither on V's side nor neutral (a group at a place V goes to
+    still comes), `PostBounty` refuses and a standing price comes down, and `AddPostureLayer` answers 0 while any stance
+    is set by hand.
 - **API level 6 (`Cyberbane.Api6`, 2.9.0):** the complete set, so add-ons need nothing more from Cyberbane itself.
   - Rivals of your own: `MakeRival(game, faction, record, rank)` (Cyberbane's whole Rival life: names, ranks, scars,
     calling cards, strongholds, signature chrome, hunting V), `PromoteRival`, `RetireRival`, `RivalBody`.
@@ -595,6 +609,10 @@ on an older Cyberbane instead of breaking every script mod on the install.
   people it builds to last against you still do, and your crew's strength next to yours stays true. It needs its own
   requirements up to date (DigitalVixenCore and RedLogger); an old one stops every script mod from loading, Cyberbane
   included.
+- **Stealthrunner:** detected automatically, nothing to set. Every Hero objective it gives you (getting the person in
+  need out alive) raises your Conduct, and one it takes back takes that Conduct with it.
+- **Vault 404 and other apartment mods:** an apartment that puts the game's apartment icon on the map is learned as
+  your home when you walk up to it, and can be your crew's stronghold.
 - **Phone Extension:** works alongside.
 - **Companions** (the game's and modded ones) fight the people Cyberbane sends after you.
 - **Story characters, quest NPCs, AMM and romance mods** are never touched.

@@ -276,7 +276,7 @@ func CBCrewCarBoard(sys: ref<CyberbaneSystem>, game: GameInstance, drive: ref<CB
     if CBCrewOnFoot(sys, game, p) && seat < ArraySize(drive.seats) && VehicleComponent.IsSlotAvailable(game, car, drive.seats[seat]) {
       // A seat they still held in V's car goes back to it, or nobody else could take it while they ride in their own.
       CBGiveSeatBack(p, vcar);
-      AIHumanComponent.SetCurrentRole(p, new AINoRole());
+      CBDropFollowerRole(p);
       CBCrewFriendlyToV(game, p);
       CBCancelMove(p);
       p.cbCrewCarRider = true;
@@ -533,7 +533,7 @@ public func CBCrewDriveTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
     for id in drive.riders {
       let fp = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
       if IsDefined(fp) && !fp.cbCrewCarRider && VehicleComponent.IsMountedToProvidedVehicle(game, id, car) && CBNpcSafe(sys, fp) {
-        AIHumanComponent.SetCurrentRole(fp, new AINoRole());
+        CBDropFollowerRole(fp);
         fp.cbCrewCarRider = true;
       }
     }

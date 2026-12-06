@@ -194,7 +194,7 @@ func CBBountyStands(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBH
   // Put up by an add-on (API level 3, PostBounty): it stands until they take it down or its term runs out.
   let apiBook = CBApiBountyBook.Get(game);
   if IsDefined(apiBook) && Equals(apiBook.Payer(), by) && IsNameValid(by) {
-    return CBApiBountyHeld(game, by);
+    return CBApiBountyHeld(game, by) && !CBGangViewPeaceful(by);
   }
   let rid = CBBountyRivalId(by);
   if rid > 0 {

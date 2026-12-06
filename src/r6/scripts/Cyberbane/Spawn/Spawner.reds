@@ -885,6 +885,22 @@ public func CBOrderHunt(game: GameInstance, puppet: ref<ScriptedPuppet>) -> Void
 @addField(ScriptedPuppet)
 public let cbMoveCmd: ref<AIMoveToCommand>;
 
+// How many times a move order has waited for the hands-up pose to let them go (CBIssueMove).
+@addField(ScriptedPuppet)
+public let cbMoveWaits: Int32;
+
+public class CBMoveLaterCallback extends DelayCallback {
+  public let puppet: wref<ScriptedPuppet>;
+  public let cmd: ref<AIMoveToCommand>;
+
+  public func Call() -> Void {
+    let p = this.puppet;
+    if IsDefined(p) && p.IsAttached() && !p.IsDead() {
+      CBIssueMove(p, p.GetAIControllerComponent(), this.cmd);
+    }
+  }
+}
+
 @addField(ScriptedPuppet)
 public let cbUnmountSent: Bool;
 
@@ -892,6 +908,27 @@ public func CBIssueMove(puppet: ref<ScriptedPuppet>, ai: ref<AIHumanComponent>, 
   if !IsDefined(puppet) || !IsDefined(ai) || !IsDefined(cmd) || !puppet.IsAttached() {
     return;
   }
+  // Somebody with their hands up is walked nowhere: only the surrender's end lets them go (CBSurrenderOver, which ends it
+  // before its own order). A patrol moving on, a witness warned off and a wannabe's stand-down each walked one out of
+  // the pose, and the pose pulled them back in, cancelling the order.
+  if puppet.cbSurrendered {
+    return;
+  }
+  // Just out of our hands-up pose, still in its workspot while the game lets them go (StopNpcInWorkspot): nobody in a
+  // workspot is moved, so the order goes a moment later instead.
+  if puppet.cbPoseDone && puppet.cbMoveWaits < CBConfig.MoveWaitTries() {
+    let ws = GameInstance.GetWorkspotSystem(puppet.GetGame());
+    let ds = GameInstance.GetDelaySystem(puppet.GetGame());
+    if IsDefined(ws) && IsDefined(ds) && ws.IsActorInWorkspot(puppet) {
+      puppet.cbMoveWaits += 1;
+      let later = new CBMoveLaterCallback();
+      later.puppet = puppet;
+      later.cmd = cmd;
+      ds.DelayCallback(later, 0.5, false);
+      return;
+    }
+  }
+  puppet.cbMoveWaits = 0;
   if IsDefined(puppet.cbMoveCmd) {
     ai.CancelCommand(puppet.cbMoveCmd);
   }
@@ -1368,8 +1405,10 @@ func CBSpawnSetupBody(sys: ref<CyberbaneSystem>, game: GameInstance, puppet: ref
     return;
   }
   // A wannabe walks up first and only turns on V when they get there (Spawn/Wannabe.reds).
+  // Never set on V at the start, even by a gang at war with V: the kid turns on V on arriving (CBWannabeChallenge), and
+  // the friends only watch. Set hostile here under a vendetta, the friends joined the kid's fight the moment it began.
   if des.IsTagged(id, n"CB_Wannabe") {
-    CBSetUpStreet(sys, game, puppet, false);
+    CBSetUpStreet(sys, game, puppet, false, true);
     return;
   }
   // One of V's own crew (Reactions/Crew.reds): kitted for their seat, on the game's follower role. A stronghold's

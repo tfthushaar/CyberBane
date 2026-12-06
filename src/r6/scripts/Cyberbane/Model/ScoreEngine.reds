@@ -189,6 +189,25 @@ public class CBScoreEngine {
     return CBActingStanding(factionId, 0.0);
   }
 
+  // What V earned with them, whatever stance the player set by hand and whatever an add-on's layers say (API level 7).
+  public func GetEarnedStanding(factionId: CName) -> Float {
+    let sys = this.m_system;
+    if IsDefined(sys) {
+      let st = sys.FindFaction(factionId);
+      if IsDefined(st) {
+        return st.standing;
+      }
+    }
+    let content = this.Content();
+    if IsDefined(content) {
+      let prof = content.GetFaction(factionId);
+      if IsDefined(prof) {
+        return prof.baselineStanding;
+      }
+    }
+    return 0.0;
+  }
+
   // A faction switched off under Factions in Mod Settings has no posture towards V: Neutral, whatever its standing says
   // (CBFactionOn).
   public func GetPosture(factionId: CName) -> ECBPosture {

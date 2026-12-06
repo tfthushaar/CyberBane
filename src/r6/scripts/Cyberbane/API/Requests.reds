@@ -282,6 +282,14 @@ public func CBApiRequestGroup(game: GameInstance, spec: ref<CBSpawnSpec>) -> Int
     reg.SetWhy("that faction is switched off under Factions");
     return 0;
   }
+  // People sent at V by a faction the player set to leave V be (How gangs and corps see you): "they act that way, whatever
+  // you do" holds for an add-on's teams as for Cyberbane's own. A place V goes to (CBApiPlaceAt: a site, a target, a
+  // camp) is V's choice and stays.
+  if NotEquals(spec.faction, n"") && !spec.onVsSide && !spec.neutralToV && spec.place != CBApiPlaceAt()
+     && CBGangViewPeaceful(spec.faction) {
+    reg.SetWhy("the player set that faction to leave V be");
+    return 0;
+  }
   if !CBWorldStable(game) {
     reg.SetWhy("the world has not settled");
     return 0;

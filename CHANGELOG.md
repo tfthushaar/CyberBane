@@ -8,6 +8,51 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 2.9
 
+### 2.9.6 (6 December 2026)
+**Added**
+- **Set how the corporations treat you.** **How gangs see you** is now **How gangs and corps see you**, with Arasaka,
+  Militech and Kang Tao on it. If Arasaka has been shooting you on sight since the heist, set it to Neutral and they
+  stop. Each corporation has its own setting, and **All gangs** never changes them. A fight the story itself starts with
+  them is still the game's.
+- **A stance you set holds everywhere.** A gang or corporation you set to Allied, Friendly or Neutral sends nobody after
+  you from the expansions either: no Corpo security team, no price on your head, and one already on you comes down. And
+  nothing the expansions keep for good comes from a stance you set: the Aldecaldos name you kin, and a corporation gives
+  you its partner code, only once you've earned it.
+- **Apartments from other mods count as home.** When a mod marks its apartment with the game's own apartment icon on the
+  map (Vault 404 does), walk up to the door once and Cyberbane learns it like one of your flats: it's home ground, and
+  your crew can make it their stronghold.
+- **Phantom Liberty's Dogtown hideout counts as home** too, and can be your crew's stronghold.
+- **Stealthrunner:** every Hero objective it gives you (getting the person in need out alive) raises your Conduct. If
+  they're killed afterwards and Stealthrunner takes the Hero back, the Conduct goes with it.
+- **New street talk.** What people mutter as you walk past was rewritten to sound like real people talking.
+
+**Fixed**
+- A crash to desktop right as a gang war fight with your crew ended.
+- The game could freeze when you took the lift down from the Dogtown hideout soon after loading, with a sit-down about
+  to start in the lobby. Nobody arrives while you ride a lift, the street settles before anyone does once you step out,
+  and no sit-down is set up on the hideout's ground any more.
+- A wannabe's friends really do just watch now, unless you hurt them. When their gang was at war with you, they and the
+  kid came at you the moment they arrived.
+- Somebody who gave up and was then ransomed, handed over, sent off by you, or let go when a war ended now lowers their
+  hands and leaves. They used to stand there with their hands up for up to a minute, and you got credit for letting them
+  walk a second time.
+- Somebody with their hands up is no longer walked off by a patrol moving on, a witness being warned or a wannabe's
+  friends leaving. Only the end of their surrender lets them go, and they walk off once their hands are down.
+- Nobody gives up twice, or from a car seat.
+- A body no longer reads HANDS UP on the scanner.
+- With the Hands Up mod: a ganger you hurt long ago, standing at one of the game's spots (leaning, sitting), no longer
+  counts as having their hands up for you.
+- Without TweakXL, Cyberbane's own map pins (which then wear the apartment icon) are never taken for a modded apartment.
+
+**For mod authors:** API level 7 (`Cyberbane.Api7`): `EarnedStanding`, `StanceSetByHand` and `RewardFor`, and a stance
+set by hand to leave V be now refuses an add-on's groups sent at V, its price on V's head and its posture layers. The
+README's "For mod authors" has the details.
+
+**Translators:** 4 new lines: Cyberbane-Settings-CorpView-Desc, Cyberbane-WorldState-YouReInALift,
+Cyberbane-Stronghold-HomeDogtown, Cyberbane-StealthRunner-Hero. Changed: Cyberbane-Settings-Category-GangView,
+Cyberbane-Hud-SetToUnderHowGangsSee and Cyberbane-Hud-HowTheyTreatYouIsSet (the section's new name), and most
+Cyberbane-Whispers-* lines (rewritten in English; a translation keeps its own wording and works as before).
+
 ### 2.9.5 (5 December 2026)
 **Added**
 - Friends who joined from Night City Allies (or another mod) no longer die or turn on you, unless you switch that on under

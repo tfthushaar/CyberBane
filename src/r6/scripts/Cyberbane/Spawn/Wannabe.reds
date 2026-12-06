@@ -222,7 +222,8 @@ func CBWannabeChallenge(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref
   // The fight is the kid's alone. In their gang's attitude group, V hitting them was V hitting one of the gang: the
   // friends who came to watch and the gang's people standing near took it as theirs and drew on V. For the fight they are
   // in the game's own group for a lone brawler (its combat gym's; nobody in the open world is in it), hostile to V and
-  // allied with nobody, and the friends stand back (kept so by the Director unless V turns on them).
+  // allied with nobody, and the friends stand back: set up calm (Spawn/Spawner.reds), and stood down here in case anything
+  // of the game's had turned them.
   let agent = p.GetAttitudeAgent();
   if IsDefined(agent) {
     agent.SetAttitudeGroupUnsavable(CBWannabeDuelGroup());
@@ -326,7 +327,7 @@ func CBWannabeStandDown(game: GameInstance, p: ref<ScriptedPuppet>) -> Void {
 // The game's attitude group for a lone brawler (gyms/ccl.tweak): hostile to V, nobody's ally.
 public func CBWannabeDuelGroup() -> CName = n"ccl_gang_a"
 
-// The friends watch: a stand-down each, which the Director keeps unless V hits them.
+// The friends watch: a stand-down each, for any the game had turned on V before the fight.
 func CBWannabeFriendsStandBack(game: GameInstance) -> Void {
   let des = GameInstance.GetDynamicEntitySystem();
   if !IsDefined(des) {

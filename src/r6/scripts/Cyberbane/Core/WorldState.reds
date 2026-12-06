@@ -64,6 +64,13 @@ public func CBWorldStable(game: GameInstance) -> Bool {
       return false;
     }
   }
+  // V riding a lift: the floors at either end stream in and out under V for the whole ride, and whatever is put in the
+  // world then lands in the middle of it (a sit-down staged by the lobby of V's Dogtown hideout froze the game as V rode
+  // down to it). The game's own flag for a moving lift (lift.script), not for standing in a cab with the doors open. The
+  // settle any closed gate arms (CyberbaneSystem, StreamSettleTicks) covers the floor V steps out onto.
+  if IsDefined(psm) && psm.GetBool(GetAllBlackboardDefs().PlayerStateMachine.IsPlayerInsideMovingElevator) {
+    return false;
+  }
   return true;
 }
 
@@ -103,6 +110,9 @@ public func CBWorldStableWhy(game: GameInstance) -> String {
     if tier != EnumInt(GameplayTier.Undefined) && tier != EnumInt(GameplayTier.Tier1_FullGameplay) {
       return CBT(n"Cyberbane-WorldState-YouReInTheMiddleOf");
     }
+  }
+  if IsDefined(psm) && psm.GetBool(GetAllBlackboardDefs().PlayerStateMachine.IsPlayerInsideMovingElevator) {
+    return CBT(n"Cyberbane-WorldState-YouReInALift");
   }
   return "";
 }

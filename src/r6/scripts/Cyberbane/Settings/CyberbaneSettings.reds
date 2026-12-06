@@ -2001,6 +2001,46 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.displayValues.Vendetta", "Cyberbane-Settings-Value-GangView-Vendetta")
   public let viewScrappers: ECBGangView = ECBGangView.AllGangs;
 
+  // The corporations, each by its own setting: the All gangs setting is for the gangs and never moves them.
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-GangView")
+  @runtimeProperty("ModSettings.category.order", "18")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-FactionOn-Arasaka")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-CorpView-Desc")
+  @runtimeProperty("ModSettings.displayValues.Earned", "Cyberbane-Settings-Value-GangViewAll-Earned")
+  @runtimeProperty("ModSettings.displayValues.Allied", "Cyberbane-Settings-Value-GangViewAll-Allied")
+  @runtimeProperty("ModSettings.displayValues.Friendly", "Cyberbane-Settings-Value-GangViewAll-Friendly")
+  @runtimeProperty("ModSettings.displayValues.Neutral", "Cyberbane-Settings-Value-GangViewAll-Neutral")
+  @runtimeProperty("ModSettings.displayValues.Hostile", "Cyberbane-Settings-Value-GangViewAll-Hostile")
+  @runtimeProperty("ModSettings.displayValues.Vendetta", "Cyberbane-Settings-Value-GangViewAll-Vendetta")
+  public let viewArasaka: ECBGangViewAll = ECBGangViewAll.Earned;
+
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-GangView")
+  @runtimeProperty("ModSettings.category.order", "18")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-FactionOn-Militech")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-CorpView-Desc")
+  @runtimeProperty("ModSettings.displayValues.Earned", "Cyberbane-Settings-Value-GangViewAll-Earned")
+  @runtimeProperty("ModSettings.displayValues.Allied", "Cyberbane-Settings-Value-GangViewAll-Allied")
+  @runtimeProperty("ModSettings.displayValues.Friendly", "Cyberbane-Settings-Value-GangViewAll-Friendly")
+  @runtimeProperty("ModSettings.displayValues.Neutral", "Cyberbane-Settings-Value-GangViewAll-Neutral")
+  @runtimeProperty("ModSettings.displayValues.Hostile", "Cyberbane-Settings-Value-GangViewAll-Hostile")
+  @runtimeProperty("ModSettings.displayValues.Vendetta", "Cyberbane-Settings-Value-GangViewAll-Vendetta")
+  public let viewMilitech: ECBGangViewAll = ECBGangViewAll.Earned;
+
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-GangView")
+  @runtimeProperty("ModSettings.category.order", "18")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-FactionOn-KangTao")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-CorpView-Desc")
+  @runtimeProperty("ModSettings.displayValues.Earned", "Cyberbane-Settings-Value-GangViewAll-Earned")
+  @runtimeProperty("ModSettings.displayValues.Allied", "Cyberbane-Settings-Value-GangViewAll-Allied")
+  @runtimeProperty("ModSettings.displayValues.Friendly", "Cyberbane-Settings-Value-GangViewAll-Friendly")
+  @runtimeProperty("ModSettings.displayValues.Neutral", "Cyberbane-Settings-Value-GangViewAll-Neutral")
+  @runtimeProperty("ModSettings.displayValues.Hostile", "Cyberbane-Settings-Value-GangViewAll-Hostile")
+  @runtimeProperty("ModSettings.displayValues.Vendetta", "Cyberbane-Settings-Value-GangViewAll-Vendetta")
+  public let viewKangTao: ECBGangViewAll = ECBGangViewAll.Earned;
+
 
   // ---- Advanced ----------------------------------------------------------------------------------
   @runtimeProperty("ModSettings.mod", "Cyberbane")
@@ -2280,6 +2320,10 @@ public class CyberbaneSettings {
     if Equals(id, n"Aldecaldos") { own = this.viewAldecaldos; gang = true; }
     if Equals(id, n"Barghest") { own = this.viewBarghest; gang = true; }
     if Equals(id, n"Scrappers") { own = this.viewScrappers; gang = true; }
+    // The corporations answer to their own setting alone (no All gangs choice: ECBGangViewAll).
+    if Equals(id, n"Arasaka") { return EnumInt(this.viewArasaka); }
+    if Equals(id, n"Militech") { return EnumInt(this.viewMilitech); }
+    if Equals(id, n"KangTao") { return EnumInt(this.viewKangTao); }
     if !gang {
       return 0;
     }

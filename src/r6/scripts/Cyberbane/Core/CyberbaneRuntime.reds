@@ -386,6 +386,16 @@ public class CyberbaneRuntime extends ScriptableService {
     return this.m_fenixProbe;
   }
 
+  // Stealthrunner's count of V's Hero objectives (Compat/StealthRunner.reds).
+  private let m_srProbe: ref<CBSrProbe>;
+
+  public func GetSrProbe() -> ref<CBSrProbe> {
+    if !IsDefined(this.m_srProbe) {
+      this.m_srProbe = new CBSrProbe();
+    }
+    return this.m_srProbe;
+  }
+
   public func GetSmasherProbe() -> ref<CBSmasherProbe> {
     if !IsDefined(this.m_smasherProbe) {
       this.m_smasherProbe = new CBSmasherProbe();

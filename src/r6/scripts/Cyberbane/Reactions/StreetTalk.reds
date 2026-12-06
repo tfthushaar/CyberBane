@@ -3536,8 +3536,14 @@ func CBTalkSendOff(game: GameInstance, t: ref<CBTalkTarget>) -> Bool {
   CBStandDownFromV(game, npc);
   npc.cbTalkPartner = false;
   CBTalkReleaseHold(npc);
-  // Hands down first: the pose is a workspot, and somebody "at work" is only frightened where they are.
-  if CBPoseEnd(game, npc) {
+  // Hands down first, and the surrender over (CBSurrenderOver): the pose is a workspot, and somebody "at work" is only
+  // frightened where they are. Sent packing is no mercy: the street's list drops them with nothing credited, where it
+  // used to let them go a minute later and thank V for it.
+  let posed = EntityID.IsDefined(npc.cbPoseId);
+  if posed || npc.cbSurrendered {
+    CBSurrenderOver(game, npc, false);
+  }
+  if posed {
     t.atWork = false;
   }
   if t.safe {
@@ -3929,15 +3935,16 @@ func CBTalkShakedown(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<
 // Somebody another mod has put their hands up (Hands Up plays a pose on them and sets them neutral to V): one of a gang
 // V hurt, standing, held in that pose and no longer hostile to V. Afraid of V, so they can be talked into the crew.
 public func CBHandsUpElsewhere(npc: wref<ScriptedPuppet>) -> Bool {
-  if !IsDefined(npc) || !npc.IsAttached() || !CBStillStanding(npc) {
+  if !IsDefined(npc) || !npc.IsAttached() || !CBStillStanding(npc) || EntityID.IsDefined(npc.cbPoseId) {
     return false;
   }
   let ws = GameInstance.GetWorkspotSystem(npc.GetGame());
   return IsDefined(ws) && ws.IsActorInWorkspot(npc) && CBPosedForV(npc);
 }
 
-// Somebody standing with their hands up for V: in our pose (Spawn/LivingStreet.reds, HandsUp), or hurt by V and not
-// hostile to V, which is how another mod's pose finds them (Hands Up, through CBHandsUpElsewhere).
+// Somebody standing with their hands up for V: in our pose (Spawn/LivingStreet.reds, HandsUp), or hurt by V lately
+// (HandsUpElsewhereRecent) and not hostile to V, which is how another mod's pose finds them (Hands Up, through
+// CBHandsUpElsewhere). Lately: hurt by V once, a ganger idling in any workspot of the game's read as frightened for good.
 public func CBPosedForV(npc: wref<ScriptedPuppet>) -> Bool {
   if !IsDefined(npc) {
     return false;
@@ -3945,7 +3952,8 @@ public func CBPosedForV(npc: wref<ScriptedPuppet>) -> Bool {
   if EntityID.IsDefined(npc.cbPoseId) {
     return true;
   }
-  if !npc.cbDamagedByPlayer || !npc.IsAttached() {
+  if !npc.cbDamagedByPlayer || !npc.IsAttached()
+     || CBSimNow(npc.GetGame()) - npc.cbLastDirectHitAt > CBConfig.HandsUpElsewhereRecent() {
     return false;
   }
   let player = GetPlayer(npc.GetGame());

@@ -513,7 +513,7 @@ public class CBReactionDirector {
       return false;
     }
     npc.cbGaveUp = false;   // back in it
-    npc.cbSurrendered = false;
+    CBSurrenderOver(player.GetGame(), npc, false);
     CBTrace("attitude: world NPC hostile after V picked a fight");
     agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Hostile);
     npc.cbHostileByCyberbane = true;

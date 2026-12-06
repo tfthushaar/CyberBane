@@ -64,6 +64,33 @@ public func CBMakeFollower(npc: ref<ScriptedPuppet>, player: ref<PlayerPuppet>) 
   AIHumanComponent.SetCurrentRole(npc, role);
 }
 
+// The game's follower role tidies up after itself when it is cleared (aiRole.script, OnRoleCleared), and forgets its
+// owner as the last thing it does. Cleared again, it got as far as the owner's AI once more and read it off nothing: a
+// crash to desktop in GetAIControllerComponent as a war fight with the crew ended. Every clear passes through here, the
+// game's own and every mod's, so the tidy-up always runs on the body it is handed, as it did the first time.
+@wrapMethod(AIFollowerRole)
+public func OnRoleCleared(owner: wref<GameObject>) -> Void {
+  if !IsDefined(this.m_owner) && IsDefined(owner) {
+    this.m_owner = owner;
+  }
+  wrappedMethod(owner);
+}
+
+// Off the follower role, when that is the role they are on: the way the game takes one off (quickhackEffectors.script,
+// at the end of its friendly hack), so no role is cleared that was never set. True when it was cleared.
+public func CBDropFollowerRole(npc: ref<ScriptedPuppet>) -> Bool {
+  if !IsDefined(npc) || !npc.IsAttached() {
+    return false;
+  }
+  let ai = npc.GetAIControllerComponent();
+  let role = IsDefined(ai) ? ai.GetCurrentRole() : null;
+  if !IsDefined(role) || NotEquals(role.GetRoleEnum(), EAIRole.Follower) {
+    return false;
+  }
+  AIHumanComponent.SetCurrentRole(npc, new AINoRole());
+  return true;
+}
+
 // Off the follower role. Their own group's attitude comes back with it, and for a gang hostile to V that turned V's own
 // side on V on the spot: the squads' people after a war fight (in the look of V's crew), the side V stood with at a
 // sit-down, a friendly gang's lent people. So nobody who stood with V leaves hostile to V; whoever is meant to turn on V
@@ -75,7 +102,7 @@ public func CBEndFollower(npc: ref<ScriptedPuppet>) -> Void {
   // Out of V's car first, and their seat given back (Reactions/CrewCar.reds).
   CBRiderLeaves(npc.GetGame(), npc);
   CBTrace("role: a follower goes back to their own");
-  AIHumanComponent.SetCurrentRole(npc, new AINoRole());
+  CBDropFollowerRole(npc);
   let player = GetPlayer(npc.GetGame());
   let agent = npc.GetAttitudeAgent();
   let pagent = IsDefined(player) ? player.GetAttitudeAgent() : null;
@@ -350,9 +377,7 @@ public func CBWarStandDown(sys: ref<CyberbaneSystem>, game: GameInstance, war: r
   }
   let held = war.ransomNpc;
   if CBNpcSafe(sys, held) && CBStillStanding(held) && held.cbSurrendered {
-    held.cbSurrendered = false;
-    CBTalkReleaseHold(held);
-    CBOrderFlee(game, held);
+    CBSurrenderOver(game, held, true);
   }
   CBRansomDropEnd(game, war);   // its pin down too
   war.ResetSession();
@@ -520,9 +545,7 @@ func CBRansomTick(sys: ref<CyberbaneSystem>, game: GameInstance, war: ref<CBWarB
   let now = CBGameSeconds(game);
   let chest = CBWarChestOn() && IsDefined(war) ? war.Chest(gang) : Cast<Float>(amount) * 4.0;
   let pays = chest >= Cast<Float>(amount) && RandF() < CBConfig.RansomPayChance() / MaxF(CBCodeShotHands(gang), 0.5);
-  p.cbSurrendered = false;
-  CBTalkReleaseHold(p);
-  CBOrderFlee(game, p);
+  CBSurrenderOver(game, p, true);
   // Paid at a drop in their own district: money that came in the same breath as the answer, wherever V stood, was no
   // deal anybody would make. Now and then the drop is a trap, and their people are waiting instead.
   if pays {
@@ -568,10 +591,8 @@ func CBHandOver(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<CBTalkTarg
   CBTalkWarm(sys, game, buyer, CBConfig.HandOverWarm(), 100.0);
   CBTalkSlight(sys, game, t.faction, CBConfig.HandOverSlight());
   CBFileLog(sys, n"HandedOver", CBGameSeconds(game), CBEventDistrict(sys, game), buyer, 0.0);
-  t.npc.cbSurrendered = false;
   CBTalkMarkSent(game, t.npc);
-  CBTalkReleaseHold(t.npc);
-  CBOrderFlee(game, t.npc);
+  CBSurrenderOver(game, t.npc, true);
   if CBMessagesOn() {
     CBPhoneFromAlly(game, buyer, CBT(n"Cyberbane-Allies-WeLlTakeItFromHere"));
   }

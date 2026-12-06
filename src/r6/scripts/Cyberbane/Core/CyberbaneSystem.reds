@@ -895,6 +895,9 @@ public class CyberbaneSystem extends ScriptableSystem {
       return;
     }
 
+    // Stealthrunner's Hero objective (Compat/StealthRunner.reds): getting somebody out alive counts for V's Conduct.
+    CBStealthRunnerTick(this, game, player);
+
     // Heavy entity streaming since the last tick (a flood) even with no menu / time-jump signal
     // - e.g. walking a dense district or a scene loading around you. Stand down until it drains.
     // The counter is read and reset every tick.

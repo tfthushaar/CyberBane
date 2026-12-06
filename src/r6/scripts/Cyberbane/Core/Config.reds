@@ -361,6 +361,7 @@ public abstract class CBConfig {
   public static func FrontLineSideCost() -> Float = 8.0
   public static func SavedStanding() -> Float = 6.0
   public static func SavedCode() -> Float = 1.0
+  public static func StealthRunnerHeroCode() -> Float = 2.0   // Conduct for each Hero objective Stealthrunner gives
   // Power struggles: two in-game days to back one; the one V backs is 15 standing with the gang; putting both down
   // takes it back and 12 strength off the gang.
   public static func StruggleDays() -> Float = 2.0
@@ -433,6 +434,8 @@ public abstract class CBConfig {
   public static func HomeRadius() -> Float = 110.0
   public static func HomeMergeDistance() -> Float = 60.0
   public static func HomeMax() -> Int32 = 8
+  public static func ApartmentPinReach() -> Float = 20.0   // V at an apartment pin of theirs: this near across (HomeGround, PinFlat)
+  public static func ApartmentPinFloor() -> Float = 8.0    // and this near in height, a floor or two
   // A home's door, the crew's post: learned where V stands on the navmesh once V has walked this far from the spot V
   // stepped out of the flat, so never inside the lift V came down in; looked for this many ticks.
   public static func HomeDoorStepOut() -> Float = 4.0
@@ -1094,6 +1097,8 @@ public abstract class CBConfig {
   public static func MoraleBestNearMult() -> Float = 0.5
   // Somebody who gave up, pulled back into the fight by their own people: stood down again this many times (LivingStreet).
   public static func SurrenderRecalms() -> Int32 = 3
+  public static func HandsUpElsewhereRecent() -> Float = 120.0   // hurt by V this lately, in another mod's pose (seconds)
+  public static func MoveWaitTries() -> Int32 = 4                // a move held while the pose lets go, 0.5 s a try
   // The hands-up pose (Spawn/LivingStreet.reds, HandsUp): ticks to wait for it to appear, plays before giving up on it,
   // ticks in it before a slip out is no longer a try, ticks before an empty pose is cleared.
   public static func PoseWaitTicks() -> Int32 = 5

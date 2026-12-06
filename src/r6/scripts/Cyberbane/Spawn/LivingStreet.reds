@@ -173,6 +173,22 @@ func CBStandDown(sys: ref<CyberbaneSystem>, npc: wref<ScriptedPuppet>, player: r
   NPCPuppet.ChangeHighLevelState(npc, gamedataNPCHighLevelState.Relaxed);
 }
 
+// A surrender over, whoever ends it: hands down (CBPoseEnd), out of any conversation's hold, walking off when `flee`, and
+// no longer giving up. The street's list then drops them with nothing more said (CBStreetLife.Surrenders, `settled`). A
+// ransom, a hand-over and a war's end let people go on their own: they stood on in the pose with their orders to walk
+// waiting behind it, and a minute later V was thanked for letting them walk a second time.
+public func CBSurrenderOver(game: GameInstance, p: ref<ScriptedPuppet>, flee: Bool) -> Void {
+  if !IsDefined(p) {
+    return;
+  }
+  CBPoseEnd(game, p);
+  CBTalkReleaseHold(p);
+  p.cbSurrendered = false;
+  if flee {
+    CBOrderFlee(game, p);
+  }
+}
+
 // Hands down: out of the pose, and the place they stood in cleared a few ticks later, once they are out of it
 // (CBStreetLife.PoseSweep). Over for this surrender either way. True when there was a pose to end. Every way out of a
 // surrender comes through here: let go, fighting again, down, a conversation's send-off, the street's reset.
@@ -230,14 +246,15 @@ func CBSurrenderHold(npc: ref<ScriptedPuppet>, seconds: Float) -> Void {
 }
 
 // Set up a moment after attaching, like everybody else of ours (Spawn/Spawner.reds, CBApplySpawnSetup).
-public func CBSetUpStreet(sys: ref<CyberbaneSystem>, game: GameInstance, puppet: ref<ScriptedPuppet>, hostile: Bool) -> Void {
+// `calm`: never on V from the start, whatever their gang's posture (a wannabe and their friends, Spawn/Wannabe.reds).
+public func CBSetUpStreet(sys: ref<CyberbaneSystem>, game: GameInstance, puppet: ref<ScriptedPuppet>, hostile: Bool, opt calm: Bool) -> Void {
   let player = GetPlayer(game);
   if !IsDefined(sys) || !IsDefined(player) || !IsDefined(puppet) || !puppet.IsAttached() || puppet.IsDead() {
     return;
   }
   let score = sys.GetScore();
   let posture = IsDefined(score) ? score.GetPosture(CBClassifyFaction(puppet)) : ECBPosture.Neutral;
-  if hostile || Equals(posture, ECBPosture.Vendetta) {
+  if hostile || (!calm && Equals(posture, ECBPosture.Vendetta)) {
     CBGrantAbility(puppet as NPCPuppet, t"Ability.IsAggressive");
     CBMakeHostileToPlayer(game, puppet);
   } else {
@@ -623,10 +640,7 @@ public class CBStreetLife {
     while i < ArraySize(this.m_gaveUp) {
       let p = this.m_gaveUp[i];
       if IsDefined(p) && p.IsAttached() && !p.IsDead() {
-        CBPoseEnd(game, p);
-        CBTalkReleaseHold(p);
-        CBOrderFlee(game, p);
-        p.cbSurrendered = false;
+        CBSurrenderOver(game, p, true);
       }
       i += 1;
     }
@@ -1638,6 +1652,7 @@ public class CBStreetLife {
   public func TrySurrender(sys: ref<CyberbaneSystem>, game: GameInstance, npc: wref<ScriptedPuppet>) -> Bool {
     let player = GetPlayer(game);
     if !CBStreetLifeOn(n"surrender") || !IsDefined(npc) || !IsDefined(player) || npc.IsCrowd() || npc.IsBoss()
+       || npc.cbSurrendered || VehicleComponent.IsMountedToVehicle(game, npc.GetEntityID())
        || RandF() >= CBConfig.SurrenderShare() * CBCodeSurrender(CBClassifyFaction(npc)) || ArraySize(this.m_gaveUp) >= 4 {
       return false;
     }
@@ -1753,10 +1768,14 @@ public class CBStreetLife {
       }
       let far = !gone && !down && !fighting && away > 25.0 && (p.cbGaveUpNear || away > 120.0);
       let timeUp = now - this.m_gaveUpTick[i] >= 60;
-      if down || fighting {
+      // Their surrender was ended elsewhere (CBSurrenderOver: ransomed, handed over, sent home after a war, turned on V):
+      // off the list, nothing more to say or credit.
+      let settled = !gone && !p.cbSurrendered;
+      if settled {
         CBPoseEnd(game, p);
-        CBTalkReleaseHold(p);
-        p.cbSurrendered = false;
+      } else {
+      if down || fighting {
+        CBSurrenderOver(game, p, false);
         p.SetScannerDirty(true);
         CBLog.Info(n"Street", down ? "Somebody who gave up went down: they no longer count as giving up."
                                    : "Somebody who gave up is fighting again: they no longer count as giving up.");
@@ -1765,11 +1784,8 @@ public class CBStreetLife {
           this.HandsUp(game, player, p, i, now);
         }
         if !gone && (far || timeUp) {
-          CBPoseEnd(game, p);
-          CBTalkReleaseHold(p);
-          CBOrderFlee(game, p);
           // Let go is let go: shot later, it is somebody running off, not somebody with their hands up.
-          p.cbSurrendered = false;
+          CBSurrenderOver(game, p, true);
           p.SetScannerDirty(true);
           // Let go with their life: their gang hears that V let one walk, the way a mercy is heard, and V's name for
           // restraint grows. Not for somebody V grabbed and questioned, who was let go already.
@@ -1782,7 +1798,12 @@ public class CBStreetLife {
           }
         }
       }
-      if gone || down || fighting || far || timeUp {
+      }
+      if gone && IsDefined(p) {
+        p.cbSurrendered = false;
+        p.cbGaveUp = false;
+      }
+      if gone || settled || down || fighting || far || timeUp {
         if i < ArraySize(this.m_gaveUpPose) {
           this.PoseDone(this.m_gaveUpPose[i], now);
           ArrayErase(this.m_gaveUpPose, i);

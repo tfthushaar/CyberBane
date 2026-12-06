@@ -36,7 +36,7 @@ public func CBFactionOn(faction: CName) -> Bool {
 }
 
 // How a gang treats V by hand, under How gangs see you in Mod Settings: 0 as earned in play, else 1 Allied, 2 Friendly,
-// 3 Neutral, 4 Hostile, 5 Vendetta. Only gangs have one.
+// 3 Neutral, 4 Hostile, 5 Vendetta. Only the gangs and the corporations have one.
 public func CBGangView(faction: CName) -> Int32 {
   if Equals(faction, n"") {
     return 0;
@@ -50,6 +50,13 @@ public func CBGangView(faction: CName) -> Int32 {
 
 public func CBGangViewSet(faction: CName) -> Bool {
   return CBGangView(faction) != 0;
+}
+
+// Set by hand to leave V be: Allied, Friendly or Neutral. Nothing is sent at V in their name, by Cyberbane or an add-on
+// (API/Requests.reds, CBApiRequestGroup; API/Level3.reds, CBApiPostBounty; Spawn/Bounty.reds, CBBountyStands).
+public func CBGangViewPeaceful(faction: CName) -> Bool {
+  let view = CBGangView(faction);
+  return view >= 1 && view <= 3;
 }
 
 // Set by hand to come for V: Hostile or Vendetta.

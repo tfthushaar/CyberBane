@@ -1052,5 +1052,27 @@ public abstract class CyberbaneAPI {
   public static func CrewAtWarWith(game: GameInstance, gang: CName) -> Bool {
     return CBCrewWarOn(game, gang);
   }
+
+  // ======== API level 7: guard each call with @if(ModuleExists("Cyberbane.Api7")) ========
+  //
+  // GetStanding and PostureOf answer with how a faction acts, which a stance set by hand under How gangs and corps see you
+  // overrides. Anything an add-on keeps for good (a title, kinship, a code, a settlement worked out from what V owes)
+  // reads what V earned instead, and asks whether the stance is the player's.
+
+  // ---- What V earned with a faction: no stance set by hand, no layers.
+  public static func EarnedStanding(game: GameInstance, faction: CName) -> Float {
+    let sys = CyberbaneSystem.Get(game);
+    return IsDefined(sys) ? sys.GetScore().GetEarnedStanding(faction) : 0.0;
+  }
+
+  // ---- True while the player sets how this faction treats V by hand (anything but Earned in play).
+  public static func StanceSetByHand(faction: CName) -> Bool {
+    return CBGangViewSet(faction);
+  }
+
+  // ---- What PayV would pay for this amount under How much Cyberbane pays, without paying: for a sum quoted in advance.
+  public static func RewardFor(amount: Int32) -> Int32 {
+    return CBReward(amount);
+  }
 }
 
