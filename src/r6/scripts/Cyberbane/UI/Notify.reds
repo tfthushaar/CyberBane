@@ -135,7 +135,11 @@ func CBPutCard(game: GameInstance, text: String, duration: Float, stamp: Float) 
   }
   let msg: SimpleScreenMessage;
   msg.isShown = true;
-  msg.duration = MaxF(duration * CBMessageHold(), CBConfig.MessageMinSeconds());
+  // As long as it takes to read, at the least: a long line at the length asked for a short one went by before it was read.
+  // The hold setting scales the length asked; reading time is its own, and stays under the queue's stale limit
+  // (CardStaleSeconds), or a long card dropped every card waiting behind it.
+  let reading = MinF(CBConfig.MessageReadBase() + Cast<Float>(StrLen(text)) * CBConfig.MessageSecondsPerChar(), CBConfig.MessageReadMax());
+  msg.duration = MinF(MaxF(MaxF(duration * CBMessageHold(), reading), CBConfig.MessageMinSeconds()), CBConfig.MessageMaxSeconds());
   msg.message = text;
   bb.SetVariant(GetAllBlackboardDefs().UI_Notifications.OnscreenMessage, ToVariant(msg), true);
   // And taken down when its time is up, if the game has not already done it (CBCardClearCallback).

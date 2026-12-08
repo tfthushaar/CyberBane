@@ -96,6 +96,7 @@ public class CBStreetEvent {
   public let watched: Bool;
   // V came to the place before its time and was told when it starts.
   public let earlySaid: Bool;
+  public let guideSaid: Bool;            // V was told what it is and what can be done (CBEventGuide)
   // The closest V came to the place, for the log when it ends without happening.
   public let nearest: Float;
   // How many times it has run late with V waiting at the place, and whether V has been told a job holds it.
@@ -492,6 +493,15 @@ public class CBEventEngine {
     }
     if ev.placed {
       CBEventWalkIns(game, ev);
+    }
+    // Once, as V comes up on its people: what this is and what V can do about it. V found a marker, took somebody down
+    // and did not know what any of it was for.
+    if ev.placed && !ev.guideSaid && dist <= CBConfig.EventGuideDistance() {
+      ev.guideSaid = true;
+      let guide = CBEventGuide(ev);   // "" for an ambush, which nobody announces
+      if CBMessagesOn() && StrLen(guide) > 0 {
+        CBSystemNote(game, guide, 9.0);
+      }
     }
     // V opened fire on one side of two gangs' business, and the other side likes V or asked V there: V stands with
     // them, as if V had said so. "Mox and Tyger Claws were meeting, I wanted to side with the Mox": nothing let V.
@@ -1242,6 +1252,25 @@ public func CBEventWhisper(game: GameInstance) -> String {
   return CBTf(n"Cyberbane-StreetEvents-HeardAndAreMeetingCouldGo", [a, CBFactionLabel(ev.b)]);
 }
 
+// What a placed event is, and what V can do about it, for V walking up to it.
+public func CBEventGuide(ev: ref<CBStreetEvent>) -> String {
+  let a = CBCapFirst(CBFactionLabel(ev.a));
+  let b = CBFactionLabel(ev.b);
+  if Equals(ev.kind, CBEvRacket()) { return CBTf(n"Cyberbane-StreetEvents-GuideRacket", [a]); }
+  if Equals(ev.kind, CBEvArmsDeal()) { return CBTf(n"Cyberbane-StreetEvents-GuideDeal", [a]); }
+  if Equals(ev.kind, CBEvExecution()) { return CBTf(n"Cyberbane-StreetEvents-GuideExecution", [a]); }
+  if Equals(ev.kind, CBEvFugitive()) { return CBTf(n"Cyberbane-StreetEvents-GuideFugitive", [a]); }
+  if Equals(ev.kind, CBEvFrontLine()) { return CBTf(n"Cyberbane-StreetEvents-GuideFrontLine", [a, b]); }
+  if Equals(ev.kind, CBEvFuneral()) { return CBTf(n"Cyberbane-StreetEvents-GuideFuneral", [a]); }
+  if Equals(ev.kind, CBEvCelebration()) || Equals(ev.kind, CBEvInitiation()) || Equals(ev.kind, CBEvRecruitment()) {
+    return CBTf(n"Cyberbane-StreetEvents-GuideGathering", [a]);
+  }
+  if Equals(ev.kind, CBEvAmbush()) {
+    return "";
+  }
+  return CBTf(n"Cyberbane-StreetEvents-GuideMeeting", [a, b]);
+}
+
 // ---- Outcomes ------------------------------------------------------------------------------------------
 
 // V broke it up.
@@ -1312,9 +1341,12 @@ public func CBEventCrashed(sys: ref<CyberbaneSystem>, game: GameInstance, ev: re
     return;
   }
   if Equals(ev.kind, CBEvRacket()) {
-    let take = CBReward(CBConfig.RacketTakeBase() + RandRange(0, CBConfig.RacketTakeBase() + 1));
+    // The week's take they were counting: more than one bagman's bag, more for every one of theirs guarding it. It paid
+    // 350 to 700 against a tip that called it a lot of cash, less than a single bagman.
+    let guards = ArraySize(ev.ids);
+    let take = CBReward(CBConfig.RacketTakeBase() + RandRange(0, CBConfig.RacketTakeBase() / 2 + 1) + guards * CBConfig.RacketTakePerGuard());
     CBStreetGiveMoney(game, take);
-    CBWarSpend(game, ev.a, Cast<Float>(take) * CBConfig.BagmanChestShare());
+    CBWarSpend(game, ev.a, Cast<Float>(take));
     CBTalkSlight(sys, game, ev.a, CBConfig.BagmanStandingLoss());
     CBFileLog(sys, n"RacketHit", now, where, ev.a, Cast<Float>(take));
     CBSystemNote(game, CBTf(n"Cyberbane-StreetEvents-YouTookTheirTakeEb", [s"\(take)"]), 5.0);
@@ -1375,7 +1407,7 @@ public func CBEventMissed(sys: ref<CyberbaneSystem>, game: GameInstance, ev: ref
     CBWarEarn(game, ev.b, CBConfig.WarDealValue());
   }
   if Equals(ev.kind, CBEvRacket()) {
-    CBWarEarn(game, ev.a, Cast<Float>(CBConfig.RacketTakeBase()) * 3.0);
+    CBWarEarn(game, ev.a, CBConfig.RacketGangEarn());
   }
   CBEventSay(game, CBLineOf([CBTf(n"Cyberbane-StreetEvents-GotTheirDoneTheyReStronger", [s"\(CBCapFirst(a))", s"\(CBEventNoun(ev.kind))"]),
                              CBTf(n"Cyberbane-StreetEvents-NobodyStoppedThereAreMoreOf", [s"\(CBPossessive(a))", s"\(CBEventNoun(ev.kind))"])]));

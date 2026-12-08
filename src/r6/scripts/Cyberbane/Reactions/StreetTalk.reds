@@ -274,7 +274,9 @@ func CBTalkNoteLeaned(game: GameInstance, npc: ref<ScriptedPuppet>) -> Void {
 // AIHoldPositionCommand, what the police's arrest flow uses).
 func CBTalkHold(npc: ref<ScriptedPuppet>, opt seconds: Float) -> Void {
   // Somebody in a hands-up pose is held by it (Spawn/LivingStreet.reds, HandsUp); a second order would pull them out.
-  if !IsDefined(npc) || IsDefined(npc.cbTalkHold) || !npc.IsAttached() || EntityID.IsDefined(npc.cbPoseId) {
+  // Another mod's people are its own to hold (CBAnotherModsPerson): talked to where they stand.
+  if !IsDefined(npc) || IsDefined(npc.cbTalkHold) || !npc.IsAttached() || EntityID.IsDefined(npc.cbPoseId)
+     || CBAnotherModsPerson(GameInstance.GetDynamicEntitySystem(), npc.GetEntityID()) {
     return;
   }
   let ai = npc.GetAIControllerComponent();
@@ -1689,6 +1691,9 @@ public class CBStreetTalk {
     }
     if choice == CBTalkActLendOne() {
       return CBCrewLendAnswer(sys, game, t);   // Reactions/Crew.reds, [C4]
+    }
+    if choice == CBTalkActStreetRecruit() {
+      return CBCrewStreetRecruitAnswer(sys, game, t);   // Reactions/Crew.reds, [C5]
     }
     if CBTalkActIsParley(choice) {
       return CBParleyAnswer(sys, game, player, t, choice);

@@ -60,6 +60,7 @@ public func CBCrewWhyAddOn() -> Int32 = 11   // an add-on's doing (API level 6)
 
 public func CBTalkActRecruit() -> Int32 = 58
 public func CBTalkActLendOne() -> Int32 = 59
+public func CBTalkActStreetRecruit() -> Int32 = 82
 
 public func CBCrewSender() -> String = CBT(n"Cyberbane-Crew-MyCrew")
 
@@ -99,6 +100,8 @@ public class CBCrewPast {
 }
 
 public class CBCrewBook extends ScriptableSystem {
+  // Asked on the street this session (CBCrewStreetAsked): who has already answered. Not saved.
+  public let streetAsked: array<EntityID>;
   private persistent let m_members: array<ref<CBCrewMember>>;
   private persistent let m_past: array<ref<CBCrewPast>>;
   private persistent let m_nextId: Int32;
@@ -513,9 +516,7 @@ public func CBCrewStandDown(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
   let i = 0;
   while i < book.OutCount() {
     let p = GameInstance.FindEntityByID(game, book.outBody[i]) as ScriptedPuppet;
-    if CBNpcSafe(sys, p) && CBStillStanding(p) {
-      CBEndFollower(p);
-    }
+    CBOffVsSide(sys, game, p, false);
     i += 1;
   }
 }
@@ -1071,6 +1072,87 @@ public func CBCrewLendLine(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref
   return CBTalkMakeLine(CBT(n"Cyberbane-Crew-LendOneOfYoursOnMy"), CBTalkActLendOne(), t"ChoiceCaptionParts.ReinforcementIcon");
 }
 
+// [C5] Asked on the street: one of a gang that isn't against V, put to it once. The bigger V's name in the district and
+// the warmer their gang, the likelier a yes. A crew could only start from a broker's text (after V was known) or
+// somebody frightened or beaten, and a new merc had neither.
+public func CBCrewStreetRecruitLine(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<CBTalkTarget>) -> ref<CBTalkLine> {
+  let book = CBCrewBook.Get(game);
+  let score = sys.GetScore();
+  if !CBMyCrewOn() || !IsDefined(book) || !IsDefined(score) || !book.HasRoom() || !IsDefined(t) || !IsDefined(t.npc) || t.cop
+     || Equals(t.faction, n"") || CBCrewStreetAsked(book, t.npc) || t.npc.cbSurrendered || t.mood == CBTalkAfraid()
+     || EnumInt(score.GetPosture(t.faction)) > EnumInt(ECBPosture.Neutral) {
+    return null;
+  }
+  return CBTalkMakeLine(CBT(n"Cyberbane-Crew-StreetRecruit"), CBTalkActStreetRecruit(), t"ChoiceCaptionParts.HandshakeIcon");
+}
+
+public func CBCrewStreetRecruitChance(sys: ref<CyberbaneSystem>, faction: CName) -> Float {
+  let ds = sys.FindDistrict(sys.GetCurrentDistrict());
+  let renown = IsDefined(ds) ? ds.renown : 0.0;
+  let score = sys.GetScore();
+  let posture = IsDefined(score) ? score.GetPosture(faction) : ECBPosture.Neutral;
+  let warm = Equals(posture, ECBPosture.Allied) ? CBConfig.CrewStreetAllied() : (Equals(posture, ECBPosture.Friendly) ? CBConfig.CrewStreetFriendly() : 0.0);
+  return ClampF(CBConfig.CrewStreetRecruitBase() + renown * CBConfig.CrewStreetRenownWeight() + warm, 0.05, 0.85);
+}
+
+public func CBCrewStreetRecruitAnswer(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<CBTalkTarget>) -> ref<CBTalkAnswer> {
+  let book = CBCrewBook.Get(game);
+  if !IsDefined(book) || !IsDefined(t) || !IsDefined(t.npc) {
+    return CBTalkSay(CBT(n"Cyberbane-Crew-StreetRecruitNo3"), n"");
+  }
+  if !book.HasRoom() {
+    return CBTalkSay(CBT(n"Cyberbane-Crew-StreetRecruitFull"), n"");
+  }
+  CBCrewStreetMarkAsked(book, t.npc);
+  if RandF() >= CBCrewStreetRecruitChance(sys, t.faction) {
+    return CBTalkSay(CBLineOf([CBT(n"Cyberbane-Crew-StreetRecruitNo1"), CBT(n"Cyberbane-Crew-StreetRecruitNo2"),
+                               CBT(n"Cyberbane-Crew-StreetRecruitNo3")]), n"");
+  }
+  // Their own body when it can be sent into a fight, else one of their gang's own fighters (as a frightened recruit).
+  let record = t.npc.GetRecordID();
+  let look = t.npc.GetCurrentAppearanceName();
+  if t.npc.IsCrowd() || !CBHunterRecordFit(record) {
+    record = CBApexRosterRecord(t.faction, RandRange(0, 4));
+    look = n"";
+  }
+  if !CBHunterRecordFit(record) {
+    return CBTalkSay(CBT(n"Cyberbane-Crew-StreetRecruitNo3"), n"");
+  }
+  let now = CBGameSeconds(game);
+  let m = book.Add(CBCrewPaid(), record, look, t.faction, 0, CBConfig.MyCrewLoyaltyPaid(), CBEventDistrict(sys, game), now,
+                   CBCrewKillsOf(sys, t.faction));
+  if !IsDefined(m) {
+    return CBTalkSay(CBT(n"Cyberbane-Crew-NobodyToSpareRightNow"), n"");
+  }
+  m.calledAt = now;
+  CBStandDownFromV(game, t.npc);
+  // Poached off their corner: their gang minds a little, unless it likes V.
+  let score = sys.GetScore();
+  let posture = IsDefined(score) ? score.GetPosture(t.faction) : ECBPosture.Neutral;
+  if Equals(posture, ECBPosture.Neutral) {
+    CBTalkSlight(sys, game, t.faction, CBConfig.CrewStreetSlight());
+  }
+  CBCrewJoined(sys, game, m, CBTf(n"Cyberbane-Crew-StreetRecruitJoined", [s"\(CBHere(sys))"]));
+  CBLog.Info(n"Crew", s"One of \(NameToString(t.faction)) was recruited off the street.");
+  return CBTalkSay(CBLineOf([CBT(n"Cyberbane-Crew-StreetRecruitYes1"), CBTf(n"Cyberbane-Crew-StreetRecruitYes2", [s"\(CBYou(sys, game))"])]), n"");
+}
+
+// Asked once: a no is a no from this one, kept on the crew's book for the session, since a field on them is gone the moment
+// they stream out and back, and the same ganger could be asked (and recruited) again and again.
+func CBCrewStreetAsked(book: ref<CBCrewBook>, npc: wref<ScriptedPuppet>) -> Bool {
+  return IsDefined(book) && IsDefined(npc) && ArrayContains(book.streetAsked, npc.GetEntityID());
+}
+
+func CBCrewStreetMarkAsked(book: ref<CBCrewBook>, npc: wref<ScriptedPuppet>) -> Void {
+  if !IsDefined(book) || !IsDefined(npc) {
+    return;
+  }
+  if ArraySize(book.streetAsked) >= 64 {
+    ArrayErase(book.streetAsked, 0);
+  }
+  ArrayPush(book.streetAsked, npc.GetEntityID());
+}
+
 func CBCrewHasLentFrom(book: ref<CBCrewBook>, faction: CName) -> Bool {
   let i = 0;
   while i < book.Count() {
@@ -1123,9 +1205,13 @@ func CBCrewMercOffer(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CB
   // One of the crew put to recruiting (Reactions/CrewBanner.reds): a solo more often, before V has a name of their own,
   // cheaper, and with fights already behind them.
   let recruiter = CBCrewRecruiterReady(game, book, now);
-  let chance = CBConfig.MyCrewOfferChance() + (IsDefined(recruiter) ? CBConfig.CrewRecruitChance() : 0.0);
+  // A crew of fewer than two: a broker's solo far more often, and before V is known. A new merc waited for a 35% chance a
+  // day that only began once V had a name.
+  let small = book.Count() < CBConfig.CrewStarterSize();
+  let chance = CBConfig.MyCrewOfferChance() + (IsDefined(recruiter) ? CBConfig.CrewRecruitChance() : 0.0)
+             + (small ? CBConfig.CrewStarterOfferBonus() : 0.0);
   if !IsDefined(score) || !book.HasRoom()
-     || (!IsDefined(recruiter) && EnumInt(score.GetTier()) < EnumInt(ECBRenownTier.KnownMerc))
+     || (!IsDefined(recruiter) && !small && EnumInt(score.GetTier()) < EnumInt(ECBRenownTier.KnownMerc))
      || book.offerUntil > now || RandF() >= chance {
     return;
   }
@@ -2303,7 +2389,8 @@ public let cbCrewFellOnce: Bool;
 
 // Down by the game's follower rule, and to die of it. True when it was.
 func CBCrewDiesOfIt(game: GameInstance, p: ref<ScriptedPuppet>) -> Bool {
-  if !CBCrewCanDie() || !IsDefined(p) || p.IsDead() || !StatusEffectSystem.ObjectHasStatusEffectWithTag(p, n"FollowerDefeated") {
+  if !CBCrewCanDie() || !IsDefined(p) || !p.IsAttached() || p.IsDead()
+     || !StatusEffectSystem.ObjectHasStatusEffectWithTag(p, n"FollowerDefeated") {
     return false;
   }
   let who = CBCrewBook.Get(game);

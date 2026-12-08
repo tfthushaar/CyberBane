@@ -2278,6 +2278,14 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} CBCapFirst(CBFactionLabel(t.faction))
     this.Text("Cyberbane-Crew-WorkForYouBetterThanThe", "Work for you? Better than the other thing. Fine. {0} never paid me anyway.");
     this.Text("Cyberbane-Crew-WhateverYouSayILlKeep", "Whatever you say. I'll keep my phone on. Please.");
+    this.Text("Cyberbane-Crew-StreetRecruit", "[Recruit] I'm putting a crew together. Pay's better than this.");
+    this.Text("Cyberbane-Crew-StreetRecruitNo1", "Ha. Nah. I'm good where I am.");
+    this.Text("Cyberbane-Crew-StreetRecruitNo2", "You? Come back when people round here know your name.");
+    this.Text("Cyberbane-Crew-StreetRecruitNo3", "Tempting. Not tempting enough.");
+    this.Text("Cyberbane-Crew-StreetRecruitYes1", "Better than standing on this corner. I'm in.");
+    this.Text("Cyberbane-Crew-StreetRecruitYes2", "Working for {0}? Yeah, alright. Let's see what you've got.");
+    this.Text("Cyberbane-Crew-StreetRecruitFull", "Your crew's full. Come back when you've got room.");
+    this.Text("Cyberbane-Crew-StreetRecruitJoined", "It's me, from {0}. I'm with your crew now.");
     this.Text("Cyberbane-Crew-LendOneOfYoursOnMy", "[Lend] One of yours on my crew. For good.");
     this.Text("Cyberbane-Crew-NobodyToSpareRightNow", "Nobody to spare right now.");
     // {0} CBCapFirst(CBFactionLabel(t.faction))
@@ -3604,6 +3612,12 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} name
     this.Text("Cyberbane-Whereabouts-WordIsNeverSawItComing", "Word is {0} never saw it coming.");
     // {0} price
+    this.Text("Cyberbane-Whereabouts-LeadMovedOn", "{0} moved on to somewhere quieter, not far from where you were told.");
+    this.Text("Cyberbane-Whereabouts-LeadGone", "{0} isn't where we said any more, and nobody's seen where they went.");
+    this.Text("Cyberbane-Whereabouts-DealKnown", "Looks like you already know where they are. Keep your eddies.");
+    this.Text("Cyberbane-Whereabouts-DealOff", "Deal's off. They're not where I thought any more. Keep your money.");
+    this.Text("Cyberbane-Whereabouts-DealBroke", "Come back when you've got {0} eddies.");
+    this.Text("Cyberbane-Whereabouts-DealNowhere", "Can't pin them down anywhere near you right now. Keep your money.");
     this.Text("Cyberbane-Whereabouts-NotEnoughEddiesForThatIt", "not enough eddies for that. It costs {0} eddies.");
     this.Text("Cyberbane-Whereabouts-NobodyCouldFindThemFromHere", "nobody could find them from here. Try again somewhere else.");
     // {0} name, {1} price
@@ -4113,6 +4127,14 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-StreetEvents-AHunt", "{0}: a hunt");
     // {0} a
     this.Text("Cyberbane-StreetEvents-ARacket", "{0}: a racket");
+    this.Text("Cyberbane-StreetEvents-GuideRacket", "{0} are counting their take here. Take them down and the cash is yours; leave them be and they get richer.");
+    this.Text("Cyberbane-StreetEvents-GuideDeal", "{0} are buying guns here. Break it up and the crate is yours.");
+    this.Text("Cyberbane-StreetEvents-GuideExecution", "{0} are about to execute somebody here. Stop them and their prisoner walks free.");
+    this.Text("Cyberbane-StreetEvents-GuideFugitive", "{0} are hunting somebody who crossed them. Get to them first and they live.");
+    this.Text("Cyberbane-StreetEvents-GuideFrontLine", "{0} and {1} are fighting over these streets. Back a side, or let them bleed each other.");
+    this.Text("Cyberbane-StreetEvents-GuideFuneral", "{0} are burying one of their own. Leave them in peace, or crash it and they won't forget it.");
+    this.Text("Cyberbane-StreetEvents-GuideGathering", "{0} are gathered here. Leave them be and they come out stronger; break it up and they lose people and face.");
+    this.Text("Cyberbane-StreetEvents-GuideMeeting", "{0} and {1} are meeting here. Watch from a distance, stand with one side, or break it up.");
     // {0} ev.placeName
     this.Text("Cyberbane-StreetEvents-Past", "past {0}");
     this.Text("Cyberbane-StreetEvents-PastHere", "past here");
@@ -6182,6 +6204,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewLife-AskDayOff1", "I need a day. Just one. Nothing's wrong, I just need it.");
     this.Text("Cyberbane-CrewLife-AskDayOff2", "Can you spare me for a day? My head's not right.");
     this.Text("Cyberbane-CrewLife-AskCut", "We've done good work lately. I figure {0} eddies of it is mine.");
+    this.Text("Cyberbane-CrewLife-AskWhereThread", "Answer me here, or on the Hub under my orders.");
     this.Text("Cyberbane-CrewLife-AskWhere", "Tell me on the Hub, under my orders.");
     this.Text("Cyberbane-CrewLife-AskRevengeDone", "Saw the news. They're done. I won't forget that.");
     this.Text("Cyberbane-CrewLife-AskDone1", "You came through. I won't forget it.");
@@ -6238,6 +6261,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-GiveThemTheDayOff", "Give them the day off");
     this.Text("Cyberbane-Hud-TheyAskedForIt", "they asked you for it");
     this.Text("Cyberbane-Hud-HelpPayCut", "What they asked for. Pay it and they think better of you; leave it and they notice.");
+    this.Text("Cyberbane-Hud-HelpDayOffOut", "They're out with you. Send them home first, then give them the day.");
+    this.Text("Cyberbane-Hud-SpareChrome", "{0} (spare: you wear another)");
     this.Text("Cyberbane-Hud-HelpDayOff", "They can't be called for a day. It's what they asked for.");
     this.Text("Cyberbane-Hud-StepDownAsSecond", "Stand them down as your second");
     this.Text("Cyberbane-Hud-MakeThemYourSecond", "Make them your second");
@@ -7152,8 +7177,9 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-HubWar-PartyOdds", " Your side about {0}: {1} ({2}% to win).");
     this.Text("Cyberbane-HubWar-SquadsGoToo", "\nThe squads go too, each on its own work.");
     // {0} the order
-    this.Text("Cyberbane-HubWar-OrderGiven", "the crew is on its way: {0}.");
-    this.Text("Cyberbane-HubWar-OrderLed", "the crew is waiting for you: {0}.");
+    this.Text("Cyberbane-HubWar-OrderGiven", "the crew is on its way: {0}. They go in within the hour, game time, so close the Hub and you'll hear how it went.");
+    this.Text("Cyberbane-HubWar-OrderLed", "the crew is waiting for you: {0}. Go to the place on your map; they won't start without you.");
+    this.Text("Cyberbane-HubWar-SquadGrowth", "New people join your squads every day, shared between them: about 3 a week for each district your crew holds (more as your crew grows; you hold {0}), about 4 a week with one of your crew on recruiting work, and a couple a week on your name alone. Breaking a gang brings its soldiers over. A Lieutenant leads up to 4, an Enforcer 8, a Legend 12.");
     this.Text("Cyberbane-HubWar-LeadIt", "Lead it yourself");
     // {0} hours
     this.Text("Cyberbane-HubWar-HelpLeadIt", "The crew goes to the place and waits for you there, up to {0} hours. Get there and the fight starts.");

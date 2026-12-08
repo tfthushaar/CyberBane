@@ -418,6 +418,7 @@ public func CBWhereaboutsTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> 
   }
   if tick % 10 == 0 {
     CBLeadExpiryTick(sys, game);
+    CBLeadKeepUsable(sys, game);
   }
   if tick % 3 == 0 {
     CBLeadPinTick(sys, game, on);
@@ -1006,19 +1007,31 @@ public func CBBuyRivalWhereabouts(sys: ref<CyberbaneSystem>, game: GameInstance,
   if !IsDefined(r) || !IsDefined(player) || !IsDefined(ts) || !IsDefined(svc) {
     return false;
   }
+  // A deal agreed by text is answered in its thread whatever happens: the seller says why nothing changed hands. Refused
+  // in silence, V read it as "they never took the money" (a free tip had come in between: CBRipperdocLead).
+  let deal = agreedPrice > 0 && StrLen(dealSender) > 0;
   let why = CBWhereaboutsForSale(sys, game, r);
   if why != 0 {
     CBLog.Info(n"Rivals", s"Whereabouts of rival \(id) not for sale any more (\(why)).");
+    if deal {
+      CBPhoneSendTinted(game, dealSender, why == 3 ? CBT(n"Cyberbane-Whereabouts-DealKnown") : CBT(n"Cyberbane-Whereabouts-DealOff"), CBHudCyan());
+    }
     return false;
   }
   let price = agreedPrice > 0 ? agreedPrice : CBWhereaboutsPrice(r);
   let money = ItemID.FromTDBID(t"Items.money");
   if ts.GetItemQuantity(player, money) < price {
+    if deal {
+      CBPhoneSendTinted(game, dealSender, CBTf(n"Cyberbane-Whereabouts-DealBroke", [s"\(price)"]), CBHudCyan());
+    }
     CBMenuNote(game, CBTf(n"Cyberbane-Whereabouts-NotEnoughEddiesForThatIt", [s"\(price)"]), 4.0);
     return false;
   }
   let s = CBRivalHideout(sys, game, player, r);
   if !IsDefined(s) {
+    if deal {
+      CBPhoneSendTinted(game, dealSender, CBT(n"Cyberbane-Whereabouts-DealNowhere"), CBHudCyan());
+    }
     CBMenuNote(game, CBT(n"Cyberbane-Whereabouts-NobodyCouldFindThemFromHere"), 5.0);
     CBLog.Info(n"Rivals", s"Whereabouts of rival \(id): no usable place near V; nothing paid.");
     return false;
@@ -1229,6 +1242,58 @@ func CBLairRelocate(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRiva
     CBPhoneFromStreet(game, line);
   }
   CBLog.Info(n"Rivals", s"Rival \(r.id) was warned and moved.");
+}
+
+// A lead V can't meet them at any more moves on. Home ground took the place in after the tip (a home is learned the first
+// time V is inside it), or V found it in a safe zone the engine's own test does not know (Core/SafeSpots.reds learns
+// those where V stands): the Rival is never put there, since nothing of Cyberbane's comes to home ground or a safe zone,
+// and V waited at the pin for good ("Glitchjaw" at the stairwell to Vik's). Somewhere close by instead, said by whoever
+// gave the tip; with nowhere, the lead is dropped and said so. A lead V paid for is kept.
+func CBLeadKeepUsable(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
+  if !IsDefined(sys) || sys.IsLairActive() || !CBWorldStable(game) {
+    return;
+  }
+  let lead = CBCurrentLead(sys, game);
+  if !IsDefined(lead) {
+    return;
+  }
+  let from = CBSightingPos(lead);
+  if CBLairPointUsable(sys, game, from) {
+    return;
+  }
+  let r = CBSightingRival(sys, lead);
+  let svc = sys.GetPlayService();
+  if !IsDefined(r) || !IsDefined(svc) {
+    return;
+  }
+  let now = CBGameSeconds(game);
+  let tipster = lead.tipFaction;
+  let district = lead.district;
+  let name = CBRivalDisplayName(sys.GetContent(), r);
+  CBDropLead(sys, game);   // the pin goes; it comes back at the new place, if there is one
+  let to: Vector4;
+  let line = "";
+  if CBLairSecondPlace(sys, game, from, to) {
+    svc.NoteSighting(sys.GetPlaythroughId(), r.id, r.recordID, to, district, now);
+    let moved = CBSightingFor(sys, r);
+    if IsDefined(moved) {
+      moved.tippedAt = now;
+      moved.tipFaction = tipster;
+    }
+    line = CBTf(n"Cyberbane-Whereabouts-LeadMovedOn", [s"\(name)"]);
+    if CBMapMarkersOn() {
+      line += CBT(n"Cyberbane-StreetIntel-ItSOnYourMap");
+    }
+  } else {
+    svc.DropSighting(sys.GetPlaythroughId(), r.id);
+    line = CBTf(n"Cyberbane-Whereabouts-LeadGone", [s"\(name)"]);
+  }
+  if IsNameValid(tipster) {
+    CBPhoneFromAlly(game, tipster, line);
+  } else {
+    CBPhoneFromStreet(game, line);
+  }
+  CBLog.Info(n"Rivals", s"Rival \(r.id)'s place could not be met at (home ground or a safe zone); the lead moved on.");
 }
 
 // Somewhere a short way off they could be waiting next: on the navmesh, standing room, where a place may be.

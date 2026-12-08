@@ -550,13 +550,18 @@ func CBWarSquadsLeave(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBW
   }
   for id in wf.squadIds {
     let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-    if CBNpcSafe(sys, p) && CBStillStanding(p) {
-      CBEndFollower(p);
-      CBOrderFlee(game, p, true);
-    }
+    CBOffVsSide(sys, game, p, true, true);
   }
   ArrayClear(wf.squadIds);
-  CBDeleteTaggedSafe(game, n"CB_WarSide", true, true);
+  // Handed to the orphan sweep, which takes them out once nobody sees them (CBSweepOrphans), as V's crew is when it
+  // goes home. Deleted in this same pass, they went with their role change and their last order still queued on them.
+  let des = GameInstance.GetDynamicEntitySystem();
+  if IsDefined(des) {
+    let side = des.GetTaggedIDs(n"CB_WarSide");
+    for sid in side {
+      CBOrphanOffLists(des, sid);
+    }
+  }
 }
 
 // The medics get one of the crew back up once in a war fight (S6): their first fall is a knock-down, not a death.

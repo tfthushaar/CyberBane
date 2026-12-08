@@ -1224,8 +1224,9 @@ func CBCrewStartAsk(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CBCre
     return;
   }
   // Answered in their thread when the phone carries it; otherwise on the Hub, under their orders.
+  // Said where it can be answered either way: asked in a thread alone, V saw the ask and found no way to give it.
   if CBAskByText(kind) && CBPhoneThreadsOn() {
-    CBPhonePost(game, CBCrewThreadName(sys, m), line, CBCrewColour(game), false, 4, n"", 0, 0);
+    CBPhonePost(game, CBCrewThreadName(sys, m), line + " " + CBT(n"Cyberbane-CrewLife-AskWhereThread"), CBCrewColour(game), false, 4, n"", 0, 0);
     return;
   }
   CBCrewText(sys, game, m, line + " " + CBT(n"Cyberbane-CrewLife-AskWhere"));

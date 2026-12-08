@@ -263,6 +263,25 @@ public func CBBaseName(game: GameInstance, hash: Int32) -> String {
 
 // A job whose place can become a base: a fixer's gig or an NCPD job. The game files gigs as StreetStory and NCPD jobs as
 // Contract (questLog.script). Only Contract was watched, so no gig ever counted.
+// A base a Rival of this gang could hold: not held, in a district their gang holds, not on V's home ground, not an
+// add-on's; on the first pass a fixer's gig compound only, an NCPD job's corner on the second. The daily roll and the
+// reroll ask the same question, so neither takes a base the other would refuse.
+func CBStrongholdBaseFits(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBBaseBook>, homes: ref<CBHomeBook>,
+                          r: ref<CBRival>, i: Int32, pass: Int32) -> Bool {
+  let hash = book.BaseHashAt(i);
+  let d = book.BaseDistrictAt(i);
+  return book.HoldIndexOfBase(hash) < 0 && NotEquals(d, n"") && Equals(CBTurfHolder(sys, game, d), r.faction)
+      && (pass == 1 || !CBBaseIsNcpd(game, hash)) && (!IsDefined(homes) || homes.HomeAt(book.BaseAt(i)) < 0)
+      && !CBApiIsAddOnBase(game, hash);
+}
+
+// A base that was an NCPD job (Contract), by the journal.
+func CBBaseIsNcpd(game: GameInstance, hash: Int32) -> Bool {
+  let journal = GameInstance.GetJournalManager(game);
+  let q = IsDefined(journal) ? journal.GetEntry(Cast<Uint32>(hash)) as JournalQuest : null;
+  return IsDefined(q) && Equals(q.GetType(), gameJournalQuestType.Contract);
+}
+
 func CBBaseJobType(t: gameJournalQuestType) -> Bool {
   return Equals(t, gameJournalQuestType.StreetStory) || Equals(t, gameJournalQuestType.Contract);
 }
@@ -390,14 +409,16 @@ func CBStrongholdRoll(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<C
     if !taken && CBStrongholdRivalFree(sys, game, r) && !book.HoldOfGang(r.faction) && CBFactionOn(r.faction) {
       let posture = IsDefined(score) ? score.GetPosture(r.faction) : ECBPosture.Neutral;
       if (Equals(posture, ECBPosture.Hostile) || Equals(posture, ECBPosture.Vendetta)) && RandF() < CBConfig.StrongholdChancePerDay() {
-        // A base in a district this gang holds, not one already taken, not round V's homes.
+        // A base in a district this gang holds, not one already taken, not round V's homes. A fixer's gig compound first,
+        // an NCPD job's corner only when there is none: the places the street remembers.
+        let pass = 0;
+        while pass < 2 && !taken {
         let i = 0;
         while i < book.BaseCount() && !taken {
           let hash = book.BaseHashAt(i);
           let at = book.BaseAt(i);
           let d = book.BaseDistrictAt(i);
-          if book.HoldIndexOfBase(hash) < 0 && NotEquals(d, n"") && Equals(CBTurfHolder(sys, game, d), r.faction)
-             && (!IsDefined(homes) || homes.HomeAt(at) < 0) && !CBApiIsAddOnBase(game, hash) {
+          if CBStrongholdBaseFits(sys, game, book, homes, r, i, pass) {
             taken = true;
             book.AddHold(hash, r.id, r.faction, now + CBConfig.StrongholdDays() * CBConfig.SecondsPerDay());
             CBStrongholdPin(sys, game, hash, at, r);
@@ -408,6 +429,8 @@ func CBStrongholdRoll(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<C
             CBLog.Info(n"Rivals", s"Rival \(r.id) took a cleared base as a stronghold.");
           }
           i += 1;
+        }
+        pass += 1;
         }
       }
     }
@@ -425,13 +448,14 @@ func CBStrongholdReroll(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref
   let homes = CBHomeBook.Get(game);
   let now = CBGameSeconds(game);
   CBStrongholdUnpin(game, r.id);
+  let pass = 0;
+  while pass < 2 {
   let i = 0;
   while i < book.BaseCount() {
     let hash = book.BaseHashAt(i);
     let at = book.BaseAt(i);
     let d = book.BaseDistrictAt(i);
-    if book.HoldIndexOfBase(hash) < 0 && NotEquals(d, n"") && Equals(CBTurfHolder(sys, game, d), r.faction)
-       && (!IsDefined(homes) || homes.HomeAt(at) < 0) && !CBApiIsAddOnBase(game, hash) {
+    if CBStrongholdBaseFits(sys, game, book, homes, r, i, pass) {
       book.MoveHold(h, hash, now + CBConfig.StrongholdDays() * CBConfig.SecondsPerDay());
       CBStrongholdPin(sys, game, hash, at, r);
       if CBMessagesOn() {
@@ -442,6 +466,8 @@ func CBStrongholdReroll(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref
       return;
     }
     i += 1;
+  }
+  pass += 1;
   }
   book.EndHold(h);
   if CBMessagesOn() {

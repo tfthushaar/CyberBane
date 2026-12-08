@@ -52,6 +52,26 @@ protected cb func OnDeath(evt: ref<gameDeathEvent>) -> Bool {
   return true;
 }
 
+// The game's own record of who put them down (NPCPuppet.GetMyKiller, kept from the hit that would kill them, killed or
+// left defeated) was V, a car V was driving, or somebody on V's side. A quickhack or V's car lands no hit of V's.
+func CBDeathByVSide(game: GameInstance, p: wref<ScriptedPuppet>) -> Bool {
+  let npc = p as NPCPuppet;
+  let who = IsDefined(npc) ? npc.GetMyKiller() : null;
+  if !IsDefined(who) {
+    return false;
+  }
+  let you = GetPlayer(game);
+  if IsDefined(you) && Equals(who.GetEntityID(), you.GetEntityID()) {
+    return true;
+  }
+  let car = who as VehicleObject;
+  if IsDefined(car) {
+    return IsDefined(you) && VehicleComponent.IsMountedToProvidedVehicle(game, you.GetEntityID(), car);
+  }
+  let them = who as ScriptedPuppet;
+  return IsDefined(them) && CBOnVsSide(game, them);
+}
+
 public class CBDeathCallback extends DelayCallback {
   public let puppet: wref<ScriptedPuppet>;
   public let id: EntityID;

@@ -292,6 +292,12 @@ func CBMarkerSweep(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
     if !IsDefined(p) || !p.IsAttached() {
       ms.UnregisterMappin(sys.MarkerPin(i));
       sys.DropMarkerAt(i);
+    } else {
+      // Down where they lie, out cold or defeated: a marker is for somebody up and about (CBTrackOnMap). Only a death
+      // took it off, and a takedown left it hanging over the body.
+      if !CBStillStanding(p) {
+        CBUntrackOnMap(game, p);
+      }
     }
     i -= 1;
   }

@@ -717,6 +717,37 @@ public func CBVWears(game: GameInstance, item: ItemID) -> Bool {
   return true;
 }
 
+// V wears another of the same implant: this one is a spare, though the list showed it by the same name as the one in V
+// (the Hub marks it, UI/Hud.reds), and V feared handing over what they had installed.
+public func CBVWearsAnother(game: GameInstance, item: ItemID) -> Bool {
+  let player = GetPlayer(game);
+  let data = IsDefined(player) ? EquipmentSystem.GetData(player) : null;
+  if !IsDefined(data) || !ItemID.IsValid(item) {
+    return false;
+  }
+  let id = ItemID.GetTDBID(item);
+  let rec = TweakDBInterface.GetItemRecord(id);
+  let side = IsDefined(rec) ? rec.SideUpgradeItem() : null;
+  let standIn = IsDefined(side) ? side.GetID() : TDBID.None();
+  let loadout = data.GetEquipment();
+  let areas = loadout.equipAreas;
+  let a = 0;
+  while a < ArraySize(areas) {
+    let slots = areas[a].equipSlots;
+    let s = 0;
+    while s < ArraySize(slots) {
+      let worn = slots[s].itemID;
+      if ItemID.IsValid(worn) && worn != item
+         && (ItemID.GetTDBID(worn) == id || (TDBID.IsValid(standIn) && ItemID.GetTDBID(worn) == standIn)) {
+        return true;
+      }
+      s += 1;
+    }
+    a += 1;
+  }
+  return false;
+}
+
 // Chrome V owns and is not wearing, that would do something for one of the crew in a fight (CBCrewChromeRead).
 public func CBCrewChromeChoices(game: GameInstance) -> array<ItemID> {
   let out: array<ItemID>;

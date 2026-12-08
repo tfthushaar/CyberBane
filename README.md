@@ -77,7 +77,8 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   Your people can be taken alive: pay, trade one of theirs you hold, or go and get them. Lieutenants you take can be sold
   back or turned. Every war gets a name and a page in History, and the beaten remember.
 - **Squads.** From Lieutenant, a member gathers people of their own: up to four, twelve at Legend, growing from
-  the streets your crew holds. Each squad has one job: **fighters**, **lookouts**, **hitters**, **hustlers**, **guards**
+  the streets your crew holds, from one of your crew on recruiting work, and a few on your name alone (the Squads page
+  says how many you hold). Each squad has one job: **fighters**, **lookouts**, **hitters**, **hustlers**, **guards**
   or **medics**, and a new one takes a job the crew still lacks. In a war they work together and a few of them fight
   beside you; between wars each has work of its own. They cost wages from the crew fund, except hustlers.
 - **The crew as a gang.** Put a Lieutenant in charge of each district your crew holds, make a place you cleared
@@ -231,7 +232,9 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   adapts to how you fight it. The Hub tells you each code as you learn it.
 - **Gang life.** Funerals, celebrations, initiations, recruiting drives, arms deals and rackets happen at a set time
   somewhere in your district, by one of the data terminals you've found, and the place is pinned on your map. Get
-  there, then crash them, pay your respects, or let the gang grow stronger.
+  there, then crash them, pay your respects, or let the gang grow stronger. Walk up and a card tells you what it is and
+  what you can do: hit a racket and the cash is yours (more the more of them guard it), break up an arms deal for the
+  crate, stop an execution and the prisoner walks.
 - **Gangs fight gangs.** Executions, street fights and hunts you can step into, power struggles where you decide
   who runs a gang, and rival gangers clashing on contested streets.
 - **The turf war has money in it.** Gangs have war chests and manpower; back one for a weekly cut, set two on
@@ -390,6 +393,10 @@ knockouts too. **Netrunner**: quickhacks. **Chromed**: fighting with a Sandevist
   talking to somebody of another gang.
 - **Finding a gang:** ask one of theirs **Where do your people hang out?**, or just go. A gang's home goes on the map
   the first time you are there, hidden while that gang is hostile to you.
+- **Recruiting on the street:** talk to a ganger of a gang that isn't against you and pick **[Recruit] I'm putting a
+  crew together.** Each one answers once; the bigger your name in that district and the warmer their gang, the likelier
+  a yes (a gang only neutral to you minds a little). Until your crew has two people, brokers also text you solos far
+  more often, before anyone knows your name.
 - **Recruiting a Rival:** beat a Rival without killing them, look at them where they lie and press F, and spare them.
   The next time you put that Rival down, the same talk offers **[Recruit] You owe me. Work for me.** A Rival you have
   spared twice may also text you, and you can ask them in the thread. Crouching over somebody down is for questioning
@@ -609,6 +616,11 @@ on an older Cyberbane instead of breaking every script mod on the install.
   people it builds to last against you still do, and your crew's strength next to yours stays true. It needs its own
   requirements up to date (DigitalVixenCore and RedLogger); an old one stops every script mod from loading, Cyberbane
   included.
+- **Crowd Gangers:** detected automatically. Its street gangers are its own: Cyberbane gives them no orders, doesn't
+  hold them in place when you talk to them, never changes how they see you and doesn't pull them into its clashes, so
+  the two never fight over one ganger. Killing them still counts with their gang in Cyberbane.
+- **Edgerunner Expanded:** works alongside. A gang it makes friendly to you (as a member) is never turned on you by
+  Cyberbane, and its own crews, chasers and district people are left to it.
 - **Stealthrunner:** detected automatically, nothing to set. Every Hero objective it gives you (getting the person in
   need out alive) raises your Conduct, and one it takes back takes that Conduct with it.
 - **Vault 404 and other apartment mods:** an apartment that puts the game's apartment icon on the map is learned as

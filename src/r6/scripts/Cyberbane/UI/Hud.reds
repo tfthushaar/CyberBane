@@ -5590,7 +5590,7 @@ public class CBHud {
             change = CBCrewChromeChange(game, m, ItemID.GetTDBID(id));
           }
         }
-        this.SetRow(row, CBHudLayoutCrew(), CBHudLabel(), true, false, CBCrewItemName(ItemID.GetTDBID(id)), this.m_crewMode == 1 ? kind : "", tier,
+        this.SetRow(row, CBHudLayoutCrew(), CBHudLabel(), true, false, this.m_crewMode == 2 && CBVWearsAnother(game, id) ? CBTf(n"Cyberbane-Hud-SpareChrome", [CBCrewItemName(ItemID.GetTDBID(id))]) : CBCrewItemName(ItemID.GetTDBID(id)), this.m_crewMode == 1 ? kind : "", tier,
                     this.m_crewMode == 1 ? "" : kind, "", change);
         this.SetRowHelp(row, this.m_crewMode == 1 ? CBCrewWeaponHelp(data) : (StrLen(change) > 0 ? change + ". " + kind : kind));
         this.m_rowCrew[row] = i + 1;
@@ -5809,7 +5809,8 @@ public class CBHud {
       if askKind == CBAskRipper() { askLabel = CBTf(n"Cyberbane-GangWar-HubSendToRipper", [s"\(lbOrd.AskValue())"]); }
       this.CrewOrderRow(9, CBHudCrewOrderAsk(), askLabel, paid ? CBHudEddies(game) >= lbOrd.AskValue() : !out, false,
                         CBT(n"Cyberbane-Hud-TheyAskedForIt"), "");
-      let askHelp = CBT(n"Cyberbane-Hud-HelpDayOff");
+      // Out with V, a day off can't be given until they are home: the row said nothing of why it would not press.
+      let askHelp = out ? CBT(n"Cyberbane-Hud-HelpDayOffOut") : CBT(n"Cyberbane-Hud-HelpDayOff");
       if askKind == CBAskCut() { askHelp = CBT(n"Cyberbane-Hud-HelpPayCut"); }
       if askKind == CBAskRipper() { askHelp = CBT(n"Cyberbane-GangWar-HubHelpRipper"); }
       this.SetRowHelp(9, askHelp);
@@ -6258,6 +6259,8 @@ public class CBHud {
       let leader = book.Find(s.leader);
       text = CBTf(n"Cyberbane-HubWar-SquadFile", [CBSquadName(sys, game, s), CBSquadKindWord(s.kind), CBSquadLine(sys, game, s), s"\(s.jobs)", s"\(s.lost)"]);
       text += "\n" + CBSquadKindHelp(s.kind);
+      let heldNow = CBCrewHeldDistricts(sys, game);
+      text += "\n" + CBTf(n"Cyberbane-HubWar-SquadGrowth", [s"\(ArraySize(heldNow))"]);
       if !IsDefined(leader) {
         text += "\n" + CBT(n"Cyberbane-HubWar-SquadLeaderless");
       }

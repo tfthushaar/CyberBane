@@ -885,6 +885,9 @@ public func CBOrderHunt(game: GameInstance, puppet: ref<ScriptedPuppet>) -> Void
 @addField(ScriptedPuppet)
 public let cbMoveCmd: ref<AIMoveToCommand>;
 
+@addField(ScriptedPuppet)
+public let cbAskedOutAt: Float;
+
 // How many times a move order has waited for the hands-up pose to let them go (CBIssueMove).
 @addField(ScriptedPuppet)
 public let cbMoveWaits: Int32;
@@ -906,6 +909,10 @@ public let cbUnmountSent: Bool;
 
 public func CBIssueMove(puppet: ref<ScriptedPuppet>, ai: ref<AIHumanComponent>, cmd: ref<AIMoveToCommand>) -> Void {
   if !IsDefined(puppet) || !IsDefined(ai) || !IsDefined(cmd) || !puppet.IsAttached() {
+    return;
+  }
+  // Another mod's people are its own to move (CBAnotherModsPerson).
+  if CBAnotherModsPerson(GameInstance.GetDynamicEntitySystem(), puppet.GetEntityID()) {
     return;
   }
   // Somebody with their hands up is walked nowhere: only the surrender's end lets them go (CBSurrenderOver, which ends it
@@ -981,6 +988,13 @@ public func CBUnmountAgain(game: GameInstance, puppet: ref<ScriptedPuppet>) -> B
 }
 
 func CBAskOutOfCar(puppet: ref<ScriptedPuppet>) -> Void {
+  // Once a second at most, whoever asks: a rider leaving V's car as the crew's car let them go was sent the game's exit
+  // event twice in one pass (CBUnmountOnce and CBCrewCarLetGo keep flags of their own).
+  let now = CBSimNow(puppet.GetGame());
+  if puppet.cbAskedOutAt > 0.0 && now >= puppet.cbAskedOutAt && now - puppet.cbAskedOutAt < 1.0 {
+    return;
+  }
+  puppet.cbAskedOutAt = now;
   CBCancelMove(puppet);
   CBTrace("vehicle: asking an NPC out of a car");
   puppet.QueueEvent(AIEvents.ExitVehicleEvent());
@@ -1722,7 +1736,8 @@ public func CBRecordAttitudeGroup(record: TweakDBID) -> CName {
 // Make a spawned NPC hostile toward V. Called when a CB_Squad / CB_Rival puppet attaches.
 public func CBMakeHostileToPlayer(game: GameInstance, puppet: ref<ScriptedPuppet>) -> Void {
   let player = GetPlayer(game);
-  if !IsDefined(player) || !IsDefined(puppet) || !puppet.IsAttached() || puppet.IsDead() {
+  if !IsDefined(player) || !IsDefined(puppet) || !puppet.IsAttached() || puppet.IsDead()
+     || CBAnotherModsPerson(GameInstance.GetDynamicEntitySystem(), puppet.GetEntityID()) {
     return;
   }
   CBTrace("attitude: spawned enemy hostile to V");

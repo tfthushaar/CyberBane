@@ -1902,7 +1902,8 @@ public func CBPhoneFromStreet(game: GameInstance, body: String) -> Void {
 // Cyberbane itself is talking to you, and there is no pretending otherwise: a tracker pinged, a fatal flaw found, a
 // scan's find, a hint. On the old channel, because a text message from nobody about it is worse than a line of text.
 public func CBSystemNote(game: GameInstance, body: String, duration: Float) -> Void {
-  if !CBMessagesOn() {
+  // Nothing to say is no card: an empty line went up as a bare "Cyberbane: " and held the queue.
+  if !CBMessagesOn() || StrLen(body) == 0 {
     return;
   }
   CBShowMessage(game, CBTf(n"Cyberbane-PhoneMessages-Cyberbane", [body]), duration);
@@ -1911,6 +1912,9 @@ public func CBSystemNote(game: GameInstance, body: String, duration: Float) -> V
 // The answer to something V just did in a menu (the Hub's buttons, Mod Settings): a reputation wiped, Rivals forgotten,
 // a lead that could not be bought.
 public func CBMenuNote(game: GameInstance, body: String, duration: Float) -> Void {
+  if StrLen(body) == 0 {
+    return;
+  }
   CBShowMessage(game, CBTf(n"Cyberbane-PhoneMessages-Cyberbane", [body]), duration, true);   // first in line, never dropped
 }
 

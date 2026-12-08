@@ -550,6 +550,12 @@ public func CBSquadsDaily(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void
   // Heads from the streets the crew holds: no turf, no army.
   let held = CBCrewHeldDistricts(sys, game);
   let feed = Cast<Float>(ArraySize(held)) * CBConfig.SquadHeadsPerDistrictWeek() / 7.0 * CBSquadTierMult(game);
+  // And on V's name and the crew's recruiter, turf or not: a squad formed with two, with no district held, kept two for
+  // good ("stuck at 2 people even when it says 12 is the limit").
+  feed += CBConfig.SquadHeadsBaseWeek() / 7.0;
+  if IsDefined(CBCrewRecruiterReady(game, book, now)) {
+    feed += CBConfig.SquadHeadsRecruiterDay();
+  }
   let i = 0;
   let broke: ref<CBSquad>;
   while i < sb.Count() {

@@ -65,9 +65,8 @@ public abstract class CBSafetyGate {
                               || CBCrewPostedTag(desGate, puppet.GetEntityID())) {
       return false;
     }
-    // Somebody Appearance Menu Mod put in the world: its NPCs carry this tag (AMM's Modules/spawn.lua, SpawnNPC). They
-    // are the player's to pose and keep, never somebody to panic at V or turn on V.
-    if IsDefined(desGate) && desGate.IsTagged(puppet.GetEntityID(), n"AMM_NPC") {
+    // Somebody another mod put in the world and runs itself (CBAnotherModsPerson).
+    if IsDefined(desGate) && CBAnotherModsPerson(desGate, puppet.GetEntityID()) {
       return false;
     }
     if puppet.IsVendor() {

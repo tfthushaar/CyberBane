@@ -70,11 +70,26 @@ public func CBMakeFollower(npc: ref<ScriptedPuppet>, player: ref<PlayerPuppet>) 
 // game's own and every mod's, so the tidy-up always runs on the body it is handed, as it did the first time.
 @wrapMethod(AIFollowerRole)
 public func OnRoleCleared(owner: wref<GameObject>) -> Void {
+  // Once per time the role was set: a second clear of the same role ran the tidy-up again on listeners it had already
+  // let go of. The owner it is handed, when it never got one (set while it could not be).
+  if this.cbCleared {
+    return;
+  }
+  this.cbCleared = true;
   if !IsDefined(this.m_owner) && IsDefined(owner) {
     this.m_owner = owner;
   }
   wrappedMethod(owner);
 }
+
+@wrapMethod(AIFollowerRole)
+public func OnRoleSet(owner: wref<GameObject>) -> Void {
+  this.cbCleared = false;
+  wrappedMethod(owner);
+}
+
+@addField(AIFollowerRole)
+public let cbCleared: Bool;
 
 // Off the follower role, when that is the role they are on: the way the game takes one off (quickhackEffectors.script,
 // at the end of its friendly hack), so no role is cleared that was never set. True when it was cleared.
@@ -89,6 +104,21 @@ public func CBDropFollowerRole(npc: ref<ScriptedPuppet>) -> Bool {
   }
   AIHumanComponent.SetCurrentRole(npc, new AINoRole());
   return true;
+}
+
+// Off V's side, standing or knocked down: off the follower role (a follower the game knocked down stands back up as V's
+// companion otherwise, and followed V for good, taking room and a seat in V's car), and walking off when standing and
+// `go`. The dead keep theirs, as the game's own followers do when they fall. Every place people leave V's side after a
+// fight or a call comes here.
+public func CBOffVsSide(sys: ref<CyberbaneSystem>, game: GameInstance, p: ref<ScriptedPuppet>, go: Bool, opt walk: Bool) -> Void {
+  if !CBNpcSafe(sys, p) || p.IsDead() {
+    return;
+  }
+  let standing = CBStillStanding(p);
+  CBEndFollower(p);
+  if go && standing {
+    CBOrderFlee(game, p, walk);
+  }
 }
 
 // Off the follower role. Their own group's attitude comes back with it, and for a gang hostile to V that turned V's own
@@ -156,6 +186,11 @@ public func CBAllyTalkLines(sys: ref<CyberbaneSystem>, game: GameInstance, t: re
     let lend = CBCrewLendLine(sys, game, t);
     if IsDefined(lend) {
       ArrayPush(out, lend);
+    }
+    // [C5] This one, asked to ride with V's crew.
+    let recruit = CBCrewStreetRecruitLine(sys, game, t);
+    if IsDefined(recruit) {
+      ArrayPush(out, recruit);
     }
   }
   // [66] One of theirs: join when offered, leave when in.
@@ -301,7 +336,10 @@ func CBCrewTick(sys: ref<CyberbaneSystem>, game: GameInstance, war: ref<CBWarBoo
   }
   // Off their turf for long, they go home.
   let gangsHere = CBTurfGangsHere(sys);
-  if ArrayContains(gangsHere, war.crewGang) {
+  // Lent for a war fight, they stand on the enemy's corners by design: never off their turf while it is on. They went
+  // home two minutes into the fight.
+  let wfAway = CBWarFightBook.Get(game);
+  if ArrayContains(gangsHere, war.crewGang) || (IsDefined(wfAway) && wfAway.on) {
     war.crewAway = 0;
   } else {
     war.crewAway += 1;
@@ -347,11 +385,8 @@ func CBCrewGoHome(sys: ref<CyberbaneSystem>, game: GameInstance, war: ref<CBWarB
   war.crewLeaving = true;
   for id in war.crewIds {
     let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-    if CBNpcSafe(sys, p) && CBStillStanding(p) {
-      CBEndFollower(p);
-      // Walked off, as the line says: a sprint away from V read as the crew running from something.
-      CBOrderFlee(game, p, true);
-    }
+    // Walked off, as the line says: a sprint away from V read as the crew running from something.
+    CBOffVsSide(sys, game, p, true, true);
   }
   if StrLen(why) > 1 && CBMessagesOn() {
     CBPhoneFromAlly(game, war.crewGang, why);
@@ -371,9 +406,7 @@ public func CBWarStandDown(sys: ref<CyberbaneSystem>, game: GameInstance, war: r
   CBClashPutBack(sys, game, war);
   for id in war.crewIds {
     let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-    if CBNpcSafe(sys, p) && CBStillStanding(p) {
-      CBEndFollower(p);
-    }
+    CBOffVsSide(sys, game, p, false);
   }
   let held = war.ransomNpc;
   if CBNpcSafe(sys, held) && CBStillStanding(held) && held.cbSurrendered {

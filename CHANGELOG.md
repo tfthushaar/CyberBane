@@ -8,6 +8,55 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 2.9
 
+### 2.9.7 (8 December 2026)
+**Added**
+- **Recruit on the street.** Talk to a ganger of a gang that isn't against you and pick **[Recruit] I'm putting a crew
+  together.** Each one answers once. The bigger your name in that district and the warmer their gang, the likelier a
+  yes; a gang only neutral to you minds a little.
+- **A first crew member sooner.** Until your crew has two people, brokers text you solos far more often, and before
+  anyone knows your name.
+- **Know what you've walked into.** Walk up to a gang event and a card tells you what it is and what you can do: hit a
+  racket and the cash is yours, break up an arms deal for the crate, stop an execution and the prisoner walks.
+- **Squads grow without turf too:** a couple of people a week on your name alone, and about four a week with one of your
+  crew on recruiting work. The Squads page now says how they grow.
+- **Crowd Gangers:** its street gangers are left to it. Cyberbane gives them no orders, doesn't hold them still when you
+  talk to them, never changes how they see you and doesn't pull them into its clashes. Killing them still counts.
+- **Edgerunner Expanded:** works alongside. A gang it makes friendly to you is never turned on you, and its crews and
+  chasers are left to it.
+
+**Changed**
+- A racket is worth hitting: 1,500 to 2,250 eddies, plus 250 for each of theirs guarding it (it paid 350 to 700, less
+  than a single bagman).
+- Messages stay up long enough to read: a long one stays longer, up to about fourteen seconds.
+- A Rival's stronghold goes to one of your old gig compounds before an NCPD job's corner.
+- War orders say when they happen: the crew goes in within the hour of game time, so close the Hub and you'll hear how
+  it went. When you lead one, it says to go to the place on your map.
+- A spare copy of an implant you also have installed is marked "spare: you wear another" in the crew's chrome list.
+- When a crew member asks for a day off, the message says where to answer: in their thread, or on the Hub under their
+  orders. If they're out with you, the Hub says to send them home first.
+
+**Fixed**
+- A Rival whose place turned out to be on your home ground, or in a safe zone like the stairs to a ripperdoc, waited
+  there forever. They now move somewhere close by and you're told, or the lead is dropped.
+- Paying a gang for a Rival's whereabouts by text always gets an answer. If a free tip came in first, they tell you to
+  keep your money instead of going silent.
+- Bianca no longer says "somebody else closed that file" when you killed the target yourself with a quickhack or your
+  car.
+- The map marker over somebody you knocked out now goes away, not only over somebody you killed.
+- Crew and squad members who were knocked down in a fight now go home with the rest, instead of standing back up and
+  following you forever.
+- A friendly gang's people lent to a war fight no longer go home two minutes into it.
+- Several fixes to how a war fight ends, to stop crashes there: the squads' people leave with the rest of your crew
+  rather than vanishing on the spot, nobody is asked out of a car twice at once, and the game's follower cleanup can
+  never run twice.
+
+**Translators:** new lines: Cyberbane-Whereabouts-DealKnown, -DealOff, -DealBroke, -DealNowhere, -LeadMovedOn,
+-LeadGone; Cyberbane-CrewLife-AskWhereThread; Cyberbane-Hud-HelpDayOffOut, Cyberbane-Hud-SpareChrome;
+Cyberbane-Crew-StreetRecruit, -StreetRecruitNo1 to No3, -StreetRecruitYes1 and Yes2, -StreetRecruitJoined,
+-StreetRecruitFull; Cyberbane-HubWar-SquadGrowth; Cyberbane-StreetEvents-GuideRacket, -GuideDeal, -GuideExecution,
+-GuideFugitive, -GuideFrontLine, -GuideFuneral, -GuideGathering, -GuideMeeting. Changed: Cyberbane-HubWar-OrderGiven,
+Cyberbane-HubWar-OrderLed.
+
 ### 2.9.6 (6 December 2026)
 **Added**
 - **Set how the corporations treat you.** **How gangs see you** is now **How gangs and corps see you**, with Arasaka,

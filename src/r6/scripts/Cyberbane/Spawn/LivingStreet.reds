@@ -330,12 +330,25 @@ public func CBStreetPersonTag(des: ref<DynamicEntitySystem>, id: EntityID) -> Bo
 
 // Taken out by V or by somebody fighting on V's side (CBOnVsSide: V's crew, a gang's people with V, a companion): a
 // meeting V's crew cut down was crashed by V's side, as a fight won with V's crew counts.
+// Put down by V or V's side, however it landed. The one test for a job's target (a contract's mark, a favour's person):
+// V's hits, the game's own record of who put them down (CBDeathByVSide: a quickhack, V's car), their own hand (a
+// quickhack turns their gun on them), or a last blow that was V's side's (CBLastHitWasOthers: V's car counts as V). A
+// quickhack or a run-over ended a contract V had done with "somebody else closed that file". Nothing on record is
+// nobody's: a turret, a fall or another mod's doing is not V's.
 func CBTakenOutByVSide(game: GameInstance, p: wref<ScriptedPuppet>) -> Bool {
   if CBTakenOutByV(p) {
     return true;
   }
-  return IsDefined(p) && CBIsDown(p) && p.cbLastHitByOther && !EntityID.IsDefined(p.cbLastHitVehicle)
-      && CBOnVsSide(game, p.cbLastAttacker);
+  if !IsDefined(p) || !CBIsDown(p) {
+    return false;
+  }
+  if CBDeathByVSide(game, p) {
+    return true;
+  }
+  if IsDefined(p.cbLastAttacker) && Equals(p.cbLastAttacker.GetEntityID(), p.GetEntityID()) {
+    return true;
+  }
+  return p.cbLastHitByOther && !CBLastHitWasOthers(game, p);
 }
 
 public func CBStreetLifeFor(game: GameInstance) -> ref<CBStreetLife> {

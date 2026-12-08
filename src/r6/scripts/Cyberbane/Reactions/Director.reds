@@ -45,7 +45,8 @@ public let cbCalmedBy: Int32;
 
 // Somebody who has stood down to V does not draw on V, by the game's rules as well as Cyberbane's.
 public func CBCalmTowardsV(game: GameInstance, npc: wref<ScriptedPuppet>, how: Int32) -> Bool {
-  if !IsDefined(npc) || !npc.IsAttached() || npc.IsDead() || npc.cbDamagedByPlayer || CBNpcInCombat(npc)
+  if !IsDefined(npc) || !npc.IsAttached() || CBAnotherModsPerson(GameInstance.GetDynamicEntitySystem(), npc.GetEntityID())
+     || npc.IsDead() || npc.cbDamagedByPlayer || CBNpcInCombat(npc)
      || CBPlayerInHostileZone(game) {
     return false;
   }
@@ -104,6 +105,16 @@ public let cbGateFailTick: Int32;
 func CBWarningsOn() -> Bool {
   let rt = CyberbaneRuntime.Get();
   return !IsDefined(rt) || !rt.HasSettings() || rt.GetSettings().warnings;
+}
+
+// Somebody another mod put in the world and runs itself: Appearance Menu Mod's (AMM_NPC, the player's to pose and keep),
+// Crowd Gangers' street gangers (CrowdGangers: their hostility, their orders and their wars are its own), and Edgerunner
+// Expanded's crews, chasers and district people (OJAT_Crew, EEF_Chase, EERD2, EE_TFX). Cyberbane gives them no order
+// and changes nothing about how they see V (CBSafetyGate, CBIssueMove, CBTalkHold): two mods ordering one body is one AI
+// order too many. Their deaths still count like anybody's.
+public func CBAnotherModsPerson(des: ref<DynamicEntitySystem>, id: EntityID) -> Bool {
+  return IsDefined(des) && (des.IsTagged(id, n"AMM_NPC") || des.IsTagged(id, n"CrowdGangers") || des.IsTagged(id, n"OJAT_Crew")
+                            || des.IsTagged(id, n"EEF_Chase") || des.IsTagged(id, n"EERD2") || des.IsTagged(id, n"EE_TFX"));
 }
 
 // One of the people Cyberbane sent. Every spawn carries this tag (Spawn/Spawner.reds, Arrival.reds).

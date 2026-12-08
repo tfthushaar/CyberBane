@@ -336,7 +336,9 @@ public abstract class CBConfig {
   public static func EventRenown() -> Float = 15.0
   public static func FuneralCrashStanding() -> Float = 12.0
   public static func FuneralCrashCode() -> Float = 3.0
-  public static func RacketTakeBase() -> Int32 = 350
+  public static func RacketTakeBase() -> Int32 = 1500
+  public static func RacketTakePerGuard() -> Int32 = 250
+  public static func RacketGangEarn() -> Float = 1050.0   // a racket left alone, to the gang's war chest
   public static func InitiationStopCode() -> Float = 1.0
   public static func RecruitBolster() -> Float = 8.0
   public static func CelebrationBolster() -> Float = 5.0
@@ -1035,6 +1037,13 @@ public abstract class CBConfig {
   public static func CrewFriendOfferShare() -> Float = 0.5
   public static func CrewFriendOfferPrice() -> Float = 0.6
   public static func MyCrewOfferChance() -> Float = 0.35   // a solo on offer, a day (0.15 was one in twenty hours)
+  public static func CrewStarterSize() -> Int32 = 2           // a crew smaller than this: offers sooner, before V is known
+  public static func CrewStarterOfferBonus() -> Float = 0.3
+  public static func CrewStreetRecruitBase() -> Float = 0.15  // asked on the street (CBCrewStreetRecruitChance)
+  public static func CrewStreetRenownWeight() -> Float = 0.004
+  public static func CrewStreetFriendly() -> Float = 0.15
+  public static func CrewStreetAllied() -> Float = 0.3
+  public static func CrewStreetSlight() -> Float = 3.0
   public static func MyCrewRecruitBase() -> Float = 0.8
   // Each time V spares a Rival after the first, on top of that. It was 0.05, less than the Humiliated and Grudge-Bearer
   // that sparing itself hands out, so the more often V showed mercy the surer the no.
@@ -1592,6 +1601,10 @@ public abstract class CBConfig {
   public static func MessageHoldDefault() -> Int32 = 175
   // Nothing is shown for less than this, however short the caller asked for.
   public static func MessageMinSeconds() -> Float = 5.0
+  public static func MessageReadBase() -> Float = 2.0          // a card stays at least this, plus the next per character
+  public static func MessageSecondsPerChar() -> Float = 0.06
+  public static func MessageReadMax() -> Float = 14.0          // reading time's cap, under the queue's CardStaleSeconds
+  public static func EventGuideDistance() -> Float = 60.0      // V this close to an event's people: told what it is
   // The card on screen keeps its whole time and the next waits behind it (UI/Notify.reds): at most this many in line,
   // each dropped once it has waited this long; and no card is ever up longer than this, so a clock that reads past it
   // is from before a load.
@@ -2817,6 +2830,8 @@ public abstract class CBConfig {
   public static func SquadHeadsEnforcer() -> Int32 = 8
   public static func SquadHeadsLegend() -> Int32 = 12
   public static func SquadHeadsPerDistrictWeek() -> Float = 3.0
+  public static func SquadHeadsBaseWeek() -> Float = 2.0       // across every squad, on V's name alone
+  public static func SquadHeadsRecruiterDay() -> Float = 0.6   // with one of the crew on recruiting work
   public static func SquadSkillStart() -> Float = 30.0
   public static func SquadSkillPerDay() -> Float = 0.5
   public static func SquadOffWork() -> Float = 0.45
