@@ -8,6 +8,12 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 2.9
 
+### 2.9.8 (9 December 2026)
+**Fixed**
+- A convoy from an expansion (a Corpo freight run or courier, a Nomad convoy) could be "not met at its start" while you
+  were standing at its marker. It now waits at its start while you wait there, until its cars can be put down out of
+  your sight, for a few minutes at most.
+
 ### 2.9.7 (8 December 2026)
 **Added**
 - **Recruit on the street.** Talk to a ganger of a gang that isn't against you and pick **[Recruit] I'm putting a crew

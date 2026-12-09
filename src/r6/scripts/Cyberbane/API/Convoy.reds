@@ -47,6 +47,7 @@ public class CBConvoyRun {
   public let outcome: Int32;
   // Ticks V has been out of reach of it while it was in a fight.
   public let awayTicks: Int32;
+  public let heldSince: Float;             // game seconds V has been waiting at its start since it was due (0: not yet)
 
   public func Tag() -> CName {
     return StringToName("CB_Convoy" + IntToString(this.handle));
@@ -469,6 +470,19 @@ func CBConvoyStep(sys: ref<CyberbaneSystem>, game: GameInstance, reg: ref<CBApiC
     return;
   }
   if run.state == CBConvoyPaper() {
+    // V waiting where it sets off: it waits too, until it can be put down there (out of V's sight, the street not held),
+    // for a while. Its paper clock ran on regardless, so it was soon somewhere along the route instead, and an add-on that
+    // lets a convoy go once it is not met at its start (the Corpo Expansion, the Nomad Expansion) let it go with V
+    // standing at the marker.
+    if now >= run.setOff && ArraySize(run.spec.route) > 0
+       && Vector4.Distance(ppos, run.spec.route[0]) <= CBConfig.ConvoyStartWaitReach() {
+      if run.heldSince <= 0.0 {
+        run.heldSince = now;
+      }
+      if now - run.heldSince < CBConfig.ConvoyStartHoldSeconds() {
+        run.setOff = now;
+      }
+    }
     let pos: Vector4;
     let leg = 1;
     if !CBConvoyPaperPos(run, now, pos, leg) {

@@ -1804,6 +1804,8 @@ public abstract class CBConfig {
   // counts as reached this close; escorts this far behind the lead (each further one four metres more); and the ticks
   // its crews have to board before it drives anyway.
   public static func ConvoyReach() -> Float = 300.0
+  public static func ConvoyStartWaitReach() -> Float = 150.0    // V this near a convoy's start when it is due: it waits
+  public static func ConvoyStartHoldSeconds() -> Float = 1800.0 // for this long at most (game seconds)
   public static func ConvoyPointReach() -> Float = 25.0
   public static func ConvoyGapMin() -> Float = 6.0
   public static func ConvoyGapMax() -> Float = 18.0
