@@ -43,6 +43,19 @@ public let cbHoldState: Int32;
 @addField(ScriptedPuppet)
 public let cbCalmedBy: Int32;
 
+// V forgotten by their senses, the way the game does it when the police let V go (ResetDetection), and only senses that
+// run: a civilian's or a crowd body's are off from the start (Crowd_NPC_Base), and the game reading them crashed to
+// desktop (AIFollowerRole.OnRoleCleared, Reactions/Allies.reds). Every reset of Cyberbane's comes here.
+public func CBForgetDetection(npc: wref<ScriptedPuppet>, player: wref<PlayerPuppet>) -> Void {
+  if !IsDefined(npc) || !IsDefined(player) || !npc.IsAttached() {
+    return;
+  }
+  let senses = npc.GetSensesComponent();
+  if IsDefined(senses) && senses.IsEnabled() {
+    senses.ResetDetection(player.GetEntityID());
+  }
+}
+
 // Somebody who has stood down to V does not draw on V, by the game's rules as well as Cyberbane's.
 public func CBCalmTowardsV(game: GameInstance, npc: wref<ScriptedPuppet>, how: Int32) -> Bool {
   if !IsDefined(npc) || !npc.IsAttached() || CBAnotherModsPerson(GameInstance.GetDynamicEntitySystem(), npc.GetEntityID())
@@ -75,10 +88,7 @@ public func CBCalmTowardsV(game: GameInstance, npc: wref<ScriptedPuppet>, how: I
   CBTrace("attitude: stood down to V; neutral, and what they saw forgotten");
   agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Neutral);
   npc.cbArmTick = 0;   // off the re-arm watch (Spawn/Spawner.reds), or it set them hostile again a second later
-  let senses = npc.GetSensesComponent();
-  if IsDefined(senses) {
-    senses.ResetDetection(player.GetEntityID());
-  }
+  CBForgetDetection(npc, player);
   npc.cbHostileByCyberbane = false;   // whatever Cyberbane set is undone by this as well
   CBCalmTowardCompanions(CyberbaneSystem.Get(game), npc);
   return true;
@@ -321,13 +331,13 @@ public class CBReactionDirector {
           evaluated += 1;
           let faction = CBClassifyFaction(npc);
           // One of two gangs at war here, kept for a street clash (Spawn/Clashes.reds). Their own fields only.
-          if !npc.IsCrowd() && NotEquals(faction, n"") {
+          if !CBIsCivilianBody(npc) && NotEquals(faction, n"") {
             CBClashNote(sys, npc, faction);
             CBOneOfTheirsGreet(sys, game, faction, dist, tick);   // V is one of theirs
           }
 
           // Whoever stood down to V stays stood down, and a toll V bought holds for their gang.
-          if !npc.IsCrowd() && NotEquals(faction, n"") {
+          if !CBIsCivilianBody(npc) && NotEquals(faction, n"") {
             this.KeepCalm(sys, game, npc, faction, now);
           }
 
@@ -338,11 +348,11 @@ public class CBReactionDirector {
           // any fear. Everyone else - civilians, gangers, cops - can read how dangerous V
           // looks and flee (spec §9.2), capped per tick.
           let turnedHostile = false;
-          if !npc.IsCrowd() && gangOn && hostileOnSight && recognized && !policeOnV && !smasherOut {
+          if !CBIsCivilianBody(npc) && gangOn && hostileOnSight && recognized && !policeOnV && !smasherOut {
             turnedHostile = this.TryGangHostile(score, player, npc, faction, tick, dist);
           }
           // Somebody of a gang hostile to V who Cyberbane did not turn, read now and then.
-          if !playerInCombat && !turnedHostile && !npc.IsCrowd() && NotEquals(faction, n"")
+          if !playerInCombat && !turnedHostile && !CBIsCivilianBody(npc) && NotEquals(faction, n"")
              && !npc.cbHostileByCyberbane
              && (sys.GetTickCount() - npc.cbAttitudeReadTick) >= CBConfig.ForeignHostileReadTicks() {
             npc.cbAttitudeReadTick = sys.GetTickCount();

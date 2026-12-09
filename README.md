@@ -6,7 +6,7 @@ with names and grudges.
 
 **Download:** [Nexus Mods](https://www.nexusmods.com/cyberpunk2077/mods/35847)
 
-**Version 2.9.1.** Works on Cyberpunk 2077 **2.5** and **2.31** with the same download.
+**Version 2.9.9.** Works on Cyberpunk 2077 **2.51**, **2.5** and **2.31** with the same download.
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
@@ -319,7 +319,7 @@ Use the framework versions that match your game:
 
 | Game | RED4ext | redscript | Codeware | Mod Settings |
 | --- | --- | --- | --- | --- |
-| 2.5 | latest | latest | latest | latest |
+| 2.51 and 2.5 | latest | latest | latest | latest |
 | 2.31 | 1.29.1 or 1.30.0 | 0.5.31 | 1.20.6 | 0.2.21 |
 
 ## Install

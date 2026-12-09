@@ -1354,10 +1354,7 @@ func CBLetGoOfFight(game: GameInstance, player: ref<PlayerPuppet>, p: ref<Script
     CBTrace("threats: one of ours forgets a fight that is over");
     ttc.ClearThreats();
   }
-  let senses = p.GetSensesComponent();
-  if IsDefined(senses) {
-    senses.ResetDetection(player.GetEntityID());
-  }
+  CBForgetDetection(p, player);
 }
 
 // The street's own people (Spawn/LivingStreet.reds): a bagman and their lookout, a favour's lookout, the people at a

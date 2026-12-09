@@ -53,15 +53,21 @@ public func CBFollowV() -> Void {
 
 // Somebody follows V: their attitude group becomes V's, they join V's squad and V's fights, and the game's companion
 // rules (and Cyberbane's own, CBMakeHostileToCompanions) treat them as V's. Cleared, their own group comes back.
-public func CBMakeFollower(npc: ref<ScriptedPuppet>, player: ref<PlayerPuppet>) -> Void {
-  if !IsDefined(npc) || !IsDefined(player) || !npc.IsAttached() {
-    return;
+public func CBMakeFollower(npc: ref<ScriptedPuppet>, player: ref<PlayerPuppet>) -> Bool {
+  // Only somebody who fights (CBFollowerFit): a civilian put on the role cowered beside V and crashed the game when the
+  // role came off.
+  if !IsDefined(player) || !CBFollowerFit(npc) {
+    if IsDefined(npc) {
+      CBLog.Info(n"Crew", "Somebody not fit for the follower role (a civilian, or senses not running) was not made one.");
+    }
+    return false;
   }
   CBTrace("role: one of a friendly gang follows V");
   let role = new AIFollowerRole();
   role.CBFollowV();
   role.SetFollowTarget(player);
   AIHumanComponent.SetCurrentRole(npc, role);
+  return true;
 }
 
 // The game's follower role tidies up after itself when it is cleared (aiRole.script, OnRoleCleared), and forgets its
@@ -76,10 +82,43 @@ public func OnRoleCleared(owner: wref<GameObject>) -> Void {
     return;
   }
   this.cbCleared = true;
+  // Never on a body whose senses never ran (CBSensesNeverRan): the tidy-up takes the forced camera tracing off their
+  // senses (RemoveForcedSensesTracing), and on a civilian or crowd body, whose senses are off from the start
+  // (Crowd_NPC_Base: enableSensesOnStart false), the game read a sensor that was never made and crashed to desktop. The
+  // 2.9.7 report: a war event's civilian Aldecaldos, sent home as it ended. Left as the game leaves a follower who dies.
+  let body = owner as ScriptedPuppet;
+  if IsDefined(body) && CBSensesNeverRan(body) {
+    CBLog.Info(n"Crew", "A follower's role came off a body whose senses never ran: the game's tidy-up skipped.");
+    return;
+  }
   if !IsDefined(this.m_owner) && IsDefined(owner) {
     this.m_owner = owner;
   }
   wrappedMethod(owner);
+}
+
+// A body whose senses never ran: a crowd body, or one whose record starts them off (CBRecordSensesOffAtStart), with them
+// still off. A fighter's senses go off when they are knocked down, dead or asleep, but they ran, and the sensor the
+// follower role's tidy-up reads is there; switched on later (the game wakes a crowd body that turns on V), it is too.
+public func CBSensesNeverRan(p: wref<ScriptedPuppet>) -> Bool {
+  if !IsDefined(p) {
+    return true;
+  }
+  if !p.IsCrowd() && !CBRecordSensesOffAtStart(p.GetRecordID()) {
+    return false;
+  }
+  let senses = p.GetSensesComponent();
+  return !IsDefined(senses) || !senses.IsEnabled();
+}
+
+// Fit to take the game's follower role: a body that fights, alive, with its senses running. Giving it back is asked of
+// CBSensesNeverRan alone, so a fighter knocked down when a fight ends still comes off the role and goes home.
+public func CBFollowerFit(p: wref<ScriptedPuppet>) -> Bool {
+  if !IsDefined(p) || !p.IsAttached() || p.IsDead() || p.IsCrowd() || p.IsCharacterCivilian() || CBRecordIsCivilian(p.GetRecordID()) {
+    return false;
+  }
+  let senses = p.GetSensesComponent();
+  return IsDefined(senses) && senses.IsEnabled() && IsDefined(p.GetAIControllerComponent());
 }
 
 @wrapMethod(AIFollowerRole)
@@ -100,6 +139,12 @@ public func CBDropFollowerRole(npc: ref<ScriptedPuppet>) -> Bool {
   let ai = npc.GetAIControllerComponent();
   let role = IsDefined(ai) ? ai.GetCurrentRole() : null;
   if !IsDefined(role) || NotEquals(role.GetRoleEnum(), EAIRole.Follower) {
+    return false;
+  }
+  // Never on a body whose senses never ran (CBSensesNeverRan): the game's tidy-up would read a sensor that was never
+  // made. It goes with the body, as a fallen follower's does.
+  if CBSensesNeverRan(npc) {
+    CBLog.Info(n"Crew", "A follower whose senses never ran kept the role; it goes with them.");
     return false;
   }
   AIHumanComponent.SetCurrentRole(npc, new AINoRole());

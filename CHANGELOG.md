@@ -8,6 +8,18 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 2.9
 
+### 2.9.9 (9 December 2026)
+**Fixed**
+- A crash to desktop at the end of a gang event or war fight you fought beside a gang. Cyberbane could field the gang's
+  civilians (an Aldecaldo camp mechanic, say) as its fighters. They cowered instead of fighting, and the game crashed
+  when they were sent home. Now nobody Cyberbane fields, recruits or turns into a Rival is a civilian, and the game's
+  follower clean-up never runs on a body whose senses never started, whatever starts it. Civilian gang templates and
+  Rivals already in your save are put right when you load.
+- A gang's civilians are no longer turned on you on sight, or pulled into street clashes, by a gang at war with you.
+
+**Changed**
+- Works on Cyberpunk 2077 2.51.
+
 ### 2.9.8 (9 December 2026)
 **Fixed**
 - A convoy from an expansion (a Corpo freight run or courier, a Nomad convoy) could be "not met at its start" while you

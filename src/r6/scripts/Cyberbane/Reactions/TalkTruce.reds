@@ -185,10 +185,7 @@ public class CBTalkTruce {
       if IsDefined(agent) && IsDefined(pagent) && Equals(agent.GetAttitudeTowards(pagent), EAIAttitude.AIA_Hostile) {
         CBTrace("attitude: holding fire while V talks to one of theirs");
         agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Neutral);
-        let senses = p.GetSensesComponent();
-        if IsDefined(senses) {
-          senses.ResetDetection(player.GetEntityID());
-        }
+        CBForgetDetection(p, player);
         CBCalmTowardCompanions(sys, p);
         p.cbTruceHeld = true;
         touched = true;

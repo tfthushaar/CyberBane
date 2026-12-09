@@ -241,6 +241,15 @@ public class CBCrewBook extends ScriptableSystem {
         if m.kind == CBCrewLent() && !IsNameValid(m.faction) {
           m.kind = CBCrewAlly();
         }
+        // Somebody filed from a civilian's body (a street recruit before 2.9.9): one of their gang's own fighters
+        // instead, who can take the follower role (Reactions/Allies.reds, CBFollowerFit).
+        if CBRecordIsCivilian(m.record) {
+          let fighter = CBApexRosterRecord(m.faction, RandRange(0, 4));
+          if TDBID.IsValid(fighter) {
+            m.record = fighter;
+            m.look = n"";
+          }
+        }
         if m.id >= this.m_nextId {
           this.m_nextId = m.id + 1;
         }
@@ -316,6 +325,15 @@ public class CBCrewBook extends ScriptableSystem {
     this.Check();
     if !this.HasRoom() {
       return null;
+    }
+    // Never a civilian's body: one of their gang's own fighters instead (CBRecordIsCivilian).
+    if CBRecordIsCivilian(record) {
+      let fighter = CBApexRosterRecord(faction, RandRange(0, 4));
+      if !TDBID.IsValid(fighter) {
+        return null;
+      }
+      record = fighter;
+      look = n"";
     }
     if this.m_nextId <= 0 {
       this.m_nextId = 1;
@@ -2269,10 +2287,7 @@ func CBVsSideStaysWithV(sys: ref<CyberbaneSystem>, game: GameInstance, player: r
         }
         agent.SetAttitudeTowards(pagent, crew ? EAIAttitude.AIA_Friendly : EAIAttitude.AIA_Neutral);
         CBForgetV(p, player);
-        let senses = p.GetSensesComponent();
-        if IsDefined(senses) {
-          senses.ResetDetection(player.GetEntityID());
-        }
+        CBForgetDetection(p, player);
         if !p.cbVsSideLogged {
           p.cbVsSideLogged = true;
           CBLog.Info(n"Crew", "Somebody on V's side came up hostile to V without V touching them; set back with V.");

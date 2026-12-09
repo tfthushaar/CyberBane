@@ -534,7 +534,31 @@ public func CBRecordIsPerson(recordID: TweakDBID) -> Bool {
 // Not fit to be a gang's template: somebody the story owns, or not a person at all.
 public func CBRecordUnfitTemplate(recordID: TweakDBID) -> Bool {
   return CBRecordIsUniqueCharacter(recordID) || !CBRecordIsPerson(recordID)
-      || CBRecordDrawsPolice(recordID) || CBRecordQuestPlaced(recordID);
+      || CBRecordDrawsPolice(recordID) || CBRecordQuestPlaced(recordID) || CBRecordIsCivilian(recordID);
+}
+
+// A civilian by the game's own record: the reaction group "Civilian" (they run and cower), or senses off from the start
+// (the crowd's base, Crowd_NPC_Base). An Aldecaldo mechanic of the crowd, seen at a camp, was filed as the gang's
+// template, so a war event's Aldecaldos cowered instead of fighting, and the game crashed when they were sent home.
+public func CBRecordIsCivilian(recordID: TweakDBID) -> Bool {
+  let rec = TDBID.IsValid(recordID) ? TweakDBInterface.GetCharacterRecord(recordID) : null;
+  if !IsDefined(rec) {
+    return false;
+  }
+  let preset = rec.ReactionPreset();
+  return (IsDefined(preset) && Equals(preset.ReactionGroup(), "Civilian")) || !rec.EnableSensesOnStart();
+}
+
+// The record starts the body's senses off (the crowd's base): its sensor is made only if the game wakes them.
+public func CBRecordSensesOffAtStart(recordID: TweakDBID) -> Bool {
+  let rec = TDBID.IsValid(recordID) ? TweakDBInterface.GetCharacterRecord(recordID) : null;
+  return IsDefined(rec) && !rec.EnableSensesOnStart();
+}
+
+// A civilian or crowd body, by flag or by record: never drafted into a fight by Cyberbane (the Director's hostility, a
+// street clash). A gang's own civilians (an Aldecaldo mechanic of a camp) cowered when turned on V.
+public func CBIsCivilianBody(p: wref<ScriptedPuppet>) -> Bool {
+  return IsDefined(p) && (p.IsCrowd() || p.IsCharacterCivilian() || CBRecordIsCivilian(p.GetRecordID()));
 }
 
 // Spawned by a quest. Dum Dum is filed as a plain Maelstrom grunt with no quest tag, so he passed as the gang's face
@@ -631,7 +655,7 @@ public func CBPruneUniqueRivals(sys: ref<CyberbaneSystem>) -> Void {
     if IsDefined(r)
        && (r.state == EnumInt(ECBRivalState.Active) || r.state == EnumInt(ECBRivalState.Hunting)
            || r.state == EnumInt(ECBRivalState.Dormant))
-       && (!CBRecordIsPerson(r.recordID) || CBRecordDrawsPolice(r.recordID)
+       && (!CBRecordIsPerson(r.recordID) || CBRecordDrawsPolice(r.recordID) || CBRecordIsCivilian(r.recordID)
            || CBRecordIsUniqueCharacter(r.recordID)
               && !(r.source == EnumInt(ECBRivalSource.Spared)
                    && CBRecordIsSightingCyberpsycho(r.recordID))) {
@@ -640,7 +664,7 @@ public func CBPruneUniqueRivals(sys: ref<CyberbaneSystem>) -> Void {
     }
   }
   if dropped > 0 {
-    CBLog.Info(n"Rivals", s"Retired \(dropped) rival(s) built from story characters or the police; they will not come back.");
+    CBLog.Info(n"Rivals", s"Retired \(dropped) rival(s) built from story characters, the police or civilians; they will not come back.");
   }
   // Every gang's chairs put right, once a session: somebody retired just now, made a Debtor, or run out of the city in
   // an earlier build kept their chair until the gang next changed shape, and open season, the Hub and the street all
@@ -778,6 +802,11 @@ public func CBCreateRival(sys: ref<CyberbaneSystem>, game: GameInstance, faction
   }
   // People only: never a drone, mech or robot (CBRecordIsPerson).
   if !CBRecordIsPerson(recordID) {
+    return null;
+  }
+  // Never a civilian (CBRecordIsCivilian): a camp's mechanic V wounded who ran came back as a Rival who cowered, its
+  // senses off, handed V as a target.
+  if CBRecordIsCivilian(recordID) {
     return null;
   }
   // Never the police. Somebody in a police uniform who survives V comes back as one of their
@@ -1112,10 +1141,7 @@ func CBRetireRivalBody(sys: ref<CyberbaneSystem>, game: GameInstance, body: wref
     if IsDefined(agent) && IsDefined(pagent) && Equals(agent.GetAttitudeTowards(pagent), EAIAttitude.AIA_Hostile) {
       CBTrace("attitude: a Rival whose encounter is over stands down and leaves");
       agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Neutral);
-      let senses = body.GetSensesComponent();
-      if IsDefined(senses) {
-        senses.ResetDetection(player.GetEntityID());
-      }
+      CBForgetDetection(body, player);
     }
     CBCalmTowardCompanions(sys, body);
     body.cbFacedownHeld = false;

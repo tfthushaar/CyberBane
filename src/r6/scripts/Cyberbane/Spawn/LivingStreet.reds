@@ -166,10 +166,7 @@ func CBStandDown(sys: ref<CyberbaneSystem>, npc: wref<ScriptedPuppet>, player: r
   }
   CBCalmTowardCompanions(sys, npc);
   CBForgetV(npc, player);
-  let senses = npc.GetSensesComponent();
-  if IsDefined(senses) {
-    senses.ResetDetection(player.GetEntityID());
-  }
+  CBForgetDetection(npc, player);
   NPCPuppet.ChangeHighLevelState(npc, gamedataNPCHighLevelState.Relaxed);
 }
 
