@@ -1,15 +1,439 @@
-# Cyberbane
+<div align="center">
 
-A reputation overhaul for Cyberpunk 2077. Night City notices what V does and acts on it: crowds get
-out of your way, gangs decide whether to respect you or hunt you, and the people you hurt come back
-with names and grudges.
+# ◢ C Y B E R B A N E ◣
 
-**Download:** [Nexus Mods](https://www.nexusmods.com/cyberpunk2077/mods/35847)
+### Reputation, Gangs, Rivals and Your Own Crew for Cyberpunk 2077
 
-**Version 2.9.9.** Works on Cyberpunk 2077 **2.51**, **2.5** and **2.31** with the same download.
-What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+[![Version](https://img.shields.io/badge/version-2.9.9-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
+[![Phantom Liberty](https://img.shields.io/badge/Phantom%20Liberty-supported-FF003C?style=for-the-badge&labelColor=0a0a0a)](#-gangs)
+[![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
+[![License](https://img.shields.io/badge/license-MIT-00F0FF?style=for-the-badge&labelColor=0a0a0a)](LICENSE)
 
-## What it does
+**One download for every supported patch · Doesn't change any quests · Free, forever**
+
+[Features](#-features) · [Expansions](#-expansions) · [Requirements](#-requirements) · [Install](#-install) · [Compatibility](#-compatibility) · [Spawn rates](#-spawn-and-event-rates) · [For mod authors](#-for-mod-authors) · [Changelog](CHANGELOG.md)
+
+</div>
+
+**Cyberbane** is a **reputation and gang mod** for **Cyberpunk 2077**. Gangs keep track of what you do to them. Enemies who get away can come back later as **Rivals** (a nemesis system), gangs and corporations put **bounty hunters** on you, and in time you can run your **own crew** and fight **gang wars** over districts.
+
+---
+
+## ◢ Features
+
+| | |
+|:--|:--|
+| 🗺️ **Reputation tracked district by district** | 🔫 **Gangs that fight and talk differently, each with a boss** |
+| ☠️ **Rivals who come back after you beat them** | 🎯 **Bounty hunters, gang hit squads and corporate kill teams** |
+| 🏠 **A crew of your own, with a home in one of your apartments** | ⚔️ **Gang wars and turf control** |
+| 💬 **Conversations with people on the street, with voiced replies** | 🌵 **Two optional expansions: the Badlands and the Nomad Nations, and the corporations** |
+
+---
+
+## ◢ Reputation
+
+Your reputation is tracked per district, so you can be well known in Watson and a nobody in Pacifica. People react to it. Some step aside or run, some gossip about you, and a neighbourhood you've been good to will start saying hello.
+
+You can walk up to most people and talk. Ask about a gang, buy a tip, bribe your way past, or talk a ganger down before it turns into a fight. They answer in their own voice, and V does too.
+
+Do enough of one thing and the street gives you a title for it, like Chrome Saint or Turncoat.
+
+---
+
+## ◢ Gangs
+
+Each gang has its own rules, its own boss and its own way of coming after you. Around the city they hold funerals, parties, deals and sit-downs, and you can crash them or join in.
+
+Help a gang and it starts helping you. Hurt one and it sends people after you: crews first, then its best fighters, and eventually a price on your head.
+
+Gangs also fight each other, and districts change hands. You can back one side or take the streets for yourself.
+
+The corporations have work for you too, and all of it comes through their middleman, Bianca V.
+
+---
+
+## ◢ Rivals
+
+Someone who gets away from you can come back later, tougher and carrying scars from last time. When you beat a Rival you decide what happens to them: let them go, make them talk, run them out of the city or recruit them. Leave them be and they move up in their gang, take over strongholds, leave you calling cards and start feuds with each other.
+
+---
+
+## ◢ Your Crew
+
+Crew members have names, personalities and histories. They text you, ask you for things and remember how you treat them. They start as Rookies; gear them up and train them, and the good ones end up fighting at your level.
+
+Walk the streets your crew holds and whoever is out on the corner comes over and stays with you. Pick one of your apartments as the crew's home. When you get back they're already there, moving around the place, and they say hello as you walk in.
+
+Loyalty matters. Look after them and they'll stick with you. Treat them badly and someone may sell you out.
+
+---
+
+## ◢ Gang Wars
+
+Declare war on a gang and lead the fights yourself, or send the crew without you. The gang fights back and goes after your corners and your people. Win districts, put your own people in charge of them and build up squads, and your crew turns into a gang in its own right. Each war gets a name and goes into your history, along with who fought and who died.
+
+---
+
+## ◢ Phone and Menu
+
+Gangs, Rivals and your crew text you, and you can reply. A Cyberbane tab in the game menu shows your standing, the gangs, who holds which streets, your Rivals, your crew and your history. All of the mod's text can be translated.
+
+---
+
+## ◢ Expansions
+
+Two optional downloads, on [Cyberbane's Nexus page](https://www.nexusmods.com/cyberpunk2077/mods/35847) beside it ([Nomad Expansion on GitHub](https://github.com/tfthushaar/CyberBane-MADMAX), [Corpo Expansion on GitHub](https://github.com/tfthushaar/CyberBane-CORPOCUNT)). Each works on its own, and they work together. Everything marked **[Nomad]** or **[Corpo]** is only in that expansion.
+
+### CyberBane MADMAX - Nomad Expansion
+
+- **[Nomad]** The Nomad Nations: the Snake Nation, MetaCorp, the Jodes and Thelas keep a standing with you, and the Aldecaldos can name you kin.
+- **[Nomad]** Work on the road: convoy raids, camp raids, AVs coming down in the hills, long hauls, storm runs, border runs, ways out of the city and ransoms.
+- **[Nomad]** The Nomad Code. Keep a promise and the clans remember; say yes and never come, and every nation hears about it.
+- **[Nomad]** Nomad fires on the map, dog-soldiers who ride with you until dawn, kin in your crew who drive their own cars, and a pyre for the ones who fall.
+- **[Nomad]** Raffen warlords set up tolls on the road. Break them and the Badlands belong to the nations.
+
+<details>
+<summary><b>Everything it adds</b></summary>
+
+#### The Nomad Nations
+
+- Four nations keep a standing with you: the Snake Nation, MetaCorp, the Jodes and Thelas. They never send anybody after you. A nation that dislikes you stops giving you work; one that trusts you brings you the big jobs.
+- Your lifepath counts. A Nomad starts out known to every nation and hears from a cousin of the old clan now and then. A Corpo starts a little cold.
+- Raffen are everybody's enemy. Every Wraith you kill raises your standing with every nation; every Aldecaldo you kill lowers it. Once a month the family may take a blood price instead of holding the grudge.
+
+#### Work on the road
+
+- Out in the Badlands, the nations, the Aldecaldo camp and the Nomad Relay text you with work, one job at a time. Saying yes is a promise.
+- Convoy raids: stop Biotechnica, Militech, Arasaka or Kang Tao freight and the cargo is yours. Sometimes a nation then asks you to hold the wreck until its truck comes.
+- Camp raids: the Wraiths hit a nomad camp and the Aldecaldos fight beside you.
+- Falling stars: a corporate AV comes down in the hills. Get the black box, then decide who gets it.
+- Long hauls and storm runs: ride with a nomad truck through raffen country, or through a sandstorm.
+- Border runs: get a Jodes truck to the SoCal crossing, past Militech's company cars.
+- Biotechnica Flats: break up a Biotechnica field crew and its hired guns.
+- Ways out: somebody needs out of Night City with people after them. Meet them at the truck and see them through.
+- Ransoms: the raffen take somebody from a camp. Pay, or go and get them.
+- Raffen hunts: the Aldecaldos put a price on one of your Wraith Rivals. Only your own kill gets paid.
+
+#### The Nomad Code
+
+- Keep a promise and whoever asked thinks better of you. Try and fail and they know you tried. Say yes and never show up, and every nation hears about it.
+- The Share: a nation that tips you off to a convoy wants a cut of what it was worth. Pay it, or it counts as stealing from the clan.
+
+#### The clans and the long road
+
+- The Fire: some nights a nomad fire is lit near you and marked on your map. Get news from the nations, pay the Share in person, or take a rider along.
+- Dog-soldiers: once the Aldecaldos trust you, one of them rides with you until dawn. Two once you're kin.
+- Kin of the Aldecaldos: at Family they name you kin, and one of them can join your crew. Kin drive the nation's own cars, run errands for the clans, and get a pyre at the next fire if they fall. The corporations will try to buy them away.
+- Caravans drive between camps near you. Ride along, or see off the raffen who jump them, and the clan notices.
+- Road warlords: a raffen warlord holds a toll on a Badlands road for a week, as a Rival in a stronghold. Break it and the Badlands belong to the nations until the next one comes.
+- Storms: raiders strike closer in the dust, and a family stranded in a sandstorm may need bringing in.
+- Salvage and stories: a wreck you hold is goods to sell, and what you do out there becomes a story the street tells.
+- Seven titles of its own, from Friend of the Fire to Word Kept.
+- The Nomad Relay: with the Browser Extension Framework, its pages (the Nations, the Road, the Clans, and buttons to pay) live on a site on any in-game computer. Without it they're on Cyberbane's Hub.
+
+</details>
+
+### CyberBane - Corpo Expansion
+
+- **[Corpo]** Arasaka, Militech, Kang Tao, Biotechnica and Petrochem keep a file on what you cost them, and their departments write to you in their own voices.
+- **[Corpo]** Work as their hitman. Bianca V brings the contracts, clients pay for how the job was done, and a target who gets away comes back as a Rival.
+- **[Corpo]** When the file gets thick, their own security, their Special Projects teams and their lawyers come after you.
+- **[Corpo]** Guard posts, checkpoints, City Center as corporate ground, internships, retainers, and a seat on the board.
+
+<details>
+<summary><b>Everything it adds</b></summary>
+
+#### They keep a file on you
+
+- Arasaka, Militech, Kang Tao, Biotechnica and Petrochem each keep a file on what you cost them, from Nobody to Black budget. It grows with the staff you kill, the couriers you stop and the sites you take, and fades while you stay out of their way (twice as fast while you lie low at home).
+- As the file grows it moves from Client Relations to Legal, then Asset Recovery, then Special Projects, and each desk writes to you in its own voice.
+- Your lifepath counts. A Corpo starts with a file at Arasaka; a Nomad gets noticed by everyone.
+
+#### They answer the phone
+
+- Each corporation has its own line. Settle your account to bring the file down a tier.
+- With a corporation's partner code, ask for work, buy a risk briefing on who's after you, or report a competitor: pay them to lean on the gang giving you the most trouble, and it keeps its distance for a few days. You get a code once they count you as a friend, or you squeeze one out of a guard.
+
+#### They send their own people
+
+- From Liability a corporation sends its own security, from Termination its Special Projects team, and at Black budget the heavy asset.
+- Legal puts a price on your head, and City Center's shops charge you more.
+- Kill their people on their own ground and a cleanup crew comes to the scene.
+- Beat enough of their teams and an executive asks to meet you in the Badlands with a settlement. Refuse, survive, let the executive live, and they come back as one of your Rivals.
+
+#### Corporate ground
+
+- City Center belongs to the corporations: no gang or crew can take it.
+- Their guards stand at their posts (Corpo Plaza, Downtown, Arasaka Waterfront, the Arroyo warehouse, the Charter Hill power plant). Talk to them, squeeze them for a code, or, as an intern, take a Mandated Break and hear what they know.
+- Once your file reaches Liability, those guards become a checkpoint: go round, pay the inspection fee, walk through and get reported, or go through them.
+- If your crew holds Watson, Santo Domingo or Westbrook, the corporation there sends audits to sweep your corners. Stop them, or your crew pays a fine.
+
+#### Working for them
+
+- The Temporary Internship Program: seven days with a corporation, paid at the end, with an Insurance Policy officer who stands with you when anyone comes for you.
+- The Retainer: a week on call for a corporation that counts you as an ally. Quit early and an exit interview team shows up the next day.
+- City work: stop a rival's data courier or, once you're infamous, its armoured freight (the cargo is yours to sell), pick a side in a hostile takeover, sell a whistleblower's files, or clear out a black site.
+
+#### The Asset: you, as a corporate hitman
+
+- Bianca V, the corporations' middleman, offers contracts: a target, their guards, a place, a window and terms.
+- Six kinds: a Quiet One nobody sees, a Message everybody sees, an Accident that has to look like one, a Lift (put the researcher down, not out, and walk them to the car), a Sweep of a competitor's post, and a Proxy.
+- The client reads how you did it: seen or not, which weapon, killed or put down. Clean work pays in full and earns Bianca's trust; messy work pays half.
+- A target who gets away becomes one of your Rivals, still wanted at half the fee, and may dig in at a black site. A Message may bring a rival corporation's own Asset after you.
+- Buy the intel package to know the target's hour, or find it yourself by leaning on or scanning their people.
+- Go messy too often, or kill your client's own people, and you're burned: no work for a week, a price on your head and their Asset after you, unless you pay to be forgotten or put the Asset down.
+- Your crew can take a contract off your hands, and the corporations will try to poach your best people.
+
+#### Extras
+
+- With NCSE (Night City Stock Exchange), the stock you hold changes how a corporation treats you: a slower-growing file at 1%, a partner code and no price on your head at 5%, a seat on the board at 20%, control at 50%.
+- With the Browser Extension Framework, Partner Net (the corporations' extranet) is on every in-game computer: your file at each corporation, every service as a button, Careers, Investor Relations, and your contracts as an Asset.
+- Twelve titles of its own, from Company Rat to The Quiet Professional.
+
+</details>
+
+Together: the Nomad Expansion has the Badlands and the Corpo Expansion has the city, so their work never overlaps. They hear each other: what you do to a corporation on the road reaches its file, a corporation with your file high sends heavier convoys, and working for a corporation (or sitting on the board of one the clans hate) makes the nations treat you a little colder.
+
+---
+
+<div align="center">
+
+**[CLICK HERE TO SUPPORT ME : DONATIONS](https://tfthushaar.whop.site)**
+
+All my mods will stay free, this is completely optional. If you've enjoyed **CyberBane, HotSwap, Iconic Arms** or **Engram** and want to say thanks, a small tip helps me spend more time on updates, bug fixes, patches for new game versions and brand-new mods.
+
+Every bit of support genuinely means a lot. **Thank you, choom! 🖤**
+
+*Can't donate? No worries at all. Endorsing the mod, leaving a comment or reporting bugs helps just as much.*
+
+</div>
+
+---
+
+<div align="center">
+
+**Gangs in the mod:** Tyger Claws, Maelstrom, Valentinos, 6th Street, Animals, Voodoo Boys, Scavengers, the Mox, Wraiths, Aldecaldos and Phantom Liberty's Barghest, plus Arasaka, Militech, Kang Tao and the NCPD.
+
+</div>
+
+---
+
+## ◢ Getting Started
+
+Open the **Cyberbane** tab in the game menu. Everything can be changed in **Mod Settings > Cyberbane**, and there are presets for fewer or more fights.
+
+---
+
+## ◢ Requirements
+
+- **Required:** [RED4ext](https://www.nexusmods.com/cyberpunk2077/mods/2380), [redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511) and [Codeware](https://www.nexusmods.com/cyberpunk2077/mods/7780).
+- **Recommended:** [Mod Settings](https://www.nexusmods.com/cyberpunk2077/mods/4885), to change settings.
+- **Game 2.51 and 2.5:** the latest of each.
+- **Game 2.31:** RED4ext 1.29.1 or 1.30.0, redscript 0.5.31, Codeware 1.20.6, Mod Settings 0.2.21.
+- **Optional:** [TweakXL](https://www.nexusmods.com/cyberpunk2077/mods/4197) for Cyberbane's own map filter, and [AudioXL](https://www.nexusmods.com/cyberpunk2077/mods/33442) for more of V's voice in conversations.
+- **Expansions:** Cyberbane 2.9.0. Each one's page on GitHub has its own notes: [Nomad Expansion](https://github.com/tfthushaar/CyberBane-MADMAX), [Corpo Expansion](https://github.com/tfthushaar/CyberBane-CORPOCUNT).
+
+Use the framework versions that match your game:
+
+| Game | RED4ext | redscript | Codeware | Mod Settings |
+| --- | --- | --- | --- | --- |
+| 2.51 and 2.5 | latest | latest | latest | latest |
+| 2.31 | 1.29.1 or 1.30.0 | 0.5.31 | 1.20.6 | 0.2.21 |
+
+---
+
+## ◢ Install
+
+Use Vortex, or extract into your Cyberpunk 2077 folder (the one with **bin** and **r6**). Works on new and existing saves. To update, extract over the old version. The expansions install the same way, on top of Cyberbane.
+
+**Vortex users:** keep only one Cyberbane in your mod list. If an older version is still listed next to the new one, remove the older one and Deploy. Two versions switched on at once stop every script mod from loading.
+
+To uninstall, delete `r6\scripts\Cyberbane` (and, with Night City Allies,
+`bin\x64\plugins\cyber_engine_tweaks\mods\NightCityAllies\Interactions\cyberbane_crew.lua`) or disable the mod in Vortex. Your Cyberbane progress
+lives in your saves: a save made while the mod is removed loses it.
+
+---
+
+## ◢ Compatibility
+
+Works with Fenix Rebirth, Crowd Gangers, Edgerunner Expanded, Stealthrunner (a Hero objective raises your Conduct), Vault 404 and other apartment mods (their apartments count as home), They Will Remember, Night City Remembers, Much Better Contracts, Smasher Encounters, Much Better AI, Street Sense, Night City Allies, Night City Alive, Equipment-EX, WEAVE, Lizzie's Braindances, Change V's Native Language and Cosmopolitan Night City. Cyberbane leaves story characters, quest NPCs and AMM characters alone.
+
+---
+
+## ◢ Spawn and Event Rates
+
+The odds and timings, if you want them. Numbers with a * can be changed in **Mod Settings > Cyberbane**.
+<details>
+<summary><b>Show the odds and timings</b></summary>
+
+### Always true
+
+- No more than **18** of Cyberbane's people around at once.
+- After any fight, a break of at least 10 minutes* before the next Rival, crew or apex squad. Turn off "Everybody rests after a fight" and each kind gets its own break.
+- Nobody comes for you in safe areas, on jobs (Much Better Contracts jobs too), in story scenes, or at home: your apartment buildings with their lobby and car park (Phantom Liberty's Dogtown hideout and modded apartments too), and any place you mark as home.
+- Nobody new is sent while the NCPD are after you, while Smasher Encounters has Smasher on you, or while Fenix Rebirth has you captured.
+- Sleep in your own bed and nobody new comes for 6 hours*.
+- Early on (Street Cred below 20, around the Heist), gangs and Rivals take up to twice as long to come and half as many Rivals appear. No apex squads or bounty hunters before Street Cred 15.
+- **Nothing Cyberbane sends is unkillable**, and nothing heals them while you're hurting them.
+
+### How often gangs come for you
+
+No daily limit. Each gang that hates you has its own clock:
+
+- Barely hostile: about once a day. Vendetta: about every 3 hours.
+- **Sooner:** you hurt them in the last 6 hours (twice as soon), you're on their turf (40% sooner), it's night (20% sooner).
+- **Later:** you've killed most of them (up to 4 times later), you just beat one of their crews (1.5 times), each district away from their turf (25% each, up to 4), they're at war with another gang (30%), you're wearing a mask (40%).
+- "How eager gangs are"* changes all of it.
+- Paying a gang to stay away costs about 15% of the price of peace (at least 500 eddies) every 3 days.
+
+### Gang crews
+
+- Only from gangs with a reason: you hurt them in the last 12 hours, you're on their turf, they have a vendetta, or you provoked them.
+- 3-6 people (one more once you're Infamous, more if you run a crew), up to 20* at vendetta, fewer when the gang is weak.
+- 50%: a scout comes first. Stop or pay off the scout and the crew never finds you.
+- 50%: they wait in ambush on a road you're driving.
+- Tyger Claws: 35% they send an assassin.
+- Once 3 are down and two thirds are gone, the rest run and another crew comes about 45 seconds later.
+
+### Apex squads
+
+- After 20 kills of one gang plus a beaten crew, or 40 kills.
+- Never from a gang down to a quarter of its people.
+
+### Bounty hunters and kill teams
+
+- A price goes on your head from a gang out for your blood (40% a day, once you've killed 15+ of them and a Rival leads them), a corporation that hates you (50% a day) or a top Rival.
+- The first hunter comes 2-5 hours later, then one every 4-18 hours (sooner the angrier whoever paid is; every 9 hours for a corporation).
+- 33%: two come together when the price is big.
+- A corporation that wants you dead also sends its own kill teams.
+- Open season: 25% a day from a gang out for your blood once you've killed 40+ of them. A crew every hour for a day.
+- Trackers last 12 hours. Spend a minute somewhere safe to dig one out.
+
+### Rivals
+
+- **You make one when:** an enemy escapes (60%), you beat someone and let them live (60%), someone kills you (always), you kill a gang officer or boss (40%), you beat a bounty hunter (50%), you take a cyberpsycho alive (50%).
+- Up to 8 at once*.
+- A new Rival comes about every 16 hours; one who has faced you many times, every 3 hours. "How eager Rivals are"* changes this.
+- 30%: they bring another Rival. 25%: they call you out to a place instead of hunting you.
+- Bodyguards: 1 for a lieutenant, 2 for a leader. 40% of lieutenants and leaders have a weak spot.
+- At rank 3 they come back with their gang's signature chrome (mantis blades, gorilla arms, a heavy machine gun and more), get a boss bar and are 10% likelier to drop an iconic.
+- **Strongholds:** 25% a day that a hostile gang puts a rank 3+ Rival in a place you cleared on a gig or an NCPD job, on that gang's own streets. Up to 2 at once, a week each, 8 people inside. Kill the Rival for 5,000 eddies plus their stash.
+- When a Rival dies: 50% family takes their place, and the gang may put a new one forward (25%, plus 15% for each rank the dead one had).
+- 20% a day two Rivals start a feud. A dead Rival can come back after 5 days (15% a day). A top Rival has an 8-45% chance to go cyberpsycho.
+- Run out of town: 70%, less at higher ranks. Spared twice: 50% they owe you tips. Humiliated and spared: 20% a day they turn on their gang.
+- Calling cards: 50% when a Rival gets away or downs one of your crew. Left 150-450 m away for 2 days.
+- 35% that a Rival who downed one of your crew waits on that member's next job.
+- With 5+ of one gang on you, a Rival with a claim on you may step in to help (once a day at most).
+
+### Street events
+
+- **Gang events** (funerals, parties, initiations, recruiting, arms deals, rackets, executions, street fights, front lines): about every 25 minutes, 70%. Announced 30-90 game minutes ahead, and they wait for you (running late up to twice).
+- **Sit-downs** between two gangs: about every 30 minutes, 50%. 10 people*, 4 of them elite*. A friendly gang in one invites you; stand within 40 m when it's settled to speak for them.
+- **Gang clashes:** only where two gangs are at war, at least 10 minutes apart.
+- More of all this at night (1.35 times), less in the rain (0.85 times, 0.55 in a downpour).
+- **Bagmen:** about every 20 minutes, 50%. They run if you come within 14 m with a gun out or at a sprint. 30% of bags hold goods worth 1.4 times as much: sell them to the owners' enemies for 1.5 times, or back to the owners for half. Goods go stale after 4 days.
+- **Gang hangouts:** about every 2 hours, 60%, groups of 3. More often for the gang holding the district.
+- **Corporate contracts:** about every 5 minutes, 40%, through Bianca V, from a corporation that's neutral or better with you. Open for an hour, 2,500-3,750 eddies. The target has 2 bodyguards.
+- **Wannabes:** about every 6 hours, 60%, likeliest where people are just starting to hear about you.
+- Crash a deal, a racket or a sit-down: 30% one of them becomes a Rival.
+- Pick a side by talking to either side before a shot is fired, or by shooting at one side.
+
+### Favours, surrender and tips
+
+- About 30% of friendly gangers have a favour for you (then that gang waits 3 hours). 35% you get a bonus tip when it's done.
+- Debts: paid 35-80% of the time (more the scarier you are), otherwise a fistfight. 35% they name someone else who owes (up to 2 in a row).
+- Up to a third of a beaten crew may give up. Ransom is paid 60% of the time, and 25% of drops are a trap.
+- Witnesses run to tell their gang 75% of the time unless stopped. Scans find something 50% of the time. Talking to people: up to 1 tip a day (35%).
+- Rival hiding places: at most 2 a day from each gang, 4 hours apart.
+- Informants: 5-80% depending on how much they fear you, never a loyal ganger. 15% end in a set-up, and 6% a day they're found out.
+
+### Everyday life
+
+- Up to 6 people react to you at once*.
+- Gangs out for blood warn you once, then attack on sight.
+- Gossip: up to 2 an hour (1 every 2 hours on "Rarely"). Overheard lines at least 45 seconds apart (2½ minutes on "Rarely").
+- Tribute: a gang that fears you may pay you (50% a day, at most once a week).
+- Shops: up to 20%* off on friendly turf, dearer on hostile turf.
+- Iconic weapons: 10% from top Rivals and gang leaders (20% with signature chrome), 5% from apex fighters.
+
+### What the street thinks of you
+
+- Each district rates you from 0 to 100. It fades by 0.7 a day.
+- **Up:** each ganger you put down from a gang you're not friends with (1; elites 2, officers 3, Rivals 6, bosses 8; half again if you leave them alive), each cyberpsycho (4, or 9 alive), each act of mercy (1.5). Good Conduct makes these count (nothing at -40, in full at +40), and only a third counts when nobody sees.
+- **Down:** 35 for a civilian you kill there, 10 for one you hurt (and 15% of that everywhere), and nothing good counts there for a week. Shooting someone with their hands up: 6.
+- Your home block adds 15 (at least 30) and your crew's streets add 10 (at least 25), as long as your Conduct isn't negative.
+- It takes up to 80% off the crowd's fear of you (30% in a fight). At 40, people who know your face greet you.
+- **The People's Merc:** 70+ in 3 districts, Conduct 40+, and no civilian hurt for 14 days. Crowds back off a third less, the street warms to you 25% faster and people greet you from 24.
+
+### Fighting styles
+
+- Your style is whatever you do most, fading 0.5% a day. You need 30 points to have one, and a new style has to beat the old one by a quarter.
+- **Butcher:** kills (0.2), brutal kills like finishers, blades and fists (+1.5), open fights (+0.6), explosives (+0.3), civilians (+5). Mantis blades, monowire and the projectile launcher add 1 a kill.
+- **Ghost:** kills nobody saw (1.5, +0.5 with a gun), takedowns outside a fight (1.5). Optical camo adds 1 a kill.
+- **Operator:** 1 for each enemy put down alive in an open fight, 0.5 for each unseen kill.
+- **Brawler:** fist or club kills (1), knockouts (1.5). Gorilla Arms add 1 a kill.
+- **Netrunner:** quickhack kills (1), quickhack knockouts (0.5).
+- **Chromed:** kills with a Sandevistan, Kerenzikov or Berserk running (1, takedowns 0.5).
+
+### Your crew
+
+- Up to 5 members. In a fight 3 come when called, otherwise 2 walk with you. Call them all or one at a time.
+- Call again 15 game minutes after they arrive. Knocked down: out for 6 hours.
+- **Recruiting:** ask a ganger of a gang that isn't against you on the street (15%, up to 85% the bigger your name in that district and the friendlier their gang), spare a Rival and ask the next time you beat them (about 80%), Intimidate a ganger who fears you (always if there's room, 50%* if they only fold), a broker offers a solo (35% a day, 65% while your crew has fewer than 2), or a friendly gang puts one of theirs forward (60% of a solo's price).
+- **Loyalty:** below 25 they may sell you out or turn on you. The Hub warns you first.
+- **Kindness** (sitting with them, a drink, a thank-you): +1 loyalty each, once a day per kind, and it eases a grudge.
+- **Hard words** (a shove, belittling, a warning): -1 to -6 loyalty depending on their temper, plus a grudge. Every 4 points of grudge makes them sell you out 1 loyalty point sooner.
+- **Watch the house:** up to 2* (0-3) guard your building's door and car park while you're home.
+- **Jobs:** a hit on a Rival starts at 30% (10-85%: better with rank, gear, chrome and training, worse against a higher-ranked Rival). A gang's bag starts at 40% (20-90%). Away 3-12 hours. You see the chance before you choose.
+- **Crew fund:** earnings, bags, war money and street tax go in, and it pays the weekly cut. Put in 1,000 or 10,000 of your own at a time. Runners bring money home every 2 days; 10% they're jumped and lose 30-60% of it.
+- **Challenges** from the Tyger Claws or the Valentinos: 25% a day, at least 3 days apart. Your fighter starts at 35% (15-85%).
+- **Asks:** 30% a day, 2 days to answer.
+- **Funerals:** the evening after a member dies, from 20:00 for 4 hours.
+- **On your corners:** up to 2 members every 3 game hours, in a district your crew holds. Be on foot nearby and they come over and walk with you.
+- **Chippin' In:** 25%* in each apex squad fight, once, when a hit would kill you (off with Fenix Rebirth).
+- **Difficulty:** Easy needs 0.6 times the wins for a rank and wars are 15% easier. Hard needs 1.5 times the wins and wars are 20% harder.
+
+### Your stronghold
+
+- Up to 3 members at home at once, there before you walk in.
+- They walk from spot to spot, pausing 2-7 seconds. Whoever you talk to stops.
+- Two of them near you chat every 70-140 seconds.
+- Bring someone home and they clear out for 6 hours.
+- The armoury gets 4 weapons and 2 pieces of chrome every 7 days.
+
+### Crew wars
+
+- One war at a time, two once your crew is a gang, three once it's a power in the city.
+- Wars run at any hour. A fight you lead waits up to 3 hours for you; one you send goes in after an hour. Your crew rests an hour between fights. Give no order for 4 hours and your second gives one.
+- Their moves: the first 1.5 hours in, then every 3-6 hours, usually with 1.5 hours' warning.
+- A fight you're in comes in waves of 7 (12 at their boss's, 3 of them elite), each wave smaller than the last. Go 250 m away and the fight is lost.
+- Being there counts 3 times as much toward winning. Scouted: 15% stronger for 2 days. Blind: 25% you walk into an ambush.
+- Bad fights hurt your people, a rout can kill, and 30% of the time someone is taken alive. Prisoners are killed or talk after 3 days.
+- A gang asks for terms when it's worn out or losing badly. Their boss can be stormed once they refuse terms or you're nearly there. A broken gang stays broken for 3 weeks.
+- Your own kills of a gang you're at war with add 8% each to your side (up to 60%).
+- Betray a friendly gang and it turns hostile at once, and every other friendly gang trusts you less.
+- A corporation's war chest fills by 3,000 eddies a day.
+
+### Your crew's streets
+
+- Every win gives your crew a foothold in that district (more for a decisive win); a loss takes some away. Members living there and guards add to it each day, and it fades after 3 days without a win.
+- With enough of a foothold the district is yours, and the gang that lost it will try to take it back.
+- A district you hold pays 125-250 eddies a day: half to the crew fund, half kept by its shops for you to collect (up to 6,000), up to 75% more the better known you are there.
+- Counterattacks come with 3 game hours' warning and last 3 hours. Be there and fight beside your crew; stay away and you lose ground.
+
+### Off by default
+
+- Turf patrols and Cleared streets (turn them on in Mod Settings).
+
+</details>
+
+---
+
+## ◢ More detail
+
+<details>
+<summary><b>Everything Cyberbane does, in detail</b></summary>
 
 - **You build a reputation.** Fights, jobs, chrome and the way you dress all count. Word spreads
   district by district, so you can be a legend in Watson while Pacifica has never heard of you.
@@ -45,7 +469,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   and where your name carries), your Rivals, your crew, your titles and a history of what you did, as cards you can
   read at a glance, and explains why the city treats you the way it does.
 
-### Talking and the living street
+#### Talking and the living street
 
 - **Talk to anybody.** Walk up to someone with empty hands and press F. Ask questions, buy a Rival's
   hiding place, pay for safe passage, or talk down a ganger who is about to draw. They answer in their own game voice
@@ -57,7 +481,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - **A living street.** Bagmen to rob, favours for friendly gangs, and sit-downs between gangs at war
   that you can crash (under **Gang life** in Mod Settings).
 
-### Wars and your gang
+#### Wars and your gang
 
 - **Pay them to stay away.** On a gang's Hub page, pay a smaller sum every three days instead of buying peace.
   Their people leave you alone, but the gang grows stronger and the street thinks less of you.
@@ -88,7 +512,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
   people really meet.
 - **Hunting while hunted.** A Rival keeps to their place for you to find, even while somebody else is hunting you.
 
-### Your crew, your Rivals and the city
+#### Your crew, your Rivals and the city
 
 - **Your crew, as people.** Each member has a temperament, a story (where they joined, their scars, their ranks,
   how many they've put down) and asks you for things now and then: a better gun, a day off, a cut, revenge on the Rival
@@ -185,7 +609,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - **Ready to translate.** Every line Cyberbane shows is in one file, and a translation installs as a download of
   its own. See [Translating](#translating).
 
-### Grudges and your crew
+#### Grudges and your crew
 
 - **Grudges, not a timetable.** Each gang comes for you by how it stands with you: a fresh wound brings them sooner,
   a gang you have broken barely comes at all, and distance, their own wars, your mask and the hour all count. The Hub's
@@ -215,7 +639,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - **Your crew as a crew.** Give it a name and colours. It has its own standing with every gang, a card of its own on
   the Gangs page, and a memorial for the ones who died, with what they carried.
 
-### In detail
+#### In detail
 
 **The street**
 - **The street reads you.** Witnesses run to tell the gang unless you stop them. Night, rain and your own
@@ -273,76 +697,16 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - **The map remembers.** Pins for a day where a Rival fell, a gathering was crashed, a district changed hands or one
   of your crew died, and, with TweakXL, a CYBERBANE box in the map's filters for all of Cyberbane's pins.
 
-## Expansions
+</details>
 
-Two optional expansions, each a download of its own beside Cyberbane. Install either, both or neither; they work
-together. Everything marked **[Nomad]** or **[Corpo]** is only in that expansion. Both need Cyberbane 2.9.0 for
-everything they do; 2.9.6 keeps a stance you set by hand from being overridden by either.
-
-**[CyberBane MADMAX - Nomad Expansion](https://github.com/tfthushaar/CyberBane-MADMAX)** ([changelog](https://github.com/tfthushaar/CyberBane-MADMAX/blob/main/CHANGELOG.md))
-- **[Nomad]** The Nomad Nations (the Snake Nation, MetaCorp, the Jodes and Thelas) keep a standing with you, and the
-  Aldecaldos can name you kin.
-- **[Nomad]** Work on the road in the Badlands: convoy raids, camp raids, AVs coming down, long hauls, storm runs, border
-  runs, ways out of the city and ransoms, kept by the Nomad Code.
-- **[Nomad]** Nomad fires, dog-soldiers, kin in your crew who drive their own cars, pyres for the ones who fall, and raffen
-  warlords holding tolls on the road.
-
-**[CyberBane - Corpo Expansion](https://github.com/tfthushaar/CyberBane-CORPOCUNT)** ([changelog](https://github.com/tfthushaar/CyberBane-CORPOCUNT/blob/main/CHANGELOG.md))
-- **[Corpo]** Arasaka, Militech, Kang Tao, Biotechnica and Petrochem keep a file on what you cost them, with departments
-  that write in their own voices, their own security and Special Projects teams, and lawyers who put a price on you.
-- **[Corpo]** Work as their hitman: contracts from Bianca V, paid on how the job was done, with targets who get away
-  coming back as Rivals.
-- **[Corpo]** Guard posts, checkpoints, City Center as corporate ground, internships, retainers and a seat on the board.
-
-## Requirements
-
-Install these first:
-
-- [RED4ext](https://www.nexusmods.com/cyberpunk2077/mods/2380)
-- [redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511)
-- [Codeware](https://www.nexusmods.com/cyberpunk2077/mods/7780)
-
-Recommended: [Mod Settings](https://www.nexusmods.com/cyberpunk2077/mods/4885), to change Cyberbane's settings. Without it
-Cyberbane runs on its default settings. Mod Configuration Menu also works: it shows Cyberbane's settings through Mod
-Settings, so keep Mod Settings installed with it.
-
-Optional: [TweakXL](https://www.nexusmods.com/cyberpunk2077/mods/4197) gives Cyberbane's map pins their own
-CYBERBANE box in the map's custom filters. Everything else works without it.
-
-Optional: [AudioXL](https://www.nexusmods.com/cyberpunk2077/mods/33442) lets V speak in conversations: 59 of the options
-are V's own recorded words, from the story and from V's own voice lines, and AudioXL plays them. Cyberbane brings the
-sounds; you only install AudioXL. Without it V's options are subtitles alone, and the people you talk to still answer in
-their own voices. These recordings are in English, so they stay silent when V speaks another language (see
-Compatibility).
-
-Use the framework versions that match your game:
-
-| Game | RED4ext | redscript | Codeware | Mod Settings |
-| --- | --- | --- | --- | --- |
-| 2.51 and 2.5 | latest | latest | latest | latest |
-| 2.31 | 1.29.1 or 1.30.0 | 0.5.31 | 1.20.6 | 0.2.21 |
-
-## Install
-
-**Vortex:** add the zip with "Install From File", enable it and Deploy. When you update, keep only one Cyberbane in
-Vortex's mod list: if the old version is still there next to the new one, remove the old one, then Deploy. Two versions
-switched on at once mix their files, and the scripts stop loading for every mod, not only this one.
-
-**By hand:** extract the zip into your Cyberpunk 2077 folder (the one with `bin` and `r6`). The
-scripts end up in `r6\scripts\Cyberbane\`. To update, extract the new zip over the old one.
-
-To uninstall, delete `r6\scripts\Cyberbane` (and, with Night City Allies,
-`bin\x64\plugins\cyber_engine_tweaks\mods\NightCityAllies\Interactions\cyberbane_crew.lua`) or disable the mod in Vortex. Your Cyberbane progress
-lives in your saves: a save made while the mod is removed loses it.
-
-## How to play
+<details>
+<summary><b>How to play</b></summary>
 
 **Your fighting style** is whatever you have done most of, fading slowly, and a new one has to pull clearly ahead to
 take over. The History page shows how every style stands. **Butcher**: kills, more in open fights and with explosives,
 most for brutal ones (finishers, blades, fists, mantis blades, monowire). **Ghost**: kills nobody sees, and takedowns
 out of a fight. **Operator**: putting people down alive in an open fight. **Brawler**: fists, clubs and Gorilla Arms,
 knockouts too. **Netrunner**: quickhacks. **Chromed**: fighting with a Sandevistan, Kerenzikov or Berserk running.
-
 
 - **The Hub:** open the game menu (Inventory, Map, Character...) and pick the **Cyberbane** tab, after
   Journal. With the game's radial menu, open Character and it is beside it. Can't find it? Turn on
@@ -410,7 +774,10 @@ knockouts too. **Netrunner**: quickhacks. **Chromed**: fighting with a Sandevist
   **Voices for the moments**.
 - Cyberbane sets no keys of its own. The only one it offers, for calling your crew, is yours to choose.
 
-## Settings
+</details>
+
+<details>
+<summary><b>Settings</b></summary>
 
 Everything is in **Mod Settings > Cyberbane**. The first page, **General**, has what most people
 change: Cyberbane on or off, a preset (Subtle, Default, Dramatic, or one with a shape: Blood feud, Turf war,
@@ -478,7 +845,66 @@ at the top of the screen, and map markers. The pages after it go deeper, one sub
 
 Each playthrough keeps its own record, and nothing one character does reaches another.
 
-## For mod authors
+</details>
+
+<details>
+<summary><b>Compatibility in detail</b></summary>
+
+- **They Will Remember / Night City Remembers:** detected automatically, nothing to set. Cyberbane lets it decide
+  who is hostile to you, and the Gangs page marks the gangs it decides with "(TWR)" or "(NCR)". Somebody whose gang
+  it has hostile won't talk to you; the prompt says so. They Will Remember also takes over crews and disguises.
+  Night City Remembers sends nobody after you, so Cyberbane's crews still come. Set
+  **They Will Remember / Night City Remembers** to Off under **Advanced** to let Cyberbane decide instead.
+- **Much Better AI, Street Sense, New Game Plus:** detected automatically; Cyberbane steps back
+  where they already cover something.
+- **Much Better Contracts (Repeatable Gigs):** detected automatically. Its contracts are jobs to Cyberbane: nobody
+  Cyberbane sends comes for you at a contract's site, and while a contract is running Cyberbane sends nobody new into a
+  fight. Each contract it pays you for counts as a finished job for your Renown; its pay is its own, with no gig bonus on
+  top.
+- **Fenix Rebirth:** detected automatically, with no dependency either way. Being brought back counts as dying: the killer
+  becomes or climbs as a Rival, the death is counted, and the fight ends where you fell. Nothing happens while Fenix is
+  bringing you back, and nobody is sent while you're its prisoner. Chippin' In stays off with Fenix installed.
+- **Smasher Encounters:** detected automatically. While Smasher is after you, Cyberbane sends nobody new and turns nobody
+  on you at sight, and his Arasaka backup doesn't break and run. Your crew still comes when called.
+- **Equipment-EX, WEAVE and other outfit mods:** your outfit is read as it looks on V, Equipment-EX's outfits included. A body suit in Equipment-EX's
+  body slots covers your arms and legs. With WEAVE, a helmet or mask it tags as covering the face hides yours; WEAVE
+  tags every helmet that way, so take the tag off an open helmet in WEAVE's wardrobe if you want your face seen.
+- **Lizzie's Braindances:** works alongside. Its braindance seller keeps to her own business, and the Mox still turn
+  up at Lizzie's to talk to.
+- **Change V's Native Language and Cosmopolitan Night City:** work alongside, and so does playing with the game's voices
+  in another language. When V speaks a language other than English, V's English recordings in conversations stay
+  silent. The people you talk to answer in the language Cosmopolitan Night City gives them, with Cyberbane's words in
+  the subtitles.
+- **Night City Allies:** detected automatically, nothing to install or set. Any companion of yours, with you or waiting
+  at home, gets **Join my crew** in Night City Allies' own menu, and says why when they can't join. They leave Night City
+  Allies with your weapons handed back, and become one of your crew in Cyberbane, with their name, their look and how
+  much they like you. Without Night City Allies the file Cyberbane puts in its folder does nothing (CET notes the folder
+  once in its own log).
+- **Combat Evolved:** works alongside. Its damage multipliers count when Cyberbane sizes up how hard you hit, so the
+  people it builds to last against you still do, and your crew's strength next to yours stays true. It needs its own
+  requirements up to date (DigitalVixenCore and RedLogger); an old one stops every script mod from loading, Cyberbane
+  included.
+- **Crowd Gangers:** detected automatically. Its street gangers are its own: Cyberbane gives them no orders, doesn't
+  hold them in place when you talk to them, never changes how they see you and doesn't pull them into its clashes, so
+  the two never fight over one ganger. Killing them still counts with their gang in Cyberbane.
+- **Edgerunner Expanded:** works alongside. A gang it makes friendly to you (as a member) is never turned on you by
+  Cyberbane, and its own crews, chasers and district people are left to it.
+- **Stealthrunner:** detected automatically, nothing to set. Every Hero objective it gives you (getting the person in
+  need out alive) raises your Conduct, and one it takes back takes that Conduct with it.
+- **Vault 404 and other apartment mods:** an apartment that puts the game's apartment icon on the map is learned as
+  your home when you walk up to it, and can be your crew's stronghold.
+- **Phone Extension:** works alongside.
+- **Companions** (the game's and modded ones) fight the people Cyberbane sends after you.
+- **Story characters, quest NPCs, AMM and romance mods** are never touched.
+- **Safe areas:** nothing happens in apartments, clinics, bars and other places the game treats as
+  safe. Two switches under **Safe areas and jobs** change that. The building around your apartments is home ground
+  (see Settings).
+
+</details>
+
+---
+
+## ◢ For mod authors
 
 Cyberbane has an extension API, so an add-on can use it without calling Cyberbane's internals, which change
 between releases. Everything is on the `CyberbaneAPI` class; guard each call with `@if(ModuleExists("Cyberbane.Api"))`.
@@ -580,59 +1006,9 @@ on an older Cyberbane instead of breaking every script mod on the install.
   game patches Cyberbane supports.
 - Keep your own saved data in your own `ScriptableSystem`, your own localization prefix, and your own settings page.
 
-## Compatibility
+---
 
-- **They Will Remember / Night City Remembers:** detected automatically, nothing to set. Cyberbane lets it decide
-  who is hostile to you, and the Gangs page marks the gangs it decides with "(TWR)" or "(NCR)". Somebody whose gang
-  it has hostile won't talk to you; the prompt says so. They Will Remember also takes over crews and disguises.
-  Night City Remembers sends nobody after you, so Cyberbane's crews still come. Set
-  **They Will Remember / Night City Remembers** to Off under **Advanced** to let Cyberbane decide instead.
-- **Much Better AI, Street Sense, New Game Plus:** detected automatically; Cyberbane steps back
-  where they already cover something.
-- **Much Better Contracts (Repeatable Gigs):** detected automatically. Its contracts are jobs to Cyberbane: nobody
-  Cyberbane sends comes for you at a contract's site, and while a contract is running Cyberbane sends nobody new into a
-  fight. Each contract it pays you for counts as a finished job for your Renown; its pay is its own, with no gig bonus on
-  top.
-- **Fenix Rebirth:** detected automatically, with no dependency either way. Being brought back counts as dying: the killer
-  becomes or climbs as a Rival, the death is counted, and the fight ends where you fell. Nothing happens while Fenix is
-  bringing you back, and nobody is sent while you're its prisoner. Chippin' In stays off with Fenix installed.
-- **Smasher Encounters:** detected automatically. While Smasher is after you, Cyberbane sends nobody new and turns nobody
-  on you at sight, and his Arasaka backup doesn't break and run. Your crew still comes when called.
-- **Equipment-EX, WEAVE and other outfit mods:** your outfit is read as it looks on V, Equipment-EX's outfits included. A body suit in Equipment-EX's
-  body slots covers your arms and legs. With WEAVE, a helmet or mask it tags as covering the face hides yours; WEAVE
-  tags every helmet that way, so take the tag off an open helmet in WEAVE's wardrobe if you want your face seen.
-- **Lizzie's Braindances:** works alongside. Its braindance seller keeps to her own business, and the Mox still turn
-  up at Lizzie's to talk to.
-- **Change V's Native Language and Cosmopolitan Night City:** work alongside, and so does playing with the game's voices
-  in another language. When V speaks a language other than English, V's English recordings in conversations stay
-  silent. The people you talk to answer in the language Cosmopolitan Night City gives them, with Cyberbane's words in
-  the subtitles.
-- **Night City Allies:** detected automatically, nothing to install or set. Any companion of yours, with you or waiting
-  at home, gets **Join my crew** in Night City Allies' own menu, and says why when they can't join. They leave Night City
-  Allies with your weapons handed back, and become one of your crew in Cyberbane, with their name, their look and how
-  much they like you. Without Night City Allies the file Cyberbane puts in its folder does nothing (CET notes the folder
-  once in its own log).
-- **Combat Evolved:** works alongside. Its damage multipliers count when Cyberbane sizes up how hard you hit, so the
-  people it builds to last against you still do, and your crew's strength next to yours stays true. It needs its own
-  requirements up to date (DigitalVixenCore and RedLogger); an old one stops every script mod from loading, Cyberbane
-  included.
-- **Crowd Gangers:** detected automatically. Its street gangers are its own: Cyberbane gives them no orders, doesn't
-  hold them in place when you talk to them, never changes how they see you and doesn't pull them into its clashes, so
-  the two never fight over one ganger. Killing them still counts with their gang in Cyberbane.
-- **Edgerunner Expanded:** works alongside. A gang it makes friendly to you (as a member) is never turned on you by
-  Cyberbane, and its own crews, chasers and district people are left to it.
-- **Stealthrunner:** detected automatically, nothing to set. Every Hero objective it gives you (getting the person in
-  need out alive) raises your Conduct, and one it takes back takes that Conduct with it.
-- **Vault 404 and other apartment mods:** an apartment that puts the game's apartment icon on the map is learned as
-  your home when you walk up to it, and can be your crew's stronghold.
-- **Phone Extension:** works alongside.
-- **Companions** (the game's and modded ones) fight the people Cyberbane sends after you.
-- **Story characters, quest NPCs, AMM and romance mods** are never touched.
-- **Safe areas:** nothing happens in apartments, clinics, bars and other places the game treats as
-  safe. Two switches under **Safe areas and jobs** change that. The building around your apartments is home ground
-  (see Settings).
-
-## Translating
+## ◢ Translating
 
 Every line Cyberbane shows is in `r6\scripts\Cyberbane\Localization\en-us\English.reds`. To translate it:
 
@@ -650,7 +1026,9 @@ player reads, never who a Rival is, so switching language renames nobody in a sa
 loaded ("Translation for ... loaded"), and once a launch whether translations can load at all ("Translations can load
 here"). Share your translation as a mod of its own on Nexus, with Cyberbane as a requirement.
 
-## Reporting a bug
+---
+
+## ◢ Found a bug?
 
 Post on the mod's Nexus page with your game version, your list of mods, and what you were doing when it
 happened. A screenshot helps a lot: the Hub's Standing and Gangs pages say why the city is treating you
@@ -663,7 +1041,9 @@ the way it is, so a picture of the page that fits your problem often explains it
 - **Anything else, with Cyber Engine Tweaks installed:** send `bin\x64\plugins\cyber_engine_tweaks\gamelog.log`.
   Cyberbane writes what it was doing there, including why somebody would not talk to you.
 
-## Credits
+---
+
+## ◢ Credits
 
 Built on RED4ext (WopsS), redscript (jac3km4), Codeware (psiberx) and Mod Settings (jackhumbert).
 
@@ -673,7 +1053,9 @@ Street Sense by DigitalVixen, and NC Zoning District Guide by Spuddeh (MIT; the 
 
 Thanks to everyone who sent bug reports and crash logs, and especially r3bels90.
 
-## Legal
+---
+
+## ◢ Legal
 
 Free, non-commercial fan mod, never sold or paywalled. Not affiliated with or endorsed by CD PROJEKT
 RED; Cyberpunk 2077 is a trademark of CD PROJEKT S.A. MIT License (see `LICENSE`). It bundles no
