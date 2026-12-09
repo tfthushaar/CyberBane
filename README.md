@@ -24,10 +24,10 @@
 
 | | |
 |:--|:--|
-| 🗺️ **Reputation tracked district by district** | 🔫 **Gangs that fight and talk differently, each with a boss** |
-| ☠️ **Rivals who come back after you beat them** | 🎯 **Bounty hunters, gang hit squads and corporate kill teams** |
-| 🏠 **A crew of your own, with a home in one of your apartments** | ⚔️ **Gang wars and turf control** |
-| 💬 **Conversations with people on the street, with voiced replies** | 🌵 **Two optional expansions: the Badlands and the Nomad Nations, and the corporations** |
+| **Reputation tracked district by district** | **Gangs that fight and talk differently, each with a boss** |
+| **Rivals who come back after you beat them** | **Bounty hunters, gang hit squads and corporate kill teams** |
+| **A crew of your own, with a home in one of your apartments** | **Gang wars and turf control** |
+| **Conversations with people on the street, with voiced replies** | **Two optional expansions: the Badlands and the Nomad Nations, and the corporations** |
 
 ---
 
@@ -203,7 +203,7 @@ Together: the Nomad Expansion has the Badlands and the Corpo Expansion has the c
 
 All my mods will stay free, this is completely optional. If you've enjoyed **CyberBane, HotSwap, Iconic Arms** or **Engram** and want to say thanks, a small tip helps me spend more time on updates, bug fixes, patches for new game versions and brand-new mods.
 
-Every bit of support genuinely means a lot. **Thank you, choom! 🖤**
+Every bit of support genuinely means a lot. **Thank you, choom!**
 
 *Can't donate? No worries at all. Endorsing the mod, leaving a comment or reporting bugs helps just as much.*
 
