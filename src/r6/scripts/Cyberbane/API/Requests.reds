@@ -308,7 +308,7 @@ public func CBApiRequestGroup(game: GameInstance, spec: ref<CBSpawnSpec>) -> Int
   }
   let records: array<TweakDBID>;
   for r in spec.records {
-    if TDBID.IsValid(r) && CBRecordIsPerson(r) {
+    if CBApiRecordFit(r) {
       ArrayPush(records, r);
     }
   }
@@ -387,6 +387,19 @@ public func CBApiSetUpBody(sys: ref<CyberbaneSystem>, game: GameInstance, puppet
   }
 }
 
+// A record an add-on may have Cyberbane put in the world as one of its people: a person, and never a civilian (the
+// 2.9.9 rule, CBRecordIsCivilian): a civilian body's senses never run, and set up as a fighter or sent home it crashed.
+public func CBApiRecordFit(r: TweakDBID) -> Bool {
+  return TDBID.IsValid(r) && CBRecordIsPerson(r) && !CBRecordIsCivilian(r);
+}
+
+// One of an add-on's people still in it: standing, still being placed, or streamed out with V a street away and not on
+// the dead list. Read as dead, a post V drove away from counted as beaten and a convoy V fell behind ended broken.
+public func CBApiBodyAlive(game: GameInstance, des: ref<DynamicEntitySystem>, id: EntityID, dead: array<EntityID>) -> Bool {
+  let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
+  return des.IsSpawning(id) || CBStillStanding(p) || (!IsDefined(p) && des.IsManaged(id) && !ArrayContains(dead, id));
+}
+
 public func CBApiGroupAlive(game: GameInstance, handle: Int32) -> Int32 {
   let des = GameInstance.GetDynamicEntitySystem();
   if !IsDefined(des) || handle <= 0 {
@@ -400,9 +413,7 @@ public func CBApiGroupAlive(game: GameInstance, handle: Int32) -> Int32 {
   }
   let ids = des.GetTaggedIDs(CBApiGroupTag(handle));
   for id in ids {
-    let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-    // One who streamed out with V a street away is alive too: read as dead, a post V drove away from counted as beaten.
-    if des.IsSpawning(id) || CBStillStanding(p) || (!IsDefined(p) && des.IsManaged(id) && !ArrayContains(dead, id)) {
+    if CBApiBodyAlive(game, des, id, dead) {
       n += 1;
     }
   }

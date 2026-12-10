@@ -301,11 +301,8 @@ func CBApiEscortLeave(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<C
   let bodies: array<EntityID>;
   CBApiGroupBodies(game, book.EscortAt(i), bodies);
   for id in bodies {
-    let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-    if CBNpcSafe(sys, p) && CBStillStanding(p) {
-      CBEndFollower(p);
-      CBOrderFlee(game, p, true);
-    }
+    // Standing or knocked down, off the role (CBOffVsSide): one knocked down stood back up as V's companion.
+    CBOffVsSide(sys, game, GameInstance.FindEntityByID(game, id) as ScriptedPuppet, true, true);
   }
   CBLog.Info(n"Spawn", s"An add-on's bodyguard is leaving (handle \(book.EscortAt(i))).");
 }

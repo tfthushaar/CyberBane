@@ -179,7 +179,7 @@ public class CBChipInCallback extends DelayCallback {
         book.fought = true;
       }
       player.cbChipBody = body;
-      CBMenuNote(game, CBTf(n"Cyberbane-ChippinIn-HoldOnComing", [CBCrewFirst(sys, m)]), 5.0);
+      CBSystemNote(game, CBTf(n"Cyberbane-ChippinIn-HoldOnComing", [CBCrewFirst(sys, m)]), 5.0);   // not a menu's answer: Messages Off holds
       CBCrewText(sys, game, m, CBLineOf([CBT(n"Cyberbane-ChippinIn-DroppedItComing"), CBT(n"Cyberbane-ChippinIn-StayDownOnMyWay"),
                                          CBT(n"Cyberbane-ChippinIn-HeardItAllOnTheLine")]));
       CBCrewText(sys, game, m, CBT(n"Cyberbane-ChippinIn-GroupWentToGetV"), true);

@@ -424,6 +424,15 @@ public class CBPhone {
     this.m_subLine = line;
   }
 
+  // Whether a line in passing would be heard now: at most every so often (How much you hear).
+  public func OverhearOpen(game: GameInstance) -> Bool {
+    let amount = CBMessageAmount();
+    let gap = Equals(amount, ECBMessageAmount.Rarely) ? CBConfig.OverheardGapQuiet()
+            : (Equals(amount, ECBMessageAmount.LessChatter) ? CBConfig.OverheardGapLess() : 0.0);
+    let nowReal = CBTalkNow(game);
+    return !(gap > 0.0 && this.m_lastOverheard > 0.0 && nowReal >= this.m_lastOverheard && nowReal - this.m_lastOverheard < gap);
+  }
+
   // Something said within earshot. Safe from any hook; shown on the next settled tick.
   public func Overhear(game: GameInstance, speaker: String, line: String, opt important: Bool) -> Void {
     this.m_game = game;
@@ -432,14 +441,10 @@ public class CBPhone {
     }
     // In passing, at most every so often (How much you hear). A line said to V as it happens always comes.
     if !important {
-      let amount = CBMessageAmount();
-      let gap = Equals(amount, ECBMessageAmount.Rarely) ? CBConfig.OverheardGapQuiet()
-              : (Equals(amount, ECBMessageAmount.LessChatter) ? CBConfig.OverheardGapLess() : 0.0);
-      let nowReal = CBTalkNow(game);
-      if gap > 0.0 && this.m_lastOverheard > 0.0 && nowReal >= this.m_lastOverheard && nowReal - this.m_lastOverheard < gap {
+      if !this.OverhearOpen(game) {
         return;
       }
-      this.m_lastOverheard = nowReal;
+      this.m_lastOverheard = CBTalkNow(game);
     }
     this.m_subNewSpeaker = speaker;
     this.m_subNewLine = line;
@@ -1740,6 +1745,18 @@ public func CBOverheardSeconds() -> Float {
 }
 
 // Something V overheard. Never a text and never in the phone; see CBPhone.Overhear.
+// A line in passing, said now, would be heard (CBOverheard with important false): messages on, and the gap kept.
+public func CBOverhearOpen(game: GameInstance) -> Bool {
+  if !CBMessagesOn() {
+    return false;
+  }
+  if Equals(CBMessageDelivery(), ECBMessageDelivery.Notices) {
+    return true;
+  }
+  let sys = CyberbaneSystem.Get(game);
+  return IsDefined(sys) && sys.GetPhone().OverhearOpen(game);
+}
+
 public func CBOverheard(game: GameInstance, speaker: String, line: String, opt important: Bool) -> Void {
   if !CBMessagesOn() {
     return;

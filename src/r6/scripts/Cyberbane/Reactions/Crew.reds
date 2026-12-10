@@ -1792,14 +1792,6 @@ public func CBSetUpCrewMember(sys: ref<CyberbaneSystem>, game: GameInstance, pup
     return;
   }
   let m = book.MemberOfBody(puppet.GetEntityID());
-  // A body that came too late, after its call let go of it (CBMyCrewTick): nobody's, so it follows nobody. It walks off
-  // at peace with V, and the sweep takes it once V is away.
-  let desUp = GameInstance.GetDynamicEntitySystem();
-  if !IsDefined(m) && IsDefined(desUp) && desUp.IsTagged(puppet.GetEntityID(), n"CB_Orphan") {
-    CBCrewFriendlyToV(game, puppet);
-    CBOrderFlee(game, puppet, true);
-    return;
-  }
   CBDisarmGodMode(game, puppet);
   CBCrewKeepLook(sys, m, puppet);
   puppet.cbVsSide = true;
@@ -2674,6 +2666,17 @@ func CBCrewFightWon(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBC
 }
 
 // After the role is cleared they are back in their own attitude group; this keeps them from turning on V on the way.
+// A crew body that came too late, after its call let go of it (CBMyCrewTick tags it CB_Orphan): nobody's, so it
+// follows nobody. It walks off at peace with V, and the sweep takes it once V is away. From spawn setup
+// (Spawn/Spawner.reds), the one place an orphaned body is looked at.
+public func CBCrewLateBody(game: GameInstance, puppet: ref<ScriptedPuppet>) -> Void {
+  if !CBStillStanding(puppet) {
+    return;
+  }
+  CBCrewFriendlyToV(game, puppet);
+  CBOrderFlee(game, puppet, true);
+}
+
 func CBCrewFriendlyToV(game: GameInstance, p: ref<ScriptedPuppet>) -> Void {
   let player = GetPlayer(game);
   if !IsDefined(player) || !IsDefined(p) || !p.IsAttached() {

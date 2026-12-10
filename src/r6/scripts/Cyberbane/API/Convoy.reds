@@ -60,6 +60,7 @@ public class CBApiConvoys extends ScriptableSystem {
   private let m_lastWhy: String;
   private let m_doneHandles: array<Int32>;
   private let m_doneOutcomes: array<Int32>;
+  private let m_donePlaces: array<Vector4>;   // where each ended, for an add-on reading it after the outcome
 
   public static func Get(game: GameInstance) -> ref<CBApiConvoys> {
     let c = GameInstance.GetScriptableSystemsContainer(game);
@@ -91,16 +92,29 @@ public class CBApiConvoys extends ScriptableSystem {
 
   public func Runs() -> array<ref<CBConvoyRun>> { return this.m_runs; }
 
-  public func Remove(run: ref<CBConvoyRun>) -> Void {
+  public func Remove(run: ref<CBConvoyRun>, where: Vector4) -> Void {
     ArrayRemove(this.m_runs, run);
     if IsDefined(run) {
       ArrayPush(this.m_doneHandles, run.handle);
       ArrayPush(this.m_doneOutcomes, run.outcome);
+      ArrayPush(this.m_donePlaces, where);
       while ArraySize(this.m_doneHandles) > 32 {
         ArrayErase(this.m_doneHandles, 0);
         ArrayErase(this.m_doneOutcomes, 0);
+        ArrayErase(this.m_donePlaces, 0);
       }
     }
+  }
+
+  // Where one off the road ended. Read after the outcome (loot dropped where it broke), it used to be nowhere: the
+  // world's origin.
+  public func DonePlace(handle: Int32, out where: Vector4) -> Bool {
+    let i = ArrayFindFirst(this.m_doneHandles, handle);
+    if i >= 0 && i < ArraySize(this.m_donePlaces) {
+      where = this.m_donePlaces[i];
+      return true;
+    }
+    return false;
   }
 
   // Running, how it ended, or unknown (a handle from before a load, or never given).
@@ -205,7 +219,7 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
   }
   let crewRecs: array<TweakDBID>;
   for c in run.spec.crew {
-    if TDBID.IsValid(c) && CBRecordIsPerson(c) {
+    if CBApiRecordFit(c) {
       ArrayPush(crewRecs, c);
     }
   }
@@ -435,11 +449,21 @@ func CBConvoyContact(game: GameInstance, run: ref<CBConvoyRun>, player: ref<Play
   CBLog.Info(n"Spawn", s"An add-on's convoy came to a fight (handle \(run.handle)).");
 }
 
+// By the one rule for an add-on's people (CBApiBodyAlive): crew who streamed out as V fell behind were counted dead,
+// and the convoy ended broken with nobody touched.
 func CBConvoyCrewAlive(game: GameInstance, run: ref<CBConvoyRun>) -> Int32 {
+  let des = GameInstance.GetDynamicEntitySystem();
+  if !IsDefined(des) {
+    return 0;
+  }
+  let dead: array<EntityID>;
+  let sys = CyberbaneSystem.Get(game);
+  if IsDefined(sys) {
+    dead = sys.GetDeadOurs();
+  }
   let n = 0;
   for id in run.crewIds {
-    let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-    if CBStillStanding(p) {
+    if CBApiBodyAlive(game, des, id, dead) {
       n += 1;
     }
   }
@@ -488,7 +512,7 @@ func CBConvoyStep(sys: ref<CyberbaneSystem>, game: GameInstance, reg: ref<CBApiC
     if !CBConvoyPaperPos(run, now, pos, leg) {
       CBConvoyFinish(run, CBConvoyOutcomeArrived());
       CBLog.Info(n"Spawn", s"An add-on's convoy got where it was going on paper; V never came near (handle \(run.handle)).");
-      reg.Remove(run);
+      reg.Remove(run, pos);
       return;
     }
     if now >= run.setOff && Vector4.Distance(ppos, pos) <= CBConfig.ConvoyReach() && CBWorldStable(game)
@@ -628,8 +652,9 @@ func CBConvoyRelease(game: GameInstance, reg: ref<CBApiConvoys>, run: ref<CBConv
   if seated > 0 {
     return;
   }
+  let where = CBConvoyWhere(game, run);
   CBDeleteTaggedSafe(game, run.Tag(), true, true);
-  reg.Remove(run);
+  reg.Remove(run, where);
   CBLog.Info(n"Spawn", s"An add-on's convoy was taken off the road (handle \(run.handle)).");
 }
 

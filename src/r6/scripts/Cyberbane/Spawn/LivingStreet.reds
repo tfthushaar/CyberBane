@@ -295,10 +295,20 @@ public func CBSetUpAlly(sys: ref<CyberbaneSystem>, game: GameInstance, puppet: r
   if !IsDefined(agent) || !IsDefined(pagent) {
     return;
   }
-  if !IsNameValid(agent.GetAttitudeGroup()) {
-    let group = CBRecordAttitudeGroup(puppet.GetRecordID());
-    if IsNameValid(group) {
-      agent.SetAttitudeGroupUnsavable(group);
+  // On V's side the way the game puts somebody there without the follower role (its friendly quickhack,
+  // quickhackEffectors.script ChangeAttitude): V's attitude group, and friendly to V. Everybody else on V's side is in
+  // V's group already (the follower role moves them there), so whoever joins, whenever, holds fire on them. In their own
+  // gang's group a Voodoo Boys Rival stepping in at a sit-down V stood at with the Mox shot the Mox, and the Mox turned
+  // on V before it was over. Their faction is read off the record (CBClassifyFactionNow), never the group.
+  let vgroup = pagent.GetAttitudeGroup();
+  if IsNameValid(vgroup) {
+    agent.SetAttitudeGroup(vgroup);
+  } else {
+    if !IsNameValid(agent.GetAttitudeGroup()) {
+      let group = CBRecordAttitudeGroup(puppet.GetRecordID());
+      if IsNameValid(group) {
+        agent.SetAttitudeGroupUnsavable(group);
+      }
     }
   }
   agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Friendly);

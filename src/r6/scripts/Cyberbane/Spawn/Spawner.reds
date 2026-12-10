@@ -1372,6 +1372,11 @@ func CBSpawnSetupBody(sys: ref<CyberbaneSystem>, game: GameInstance, puppet: ref
   // An ended encounter's body (CB_Orphan) is nobody's to set up: it keeps whatever tag it was left
   // with when it could not be removed, and setting it up again made it hostile and sent it after V.
   if des.IsTagged(id, n"CB_Orphan") {
+    // Unless it is one of V's crew that came too late, after its call let go of it (CBMyCrewTick): it still carries
+    // CB_Own, and left as it came it stood beside V's crew in its own gang's attitude, hostile when that gang was.
+    if des.IsTagged(id, n"CB_Own") {
+      CBCrewLateBody(game, puppet);
+    }
     return;
   }
   // An apex escort fights as rank and file, so it takes the squad's kit.

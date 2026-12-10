@@ -546,6 +546,10 @@ public func CBApiRemovePriceFactor(game: GameInstance, handle: Int32) -> Void {
 // Start over: whatever add-ons set for the old playthrough goes with it.
 public func CBApiLevel3Clear(game: GameInstance) -> Void {
   CBApiBountyForget(game);
+  let level6 = CBApiLevel6Book.Get(game);
+  if IsDefined(level6) {
+    level6.ForgetCars();   // a crew member's own car, keyed by crew ids that start again at 1
+  }
   let level5 = CBApiLevel5.Get(game);
   if IsDefined(level5) {
     level5.ForgetPeople();

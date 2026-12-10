@@ -79,6 +79,12 @@ public class CBApiLevel6Book extends ScriptableSystem {
     }
   }
 
+  // Start over: crew ids begin again at 1, and the old crew's cars went to whoever got their numbers.
+  public func ForgetCars() -> Void {
+    ArrayClear(this.m_carMember);
+    ArrayClear(this.m_carRecord);
+  }
+
   public func CarOf(member: Int32) -> TweakDBID {
     let i = ArrayFindFirst(this.m_carMember, member);
     return i >= 0 && i < ArraySize(this.m_carRecord) ? this.m_carRecord[i] : TDBID.None();

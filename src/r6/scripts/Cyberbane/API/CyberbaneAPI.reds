@@ -408,7 +408,15 @@ public abstract class CyberbaneAPI {
   public static func ConvoyWhere(game: GameInstance, handle: Int32) -> Vector4 {
     let reg = CBApiConvoys.Get(game);
     let run = IsDefined(reg) ? reg.Find(handle) : null;
-    return IsDefined(run) ? CBConvoyWhere(game, run) : new Vector4(0.0, 0.0, 0.0, 0.0);
+    if IsDefined(run) {
+      return CBConvoyWhere(game, run);
+    }
+    // Off the road: where it ended, while it is remembered.
+    let where = new Vector4(0.0, 0.0, 0.0, 0.0);
+    if IsDefined(reg) {
+      reg.DonePlace(handle, where);
+    }
+    return where;
   }
 
   // Off the road the safe way: crews unseated first, nobody removed in V's sight.

@@ -1212,6 +1212,10 @@ public func CBGangHopsToV(sys: ref<CyberbaneSystem>, game: GameInstance, faction
 // never both. The HUD line shows TRACKED while it lasts. It says nothing about how long.
 public func CBTrackingNotice(sys: ref<CyberbaneSystem>, game: GameInstance, lane: Int32,
                              faction: CName, rivalId: Int32) -> Void {
+  // "Rivals warn you first" off: a Rival turns up without a word, and this named them.
+  if lane == CBLaneRival() && !CBRivalsWarnFirst() {
+    return;
+  }
   if !IsDefined(sys) || !CBToastsOn() || !sys.TakeTrackNotice(lane, CBConfig.TrackNoticeGapTicks()) {
     return;
   }
@@ -1242,8 +1246,9 @@ public func CBTrackingNotice(sys: ref<CyberbaneSystem>, game: GameInstance, lane
       }
     }
   }
-  // Overheard only with Whispers on, and only now and then.
-  if !CBWhispersOn() || RandF() < 0.6 || NotEquals(CBMessageDelivery(), ECBMessageDelivery.Phone) {
+  // Overheard only with Whispers on, only now and then, and only when it would be heard (CBOverhearOpen): a line in
+  // passing held back for How much you hear lost the notice, already spent, and V never heard it at all.
+  if !CBWhispersOn() || RandF() < 0.6 || NotEquals(CBMessageDelivery(), ECBMessageDelivery.Phone) || !CBOverhearOpen(game) {
     let district = sys.GetCurrentDistrict();
     if NotEquals(district, n"") {
       CBPhoneFromDistrict(game, district, line);

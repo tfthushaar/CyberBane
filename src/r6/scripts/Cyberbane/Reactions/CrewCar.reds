@@ -161,7 +161,7 @@ func CBSeatClaimed(game: GameInstance, vehicle: wref<VehicleObject>, seat: CName
     for id in ids {
       if NotEquals(id, except) {
         let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-        if Equals(p.cbSeatName, seat) && CBWalkingToSeat(game, p, vehicle) {
+        if IsDefined(p) && Equals(p.cbSeatName, seat) && CBWalkingToSeat(game, p, vehicle) {
           return true;
         }
       }

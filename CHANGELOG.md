@@ -4,7 +4,31 @@ The major changes in each version, newest first. Your progress always carries ov
 
 The expansions keep their own: [Nomad Expansion changelog](https://github.com/tfthushaar/CyberBane-MADMAX/blob/main/CHANGELOG.md) · [Corpo Expansion changelog](https://github.com/tfthushaar/CyberBane-CORPOCUNT/blob/main/CHANGELOG.md)
 
-**Jump to:** [2.9](#29) · [2.8](#28) · [2.7](#27) · [2.6](#26) · [2.5](#25) · [2.4](#24) · [2.0 to 2.3](#20-to-23) · [1.x](#1x) · [0.1](#01)
+**Jump to:** [3.0](#30) · [2.9](#29) · [2.8](#28) · [2.7](#27) · [2.6](#26) · [2.5](#25) · [2.4](#24) · [2.0 to 2.3](#20-to-23) · [1.x](#1x) · [0.1](#01)
+
+## 3.0
+
+### 3.0.0 (10 December 2026)
+**Fixed**
+- At a gang sit-down you sided with, a Rival stepping in to help ("Nobody kills you but me") could shoot the gang you
+  stood with, and that gang turned on you before it was over. A Rival who comes to help now stands on your side like
+  everybody else with you, so nobody on your side fires on anybody else on it, whoever joins and whenever.
+- People who sided with you at a gang event and were knocked down in the fight got back up and followed you for good,
+  taking a seat in your car. The same went for an expansion's bodyguard. They now leave with the rest.
+- One of your crew who turned up late, after the call had given up on them, could stand next to you as a hostile ganger.
+  They now walk off at peace with you.
+- Two of your crew could be sent to the same seat in your car.
+- With **Rivals warn you first** off, a text still told you which Rival was asking around about you. They now turn up
+  without a word, as the setting says.
+- The "asking around about you" warning could go missing when it was meant to be overheard. When you wouldn't hear it,
+  it now comes as a text.
+- Your crew's "hold on, I'm coming" note when they chip in now respects **Messages Off**.
+- Expansions: convoy crews who dropped out of the world as you fell behind were counted dead, so the convoy ended as
+  broken with nobody touched. Loot from a broken convoy could also land at the far corner of the map. (Corpo freight
+  runs and couriers, Nomad convoys.)
+- Expansions: an add-on can no longer field a civilian as a fighter, a bodyguard or convoy crew (the crash fixed in
+  2.9.9).
+- **Start over** now also forgets which crew member had which car, so a new crew doesn't inherit the old crew's cars.
 
 ## 2.9
 
