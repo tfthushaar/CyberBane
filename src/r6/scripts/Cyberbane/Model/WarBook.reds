@@ -86,6 +86,7 @@ public class CBWarBook extends ScriptableSystem {
   public let parleyTick: Int32;
   public let parleyDoneTick: Int32;
   public let parleyCrew: array<EntityID>;
+  public let parleyMercy: Int32;           // 0 a sergeant's parley; else V at their mercy, how (Reactions/Mercy.reds)
   public let greetTick: Int32;
   public let phoneStalled: CName;          // a gang V stalled by text, for the crew already counting down
   public let phoneThreatDay: Int32;        // the game day + 1 V last threatened anybody by text
@@ -143,6 +144,7 @@ public class CBWarBook extends ScriptableSystem {
     this.parleyTick = 0;
     this.parleyDoneTick = 0;
     ArrayClear(this.parleyCrew);
+    this.parleyMercy = 0;
     this.greetTick = 0;
     this.phoneStalled = n"";
     this.phoneThreatDay = 0;

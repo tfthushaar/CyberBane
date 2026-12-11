@@ -8263,6 +8263,10 @@ func CBHudTalkLogLine(sys: ref<CyberbaneSystem>, e: ref<CBLogEntry>, gang: Strin
   if Equals(e.kind, n"LieSold") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-SomebodySoldYourLieOutTo", [s"\(gang)"]) : CBT(n"Cyberbane-Hud-SomebodySoldYouOut"); }
   if Equals(e.kind, n"InformantSaved") { return CBT(n"Cyberbane-Hud-YouSavedAnInformantFromTheir"); }
   if Equals(e.kind, n"InformantLost") { return CBT(n"Cyberbane-Hud-AnInformantOfYoursWasRun"); }
+  // At their mercy (Reactions/Mercy.reds).
+  if Equals(e.kind, n"Beaten") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-YouWereBeatenBy", [s"\(gang)"]) : CBT(n"Cyberbane-Hud-YouWereBeaten"); }
+  if Equals(e.kind, n"GaveUp") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-YouGaveYourselfUpTo", [s"\(gang)"]) : CBT(n"Cyberbane-Hud-YouGaveYourselfUp"); }
+  if Equals(e.kind, n"BarBroken") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-YouWentBackOnYourWordTo", [s"\(gang)"]) : CBT(n"Cyberbane-Hud-YouWentBackOnYourWord"); }
   if Equals(e.kind, n"ParleyPaid") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-YouPaidACrewOfTo", [s"\(gang)"]) : CBT(n"Cyberbane-Hud-YouPaidOffACrew"); }
   if Equals(e.kind, n"ParleyScared") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-YouTalkedACrewOfInto", [s"\(gang)"]) : CBT(n"Cyberbane-Hud-YouTalkedACrewDown"); }
   if Equals(e.kind, n"PhoneThreatWorked") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-YouThreatenedByTextAndThey", [s"\(gang)"]) : CBT(n"Cyberbane-Hud-AThreatByTextMadeA"); }

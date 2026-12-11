@@ -260,7 +260,8 @@ public func CBHeadline(sys: ref<CyberbaneSystem>, e: ref<CBLogEntry>) -> String 
   }
   // And a story about a gang the file has no name for, told about a gang.
   if StrLen(gang) == 0 && (Equals(e.kind, n"BossKill") || Equals(e.kind, n"TurfTaken") || Equals(e.kind, n"OpenSeasonSurvived")
-     || Equals(e.kind, n"StreetClash") || Equals(e.kind, n"RivalFeud") || Equals(e.kind, n"ApexBeaten")) {
+     || Equals(e.kind, n"StreetClash") || Equals(e.kind, n"RivalFeud") || Equals(e.kind, n"ApexBeaten")
+     || Equals(e.kind, n"Beaten") || Equals(e.kind, n"GaveUp")) {
     gang = CBT(n"Cyberbane-Telling-AGANG");
   }
   if Equals(e.kind, n"RivalSlain") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Telling-MERCPUTSNAMEINTHEGROUND", [s"\(gang)", s"\(where)"]) : CBTf(n"Cyberbane-Telling-NAMEDKILLERDIESIN", [s"\(where)"]); }
@@ -277,6 +278,9 @@ public func CBHeadline(sys: ref<CyberbaneSystem>, e: ref<CBLogEntry>) -> String 
   if Equals(e.kind, n"RivalFeud") { return CBTf(n"Cyberbane-Telling-STARTAKESOUTARIVALS", [s"\(gang)"]); }
   if Equals(e.kind, n"Massacre") { return CBTf(n"Cyberbane-Telling-BLOODBATHIN", [s"\(where)"]); }
   if Equals(e.kind, n"ApexBeaten") { return CBTf(n"Cyberbane-Telling-BESTWIPEDOUTIN", [s"\(gang)", s"\(where)"]); }
+  // V at somebody's mercy (Reactions/Mercy.reds): the street hears about that too.
+  if Equals(e.kind, n"Beaten") { return CBTf(n"Cyberbane-Telling-MERCBEATENLEFTBREATHING", [s"\(gang)", s"\(where)"]); }
+  if Equals(e.kind, n"GaveUp") { return CBTf(n"Cyberbane-Telling-MERCONKNEESTO", [s"\(gang)", s"\(where)"]); }
   if Equals(e.kind, n"OwnStreet") { return CBTf(n"Cyberbane-Telling-BELONGSTOONEMERCNOW", [s"\(where)"]); }
   return "";
 }

@@ -670,6 +670,19 @@ class CBWarFrontBook
   m_brokenGang: array<CName>
   m_brokenUntil: array<Float>
 
+class CBMercyBook
+  m_nameGang: array<CName>
+  m_nameKind: array<Int32>
+  m_nameSeed: array<Int32>
+  m_runGang: array<CName>
+  m_runCount: array<Int32>
+  m_carGang: array<CName>
+  m_carRecord: array<TweakDBID>
+  m_carKey: array<CName>
+  m_barGang: array<CName>
+  m_barDistrict: array<CName>
+  m_barUntil: array<Float>
+
 class CBSquad
   leader: Int32
   kind: Int32

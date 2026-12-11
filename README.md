@@ -4,7 +4,7 @@
 
 ### Reputation, Gangs, Rivals and Your Own Crew for Cyberpunk 2077
 
-[![Version](https://img.shields.io/badge/version-3.0.0-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.0.1-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Phantom Liberty](https://img.shields.io/badge/Phantom%20Liberty-supported-FF003C?style=for-the-badge&labelColor=0a0a0a)](#-gangs)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -51,6 +51,8 @@ Gangs also fight each other, and districts change hands. You can back one side o
 
 The corporations have work for you too, and all of it comes through their middleman, Bianca V.
 
+Lose to a gang and it isn't always the end. The ones who hate you finish the job. Others stand over you and name their price: eddies, one of your cars, or staying out of the district for a few days. A gang you've spared before just makes its point and leaves. You can also give up mid-fight with a key of your choice. Lose to the same gang, give up to them, or keep running from their Rivals, and they give you a name, and their people are harder to scare until you beat them.
+
 ---
 
 ## ◢ Rivals
@@ -61,7 +63,7 @@ Someone who gets away from you can come back later, tougher and carrying scars f
 
 ## ◢ Your Crew
 
-Crew members have names, personalities and histories. They text you, ask you for things and remember how you treat them. They start as Rookies; gear them up and train them, and the good ones end up fighting at your level.
+Crew members have names, personalities and histories. They text you, ask you for things and remember how you treat them. They start as Rookies; gear them up and train them, and the good ones end up fighting at your level. In a fight, each of them gets a small health bar on the left of the screen.
 
 Walk the streets your crew holds and whoever is out on the corner comes over and stays with you. Pick one of your apartments as the crew's home. When you get back they're already there, moving around the place, and they say hello as you walk in.
 
@@ -347,6 +349,14 @@ No daily limit. Each gang that hates you has its own clock:
 - Witnesses run to tell their gang 75% of the time unless stopped. Scans find something 50% of the time. Talking to people: up to 1 tip a day (35%).
 - Rival hiding places: at most 2 a day from each gang, 4 hours apart.
 - Informants: 5-80% depending on how much they fear you, never a loyal ganger. 15% end in a set-up, and 6% a day they're found out.
+- **At their mercy:** a gang at -60 or worse with you, or in a vendetta with you, lets the killing blow land. At +20 or
+  better, or once you've spared 2 of theirs, they gloat and leave. Everyone else asks 1.5 times a sergeant's price, one
+  of your cars (never your last one, nor the one you have out) or 3 days out of the district. You have 25 seconds to
+  answer, or they take up to a quarter of your cash. Either way they leave you alone for 12 hours. Back in a district
+  you promised to leave, you get one warning and a minute to go.
+- **Names:** being beaten by a gang, giving up to them, or getting away from their Rivals 3 times. While they have a
+  name for you, their people are 30% less likely to break or back down. Beat one of their crews or kill one of their
+  Rivals and the name, your cars and any promise are gone.
 
 ### Everyday life
 
@@ -833,6 +843,10 @@ at the top of the screen, and map markers. The pages after it go deeper, one sub
   only ever fears you. Where you stand in the district you're in is on the Hub's Standing page, under the crowd's line.
 - **Your crew in cars:** when you drive off, the ones your car has no seat for get a car of their own. **Your crew drive
   after you**, under **Your crew**, turns that off; they walk instead.
+- **Losing to a gang:** **At their mercy**, under **Being hunted**, turns it off; any cars a gang is holding come back
+  to your garage. **Give up (key)** on the same page is not set at first; pick a key nothing else uses. **What they call
+  you** is Clean, Crude or Off. **Crew health bars** is under **Your crew**. Before you uninstall Cyberbane, turn **At
+  their mercy** off for a minute so every car comes back.
 - **Fewer notes from street talk:** **Say why someone won't talk**, under **Street talk**, stops the short message about
   why somebody won't talk to you. It never shows during the game's own conversations.
 - **Fewer messages:** **How much you hear**, on the first page, spaces out the street's chatter (word going round and
@@ -988,7 +1002,8 @@ on an older Cyberbane instead of breaking every script mod on the install.
 - **API level 3 (`Cyberbane.Api3`, 2.8.1):**
   - Signals between add-ons: `Emit(name, faction, value)` and `CBListener.OnSignal`, delivered on the tick. Names carry
     the sender's prefix; Cyberbane's own (`Cyberbane/RivalSlain`, `Cyberbane/BountyPosted`, `Cyberbane/LadderRank`,
-    `Cyberbane/HuntStarted`) arrive the same way.
+    `Cyberbane/HuntStarted`) arrive the same way. From 3.0.1, `Cyberbane/VBeaten` (the gang, 1 beaten or 2 gave up)
+    comes when V is left alive at a gang's mercy, for an add-on that wants to carry it on (a debt, a cell).
   - Listen: `OnNpcKilledBy` (record and rarity), `OnStandingAdjusted` (every `AdjustStanding` with its reason), and the
     Rival event `SlainByV` beside `Slain`.
   - Clocks and place: `ClockHeld`, `PlaceId` (the game's district enum name), `FindPlacesIn`, `IsSandstorm`, `IsNight`.

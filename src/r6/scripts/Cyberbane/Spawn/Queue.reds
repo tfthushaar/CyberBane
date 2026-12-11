@@ -947,6 +947,8 @@ public func CBOnCrewBeaten(sys: ref<CyberbaneSystem>, game: GameInstance, factio
   if !IsDefined(sys) || Equals(faction, n"") {
     return;
   }
+  // Beating them takes back what they held over V (Reactions/Mercy.reds).
+  CBMercyBeatThem(sys, game, faction);
   // A war fight's wave (Reactions/GangWarFight.reds): the war settles it on its own tick, a counterattack too, and sends
   // its own next wave, so nothing here promises the gang's best.
   let warWave = CBWarCrewBeaten(game, faction);

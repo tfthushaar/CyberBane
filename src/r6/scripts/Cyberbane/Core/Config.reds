@@ -1336,6 +1336,28 @@ public abstract class CBConfig {
   public static func ChipInMinDownSeconds() -> Float = 4.5
   public static func ChipInMaxDownSeconds() -> Float = 14.0
   public static func ChipInReachDistance() -> Float = 4.0
+  // At their mercy (Reactions/Mercy.reds). Who wants V dead (standing at or under this, or a vendetta) and who only makes
+  // a point (spared this often, or standing at least this); how near their people must be to hold round V; how long V
+  // stays down; how long V has to answer (fast ticks); the price over a parley's, and the share of V's eddies taken
+  // from somebody who says nothing; the passage they give after, and how long V stays out of a district.
+  public static func MercyHateStanding() -> Float = -60.0
+  public static func MercyWarmStanding() -> Float = 20.0
+  public static func MercySparedForGrace() -> Int32 = 2
+  public static func MercyReach() -> Float = 30.0
+  public static func MercyDownSeconds() -> Float = 5.0
+  public static func MercyAnswerTicks() -> Int32 = 25
+  public static func MercyPriceMult() -> Float = 1.5
+  public static func MercyRobShare() -> Float = 0.25
+  public static func MercyTollHours() -> Float = 12.0
+  public static func MercyBarHours() -> Float = 72.0
+  // Back in a district V promised to stay out of: warned, and after this long the promise is broken, at this cost.
+  public static func MercyBarGraceSeconds() -> Float = 60.0
+  public static func MercyBarBrokenStanding() -> Float = 15.0
+  public static func MercyRenownLoss() -> Float = 5.0
+  public static func MercyGiveUpGap() -> Float = 30.0
+  // What they call V: how much less their people break, and how often V runs from their Rivals for a name.
+  public static func MercyNameNerve() -> Float = 0.7
+  public static func MercyRunsForName() -> Int32 = 3
   // V's people in V's car (Reactions/CrewCar.reds): how long a seat just given stays theirs while they walk to it, how
   // fast the car may go for that to hold (metres a second, a brisk walk), how long somebody asked out of a car may sit
   // there before being lifted out, and how slow the car must be for that.
@@ -1455,6 +1477,11 @@ public abstract class CBConfig {
   public static func PhoneCardGap() -> Float = 10.0
   public static func PhoneCardLeft() -> Float = 70.0
   public static func PhoneCardTop() -> Float = 330.0
+  // The crew's health bars (UI/CrewBars.reds): under the cards' column, one row per member out with V.
+  public static func CrewBarRows() -> Int32 = 6
+  public static func CrewBarWidth() -> Float = 260.0
+  public static func CrewBarStride() -> Float = 34.0
+  public static func CrewBarTop() -> Float = 740.0
   public static func PhoneCardEdge() -> Float = 5.0
   // Long enough to read a sentence and a half without pausing the game, and the reading-speed
   // setting still multiplies it. The floor is what a message is worth at the lowest setting.

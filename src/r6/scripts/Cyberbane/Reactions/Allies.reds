@@ -37,8 +37,9 @@ public func CBTalkActIsAlly(act: Int32) -> Bool {
   return act >= CBTalkActWatchBack() && act <= CBTalkActSpreadLie();
 }
 
+// The parley's answers, and those to the people standing over V (Reactions/Mercy.reds), which go through it.
 public func CBTalkActIsParley(act: Int32) -> Bool {
-  return act >= CBTalkActParleyPay() && act <= CBTalkActParleyDraw();
+  return (act >= CBTalkActParleyPay() && act <= CBTalkActParleyDraw()) || CBTalkActIsMercy(act);
 }
 
 // ---- The game's follower role ----------------------------------------------------------------------------------
@@ -813,6 +814,11 @@ public func CBInformantHuntOver(sys: ref<CyberbaneSystem>, game: GameInstance, g
 
 func CBParleyTick(sys: ref<CyberbaneSystem>, game: GameInstance, war: ref<CBWarBook>, player: ref<PlayerPuppet>) -> Void {
   let tick = sys.GetTickCount();
+  // V at the mercy of the people who beat V, or who V gave up to: their own clock (Reactions/Mercy.reds).
+  if war.parleyOpen && war.parleyMercy > 0 {
+    CBMercyParleyTick(sys, game, war, player);
+    return;
+  }
   if war.parleyOpen {
     let s = GameInstance.FindEntityByID(game, war.parleyBody) as ScriptedPuppet;
     let crewHit = false;
@@ -904,6 +910,15 @@ func CBParleyFight(sys: ref<CyberbaneSystem>, game: GameInstance, war: ref<CBWar
   let s = GameInstance.FindEntityByID(game, war.parleyBody) as ScriptedPuppet;
   if IsDefined(s) {
     s.cbFacedownOpen = false;
+    s.cbMercyLead = false;
+  }
+  // Standing over V, and V would not have it: nobody's mercy any more.
+  if war.parleyMercy > 0 {
+    let player = GetPlayer(game);
+    if IsDefined(player) {
+      player.cbMercyGang = n"";
+    }
+    war.parleyMercy = 0;
   }
   for id in war.parleyCrew {
     CBFacedownHostile(sys, game, GameInstance.FindEntityByID(game, id) as ScriptedPuppet);
@@ -916,6 +931,9 @@ func CBParleyFight(sys: ref<CyberbaneSystem>, game: GameInstance, war: ref<CBWar
 public func CBParleyLines(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<CBTalkTarget>) -> array<ref<CBTalkLine>> {
   let out: array<ref<CBTalkLine>>;
   let war = CBWarBook.Get(game);
+  if IsDefined(war) && war.parleyMercy > 0 {
+    return CBMercyLines(sys, game, t);
+  }
   let price = IsDefined(war) ? CBParleyPrice(sys, game, war.parleyGang) : 0;
   let pay = CBTalkMakeLine(CBTf(n"Cyberbane-Allies-PayEbAndYouTellThem", [s"\(price)"]), CBTalkActParleyPay(), t"ChoiceCaptionParts.PayIcon");
   pay.inactive = CBTalkMoney(game) < price;
@@ -936,6 +954,9 @@ public func CBParleyAnswer(sys: ref<CyberbaneSystem>, game: GameInstance, player
   let war = CBWarBook.Get(game);
   if !IsDefined(war) || !war.parleyOpen {
     return CBTalkSay("...", n"");
+  }
+  if war.parleyMercy > 0 {
+    return CBMercyAnswer(sys, game, player, t, choice);
   }
   let gang = war.parleyGang;
   if IsDefined(t.npc) {

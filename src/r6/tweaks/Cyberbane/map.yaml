@@ -23,6 +23,18 @@ Mappins.CBPinDefinition:
   possibleVariants:
     - Mappins.CPO_PingLootVariant
 
+# A place where something happened, remembered for a day: on the map only, the way the game keeps its drop points
+# (Mappins.DropPointStaticMappin). In the world and on the minimap it read as the thing still being there after it was
+# dealt with.
+Mappins.CBMemoryDefinition:
+  $type: gamedataMappinDefinition_Record
+  showInWorld: false
+  showOnMap: true
+  showOnMinimap: false
+  visibilityRange: 0
+  possibleVariants:
+    - Mappins.CPO_PingLootVariant
+
 WorldMap.CBFilterGroup:
   $type: MappinUIFilterGroup_Record
   filterName: Cyberbane-MapFilter

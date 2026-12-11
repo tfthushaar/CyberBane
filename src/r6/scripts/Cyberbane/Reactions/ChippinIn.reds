@@ -103,36 +103,18 @@ public func CBChipInCatch(pv: ref<PlayerPuppet>, hitEvent: ref<gameHitEvent>) ->
   if pv.cbChipDown {
     return true;
   }
-  if pv.cbChipArmed <= 0 || !IsDefined(hitEvent) || !IsDefined(hitEvent.attackComputed) {
+  // The same blow and the same fall as being at a gang's mercy (Reactions/Mercy.reds).
+  if pv.cbChipArmed <= 0 || !CBKillingBlowOnV(pv, hitEvent) {
     return false;
   }
   let game = pv.GetGame();
-  let pools = GameInstance.GetStatPoolsSystem(game);
-  if !IsDefined(pools) {
-    return false;
-  }
-  let id = Cast<StatsObjectID>(pv.GetEntityID());
-  let hp = pools.GetStatPoolValue(id, gamedataStatPoolType.Health, false);
-  let incoming = hitEvent.attackComputed.GetTotalAttackValue(gamedataStatPoolType.Health);
-  if hp > 1.0 && incoming < hp - 1.0 {
-    return false;   // not a killing blow
-  }
-  // A Second Heart that is ready brings V back the game's way, first.
-  if RPGManager.HasStatFlag(pv, gamedataStatType.HasSecondHeart)
-     && !StatusEffectSystem.ObjectHasStatusEffect(pv, t"BaseStatusEffect.SecondHeartCooldown") {
-    return false;
-  }
-  if CBFenixInstalled() || CBVDown(game) || VehicleComponent.IsMountedToVehicle(game, pv) || !CBPlayerIsVHere(pv) {
-    return false;
-  }
   pv.cbChipDown = true;
   pv.cbChipMember = pv.cbChipArmed;
   pv.cbChipArmed = 0;
   pv.cbChipDownAt = CBSimNow(game);
   let none: EntityID;
   pv.cbChipBody = none;
-  pools.RequestSettingStatPoolValue(id, gamedataStatPoolType.Health, CBConfig.ChipInDownHealth(), null, true);
-  StatusEffectHelper.ApplyStatusEffect(pv, t"BaseStatusEffect.VehicleKnockdown");
+  CBPutVDown(pv);
   let ds = GameInstance.GetDelaySystem(game);
   if IsDefined(ds) {
     let cb = new CBChipInCallback();

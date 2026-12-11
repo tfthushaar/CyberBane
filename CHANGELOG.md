@@ -8,6 +8,25 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 3.0
 
+### 3.0.1 (11 December 2026)
+**New**
+- **At their mercy.** Lose a fight to a gang and it isn't always the end. If they hate you, they finish you. If not,
+  they put you down and name their price: eddies, one of your cars, or staying out of the district for 3 days. Say
+  nothing and they help themselves to some of your cash. A gang you've spared before just gloats and leaves. You can
+  also give up mid-fight with a key you pick under **Being hunted**.
+- **What they call you.** Lose to a gang, give up, or keep running from their Rivals, and they give you a name. While
+  it sticks, their people are harder to scare. Beat that gang and the name goes, and they give back any car they took.
+  Clean, Crude or Off.
+- **Crew health bars.** Your crew's health on the left of the screen in a fight. Can be turned off under **Your crew**.
+
+**Fixed**
+- Places where something happened no longer leave markers in the world and on the minimap after it's over. They stay on
+  the map for a day, as before.
+- Gangers called off after a parley no longer stay frozen in place, still marked on your map, if they were mid-fight
+  when the deal was made.
+
+If you ever uninstall Cyberbane, turn **At their mercy** off for a minute first so any car a gang holds comes back.
+
 ### 3.0.0 (10 December 2026)
 **Fixed**
 - A Rival who steps in to help ("Nobody kills you but me") no longer shoots the gang you sided with, and that gang no

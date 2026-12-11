@@ -358,6 +358,11 @@ public static func ApplyDamage(hitEvent: ref<gameHitEvent>, forReal: Bool, out v
   if forReal && IsDefined(pv) && (pv.cbChipArmed > 0 || pv.cbChipDown) && CBChipInCatch(pv, hitEvent) {
     return;
   }
+  // At their mercy (Reactions/Mercy.reds): beaten by people Cyberbane sent who do not want V dead, and nothing at all
+  // while V is down in front of them.
+  if forReal && IsDefined(pv) && CBMercyCatch(pv, hitEvent) {
+    return;
+  }
   let p = IsDefined(hitEvent) ? hitEvent.target as ScriptedPuppet : null;
   if IsDefined(p) && p.cbHitCap > 0.0 && !p.IsDead() {
     let instigator = hitEvent.attackData.GetInstigator();

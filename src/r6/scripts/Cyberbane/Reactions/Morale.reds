@@ -197,7 +197,9 @@ public func CBBreakChance(sys: ref<CyberbaneSystem>, npc: wref<ScriptedPuppet>, 
   }
   // The ceiling goes last, over the slider and the title too: applied before them, Morale intensity
   // at 2.0 turned a 40% ceiling into 80%.
-  return ClampF(chance * intensity * sys.WornPerk().breakMult * CBCodeNerve(faction), 0.0, CBConfig.MoraleBreakMaxChance());
+  // A gang with a name for V is not scared of V (Reactions/Mercy.reds).
+  return ClampF(chance * intensity * sys.WornPerk().breakMult * CBCodeNerve(faction) * CBShameNerve(npc.GetGame(), faction),
+                0.0, CBConfig.MoraleBreakMaxChance());
 }
 
 // May one more of this group run?
@@ -481,7 +483,7 @@ public func CBHoldBackOdds(sys: ref<CyberbaneSystem>, faction: CName, nerve: Flo
   }
   let chance = (fear - nerve * CBConfig.HoldBackNerveWeight()) * CBConfig.HoldBackScale()
              - Cast<Float>(backers) * CBConfig.HoldBackPerBacker();
-  return ClampF(chance * sys.WornPerk().breakMult * CBCodeNerve(faction), 0.0, CBConfig.HoldBackMax());
+  return ClampF(chance * sys.WornPerk().breakMult * CBCodeNerve(faction) * CBShameNerve(atGame, faction), 0.0, CBConfig.HoldBackMax());
 }
 
 // What the Hub says: the odds for one of their rank and file standing with one friend.

@@ -2698,11 +2698,14 @@ public func CBTalkRead(sys: ref<CyberbaneSystem>, game: GameInstance, npc: ref<S
     t.recognized = true;
     return t;
   }
-  // A crew's sergeant stopped to talk (Reactions/Allies.reds, [U2]).
-  if npc.cbFacedownOpen && npc.cbSergeant {
+  // A crew's sergeant stopped to talk (Reactions/Allies.reds, [U2]), or the one standing over V with their terms
+  // (Reactions/Mercy.reds), who keeps the name of their gang's people.
+  if npc.cbFacedownOpen && (npc.cbSergeant || npc.cbMercyLead) {
     t.parley = true;
     t.mood = CBTalkHostile();
-    t.speaker = CBT(n"Cyberbane-Allies-CrewSergeant");
+    if !npc.cbMercyLead {
+      t.speaker = CBT(n"Cyberbane-Allies-CrewSergeant");
+    }
     return t;
   }
   // A Rival at a facedown: who they are, and not afraid of anything yet (Rivals/RivalMoments.reds).

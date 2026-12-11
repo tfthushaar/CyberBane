@@ -4,10 +4,10 @@
 // at release time. Do not hand-edit the numbers during a release build.
 // Kept ASCII-only because the build script rewrites it programmatically.
 
-public func CyberbaneVersion() -> String = "3.0.0"
+public func CyberbaneVersion() -> String = "3.0.1"
 
 // Numeric form: major*10000 + minor*100 + patch. Used for logging and gating.
-public func CyberbaneVersionCode() -> Int32 = 30000
+public func CyberbaneVersionCode() -> Int32 = 30001
 
 // Current persistent-state schema version (see spec section 19.2). Bump and add a Migrate step whenever the shape of
 // persistent data changes.

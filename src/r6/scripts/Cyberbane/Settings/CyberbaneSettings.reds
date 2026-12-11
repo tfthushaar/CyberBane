@@ -72,6 +72,13 @@ enum ECBMessageDelivery {
   Off = 3,
 }
 
+// What a gang that beat V calls V (Reactions/Mercy.reds): nothing, names fit for anybody, or coarser ones.
+enum ECBShameNames {
+  Off = 0,
+  Clean = 1,
+  Crude = 2,
+}
+
 // How the city decides when to come for V. Timetable is the day split into windows (Spawn/ Schedule.reds).
 // Unpredictable has no windows at all: every minute carries a small chance that rises at night for crews and Rivals.
 enum ECBPacing {
@@ -579,6 +586,15 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.dependency", "myCrew")
   public let crewCallKey: EInputKey = EInputKey.IK_None;   // unset: the player picks one
 
+  // The crew's health on screen (UI/CrewBars.reds).
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-MyCrew")
+  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-CrewHealthBars")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-CrewHealthBars-Desc")
+  @runtimeProperty("ModSettings.dependency", "myCrew")
+  public let crewHealthBars: Bool = true;
+
   @runtimeProperty("ModSettings.mod", "Cyberbane")
   @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-MyCrew")
   @runtimeProperty("ModSettings.category.order", "5")
@@ -795,6 +811,33 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.description", "Cyberbane-Settings-CorpContracts-Desc")
   @runtimeProperty("ModSettings.dependency", "priceOnHead")
   public let corpContracts: Bool = true;
+
+  // At their mercy (Reactions/Mercy.reds): beaten by people sent after V who do not want V dead, V goes down and they
+  // name their price.
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Hunted")
+  @runtimeProperty("ModSettings.category.order", "7")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-AtTheirMercy")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-AtTheirMercy-Desc")
+  public let atTheirMercy: Bool = true;
+
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Hunted")
+  @runtimeProperty("ModSettings.category.order", "7")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-GiveUpKey")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-GiveUpKey-Desc")
+  @runtimeProperty("ModSettings.dependency", "atTheirMercy")
+  public let giveUpKey: EInputKey = EInputKey.IK_None;   // unset: the player picks one
+
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Hunted")
+  @runtimeProperty("ModSettings.category.order", "7")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-ShameNames")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-ShameNames-Desc")
+  @runtimeProperty("ModSettings.displayValues.Off", "Cyberbane-Settings-Value-ShameNames-Off")
+  @runtimeProperty("ModSettings.displayValues.Clean", "Cyberbane-Settings-Value-ShameNames-Clean")
+  @runtimeProperty("ModSettings.displayValues.Crude", "Cyberbane-Settings-Value-ShameNames-Crude")
+  public let shameNames: ECBShameNames = ECBShameNames.Clean;
 
   @runtimeProperty("ModSettings.mod", "Cyberbane")
   @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Crews")

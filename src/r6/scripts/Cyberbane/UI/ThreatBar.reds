@@ -51,6 +51,15 @@ public class CBThreatBar {
   // Kept so Build can measure the screen. Build is reached from Track, which has no
   // GameInstance of its own, and Update sets this before anything can need it.
   private let m_game: GameInstance;
+  // V's crew's health (UI/CrewBars.reds): drawn on this tick, and hidden whenever the bars are.
+  private let m_crewBars: ref<CBCrewBars>;
+
+  public func CrewBars() -> ref<CBCrewBars> {
+    if !IsDefined(this.m_crewBars) {
+      this.m_crewBars = new CBCrewBars();
+    }
+    return this.m_crewBars;
+  }
 
   private func EnsureBuilt() -> Bool {
     if this.m_built && ArraySize(this.m_rows) > 0 {
@@ -315,6 +324,7 @@ public class CBThreatBar {
       this.m_line.SetVisible(false);
     }
     this.DropBars();
+    this.CrewBars().Hide();
   }
 
   // The line and the bars off the screen, keeping who is on the stack.
@@ -348,6 +358,7 @@ public class CBThreatBar {
     if IsDefined(this.m_line) {
       this.m_line.SetVisible(false);
     }
+    this.CrewBars().Hide();
     this.LetGameBarGo();
     let i = 0;
     while i < ArraySize(this.m_rows) {
@@ -469,6 +480,7 @@ public class CBThreatBar {
       this.Conceal();
       return;
     }
+    this.CrewBars().Update(sys, game);
     let modOn = IsDefined(rt) && rt.IsEnabled() && rt.HasSettings();
     let line = modOn ? CBHuntStatusLine(sys, game) : "";
     let hunt = StrLen(line) > 0;

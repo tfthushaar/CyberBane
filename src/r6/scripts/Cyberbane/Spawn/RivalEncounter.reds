@@ -101,6 +101,7 @@ public func CBRivalEscapedByPlayerFor(sys: ref<CyberbaneSystem>, game: GameInsta
   if !IsDefined(sys) || !IsDefined(got) {
     return;
   }
+  CBMercyRan(sys, game, got.faction);   // often enough, and that is what their gang calls V (Reactions/Mercy.reds)
   let content = CBContent(game);
   // Where they were standing when V shook them off: both callers run this before the body is
   // removed, so it is still there to read if it is still in the world at all, and where it was

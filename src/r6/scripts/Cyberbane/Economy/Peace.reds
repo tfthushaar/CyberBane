@@ -563,7 +563,10 @@ public func CBCallOffGang(sys: ref<CyberbaneSystem>, game: GameInstance, faction
               || (Equals(tag, n"CB_Scout") && scoutIsTheirs);
       }
       if theirs && !(IsDefined(p) && p.IsDead()) {
-        if IsDefined(p) && p.IsAttached() && CBStillStanding(p) && !CBNpcInCombat(p) {
+        // Somebody a parley held, or a gang standing over V (Reactions/Mercy.reds), was made neutral when it began, and
+        // the game can still have them in the fight before it: stood down all the same, or they stayed held, still on V's
+        // map, after it was over.
+        if IsDefined(p) && p.IsAttached() && CBStillStanding(p) && (!CBNpcInCombat(p) || p.cbFacedownHeld) {
           CBCancelMove(p);
           let agent = p.GetAttitudeAgent();
           if IsDefined(agent) && IsDefined(pagent) {
@@ -572,6 +575,7 @@ public func CBCallOffGang(sys: ref<CyberbaneSystem>, game: GameInstance, faction
           }
           CBCalmTowardCompanions(sys, p);   // and to V's companions, or V's crew guns them down as they go
           p.cbFacedownHeld = false;         // a parley's crew walks off, no longer held
+          CBTalkReleaseHold(p);
           CBUntrackOnMap(game, p);
         }
         des.UnassignTag(id, tag);

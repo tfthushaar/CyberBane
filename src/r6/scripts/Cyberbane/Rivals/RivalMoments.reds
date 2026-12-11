@@ -992,6 +992,9 @@ public func CBRivalFell(sys: ref<CyberbaneSystem>, game: GameInstance, puppet: r
     CBGiveStreetCred(game, CBConfig.CredRivalBase() + CBConfig.CredRivalPerRank() * r.rank);   // [87]
   }
   CBBondOnDeath(sys, game, book, r, byV);
+  if byV {
+    CBMercyBeatThem(sys, game, r.faction);   // what their gang held over V comes back (Reactions/Mercy.reds)
+  }
   CBEmit(n"Cyberbane/RivalSlain", r.faction, Cast<Float>(r.rank));   // [91]
 }
 

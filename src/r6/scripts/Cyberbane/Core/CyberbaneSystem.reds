@@ -450,6 +450,7 @@ public class CyberbaneSystem extends ScriptableSystem {
   private cb func OnCBKeyInput(evt: ref<KeyInputEvent>) -> Void {
     CBCrewKeyInput(this.GetGameInstance(), evt);
     CBSkipTimeKeyInput(this.GetGameInstance(), evt);
+    CBGiveUpKeyInput(this.GetGameInstance(), evt);   // giving up to the people fighting V (Reactions/Mercy.reds)
   }
 
   // Session start (spec §5.3): build runtime objects, register the entity callback
@@ -1158,6 +1159,7 @@ public class CyberbaneSystem extends ScriptableSystem {
     CBCrewLifeTick(this, game);         // and their own lives: kit texts as one, asks, funerals (Reactions/CrewLife.reds)
     CBRivalTimelineTick(this, game);    // a Rival's calling card, and the ones who turn (Rivals/RivalTimeline.reds)
     CBChippinInTick(this, game);        // and one of them listening in on an apex fight (Reactions/ChippinIn.reds)
+    CBMercyTick(this, game);            // V down at the mercy of the people who beat V (Reactions/Mercy.reds)
     CBGuardTick(this, game);            // and at home, watching the house
     CBHQTick(this, game);               // and living in the crew's stronghold (Reactions/CrewHQ.reds)
     CBVsSideHostilityTick(this, game);  // V's crew and an add-on's people on V's side against V's enemies
@@ -2192,6 +2194,15 @@ public class CyberbaneSystem extends ScriptableSystem {
       return true;
     }
     return CBPaidToStayAway(this.GetGameInstance(), faction);
+  }
+
+  // Passage that is over before its time: V broke their word to the gang (Reactions/Mercy.reds).
+  public func DropToll(faction: CName) -> Void {
+    let i = ArrayFindFirst(this.m_tollFaction, faction);
+    if i >= 0 && i < ArraySize(this.m_tollUntil) {
+      ArrayErase(this.m_tollFaction, i);
+      ArrayErase(this.m_tollUntil, i);
+    }
   }
 
   // Bought passage, into the save (Spawn/StreetCarry.reds).
@@ -3729,6 +3740,11 @@ public class CyberbaneSystem extends ScriptableSystem {
     // A street clash, a borrowed crew and a ransom, ended as they would end on their own.
     CBWarStandDown(this, game, CBWarBook.Get(game));
     CBCrewStandDown(this, game);   // and V's own crew stop following V, for the same reason
+    // What gangs held over V: V's cars back in the garage first, then no names and no promises (Reactions/Mercy.reds).
+    let mercyBook = CBMercyBook.Get(game);
+    if IsDefined(mercyBook) {
+      mercyBook.Clear(game);
+    }
     CBDeleteTaggedSafe(game, n"Cyberbane");
 
     // The headline scores.

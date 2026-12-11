@@ -18,18 +18,21 @@ public func CBMapFilterReady() -> Bool {
 public func CBMapFilterType() -> gamedataWorldMapFilter = gamedataWorldMapFilter.Courier
 
 // Every place pin Cyberbane puts down: our own definition and variant with TweakXL, the variant the game files under
-// Your Property without.
-public func CBPlacePinData(caption: String) -> MappinData {
+// Your Property without. `mapOnly` for a place that is remembered rather than live (CBMapMemoryTick): on the map, never
+// in the world or on the minimap, where a pin left at a fight already over read as the fight still being there.
+public func CBPlacePinData(caption: String, opt mapOnly: Bool) -> MappinData {
   let data: MappinData;
   if CBMapFilterReady() {
-    data.mappinType = t"Mappins.CBPinDefinition";
+    data.mappinType = mapOnly && IsDefined(TweakDBInterface.GetMappinDefinitionRecord(t"Mappins.CBMemoryDefinition"))
+                    ? t"Mappins.CBMemoryDefinition" : t"Mappins.CBPinDefinition";
     data.variant = gamedataMappinVariant.CPO_PingLootVariant;
   } else {
     data.mappinType = t"Mappins.DefaultStaticMappin";
     data.variant = gamedataMappinVariant.ApartmentVariant;
   }
   data.active = true;
-  data.visibleThroughWalls = true;
+  // Without TweakXL a remembered place still shows in the world, but never through walls from across the district.
+  data.visibleThroughWalls = !mapOnly;
   data.debugCaption = caption;
   return data;
 }
@@ -362,7 +365,7 @@ public func CBMapMemoryTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
       } else {
         if show && !book.IsPinned(m.id) && CBWorldStable(game) {
           CBTrace("map: a pin where something happened");
-          book.SetPin(m.id, ms.RegisterMappin(CBPlacePinData(CBMemoryPinCaption(m.id)), new Vector4(m.x, m.y, m.z, 1.0)));
+          book.SetPin(m.id, ms.RegisterMappin(CBPlacePinData(CBMemoryPinCaption(m.id), true), new Vector4(m.x, m.y, m.z, 1.0)));
         }
       }
     }

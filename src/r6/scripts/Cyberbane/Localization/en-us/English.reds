@@ -128,6 +128,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.DefineScannerName();
     this.DefineTracking();
     this.DefineCrewLife();
+    this.DefineMercy();
+    this.DefineCrewBars();
   }
 
   // ---- The Mod Settings page. ------------------------------------------------------------------------------
@@ -507,6 +509,17 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-RivalHideouts", "Tips on where Rivals are");
     this.Text("Cyberbane-Settings-RivalTeamUps", "Rivals team up");
     this.Text("Cyberbane-Settings-RivalsWarnFirst", "Rivals warn you first");
+    this.Text("Cyberbane-Settings-AtTheirMercy", "At their mercy");
+    this.Text("Cyberbane-Settings-AtTheirMercy-Desc", "On: when people sent after you land the blow that would kill you, you go down instead and they decide. A gang that hates you most (a vendetta, or standing at its worst) finishes it. Most name a price: eddies, one of your cars, or staying out of the district for three days. A gang you have spared before, or one that likes you, only makes its point and leaves. Say nothing and they go through your pockets. What they take comes back when you beat that gang. Never with Fenix Rebirth installed or a Second Heart ready. Turning this off gives back every car they hold; do that before you uninstall.");
+    this.Text("Cyberbane-Settings-GiveUpKey", "Give up (key)");
+    this.Text("Cyberbane-Settings-GiveUpKey-Desc", "A key that gives you up to the gang fighting you. They hold their fire and name their price, unless they hate you too much to take it. Not set at first: pick a key nothing else uses. Only out in the game, never in a menu.");
+    this.Text("Cyberbane-Settings-ShameNames", "What they call you");
+    this.Text("Cyberbane-Settings-ShameNames-Desc", "Lose to a gang, give up to them, or keep running from their Rivals, and they give you a name. While they have one for you, they are less scared of you: their people break and back down less often. Beat that gang once and the name is gone. Crude: coarser names. Off: no names, no effect.");
+    this.Text("Cyberbane-Settings-Value-ShameNames-Off", "Off");
+    this.Text("Cyberbane-Settings-Value-ShameNames-Clean", "Clean");
+    this.Text("Cyberbane-Settings-Value-ShameNames-Crude", "Crude");
+    this.Text("Cyberbane-Settings-CrewHealthBars", "Crew health bars");
+    this.Text("Cyberbane-Settings-CrewHealthBars-Desc", "Your crew's health on the left of the screen while you fight beside them, or while one of them is hurt or down.");
     this.Text("Cyberbane-Settings-RivalTeamSize", "Rivals per team-up");
     this.Text("Cyberbane-Settings-PsychoBreaks", "Cyberpsychotic breaks");
     this.Text("Cyberbane-Settings-RivalFreq", "How eager Rivals are");
@@ -1636,6 +1649,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} gang, {1} where
     this.Text("Cyberbane-Telling-BESTWIPEDOUTIN", "{0} BEST WIPED OUT IN {1}");
     // {0} where
+    this.Text("Cyberbane-Telling-MERCBEATENLEFTBREATHING", "{0} PUT A MERC DOWN IN {1}, LET THEM CRAWL HOME");
+    this.Text("Cyberbane-Telling-MERCONKNEESTO", "MERC ON THEIR KNEES TO {0} IN {1}");
     this.Text("Cyberbane-Telling-BELONGSTOONEMERCNOW", "{0} BELONGS TO ONE MERC NOW");
     // {0} you
     this.Text("Cyberbane-Telling-TheyCallYou", "They call you {0}. ");
@@ -7577,5 +7592,78 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewTitles-PerkBloodThicker", "The street comes to like you 15% faster, and prices are 5% lower.");
     this.Text("Cyberbane-CrewTitles-PerkIronHand", "Enemies are 10% more likely to break, but the street warms to you 10% slower.");
     this.Text("Cyberbane-CrewTitles-PerkOneRoof", "People greet you on the street sooner.");
+  }
+
+  // ---- The crew's health bars (UI/CrewBars.reds). ----------------------------------------------------------------
+  protected func DefineCrewBars() -> Void {
+    // {0} is the crew member's name.
+    this.Text("Cyberbane-CrewBars-Down", "{0}   down");
+  }
+
+  // ---- At their mercy (Reactions/Mercy.reds): beaten, or giving up, and what the gang calls you after. -------------
+  protected func DefineMercy() -> Void {
+    // Said by the one standing over you. Their gang is the speaker.
+    // The Hub's log. {0} is the gang.
+    this.Text("Cyberbane-Hud-YouWereBeatenBy", "{0} beat you and let you live.");
+    this.Text("Cyberbane-Hud-YouWereBeaten", "A gang beat you and let you live.");
+    this.Text("Cyberbane-Hud-YouGaveYourselfUpTo", "You gave yourself up to {0}.");
+    this.Text("Cyberbane-Hud-YouGaveYourselfUp", "You gave yourself up to a gang.");
+    this.Text("Cyberbane-Hud-YouWentBackOnYourWordTo", "You went back on your word to {0} and walked into their streets.");
+    this.Text("Cyberbane-Hud-YouWentBackOnYourWord", "You went back on your word to a gang.");
+    this.Text("Cyberbane-Mercy-GloatStayDown", "Stay down. That's all we wanted to see.");
+    this.Text("Cyberbane-Mercy-GloatKnowYourPlace", "Now you know your place. Walk away.");
+    this.Text("Cyberbane-Mercy-GloatNotWorthIt", "Not worth the bullet. Remember this.");
+    this.Text("Cyberbane-Mercy-TermsGaveUp", "Smart. Now let's talk about what this costs you.");
+    this.Text("Cyberbane-Mercy-TermsStayDown", "Stay down. Nobody shoots. Now we talk terms.");
+    this.Text("Cyberbane-Mercy-TermsNowWeTalk", "Still breathing? Good. Now you pay.");
+    this.Text("Cyberbane-Mercy-TooLateToBeg", "Too late to beg.");
+    this.Text("Cyberbane-Mercy-NoSurrender", "Hands up? Not for you.");
+    // A note: {0} is the gang.
+    this.Text("Cyberbane-Mercy-TalkHint", "{0} want something before you walk: talk to the one standing over you, and don't take long.");
+    this.Text("Cyberbane-Mercy-NobodyToGiveUpTo", "nobody here to give up to.");
+    // What you can say. {0} eddies; {0} the car; {0} the district, {1} days.
+    this.Text("Cyberbane-Mercy-PayLine", "[Pay] {0} eddies, and we're done.");
+    this.Text("Cyberbane-Mercy-CarLine", "[Car] Take the {0}.");
+    this.Text("Cyberbane-Mercy-LeaveLine", "[Leave] I stay out of {0} for {1} days.");
+    this.Text("Cyberbane-Mercy-RefuseLine", "[Refuse] You get nothing.");
+    this.Text("Cyberbane-Mercy-YourCar", "car");
+    // Their answers. {0} the car or the district.
+    this.Text("Cyberbane-Mercy-PaidSmart", "Pleasure doing business. Now crawl home.");
+    this.Text("Cyberbane-Mercy-PaidPleasure", "Smart choice. We never met.");
+    this.Text("Cyberbane-Mercy-CantPay", "You can't cover that. Wrong answer.");
+    this.Text("Cyberbane-Mercy-CarTaken", "Nice ride. The {0}'s ours now. Want it back? Come and take it.");
+    this.Text("Cyberbane-Mercy-CarNoGoodCash", "Car's no good to us. We'll take the eddies.");
+    this.Text("Cyberbane-Mercy-LeaveDone", "Stay out of {0}. We'll be watching.");
+    this.Text("Cyberbane-Mercy-WrongAnswer", "Wrong answer.");
+    this.Text("Cyberbane-Mercy-YourFuneral", "Your funeral.");
+    // Texts from the gang. {0} eddies; {0} the district; {0} the gang, {1} the name.
+    this.Text("Cyberbane-Mercy-RobbedText", "Took {0} eddies off you while you lay there. Call it a lesson.");
+    this.Text("Cyberbane-Mercy-BarWarning", "You said you'd stay out of {0}. Leave now, or we come for you.");
+    this.Text("Cyberbane-Mercy-BarBroken", "You broke your word about {0}. Deal's off.");
+    this.Text("Cyberbane-Mercy-NameEarned", "Everybody in {0} calls you \"{1}\" now. Get used to it.");
+    // Notes. {0} the gang, {1} the name.
+    this.Text("Cyberbane-Mercy-NameGone", "{0} don't call you \"{1}\" any more.");
+    this.Text("Cyberbane-Mercy-CarsBack", "{0} couldn't keep what they took: your cars are back in your garage.");
+    // What a gang calls you. {0} is the gang. Lost to them:
+    this.Text("Cyberbane-Mercy-NameBeaten0", "{0}'s Doormat");
+    this.Text("Cyberbane-Mercy-NameBeaten1", "{0}'s Punching Bag");
+    this.Text("Cyberbane-Mercy-NameBeaten2", "Kneels-for-{0}");
+    this.Text("Cyberbane-Mercy-NameBeatenCrude0", "{0}'s Bitch");
+    this.Text("Cyberbane-Mercy-NameBeatenCrude1", "{0}'s Spittoon");
+    this.Text("Cyberbane-Mercy-NameBeatenCrude2", "{0}'s Sorry Ass");
+    // Gave up to them:
+    this.Text("Cyberbane-Mercy-NameGaveUp0", "{0}'s Lapdog");
+    this.Text("Cyberbane-Mercy-NameGaveUp1", "{0}'s White Flag");
+    this.Text("Cyberbane-Mercy-NameGaveUp2", "Begged-{0}");
+    this.Text("Cyberbane-Mercy-NameGaveUpCrude0", "{0}'s Bootlicker");
+    this.Text("Cyberbane-Mercy-NameGaveUpCrude1", "{0}'s Little Bitch");
+    this.Text("Cyberbane-Mercy-NameGaveUpCrude2", "Pissed-Themself-for-{0}");
+    // Kept running from their Rivals:
+    this.Text("Cyberbane-Mercy-NameRan0", "Runs-from-{0}");
+    this.Text("Cyberbane-Mercy-NameRan1", "{0}'s Rabbit");
+    this.Text("Cyberbane-Mercy-NameRan2", "Never-Faced-{0}");
+    this.Text("Cyberbane-Mercy-NameRanCrude0", "{0}'s Chickenshit");
+    this.Text("Cyberbane-Mercy-NameRanCrude1", "Shat-and-Ran-from-{0}");
+    this.Text("Cyberbane-Mercy-NameRanCrude2", "{0}'s Yellow Ass");
   }
 }
