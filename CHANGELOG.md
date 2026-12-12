@@ -8,6 +8,19 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 3.0
 
+### 3.0.2 (12 December 2026)
+**Fixed**
+- People you talk to on the street always answer now, and you always get the info you paid for. With the game's
+  subtitles off, their replies could be swallowed by **How much you hear** or by Messages Off. They now show on
+  Cyberbane's own subtitle line every time.
+- Gang war: being at the marker when the hour comes counts. If their people never show, the job is yours (a lieutenant
+  who never comes out is a draw), and nobody of yours is hurt or taken. The same goes for a move of theirs against you.
+- Gang war: a fight you win on screen is always credited to you. Crew members fighting beside you are no longer hurt,
+  killed or "taken" on paper afterwards.
+- Gang war: Second Heart bringing you back up no longer counts as losing the fight.
+- Gang war: paying them off or scaring them off at a parley mid-fight, or ending up at their mercy, now settles the
+  fight the way it really went.
+
 ### 3.0.1 (11 December 2026)
 **New**
 - **At their mercy.** Lose a fight to a gang and it isn't always the end. If they hate you, they finish you. If not,

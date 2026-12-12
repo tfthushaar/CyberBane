@@ -968,6 +968,7 @@ public func CBParleyAnswer(sys: ref<CyberbaneSystem>, game: GameInstance, player
     if CBTalkTakeMoney(game, player, price) {
       war.parleyOpen = false;
       ArrayClear(war.parleyCrew);
+      CBWarFightSettle(game, gang, CBWarOutcomeStalemate());   // bought off: the place is held, nothing taken
       CBCallOffGang(sys, game, gang);
       sys.GetTruce().End(sys, game, CBTruceParley());
       CBFileLog(sys, n"ParleyPaid", CBGameSeconds(game), CBEventDistrict(sys, game), gang, Cast<Float>(price));
@@ -988,6 +989,7 @@ public func CBParleyAnswer(sys: ref<CyberbaneSystem>, game: GameInstance, player
     if RandF() < chance {
       war.parleyOpen = false;
       ArrayClear(war.parleyCrew);
+      CBWarFightSettle(game, gang, CBWarOutcomeWon());   // they backed off from V
       CBCallOffGang(sys, game, gang);
       sys.GetTruce().End(sys, game, CBTruceParley());
       CBTalkFear(sys, game, gang, CBConfig.StareFear());

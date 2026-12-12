@@ -1761,13 +1761,9 @@ public class CBStreetTalk {
     if StrLen(speaker) == 0 {
       speaker = CBT(n"Cyberbane-Whispers-Ganger");
     }
-    if CBGameSubtitlesOn(game) {
-      let rSecs = CBTalkReadSeconds(line, CBConfig.TalkReplySeconds());
-      if CBShowGameSubtitle(game, 3, speaker, line, rSecs) {
-        this.m_replyLeft = rSecs;
-      }
-    } else {
-      CBOverheard(game, speaker, line);
+    let rSecs = CBSayToV(game, 3, speaker, line, CBConfig.TalkReplySeconds());
+    if rSecs > 0.0 {
+      this.m_replyLeft = rSecs;
     }
     CBLog.Info(n"Talk", s"A \(speaker) would not talk: hostile to V.");
   }
@@ -2236,18 +2232,15 @@ public class CBStreetTalk {
     CBTalkSelect(this.m_game, this.m_index);
   }
 
-  // The answer, up: in the game's subtitles, or with those switched off on Cyberbane's own line, so it is never lost.
+  // The answer, up: in the game's subtitles, or with those switched off on Cyberbane's own line, so it is never lost
+  // (CBSayToV). Either way the lines wait for it to be read.
   private func ShowReply(game: GameInstance, speaker: String, line: String) -> Void {
     // The lines come back once this has been read, at reading pace (Reading); their words arriving late start it over.
     this.m_readNeed = CBTalkReadPace(line);
     this.m_readFor = 0.0;
-    if CBGameSubtitlesOn(game) {
-      let aSecs = CBTalkReadSeconds(line, CBConfig.TalkReplySeconds());
-      if CBShowGameSubtitle(game, 3, speaker, line, aSecs) {
-        this.m_replyLeft = aSecs;
-      }
-    } else {
-      CBOverheard(game, speaker, line);
+    let aSecs = CBSayToV(game, 3, speaker, line, CBConfig.TalkReplySeconds());
+    if aSecs > 0.0 {
+      this.m_replyLeft = aSecs;
     }
   }
 

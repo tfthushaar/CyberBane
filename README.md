@@ -4,7 +4,7 @@
 
 ### Reputation, Gangs, Rivals and Your Own Crew for Cyberpunk 2077
 
-[![Version](https://img.shields.io/badge/version-3.0.1-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.0.2-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Phantom Liberty](https://img.shields.io/badge/Phantom%20Liberty-supported-FF003C?style=for-the-badge&labelColor=0a0a0a)](#-gangs)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -106,7 +106,7 @@ Two optional downloads, on [Cyberbane's Nexus page](https://www.nexusmods.com/cy
 
 #### Work on the road
 
-- Out in the Badlands, the nations, the Aldecaldo camp and the Nomad Relay text you with work, one job at a time. Saying yes is a promise.
+- Out in the Badlands, Icarus, a wandering fixer nobody has met, brings you work from the nations and the Aldecaldo camp, one job at a time. Saying yes is a promise.
 - Convoy raids: stop Biotechnica, Militech, Arasaka or Kang Tao freight and the cargo is yours. Sometimes a nation then asks you to hold the wreck until its truck comes.
 - Camp raids: the Wraiths hit a nomad camp and the Aldecaldos fight beside you.
 - Falling stars: a corporate AV comes down in the hills. Get the black box, then decide who gets it.

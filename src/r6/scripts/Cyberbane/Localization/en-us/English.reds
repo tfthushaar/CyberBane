@@ -6620,6 +6620,9 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-GangWar-TheSquads", "the squads");
     this.Text("Cyberbane-GangWar-Nobody", "nobody");
     // {0} a gang
+    this.Text("Cyberbane-GangWar-NoShow", "{0} never showed. Nobody of ours got a scratch.");
+    this.Text("Cyberbane-GangWar-NoShowLieutenant", "{0} never brought their lieutenant out. Nobody bled for it, nobody won it.");
+    this.Text("Cyberbane-GangWar-StormNoShow", "{0} kept their boss behind locked doors and nobody came out to meet us. Give the word again and we go back.");
     this.Text("Cyberbane-GangWar-StormWaits", "{0} can wait. We don't storm their boss without you: give the word again when you can be there.");
     this.Text("Cyberbane-GangWar-StormFailed", "{0} were ready for us at their boss's place. We got torn apart.");
     this.Text("Cyberbane-GangWar-TheyWereWaiting", "They knew we were coming.");

@@ -230,6 +230,15 @@ public func CBPlayerPSM(game: GameInstance) -> ref<IBlackboard> {
 }
 
 // V is dead, or being brought back.
+// V fell and is not getting up here: a death alternative is taking V away (Compat/FenixRebirth.reds). CBVDown is also
+// true for the game's own death, which ends in a load that throws everything away, and for Second Heart, which reads as
+// Dead for three seconds and Resurrecting after (highLevelTransitions.script, DeathDecisionsWithResurrection) and puts V
+// back on their feet. Neither of those is a fight lost.
+public func CBVFellForGood(game: GameInstance) -> Bool {
+  let player = GetPlayer(game);
+  return IsDefined(player) && player.cbRebirthPending;
+}
+
 public func CBVDown(game: GameInstance) -> Bool {
   let player = GetPlayer(game);
   if !IsDefined(player) {

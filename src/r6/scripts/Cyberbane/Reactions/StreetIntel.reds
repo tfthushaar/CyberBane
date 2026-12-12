@@ -519,12 +519,9 @@ func CBPlayerAiming(game: GameInstance) -> Bool {
   return IsDefined(psm) && psm.GetInt(GetAllBlackboardDefs().PlayerStateMachine.UpperBody) == EnumInt(gamePSMUpperBodyStates.Aim);
 }
 
+// Words to V's face: always reach V (CBSayToV), long enough to read.
 func CBIntelSay(game: GameInstance, slot: Int32, speaker: String, line: String, seconds: Float) -> Void {
-  if CBGameSubtitlesOn(game) {
-    CBShowGameSubtitle(game, slot, speaker, line, CBTalkReadSeconds(line, seconds));   // long enough to read
-  } else {
-    CBOverheard(game, speaker, line);
-  }
+  CBSayToV(game, slot, speaker, line, seconds);
 }
 
 func CBIntelSpeaker(faction: CName) -> String {

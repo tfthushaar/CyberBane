@@ -460,6 +460,7 @@ func CBMercyClose(sys: ref<CyberbaneSystem>, game: GameInstance, war: ref<CBWarB
   war.parleyOpen = false;
   war.parleyMercy = 0;
   ArrayClear(war.parleyCrew);
+  CBWarFightSettle(game, gang, CBWarOutcomeLost());   // a war fight V lost, at their mercy
   CBCallOffGang(sys, game, gang);
   sys.AddToll(gang, CBGameSeconds(game) + CBConfig.MercyTollHours() * 3600.0);
   sys.GetTruce().End(sys, game, CBTruceParley());

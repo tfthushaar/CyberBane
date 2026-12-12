@@ -1194,8 +1194,10 @@ func CBWarFrontTick(sys: ref<CyberbaneSystem>, game: GameInstance, fb: ref<CBWar
   if !orderHeld && CBWarFightNear(sys, game, f, false, now) {
     return;
   }
+  // Settled off screen at its hour. V standing at its place then: whatever kept their people from coming, they did not
+  // get past V (CBWarVHolds), the way an order settles (CBWarResolveOrder).
   if now >= f.moveAt {
-    CBWarResolveMove(sys, game, f, false);
+    CBWarResolveMove(sys, game, f, CBWarVHolds(game, f, false));
   }
 }
 
@@ -1231,8 +1233,9 @@ func CBWarSecondOrders(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBW
 
 // ---- An order resolved -----------------------------------------------------------------------------------------------
 
-// `vResult`: 0 off screen; otherwise the outcome of the fight V was in (CBWarOutcome*), plus 10 so it is never 0. Terms
-// are looked at straight after, so a war can turn on one fight.
+// `vResult`: 0 off screen, CBWarNoShow when nobody of theirs came while V held the place; otherwise the outcome of the
+// fight V was in (CBWarOutcome*), plus 10. Off screen is only ever off screen: V at the place when it is settled means
+// they never came (CBWarVHolds). Terms are looked at straight after, so a war can turn on one fight.
 public func CBWarResolveOrder(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarFront>, vResult: Int32) -> Void {
   if !IsDefined(f) || f.orderDone || f.order == CBWarOrderNone() {
     return;
@@ -1245,15 +1248,30 @@ public func CBWarResolveOrder(sys: ref<CyberbaneSystem>, game: GameInstance, f: 
     CBWarScouted(sys, game, f, now);
   }
   if CBWarOrderFights(order) {
-    let vThere = vResult > 0;
-    let outcome = vThere ? vResult - 10 : CBWarOffScreenOutcome(sys, game, f, order, party);
-    CBWarApplyOrder(sys, game, f, order, party, outcome, vThere, now);
+    let vThere = vResult >= 10;
+    let noShow = !vThere && (vResult == CBWarNoShow() || CBWarVHolds(game, f, true));
+    if noShow && order == CBWarOrderStorm() {
+      // Their boss's people never came out: nothing is settled, as when V was not there for it.
+      CBWarOrderFinished(game, f, now, false);
+      if CBMessagesOn() {
+        CBCrewText(sys, game, CBCrewSecond(game), CBTf(n"Cyberbane-GangWar-StormNoShow", [CBCapFirst(CBFactionLabel(f.gang))]), true);
+      }
+      return;
+    }
+    let outcome = vThere ? vResult - 10 : (noShow ? CBWarNoShowOutcome(order) : CBWarOffScreenOutcome(sys, game, f, order, party));
+    CBWarApplyOrder(sys, game, f, order, party, outcome, vThere, noShow, now);
   }
   let fb = CBWarFrontBook.Get(game);
   if IsDefined(fb) && fb.Find(f.gang) == f {
     CBWarOrderFinished(game, f, now, order != CBWarOrderHold());
     CBWarTermsCheck(sys, game, fb, f, now);
   }
+}
+
+// They never came to a place V held: their corners or their stash stood open, and the crew took them. A lieutenant who
+// never came out cannot be put down: nothing won, nothing lost.
+public func CBWarNoShowOutcome(order: Int32) -> Int32 {
+  return order == CBWarOrderLieutenant() ? CBWarOutcomeStalemate() : CBWarOutcomeWon();
 }
 
 func CBWarOffScreenOutcome(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarFront>, order: Int32, party: array<Int32>) -> Int32 {
@@ -1303,7 +1321,7 @@ func CBWarOrderSold(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarF
 }
 
 func CBWarApplyOrder(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarFront>, order: Int32, party: array<Int32>,
-                     outcome: Int32, vThere: Bool, now: Float) -> Void {
+                     outcome: Int32, vThere: Bool, noShow: Bool, now: Float) -> Void {
   let book = CBCrewBook.Get(game);
   let wb = CBWarBook.Get(game);
   let label = CBCapFirst(CBFactionLabel(f.gang));
@@ -1354,6 +1372,9 @@ func CBWarApplyOrder(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWar
     return;
   }
   f.front = ClampF(f.front + push * mult, -100.0, 100.0);
+  if noShow {
+    theirMen = 0.0;   // nobody of theirs came to lose
+  }
   if theirMen > 0.0 {
     CBWarLoseMen(game, f.gang, theirMen);
     f.theirLost += RoundF(theirMen);
@@ -1363,9 +1384,13 @@ func CBWarApplyOrder(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWar
   if won {
     f.heldBehind = CBSquadKindOn(game, CBSquadWatch());
     CBWarGround(sys, game, f, decisive ? CBConfig.WarFootDecisive() * 0.5 : CBConfig.WarFootWon() * 0.5);
-    CBSquadsDidJob(game, f, true);
+    if !noShow {
+      CBSquadsDidJob(game, f, true);
+    }
   } else {
-    CBSquadsDidJob(game, f, false);
+    if !noShow {
+      CBSquadsDidJob(game, f, false);
+    }
   }
   if spoils > 0 {
     let jb = CBCrewJobBook.Get(game);
@@ -1376,8 +1401,11 @@ func CBWarApplyOrder(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWar
   // The crew's side of it: wins and loyalty, the hurt, the dead, the taken.
   let hurt: array<Int32>;
   let fallen: array<ref<CBCrewMember>>;
-  CBWarPartyCost(sys, game, f, party, outcome, hurt, fallen, now);
-  CBWarNoteCarried(game, f, party, won);
+  // Nobody fought: nobody is hurt, and nobody earned a win.
+  if !noShow {
+    CBWarPartyCost(sys, game, f, party, outcome, hurt, fallen, now);
+    CBWarNoteCarried(game, f, party, won);
+  }
   if vThere {
     f.vNights += 1;
   }
@@ -1385,6 +1413,10 @@ func CBWarApplyOrder(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWar
   // One text for it: what was done, how it went, and what it cost.
   if CBMessagesOn() {
     let line = CBWarResultLine(f, order, outcome, spoils, label);
+    if noShow {
+      line = order == CBWarOrderLieutenant() ? CBTf(n"Cyberbane-GangWar-NoShowLieutenant", [label])
+                                             : CBTf(n"Cyberbane-GangWar-NoShow", [label]) + " " + line;
+    }
     if ltFell == 1 {
       line = CBTf(n"Cyberbane-GangWar-LieutenantKilled", [ltName, label]);
     }
@@ -1451,48 +1483,53 @@ func CBWarPartyCost(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarF
   let won = outcome >= CBWarOutcomeWon();
   for id in party {
     let m = book.Find(id);
+    // Out with V (CBCrewBook.IsOut): what happened to them is what V saw happen, so nothing more lands on them here. One
+    // standing beside V was "taken alive" by a fight V won.
+    let beside = IsDefined(m) && book.IsOut(m.id);
     if IsDefined(m) {
       if won {
         m.wins += outcome == CBWarOutcomeDecisive() ? 2 : 1;
         m.loyalty = Min(100, m.loyalty + 2);
-        if m == weakest && outcome == CBWarOutcomeWon() && RandF() < CBConfig.WarWonHurtChance() * 0.5 {
+        if !beside && m == weakest && outcome == CBWarOutcomeWon() && RandF() < CBConfig.WarWonHurtChance() * 0.5 {
           m.hurtUntil = now + 0.4 * hurtHours * CBConfig.SecondsPerHour();
           ArrayPush(hurt, m.id);
         }
       } else {
-        let die = 0.0;
-        let take = 0.0;
-        if outcome == CBWarOutcomeRouted() {
-          die = (CBConfig.WarRoutDeathBase() + (m == weakest ? CBConfig.WarRoutDeathSpread() : 0.0)) * deathMult;
-          take = CBConfig.WarTakenChance();
-        } else {
-          if outcome == CBWarOutcomeLost() && m == weakest {
-            die = CBConfig.CrewWarDeathShare() * 0.4 * deathMult;
-            take = CBConfig.WarTakenChance() * 0.5;
-          }
-        }
-        let roll = RandF();
-        if roll < die {
-          let saved = CBWarSomebodyTakesTheHit(game, book, party, m);
-          if IsDefined(saved) {
-            saved.hurtUntil = now + hurtHours * CBConfig.SecondsPerHour();
-            ArrayPush(hurt, saved.id);
-            m.hurtUntil = now + 0.5 * hurtHours * CBConfig.SecondsPerHour();
-            ArrayPush(hurt, m.id);
+        if !beside {
+          let die = 0.0;
+          let take = 0.0;
+          if outcome == CBWarOutcomeRouted() {
+            die = (CBConfig.WarRoutDeathBase() + (m == weakest ? CBConfig.WarRoutDeathSpread() : 0.0)) * deathMult;
+            take = CBConfig.WarTakenChance();
           } else {
-            ArrayPush(fallen, m);
-            f.ourLost += 1;
+            if outcome == CBWarOutcomeLost() && m == weakest {
+              die = CBConfig.CrewWarDeathShare() * 0.4 * deathMult;
+              take = CBConfig.WarTakenChance() * 0.5;
+            }
           }
-        } else {
-          if roll < die + take && CBWarTakeCaptive(sys, game, f, m, now) {
-            f.ourLost += 1;
-          } else {
-            if outcome != CBWarOutcomeStalemate() || RandF() < 0.5 {
-              let share = outcome == CBWarOutcomeRouted() ? 1.0 : (outcome == CBWarOutcomeLost() ? 0.6 : 0.4);
-              m.hurtUntil = now + share * hurtHours * CBConfig.SecondsPerHour();
-              m.loyalty = Max(0, m.loyalty - (outcome == CBWarOutcomeRouted() ? 5 : 2));
+          let roll = RandF();
+          if roll < die {
+            let saved = CBWarSomebodyTakesTheHit(game, book, party, m);
+            if IsDefined(saved) {
+              saved.hurtUntil = now + hurtHours * CBConfig.SecondsPerHour();
+              ArrayPush(hurt, saved.id);
+              m.hurtUntil = now + 0.5 * hurtHours * CBConfig.SecondsPerHour();
               ArrayPush(hurt, m.id);
-              CBCrewMaybeScar(sys, game, m, outcome == CBWarOutcomeRouted());
+            } else {
+              ArrayPush(fallen, m);
+              f.ourLost += 1;
+            }
+          } else {
+            if roll < die + take && CBWarTakeCaptive(sys, game, f, m, now) {
+              f.ourLost += 1;
+            } else {
+              if outcome != CBWarOutcomeStalemate() || RandF() < 0.5 {
+                let share = outcome == CBWarOutcomeRouted() ? 1.0 : (outcome == CBWarOutcomeLost() ? 0.6 : 0.4);
+                m.hurtUntil = now + share * hurtHours * CBConfig.SecondsPerHour();
+                m.loyalty = Max(0, m.loyalty - (outcome == CBWarOutcomeRouted() ? 5 : 2));
+                ArrayPush(hurt, m.id);
+                CBCrewMaybeScar(sys, game, m, outcome == CBWarOutcomeRouted());
+              }
             }
           }
         }
@@ -1822,7 +1859,8 @@ func CBWarMoveLands(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarF
     let book = CBCrewBook.Get(game);
     let m = IsDefined(book) ? book.Find(f.moveTarget) : null;
     if IsDefined(m) {
-      if held || CBSquadKindOn(game, CBSquadWatch()) {
+      // Out with V, they were never where the ambush waited.
+      if held || CBSquadKindOn(game, CBSquadWatch()) || book.IsOut(m.id) {
         line = CBTf(n"Cyberbane-GangWar-MoveAmbushFailed", [label, CBCrewFirst(sys, m)]);
       } else {
         if RandF() < CBConfig.WarTakenChance() && CBWarTakeCaptive(sys, game, f, m, now) {

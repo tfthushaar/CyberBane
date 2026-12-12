@@ -236,6 +236,10 @@ public class CBPhone {
   private let m_subNewSpeaker: String;
   private let m_subNewLine: String;
   private let m_subDirty: Bool;
+  // The line waiting or up was said to V (CBSayToV): a line in passing does not take its place, and it comes with
+  // messages switched off.
+  private let m_subToV: Bool;
+  private let m_subNewSecs: Float;
 
   private func EnsureBuilt() -> Bool {
     if this.m_built && ArraySize(this.m_rows) > 0 {
@@ -439,17 +443,34 @@ public class CBPhone {
     if StrLen(line) == 0 {
       return;
     }
-    // In passing, at most every so often (How much you hear). A line said to V as it happens always comes.
+    // In passing, at most every so often (How much you hear), and never over a line said to V that is waiting or up.
+    // A line said to V as it happens always comes.
     if !important {
-      if !this.OverhearOpen(game) {
+      if !this.OverhearOpen(game) || (this.m_subToV && (this.m_subDirty || this.m_subLeft > 0.0)) {
         return;
       }
       this.m_lastOverheard = CBTalkNow(game);
     }
     this.m_subNewSpeaker = speaker;
     this.m_subNewLine = line;
+    this.m_subNewSecs = 0.0;
+    this.m_subToV = false;
     this.m_subDirty = true;
     CBLog.Info(n"UI", s"Overheard (\(speaker)): \(line)");
+  }
+
+  // A line said to V (CBSayToV), for Cyberbane's own subtitle line. V's own words give way to an answer still waiting.
+  public func SayToV(game: GameInstance, speaker: String, line: String, seconds: Float, fromV: Bool) -> Void {
+    this.m_game = game;
+    if StrLen(line) == 0 || (fromV && this.m_subDirty && this.m_subToV) {
+      return;
+    }
+    this.m_subNewSpeaker = speaker;
+    this.m_subNewLine = line;
+    this.m_subNewSecs = seconds;
+    this.m_subToV = true;
+    this.m_subDirty = true;
+    CBLog.Info(n"UI", s"Said to V (\(speaker)): \(line)");
   }
 
   // ---- Sending ------------------------------------------------------------
@@ -1326,6 +1347,23 @@ public class CBPhone {
     }
   }
 
+  // The line waiting, up, unless one of the game's dialogues or a scene is on screen. A line said to V stays at least as
+  // long as it was given.
+  private func ShowWaitingLine(game: GameInstance, gameTalk: Bool) -> Void {
+    if !this.m_subDirty || gameTalk {
+      return;
+    }
+    this.m_subDirty = false;
+    this.m_subLeft = MaxF(MaxF(CBTalkReadSeconds(this.m_subNewLine, CBConfig.OverheardSeconds()), this.m_subNewSecs),
+                          CBConfig.OverheardFloor());
+    this.m_subShown = 0.0;
+    this.ShowOverheardLine(game);
+    let tsSub = GameInstance.GetTimeSystem(game);
+    if IsDefined(tsSub) && ArraySize(this.m_sender) == 0 {
+      this.m_lastSimTime = EngineTime.ToFloat(tsSub.GetSimTime());
+    }
+  }
+
   private func HideNativeLine() -> Void {
     if this.m_subNativeSlot >= 0 {
       CBHideGameSubtitle(this.m_game, this.m_subNativeSlot);
@@ -1335,32 +1373,27 @@ public class CBPhone {
 
   // Hand everything waiting to whichever surface is in use. Runs on a settled tick only.
   private func Deliver(game: GameInstance) -> Void {
+    // Nothing talks over a conversation. While one of the game's dialogues is on screen, or a scene is playing, the
+    // overheard line and the texts wait; while V is talking to somebody through street talk, the texts wait.
+    let gameTalk = CBGameDialogueUp(game) || CBPlayerInScene(game);
     // Silenced since these were filed: they stay in their threads and are not announced, the way a message sent after
-    // the switch is never sent. Switching messages off used to let the last few through.
+    // the switch is never sent. Switching messages off used to let the last few through. A line said to V still comes:
+    // it is the person V is talking to, not a message.
     if !CBMessagesOn() {
-      this.m_subDirty = false;
+      if !this.m_subToV {
+        this.m_subDirty = false;
+      }
       ArrayClear(this.m_pendThread);
       ArrayClear(this.m_pendBody);
       ArrayClear(this.m_pendAccent);
       ArrayClear(this.m_pendPhone);
+      this.ShowWaitingLine(game, gameTalk);
       return;
     }
-    // Nothing talks over a conversation. While one of the game's dialogues is on screen, or a scene is playing, the
-    // overheard line and the texts wait; while V is talking to somebody through street talk, the texts wait.
-    let gameTalk = CBGameDialogueUp(game) || CBPlayerInScene(game);
     let sysTalk = CyberbaneSystem.Get(game);
     let talk = IsDefined(sysTalk) ? sysTalk.GetStreetTalk() : null;
     let ourTalk = IsDefined(talk) && talk.Busy();
-    if this.m_subDirty && !gameTalk {
-      this.m_subDirty = false;
-      this.m_subLeft = MaxF(CBTalkReadSeconds(this.m_subNewLine, CBConfig.OverheardSeconds()), CBConfig.OverheardFloor());
-      this.m_subShown = 0.0;
-      this.ShowOverheardLine(game);
-      let tsSub = GameInstance.GetTimeSystem(game);
-      if IsDefined(tsSub) && ArraySize(this.m_sender) == 0 {
-        this.m_lastSimTime = EngineTime.ToFloat(tsSub.GetSimTime());
-      }
-    }
+    this.ShowWaitingLine(game, gameTalk);
     if ArraySize(this.m_pendBody) == 0 {
       this.m_phoneWaitSince = 0.0;
       return;
@@ -1558,6 +1591,7 @@ public class CBPhone {
     this.m_phoneWaitSince = 0.0;
     this.m_subLeft = 0.0;
     this.m_subDirty = false;
+    this.m_subToV = false;
     this.HideNativeLine();
     if IsDefined(this.m_subRoot) {
       this.m_subRoot.SetVisible(false);
@@ -1678,16 +1712,26 @@ public func CBShowGameSubtitle(game: GameInstance, slot: Int32, speaker: String,
   // that is comes down (see CBSubtitleLineId).
   let id = slot;
   let rt = CyberbaneRuntime.Get();
+  // Everything that comes down goes in one list: the game's subtitles listen once a frame (a delayed listener), so
+  // take-downs sent one after another in the same frame could leave all but the last line's id held, and the game
+  // will not put up a line whose id it still holds.
+  let down: array<Int32>;
   // The answer goes up and V's own line comes down: with lines held for as long as they take to read, the two would
   // otherwise share the space.
   if slot == 3 {
-    CBHideGameSubtitle(game, 2);
+    ArrayPush(down, 2);
+    ArrayPush(down, 4);
   }
   if (slot == 2 || slot == 3) && IsDefined(rt) {
     let up = rt.SubtitleUp(slot);
     id = up == slot ? slot + 2 : slot;
-    CBHideSubtitleId(game, up);
+    if !ArrayContains(down, up) {
+      ArrayPush(down, up);
+    }
     rt.SetSubtitleUp(slot, id);
+  }
+  if ArraySize(down) > 0 {
+    CBHideSubtitleIds(game, down);
   }
   let line: scnDialogLineData;
   line.id = CBSubtitleLineId(id);
@@ -1713,15 +1757,24 @@ public func CBShowGameSubtitle(game: GameInstance, slot: Int32, speaker: String,
 
 // Down, for one of the slots the callers name: a channel's both ids (2 and 3), or the one id (0 and 1).
 public func CBHideGameSubtitle(game: GameInstance, slot: Int32) -> Void {
-  CBHideSubtitleId(game, slot);
+  let down: array<Int32>;
+  ArrayPush(down, slot);
   if slot == 2 || slot == 3 {
-    CBHideSubtitleId(game, slot + 2);
+    ArrayPush(down, slot + 2);
   }
+  CBHideSubtitleIds(game, down);
 }
 
 func CBHideSubtitleId(game: GameInstance, slot: Int32) -> Void {
+  let down: array<Int32>;
+  ArrayPush(down, slot);
+  CBHideSubtitleIds(game, down);
+}
+
+// Down, in one take-down (see CBShowGameSubtitle).
+func CBHideSubtitleIds(game: GameInstance, slots: array<Int32>) -> Void {
   let bbs = GameInstance.GetBlackboardSystem(game);
-  if !IsDefined(bbs) {
+  if !IsDefined(bbs) || ArraySize(slots) == 0 {
     return;
   }
   let bb = bbs.Get(GetAllBlackboardDefs().UIGameData);
@@ -1729,7 +1782,9 @@ func CBHideSubtitleId(game: GameInstance, slot: Int32) -> Void {
     return;
   }
   let ids: array<CRUID>;
-  ArrayPush(ids, CBSubtitleLineId(slot));
+  for s in slots {
+    ArrayPush(ids, CBSubtitleLineId(s));
+  }
   bb.SetVariant(GetAllBlackboardDefs().UIGameData.HideDialogLine, ToVariant(ids), true);
 }
 
@@ -1771,6 +1826,28 @@ public func CBOverheard(game: GameInstance, speaker: String, line: String, opt i
     return;
   }
   sys.GetPhone().Overhear(game, speaker, line, important);
+}
+
+// A line said to V: an answer in a conversation, or words to V's face. It always reaches V: in the game's subtitles when
+// they are on, otherwise on Cyberbane's own subtitle line, never held back by How much you hear and still there with
+// messages switched off, because it is the person V is talking to and not a message. Before, with the game's subtitles
+// off it went out as a line in passing, and a line overheard a moment earlier (or V's own question) swallowed the
+// answer. How long it stays up, or 0 when it could not go up.
+public func CBSayToV(game: GameInstance, slot: Int32, speaker: String, line: String, seconds: Float) -> Float {
+  if StrLen(line) == 0 {
+    return 0.0;
+  }
+  let secs = CBTalkReadSeconds(line, seconds);
+  if CBGameSubtitlesOn(game) {
+    return CBShowGameSubtitle(game, slot, speaker, line, secs) ? secs : 0.0;
+  }
+  let sys = CyberbaneSystem.Get(game);
+  if !IsDefined(sys) {
+    return 0.0;
+  }
+  CBLineHeard(line);   // the street's memory of what it has said (Narrative/Lines.reds)
+  sys.GetPhone().SayToV(game, speaker, line, secs, slot == 2);
+  return secs;
 }
 
 // ---- The one door everything goes through ---------------------------------

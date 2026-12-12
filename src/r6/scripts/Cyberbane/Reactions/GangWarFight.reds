@@ -35,6 +35,7 @@ public class CBWarFightBook extends ScriptableSystem {
   public let byVTotal: Int32;      // and how many of them by V's side
   public let nextTry: Int32;       // tick: a fight nobody could be sent to is tried again from here
   public let toldHeld: Float;      // the deadline of the fight V was told is holding off
+  public let settled: Int32;       // settled by words while on (a deal, or V at their mercy): the outcome + 10, 0 for none
   public let squadIds: array<EntityID>;
 
   public static func Get(game: GameInstance) -> ref<CBWarFightBook> {
@@ -67,6 +68,31 @@ public class CBWarFightBook extends ScriptableSystem {
     this.emptyLooks = 0;
     this.downTotal = 0;
     this.byVTotal = 0;
+    this.settled = 0;
+  }
+}
+
+// What `vResult` says when V held the place and nobody of theirs came (CBWarResolveOrder): on screen values are the
+// outcome + 10, off screen 0.
+public func CBWarNoShow() -> Int32 = 1
+
+// Is V at the place of the order (isOrder) or their move, and able to fight for it? A war settles nothing there as if V
+// were somewhere else: V standing on the pin when the hour came was rolled off screen, "beaten" with nobody of theirs in
+// sight, and one of the crew standing beside V "taken".
+public func CBWarVHolds(game: GameInstance, f: ref<CBWarFront>, isOrder: Bool) -> Bool {
+  let player = GetPlayer(game);
+  if !IsDefined(f) || !IsDefined(player) || CBVDown(game) || !CBPlayerIsVHere(player) {
+    return false;
+  }
+  let at = isOrder ? f.OrderPlace() : f.MovePlace();
+  return CBWarSpotKnown(at) && CBWarDistTo(player, at) <= CBConfig.WarFightReach();
+}
+
+// The war fight with this gang ended in words, not a fight: a deal at a parley, or V at their mercy (Reactions/Mercy.reds).
+// Called before their people are called off, which would read as their side gone.
+public func CBWarFightSettle(game: GameInstance, gang: CName, outcome: Int32) -> Void {
+  if CBWarFightCrew(game, gang) {
+    CBWarFightBook.Get(game).settled = outcome + 10;
   }
 }
 
@@ -285,7 +311,7 @@ func CBWarAnyLying(game: GameInstance) -> Bool {
 }
 
 // How a wave of a war fight stands: 0 still on, 1 beaten, 2 lost (V down, or gone after somebody of theirs came),
-// 3 let go (nobody of theirs ever came before V left, or their hit squad lost V or was called off).
+// 3 let go (nobody of theirs ever came before V left), 4 nobody of theirs ever came while V held the place.
 func CBWarWaveState(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWarFightBook>) -> Int32 {
   let player = GetPlayer(game);
   if !IsDefined(player) {
@@ -295,8 +321,13 @@ func CBWarWaveState(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWar
     wf.arrived = true;
   }
   let far = CBWarDistTo(player, wf.at) > CBConfig.WarFightLeave();
-  if wf.arrived && CBVDown(game) {
+  // Lost when V fell for good. Down for a moment (Second Heart brings V back up), the fight waits: it read as lost on
+  // the war tick that caught V's three seconds on the ground, and a fight V got up and won came back "thrown back".
+  if wf.arrived && CBVFellForGood(game) {
     return 2;
+  }
+  if CBVDown(game) {
+    return 0;
   }
   if wf.waveBeaten {
     return 1;
@@ -317,28 +348,57 @@ func CBWarWaveState(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWar
     return 1;
   }
   if far || !Equals(sys.GetActiveSquadFaction(), wf.gang) || wf.emptyLooks > CBConfig.WarWaveEmptyLooks() {
-    return 3;
+    if far {
+      return 3;
+    }
+    // V still holds the place. Their people came and none of them stands here now: the wave is beaten, whatever cleared
+    // their hit squad off the books. It was let go and rolled off screen, so a fight V won came back "thrown back".
+    if wf.arrived {
+      if CBLiveTaggedPresent(game, n"CB_Squad") || CBLiveTaggedPresent(game, n"CB_Apex") {
+        return 0;   // some of them still standing: V puts them down, or leaves the place to them
+      }
+      if Equals(sys.GetActiveSquadFaction(), wf.gang) {
+        sys.SetActiveSquadFaction(n"");
+      }
+      return 1;
+    }
+    return 4;
   }
   return 0;
 }
 
 // While the fight is on: a wave beaten brings the next, the last beaten is a win; V down or gone is a loss.
 func CBWarFightWatch(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWarFightBook>, f: ref<CBWarFront>, now: Float) -> Bool {
+  // Settled in words while it was on (CBWarFightSettle): as it was settled.
+  if wf.settled > 0 {
+    let agreed = wf.settled - 10;
+    let wasOrderS = wf.isOrder;
+    CBWarFightOver(sys, game, wf);
+    if wasOrderS {
+      CBWarResolveOrder(sys, game, f, agreed + 10);
+    } else {
+      CBWarResolveMove(sys, game, f, agreed >= CBWarOutcomeStalemate());
+    }
+    CBLog.Info(n"War", s"The fight with \(NameToString(f.gang)) was settled in words (outcome \(agreed)).");
+    return true;
+  }
   let state = CBWarWaveState(sys, game, wf);
   if state == 0 {
     return true;
   }
-  if state == 3 {
-    // Settled off screen, as its deadline would. Only resetting the fight left the order standing with V still at its
-    // place, so the same fight started again a moment later, squads, crew call and all.
+  if state == 3 || state == 4 {
+    // Nobody of theirs came. V gone first: settled off screen, as its deadline would. V still holding the place: they
+    // never showed, and it is the crew's. Only resetting the fight left the order standing with V still at its place,
+    // so the same fight started again a moment later, squads, crew call and all.
     let wasOrder = wf.isOrder;
     CBWarFightOver(sys, game, wf);
     if wasOrder {
-      CBWarResolveOrder(sys, game, f, 0);
+      CBWarResolveOrder(sys, game, f, state == 4 ? CBWarNoShow() : 0);
     } else {
-      CBWarResolveMove(sys, game, f, false);
+      CBWarResolveMove(sys, game, f, state == 4);
     }
-    CBLog.Info(n"War", s"The fight with \(NameToString(f.gang)) came to nothing on screen; settled off screen.");
+    CBLog.Info(n"War", state == 4 ? s"Nobody of \(NameToString(f.gang)) came while V held the place."
+                                  : s"The fight with \(NameToString(f.gang)) came to nothing on screen; settled off screen.");
     return true;
   }
   let lost = state == 2;
