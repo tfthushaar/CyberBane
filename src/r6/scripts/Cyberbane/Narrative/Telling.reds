@@ -104,7 +104,7 @@ public func CBCrewMemberName(game: GameInstance, faction: CName, at: Vector4) ->
   }
   // Where they fell picks the name: the same one for anybody asking about the same body.
   let h = RoundF(at.X * 7.0 + at.Y * 13.0);
-  return pool.firstNames[CBHashIndex(h, 31, ArraySize(pool.firstNames))];
+  return pool.First(CBHashIndex(h, 31, ArraySize(pool.firstNames)));
 }
 
 // From the death path: one of a crew died by V's hand while none of them could see V.

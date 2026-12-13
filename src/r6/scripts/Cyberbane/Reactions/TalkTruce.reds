@@ -433,14 +433,91 @@ public func CBTruceNeverHolds(faction: CName) -> Bool {
   return Equals(faction, n"NCPD") || Equals(faction, n"MaxTac") || Equals(faction, n"Police");
 }
 
-// A quickhack V spreads (the Tetratronic Rippler's Overclock) goes to everybody near who is not friendly to V, and V's crew
-// are neutral to V so they can be hurt: it uploaded Reboot Optics to them. V's own side is skipped, as V's friends are
-// (quickhackEffectors.script, EffectExecutor_Spread).
+// A quickhack V spreads goes to everybody near who is not friendly to V, and V's crew are neutral to V so they can be
+// hurt: it uploaded Reboot Optics to them. V's own side is skipped here as V's friends are (quickhackEffectors.script,
+// EffectExecutor_Spread), so the spread goes on to somebody else rather than being spent on them.
 @wrapMethod(EffectExecutor_Spread)
 public func Process(ctx: EffectScriptContext, applierCtx: EffectExecutionScriptContext) -> Bool {
   let target = EffectExecutionScriptContext.GetTarget(applierCtx) as ScriptedPuppet;
-  if IsDefined(target) && target.IsAttached() && CBOnVsSide(target.GetGame(), target) {
+  if IsDefined(target) && target.IsAttached() && CBSparedByVsHacks(target.GetGame(), target) {
     return true;
   }
   return wrappedMethod(ctx, applierCtx);
+}
+
+// Every copy of V's quickhack the game carries on to somebody else passes through here: the Tetratronic Rippler's
+// Overclock (OverclockedSpreadingHacksAbility, a SpreadAreaEffector: Reboot Optics and Weapon Glitch on everybody within
+// 8 m of V, friend or foe, with no look at who they are), the spread above (an AIQuickHackAction V carries out) and the
+// perk that spreads a hack to the target's squad (ScriptedPuppet; the copies have spread turned off, as the Rippler's
+// do). Only the Process above was guarded, so the Rippler hit the gang V had sided with. None of them lands on V's side.
+// A hack V aims at somebody is V's own choice, and still goes.
+@wrapMethod(BaseScriptableAction)
+public func ProcessRPGAction(gameInstance: GameInstance, opt gameplayRoleComponent: ref<GameplayRoleComponent>) -> Void {
+  if CBVsHackCarriedToVsSide(gameInstance, this) {
+    return;
+  }
+  wrappedMethod(gameInstance, gameplayRoleComponent);
+}
+
+// The Rippler's spread puts its upload marker over each one it tried once the hack is let go, and an upload's end is
+// what takes it down: over V's side, where the hack was stopped above, it would hang with no upload to end. Taken down
+// again for those of V's side it put up, and only those: one already up was somebody's real upload.
+@wrapMethod(SpreadAreaEffector)
+protected func ActionOn(owner: ref<GameObject>) -> Void {
+  let spared: array<wref<ScriptedPuppet>>;
+  if IsDefined(owner) && this.m_range > 0.0 {
+    let near = owner.GetNPCsAroundObject(this.m_range);   // a local, never a temporary
+    for npc in near {
+      let role = IsDefined(npc) && npc.IsAttached() ? npc.GetGameplayRoleComponent() : null;
+      if IsDefined(role) && !role.HasActiveMappin(gamedataMappinVariant.QuickHackVariant)
+         && CBSparedByVsHacks(owner.GetGame(), npc) {
+        ArrayPush(spared, npc);
+      }
+    }
+  }
+  wrappedMethod(owner);
+  for p in spared {
+    let role = IsDefined(p) && p.IsAttached() ? p.GetGameplayRoleComponent() : null;
+    if IsDefined(role) && role.HasActiveMappin(gamedataMappinVariant.QuickHackVariant) {
+      role.ToggleMappin(gamedataMappinVariant.QuickHackVariant, false);
+    }
+  }
+}
+
+func CBVsHackCarriedToVsSide(game: GameInstance, action: ref<BaseScriptableAction>) -> Bool {
+  let hack = action as PuppetAction;
+  if !IsDefined(hack) {
+    return false;
+  }
+  // Spread turned off marks a copy, and only V's hacks are copied (SpreadAreaEffector, the squad perk). An
+  // AIQuickHackAction is also how an enemy netrunner hacks, so it counts only with V carrying it out.
+  let copy = hack.IsSpreadDisabled();
+  if !copy {
+    let executor = hack.GetExecutor();
+    copy = IsDefined(hack as AIQuickHackAction) && IsDefined(executor) && executor.IsPlayer();
+  }
+  if !copy {
+    return false;
+  }
+  let target = GameInstance.FindEntityByID(game, hack.GetRequesterID()) as ScriptedPuppet;
+  return CBSparedByVsHacks(game, target);
+}
+
+// Who V's hacks never land on: whoever the game counts as V's friend (its own rule for a spread), V's crew and the help
+// sent to V (CBOnVsSide), a gang V stood with on the street (cbSidedWithV), and V's side as the attitude keeper knows it
+// (guardians, war squads, followers). Wider than who V is credited for: a gang V sides with fights its own fight, and
+// its kills stay its own.
+public func CBSparedByVsHacks(game: GameInstance, p: wref<ScriptedPuppet>) -> Bool {
+  if !IsDefined(p) || !p.IsAttached() || p.IsDead() {
+    return false;
+  }
+  let player = GetPlayer(game);
+  if IsDefined(player) && Equals(GameObject.GetAttitudeTowards(p, player), EAIAttitude.AIA_Friendly) {
+    return true;
+  }
+  if p.cbSidedWithV || CBOnVsSide(game, p) {
+    return true;
+  }
+  let des = GameInstance.GetDynamicEntitySystem();
+  return IsDefined(des) && CBOnVsSide(des, p);
 }

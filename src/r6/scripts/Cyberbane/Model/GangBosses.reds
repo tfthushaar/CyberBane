@@ -19,7 +19,7 @@ public func CBGangBossName(sys: ref<CyberbaneSystem>, gang: CName) -> String {
     return "";
   }
   let seed = CBGangBossSeed(sys, gang);
-  return pool.firstNames[CBHashIndex(seed, 11, ArraySize(pool.firstNames))] + " " + pool.lastNames[CBHashIndex(seed, 29, ArraySize(pool.lastNames))];
+  return pool.First(CBHashIndex(seed, 11, ArraySize(pool.firstNames))) + " " + pool.Last(CBHashIndex(seed, 29, ArraySize(pool.lastNames)));
 }
 
 // A Rival of theirs at the top of the ladder, still out there: the boss.

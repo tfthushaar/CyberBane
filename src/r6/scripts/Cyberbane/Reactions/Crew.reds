@@ -633,7 +633,7 @@ public func CBCrewFirstName(sys: ref<CyberbaneSystem>, kind: Int32, faction: CNa
   let content = IsDefined(sys) ? sys.GetContent() : null;
   let pool = IsDefined(content) && NotEquals(faction, n"") ? content.GetFactionNames(faction) : null;
   if IsDefined(pool) && ArraySize(pool.firstNames) > 0 {
-    return pool.firstNames[CBHashIndex(seed, 41, ArraySize(pool.firstNames))];
+    return pool.First(CBHashIndex(seed, 41, ArraySize(pool.firstNames)));
   }
   let solo = ["Rook", "Nadia", "Casimir", "June", "Teo", "Halima", "Brix", "Odette", "Mateo", "Sunny", "Ivo", "Reva"];
   return solo[CBHashIndex(seed, 41, ArraySize(solo))];
@@ -659,7 +659,7 @@ public func CBCrewFullNameNicked(sys: ref<CyberbaneSystem>, kind: Int32, faction
   let content = IsDefined(sys) ? sys.GetContent() : null;
   let pool = IsDefined(content) && NotEquals(faction, n"") ? content.GetFactionNames(faction) : null;
   if IsDefined(pool) && ArraySize(pool.lastNames) > 0 {
-    last = pool.lastNames[CBHashIndex(seed, 43, ArraySize(pool.lastNames))];
+    last = pool.Last(CBHashIndex(seed, 43, ArraySize(pool.lastNames)));
   } else {
     let solo = ["Vance", "Okafor", "Reyes", "Lindgren", "Abara", "Castillo", "Moretti", "Sato", "Kowal", "Duarte"];
     last = solo[CBHashIndex(seed, 43, ArraySize(solo))];

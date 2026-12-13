@@ -8,13 +8,19 @@ Checks, over src/r6/scripts/Cyberbane:
     values) is defined in Localization/en-us/English.reds;
   - no key is defined twice;
   - every CBTf call passes as many slot values as its English uses ({0} {1} ...), and a CBT call's English uses none;
-  - every Define method of the English class is called from DefineTexts, and every call has a method.
+  - every Define method of the English class is called from DefineTexts, and every call has a method;
+  - every name in the Rival name pools (Data/Names.reds, the compound handles made from them, and the fallback handles in
+    Rivals/RivalSystem.reds) has its Cyberbane-Name- key, with the name itself as its English (CBNameText).
+
+  python -I tools/check_loc.py --name-lines         print a this.Text line for every pool name, for DefineNames
 """
 import os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(os.path.dirname(HERE), 'src', 'r6', 'scripts', 'Cyberbane')
 ENG = os.path.join(ROOT, 'Localization', 'en-us', 'English.reds')
+NAMES = os.path.join(ROOT, 'Data', 'Names.reds')
+RIVALS = os.path.join(ROOT, 'Rivals', 'RivalSystem.reds')
 
 TEXT_RE = re.compile(r'this\.Text\("([^"]+)",\s*"((?:\\.|[^"\\])*)"(?:\s*,\s*"((?:\\.|[^"\\])*)")?\)')
 
@@ -55,6 +61,40 @@ def english(path):
     body = re.search(r'protected func DefineTexts\(\) -> Void \{(.*?)\n  \}', src, re.S)
     called = set(re.findall(r'this\.(Define[A-Za-z0-9_]*)\(\);', body.group(1))) if body else set()
     return defs, dups, methods, called
+
+
+def name_slug(name):
+    # CBEpithetSlug: only the ASCII letters and digits.
+    return ''.join(c for c in name if c.isascii() and c.isalnum())
+
+
+def strings_in(text):
+    return re.findall(r'(?<![A-Za-z0-9_])"((?:\\.|[^"\\])*)"', text)
+
+
+def pool_names():
+    """Every name a Rival pool can hand out, in the order CBSeedNames builds them."""
+    src = strip_comments(open(NAMES, encoding='utf-8').read())
+    start = src.index('func CBSeedNames')
+    end = src.index('new CBEpithets()', start)
+    seed = src[start:end]
+    names = []
+    pos = 0
+    for m in re.finditer(r'CBAddCompoundHandles\(c,\s*n"[^"]+",\s*\[(.*?)\],\s*\[(.*?)\]\);', seed, re.S):
+        names += strings_in(seed[pos:m.start()])
+        names += [h + t for h in strings_in(m.group(1)) for t in strings_in(m.group(2))]
+        pos = m.end()
+    names += strings_in(seed[pos:])
+    rivals = strip_comments(open(RIVALS, encoding='utf-8').read())
+    fb = re.search(r'func CBFallbackHandle\(.*?\n\}', rivals, re.S)
+    if fb:
+        names += strings_in(fb.group(0))
+    out, seen = [], set()
+    for n in names:
+        if n and n not in seen:
+            seen.add(n)
+            out.append(n)
+    return out
 
 
 def slots_in(text):
@@ -112,6 +152,10 @@ def call_args(src, start):
 
 
 def main():
+    if '--name-lines' in sys.argv:
+        for n in pool_names():
+            print('    this.Text("Cyberbane-Name-%s", "%s");' % (name_slug(n), n))
+        return
     faults = []
     defs, dups, methods, called = english(ENG)
     for k in dups:
@@ -150,7 +194,19 @@ def main():
                 used += 1
                 if k.startswith('Cyberbane-') and k not in defs:
                     faults.append('%s: Mod Settings key not defined: %s' % (rel, k))
-    print('Localization: %d keys defined, %d uses checked.' % (len(defs), used))
+    by_slug = {}
+    for n in pool_names():
+        s = name_slug(n)
+        if s in by_slug and by_slug[s] != n:
+            faults.append('two pool names share the key Cyberbane-Name-%s: "%s" and "%s"' % (s, by_slug[s], n))
+            continue
+        by_slug[s] = n
+        k = 'Cyberbane-Name-' + s
+        if k not in defs:
+            faults.append('pool name without its key, add to DefineNames: this.Text("%s", "%s");' % (k, n))
+        elif defs[k].split('\x00')[0] != n:
+            faults.append('%s should read "%s"' % (k, n))
+    print('Localization: %d keys defined, %d uses checked, %d pool names.' % (len(defs), used, len(by_slug)))
     if '--changed-since' in sys.argv:
         ref = sys.argv[sys.argv.index('--changed-since') + 1]
         try:

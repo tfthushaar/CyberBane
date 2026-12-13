@@ -221,6 +221,17 @@ func CBRivalBareName(content: ref<CyberbaneContent>, rival: ref<CBRival>) -> Str
   return name;
 }
 
+// A name as the player reads it, the same way: a language pack gives Cyberbane-Name- and the name's letters and digits
+// (CBEpithetSlug), "Cyberbane-Name-Santiago". Only what is shown is translated: the English is the name's identity (the
+// book of names used, CBRivalBareName), so a Rival keeps their name whatever language is on.
+public func CBNameText(english: String) -> String {
+  if StrLen(english) == 0 {
+    return english;
+  }
+  let s = GetLocalizedTextByKey(StringToName("Cyberbane-Name-" + CBEpithetSlug(english)));
+  return StrLen(s) > 0 ? s : english;
+}
+
 // An epithet as the player reads it: its translation when one is installed, the English otherwise.
 public func CBEpithetText(english: String) -> String {
   if StrLen(english) == 0 {
@@ -380,16 +391,16 @@ public func CBRivalDisplayName(content: ref<CyberbaneContent>, rival: ref<CBRiva
   }
   // Falls back to a generic street handle rather than the literal word "Unknown", which is
   // what every Rival from an unpooled faction used to be called.
-  let first = CBFallbackHandle(rival.id);
+  let first = CBNameText(CBFallbackHandle(rival.id));
   let last = "";
   if IsDefined(content) {
     let pool = content.GetFactionNames(rival.faction);
     if IsDefined(pool) {
       if rival.firstName >= 0 && rival.firstName < ArraySize(pool.firstNames) {
-        first = pool.firstNames[rival.firstName];
+        first = pool.First(rival.firstName);
       }
       if rival.lastName >= 0 && rival.lastName < ArraySize(pool.lastNames) {
-        last = pool.lastNames[rival.lastName];
+        last = pool.Last(rival.lastName);
       }
     }
   }

@@ -4,7 +4,7 @@
 
 ### Reputation, Gangs, Rivals and Your Own Crew for Cyberpunk 2077
 
-[![Version](https://img.shields.io/badge/version-3.0.2-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.0.3-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Phantom Liberty](https://img.shields.io/badge/Phantom%20Liberty-supported-FF003C?style=for-the-badge&labelColor=0a0a0a)](#-gangs)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -1036,7 +1036,7 @@ Every line Cyberbane shows is in `r6\scripts\Cyberbane\Localization\en-us\Englis
    game and can go wherever your language needs them.
 
 The top of the file explains the rest. Lines you have not translated yet show in English, so after an update you can
-compare your file with the new `English.reds` to find what was added. Rival nicknames are translatable too (`DefineEpithets`): a translation changes only what the
+compare your file with the new `English.reds` to find what was added. Rival nicknames and names are translatable too (`DefineEpithets`, `DefineNames`): a translation changes only what the
 player reads, never who a Rival is, so switching language renames nobody in a save. The log says whether your translation
 loaded ("Translation for ... loaded"), and once a launch whether translations can load at all ("Translations can load
 here"). Share your translation as a mod of its own on Nexus, with Cyberbane as a requirement.

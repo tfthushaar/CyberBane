@@ -8,6 +8,19 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 3.0
 
+### 3.0.3 (13 December 2026)
+**Fixed**
+- The Tetratronic Rippler's Overclock no longer spreads Reboot Optics and Weapon Glitch to people on your side: a gang
+  you've sided with, your crew, help sent your way, or anyone friendly to you. The same goes for the perk that spreads a
+  hack to the rest of a squad.
+
+**For translators and add-on authors**
+- Rival names can be translated: a new section, `DefineNames`, has one line per name, and crews, bosses and heavies
+  read their names from the same lines. Like nicknames, a translated name changes only what you read, so switching
+  language renames nobody in a save.
+- `AddFactionNames` for a faction that already has names adds yours to the end of its list. A second list was
+  ignored before.
+
 ### 3.0.2 (12 December 2026)
 **Fixed**
 - People you talk to on the street always answer now, and you always get the info you paid for. With the game's

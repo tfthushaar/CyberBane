@@ -16,7 +16,7 @@ public func CBApexName(content: ref<CyberbaneContent>, faction: CName, seed: Int
         n = pool.oldFirsts;
       }
       if n > 0 {
-        return pool.firstNames[CBHashIndex(seed, 17, n)];
+        return pool.First(CBHashIndex(seed, 17, n));
       }
     }
   }

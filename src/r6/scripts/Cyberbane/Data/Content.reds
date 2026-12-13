@@ -195,6 +195,22 @@ public class CBFactionNames {
   // See CBRivalNameIsNew.
   public let oldFirsts: Int32;
   public let oldLasts: Int32;
+
+  // A name as the player reads it (CBNameText), "" past the end of the list. The lists themselves stay English: that is
+  // the name's identity, in the save and in the book of names used.
+  public func First(i: Int32) -> String {
+    if i < 0 || i >= ArraySize(this.firstNames) {
+      return "";
+    }
+    return CBNameText(this.firstNames[i]);
+  }
+
+  public func Last(i: Int32) -> String {
+    if i < 0 || i >= ArraySize(this.lastNames) {
+      return "";
+    }
+    return CBNameText(this.lastNames[i]);
+  }
 }
 
 // Epithets by Rival source (spec Appendix I). `promotion` is used on rank-up.
@@ -470,9 +486,27 @@ public class CyberbaneContent extends ScriptableService {
   }
 
   // ---- Rival names & epithets (spec Appendix I) ---------------------------
+  // A faction that has a list already (an add-on's names for one of Cyberbane's gangs) gets the new names on the end of
+  // it, each once: only the first list for a faction is ever read, so a second one was never used. The order stays, so
+  // every Rival keeps the name they have.
   public func AddFactionNames(def: ref<CBFactionNames>) -> Void {
-    if IsDefined(def) {
+    if !IsDefined(def) {
+      return;
+    }
+    let pool = this.GetFactionNames(def.faction);
+    if !IsDefined(pool) {
       ArrayPush(this.m_factionNames, def);
+      return;
+    }
+    for first in def.firstNames {
+      if !ArrayContains(pool.firstNames, first) {
+        ArrayPush(pool.firstNames, first);
+      }
+    }
+    for last in def.lastNames {
+      if !ArrayContains(pool.lastNames, last) {
+        ArrayPush(pool.lastNames, last);
+      }
     }
   }
 
