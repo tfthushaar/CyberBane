@@ -33,6 +33,8 @@ public class CBBaseBook extends ScriptableSystem {
   public let placedBase: Int32;
   // The tick the garrison may next be tried, after a try every spot of which was in V's sight.
   public let nextTryTick: Int32;
+  // Session: the Rival whose stronghold V last breached from inside (Reactions/Netrunning.reds); it pays once.
+  public let breachedRival: Int32;
 
   public static func Get(game: GameInstance) -> ref<CBBaseBook> {
     let c = GameInstance.GetScriptableSystemsContainer(game);
@@ -42,6 +44,7 @@ public class CBBaseBook extends ScriptableSystem {
   private func OnRestored(saveVersion: Int32, gameVersion: Int32) -> Void {
     this.placedBase = 0;
     this.nextTryTick = 0;
+    this.breachedRival = 0;
   }
 
   public func WatchCount() -> Int32 {
@@ -244,6 +247,7 @@ public class CBBaseBook extends ScriptableSystem {
     ArrayClear(this.m_sUntil);
     this.m_rollDay = 0;
     this.placedBase = 0;
+    this.breachedRival = 0;
   }
 }
 
@@ -530,6 +534,9 @@ public func CBStrongholdTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> V
     CBBaseLearnTick(sys, game, book);
   }
   CBHoldStashTick(sys, game, player);
+  // A breach V made since the last tick (Reactions/Netrunning.reds): counted only now, while it is fresh.
+  let breached = player.cbBreachSeen;
+  player.cbBreachSeen = false;
   if !CBStrongholdsOn() {
     if book.placedBase != 0 {
       CBStrongholdLeave(sys, game, book);
@@ -600,6 +607,10 @@ public func CBStrongholdTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> V
     let pb = book.BaseIndex(book.placedBase);
     if pb < 0 || Vector4.Distance(ppos, book.BaseAt(pb)) > CBConfig.StrongholdLeave() {
       CBStrongholdLeave(sys, game, book);
+      return;
+    }
+    if breached {
+      CBStrongholdBreached(sys, game, book, pb, player.cbBreachAt);
     }
     return;
   }

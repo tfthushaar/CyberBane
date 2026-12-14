@@ -642,7 +642,9 @@ public func CBCrewLifePromoted(sys: ref<CyberbaneSystem>, game: GameInstance, m:
     return;
   }
   let first = CBCrewFirst(sys, m);
-  let line = to >= 3 && from < 3
+  // The street's name for them, said when they earn it, unless they go by another or none.
+  let earned = to >= 3 && from < 3 && m.rival == 0 && Equals(CBCrewNickOf(sys, m), CBCrewNickname(m.seat, m.seed));
+  let line = earned
     ? CBTf(n"Cyberbane-Crew-TheStreetSCallingNowEarned", [first, s"\(CBCrewNickname(m.seat, m.seed))"])
     : CBTf(n"Cyberbane-Crew-IsGettingGoodAtThisNow", [first, s"\(CBCrewRankWord(to))"]);
   CBCrewText(sys, game, null, line + " " + CBCrewRankGains(to), true);

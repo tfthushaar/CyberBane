@@ -381,6 +381,15 @@ func CBFallbackHandle(id: Int32) -> String {
 }
 
 public func CBRivalDisplayName(content: ref<CyberbaneContent>, rival: ref<CBRival>) -> String {
+  // A nickname is earned: by moving up a rank, or by putting V down. A rank one Rival is just their name, so the ones
+  // who have done something stand out, and the same few nicknames are not on everybody.
+  let epithet = CBRivalEarnedNickname(rival) ? CBEpithetText(CBRivalEpithet(content, rival)) : "";   // translated
+  return CBRivalNameWith(content, rival, epithet);
+}
+
+// Their name with the nickname given, "" for none: a Rival who came over to V's crew goes by the one V chose
+// (Reactions/CrewBonds.reds).
+public func CBRivalNameWith(content: ref<CyberbaneContent>, rival: ref<CBRival>, nick: String) -> String {
   if !IsDefined(rival) {
     return CBT(n"Cyberbane-RivalSystem-ARival");
   }
@@ -404,17 +413,7 @@ public func CBRivalDisplayName(content: ref<CyberbaneContent>, rival: ref<CBRiva
       }
     }
   }
-  // A nickname is earned: by moving up a rank, or by putting V down. A rank one Rival is just their name, so the ones
-  // who have done something stand out, and the same few nicknames are not on everybody.
-  let epithet = CBRivalEarnedNickname(rival) ? CBEpithetText(CBRivalEpithet(content, rival)) : "";   // translated
-  let name = first;
-  if StrLen(epithet) > 0 {
-    name = name + " \"" + epithet + "\"";
-  }
-  if StrLen(last) > 0 {
-    name = name + " " + last;
-  }
-  return name;
+  return CBNameWithNick(first, nick, last);
 }
 
 // Does this Rival carry the named trait? Traits live in a bit set on the Rival rather

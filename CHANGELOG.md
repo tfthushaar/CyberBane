@@ -8,6 +8,70 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 3.0
 
+### 3.0.4 (14 December 2026)
+**New**
+- **Netrunning:** Got a cyberdeck? A ganger who surrenders can have their bank account drained. **(Experimental)**
+  Hack an access point inside a Rival's stronghold to steal from their gang and see its guards on your map. Can be
+  turned off in Mod Settings.
+- **Hacked robots fight for you (experimental):** When a quickhack turns a drone or android to your side, it now
+  follows you and fights with you until the hack wears off.
+- **Crew nicknames:** When you rename a crew member in the Hub, you can now choose their nickname or remove it. A
+  setting turns crew nicknames off completely.
+- **Crew looks (experimental):** In the Hub, keep a crew member's current appearance (including one from Appearance
+  Menu Mod), or give them a new one next time they show up.
+- **Bonuses and profit sharing:** Give a crew member a cash bonus to raise their loyalty, or split 5, 10 or 20% of the
+  crew fund among everyone once a week.
+- **Crew parties:** After you take a district or win a gang war, your crew throws a party at your stronghold. Drop by
+  within 3 days and they like you more.
+- **Old stories:** When you sit down with a crew member, they sometimes bring up a job you did together.
+- **More voice lines:** Nine more of your dialogue choices are now spoken in V's real voice, and people who back down
+  now sound like they're giving in instead of begging.
+
+*Experimental: new, and not yet tested much in play. If one misbehaves, please report it.*
+
+**Changed**
+- **Titles reworked:** Every title now gives bonuses that match its name: war titles help in gang wars, Rival-hunting
+  titles pay more for Rivals, crew titles make your crew happier. Each title's card in the Hub says exactly what it
+  does.
+- **Konpeki Ghost is harder to earn:** finish The Heist, have Ghost (stealth) as your play style, and take down 25
+  enemies without being seen. Finishing The Heist alone used to give it to everyone.
+- **Shorter talk menus:** When a ganger surrenders, the options to rob, ransom or hand them over are grouped under one
+  choice, "What happens to you?"
+- **Districts at 99%:** the district card now explains that 99% is the maximum (local gangs always keep a small
+  foothold) and that you already get every benefit.
+
+**Fixed**
+- Rivals and apex squads were nearly unkillable with slower weapons like sniper rifles (around 50 headshots). Every
+  weapon now takes them down in about the same time, and headshots do more damage.
+- Rivals could keep enemy abilities like invisibility and suddenly appear right next to you. They no longer have them.
+- Gang fights you joined could go on forever when some fighters were stuck inside a building or on a roof. Fighters
+  who stay out of it no longer keep the fight going.
+- The Kingpin title now really gives the extra street tax its description promised.
+- Fixed a possible crash when bodies or cars were cleaned up just as they were unloading behind you.
+- A convoy, a Rival on your phone or a gang war no longer treats someone as beaten just because they were unloading as
+  you drove off.
+- After many bounty hunters, killing one could pay for and rank the wrong hunter. Fixed.
+- Fixed a rare crash when a fight broke out near a gang that's friendly with you.
+- Someone who just dropped their hands-up pose no longer walks off to an old destination after being told to stop.
+
+**For translators and add-on authors**
+- New lines: everything under `Cyberbane-Netrunning-`, `Cyberbane-CrewBonds-`, `Cyberbane-Allies-Fate`, the new
+  `Cyberbane-Hud-` lines for nicknames and looks (`ANicknameForThem`, `TypeANickname`, `SaveTheNickname`, `TheirLook`,
+  `KeepTheLookTheyHaveNow`, `ANewLookNextTime`, `LookKept`, `LookNewNextTime`, `LookNotHere`, `LookUnreadable`, their
+  `Help` lines, `CrewTopShare`), `Cyberbane-Settings-Netrunning` and `CrewNicknames` (each with `-Desc`),
+  `Cyberbane-StreetEvents-FightBothDown` and `FightCameToNothing`, `Cyberbane-TitleEngine-FinishTheHeistThenBoth`,
+  `HeistDone` and `HeistNotYet`, and the title effects `Cyberbane-Titles-PerkWarlord`, `PerkSeasonSurvivor`,
+  `PerkPartyCrasher`, `PerkTrophyHunter`, `PerkMade`, `PerkRivalBreaker`, `PerkMaxTacProblem` and
+  `Cyberbane-CrewTitles-PerkConqueror2`, `PerkFamilyHead2`, `PerkKingmaker2`, `PerkBloodThicker2`, `PerkIronHand2`,
+  `PerkOneRoof2`.
+- Changed, now V's recorded words: `Cyberbane-RivalLife-CollectYouOweMeYourLife`, `Cyberbane-RivalMoments-CallItEvenILetYou`,
+  `Cyberbane-CrewHome-AskYes`, `AskNo`, `Cyberbane-Mercy-PayLine`, `CarLine`, `LeaveLine`, `RefuseLine`. Also changed:
+  `Cyberbane-Hud-RenameThem`.
+- Gone: `Cyberbane-CrewTitles-PerkConqueror`, `PerkFamilyHead`, `PerkKingmaker`, `PerkBloodThicker`, `PerkIronHand`,
+  `PerkOneRoof`, `Cyberbane-TitleEngine-FinishTheHeistOrDoBoth`, `Cyberbane-Titles-EnemiesAre10MoreLikelyTo`,
+  `EnemiesAre15MoreLikelyTo`, `RewardsForKillsPay10More`, `RewardsForKillsPay15More`, `RewardsForKillsPay40More`,
+  `PeopleReadYouAs10More`, `CrewsRivalsAndApexSquadsLeave`.
+
 ### 3.0.3 (13 December 2026)
 **Fixed**
 - The Tetratronic Rippler's Overclock no longer spreads Reboot Optics and Weapon Glitch to people on your side: a gang

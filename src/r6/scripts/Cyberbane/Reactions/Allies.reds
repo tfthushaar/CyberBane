@@ -32,9 +32,11 @@ public func CBTalkActSpreadLie() -> Int32 = 54
 public func CBTalkActParleyPay() -> Int32 = 55
 public func CBTalkActParleyScare() -> Int32 = 56
 public func CBTalkActParleyDraw() -> Int32 = 57
+public func CBTalkActFate() -> Int32 = 87
 
 public func CBTalkActIsAlly(act: Int32) -> Bool {
-  return act >= CBTalkActWatchBack() && act <= CBTalkActSpreadLie();
+  return (act >= CBTalkActWatchBack() && act <= CBTalkActSpreadLie()) || act == CBTalkActBreachAccount()
+      || act == CBTalkActFate();
 }
 
 // The parley's answers, and those to the people standing over V (Reactions/Mercy.reds), which go through it.
@@ -212,16 +214,22 @@ public func CBAllyTalkLines(sys: ref<CyberbaneSystem>, game: GameInstance, t: re
   let gang = NotEquals(t.faction, n"") && CBFactionFieldsSquads(t.faction) && !CBIsCorpFaction(t.faction);
   let posture = gang ? score.GetPosture(t.faction) : ECBPosture.Neutral;
   let friendly = Equals(posture, ECBPosture.Friendly) || Equals(posture, ECBPosture.Allied);
-  // [67] One who gave up.
-  if gang && t.npc.cbSurrendered && CBRansomOn() && !IsDefined(war.ransomNpc) {
-    let r = CBTalkMakeLine(CBT(n"Cyberbane-Allies-RansomYourPeopleCanHaveYou"), CBTalkActRansom(), t"ChoiceCaptionParts.PayIcon");
-    r.important = true;
-    ArrayPush(out, r);
-    let buyer = CBHandOverBuyer(sys, game, t.faction);
-    if NotEquals(buyer, n"") {
-      ArrayPush(out, CBTalkMakeLine(CBTf(n"Cyberbane-Allies-HandOverWillWantAWord", [s"\(CBCapFirst(CBFactionLabel(buyer)))"]), CBTalkActHandOver(), TDBID.None()));
+  // [67] One who gave up: their account, a ransom, a buyer (CBAllyFateLines). Two or more go behind one line, so the
+  // first list stays short; one is shown as it is. With a ransom on the table nothing else is offered, as before.
+  if gang && t.npc.cbSurrendered {
+    let fate = CBAllyFateLines(sys, game, t, war);
+    if ArraySize(fate) >= 2 {
+      let f = CBTalkMakeLine(CBT(n"Cyberbane-Allies-FateWhatHappensToYou"), CBTalkActFate(), t"ChoiceCaptionParts.GrappleIcon");
+      f.important = true;
+      ArrayPush(out, f);
+    } else {
+      if ArraySize(fate) == 1 {
+        ArrayPush(out, fate[0]);
+      }
     }
-    return out;
+    if CBRansomOn() && !IsDefined(war.ransomNpc) {
+      return out;
+    }
   }
   // [65] Watch my back.
   if gang && friendly && CBRunWithCrewOn() && ArraySize(war.crewIds) == 0 && war.crewDay != CBGameDay(game) + 1 {
@@ -260,6 +268,36 @@ public func CBAllyTalkLines(sys: ref<CyberbaneSystem>, game: GameInstance, t: re
   return out;
 }
 
+// What can happen to somebody with their hands up: their account emptied (Reactions/Netrunning.reds), held for their
+// gang's money, or handed to a gang at war with theirs.
+public func CBAllyFateLines(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<CBTalkTarget>, war: ref<CBWarBook>) -> array<ref<CBTalkLine>> {
+  let out: array<ref<CBTalkLine>>;
+  let breach = CBBreachAccountLine(game, t);
+  if IsDefined(breach) {
+    ArrayPush(out, breach);
+  }
+  if CBRansomOn() && IsDefined(war) && !IsDefined(war.ransomNpc) {
+    let r = CBTalkMakeLine(CBT(n"Cyberbane-Allies-RansomYourPeopleCanHaveYou"), CBTalkActRansom(), t"ChoiceCaptionParts.PayIcon");
+    r.important = true;
+    ArrayPush(out, r);
+    let buyer = CBHandOverBuyer(sys, game, t.faction);
+    if NotEquals(buyer, n"") {
+      ArrayPush(out, CBTalkMakeLine(CBTf(n"Cyberbane-Allies-HandOverWillWantAWord", [s"\(CBCapFirst(CBFactionLabel(buyer)))"]), CBTalkActHandOver(), TDBID.None()));
+    }
+  }
+  return out;
+}
+
+// The list behind "what happens to you", with the way back.
+public func CBAllyFateMenu(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<CBTalkTarget>) -> array<ref<CBTalkLine>> {
+  let out: array<ref<CBTalkLine>>;
+  if IsDefined(t) && IsDefined(t.npc) && t.npc.cbSurrendered {
+    out = CBAllyFateLines(sys, game, t, CBWarBook.Get(game));
+  }
+  ArrayPush(out, CBTalkMakeLine(CBT(n"Cyberbane-TalkTopics-BackSomethingElse"), CBTalkActMenuBack(), TDBID.None()));
+  return out;
+}
+
 public func CBAllyTalkAnswer(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>, t: ref<CBTalkTarget>,
                              choice: Int32) -> ref<CBTalkAnswer> {
   let war = CBWarBook.Get(game);
@@ -283,6 +321,12 @@ public func CBAllyTalkAnswer(sys: ref<CyberbaneSystem>, game: GameInstance, play
   }
   if choice == CBTalkActRansom() {
     return CBRansomAsk(sys, game, war, t);
+  }
+  if choice == CBTalkActBreachAccount() {
+    return CBBreachAccount(sys, game, player, t);
+  }
+  if choice == CBTalkActFate() {
+    return CBTalkSay(CBPick2(CBT(n"Cyberbane-Allies-FateAnswer1"), CBT(n"Cyberbane-Allies-FateAnswer2")), CBVoiceGivesIn());
   }
   if choice == CBTalkActHandOver() {
     return CBHandOver(sys, game, t);

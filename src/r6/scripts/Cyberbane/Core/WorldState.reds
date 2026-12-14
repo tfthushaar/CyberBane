@@ -187,6 +187,13 @@ public func CBHealthPercent(game: GameInstance, npc: wref<ScriptedPuppet>) -> Fl
   return IsDefined(sps) ? sps.GetStatPoolValue(Cast<StatsObjectID>(npc.GetEntityID()), gamedataStatPoolType.Health, true) : 100.0;
 }
 
+// Whether a body or car can be read at all (its position first of all). One caught streaming out can still be found by
+// id while its parts are torn down, and reading it then can take the game with it (Reactions/CombatFlee.reds). The
+// clean-up sweeps take such a one as out of V's reach.
+public func CBEntityReadable(ent: ref<Entity>) -> Bool {
+  return IsDefined(ent) && ent.IsAttached();
+}
+
 public func CBNpcSafe(sys: ref<CyberbaneSystem>, npc: wref<ScriptedPuppet>) -> Bool {
   if !IsDefined(npc) || !npc.IsAttached() {
     return false;

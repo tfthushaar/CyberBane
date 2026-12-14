@@ -243,6 +243,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-OneOfTheirs-Desc", "A gang that is Allied with you may offer to make you one of its own. Say yes to any of its people and you count as wearing their colours everywhere, their enemies know you as one of them, their people greet you, and once a week they ask a favour that costs standing if you ignore it. You can leave whenever you like, at a cost. Off, and nobody makes the offer.");
     this.Text("Cyberbane-Settings-Ransom", "Ransom");
     this.Text("Cyberbane-Settings-Ransom-Desc", "Talk to a ganger who has given up: hold them for their gang's money, which they pay or come to take back by force, or hand them to a gang at war with theirs. Needs Gangers surrender on. Off, and you can only let them go.");
+    this.Text("Cyberbane-Settings-Netrunning", "Netrunning");
+    this.Text("Cyberbane-Settings-Netrunning-Desc", "With a cyberdeck in: empty the account of a ganger who has given up (talk to them; it costs some Conduct and their gang hears of it), take a cut of a stronghold's money by breaching its network from inside (an access point, or one of its people by Remote Breach), and have a drone or android you set friendly follow you until the hack wears off. Off, the game's own hacks work as they always do.");
     this.Text("Cyberbane-Settings-TalkLies", "Feed the street a lie");
     this.Text("Cyberbane-Settings-TalkLies-Desc", "Tell a talkative passer-by or a frightened ganger that you have left town, and whoever is after you starts looking in the wrong place and cools off for a while. A bad liar, or a listener who lies for a living, sells you out instead. Off, and the line is not offered.");
     this.Text("Cyberbane-Settings-RivalChrome", "Rivals get chrome");
@@ -520,6 +522,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-Value-ShameNames-Clean", "Clean");
     this.Text("Cyberbane-Settings-Value-ShameNames-Crude", "Crude");
     this.Text("Cyberbane-Settings-CrewHealthBars", "Crew health bars");
+    this.Text("Cyberbane-Settings-CrewNicknames", "Crew nicknames");
+    this.Text("Cyberbane-Settings-CrewNicknames-Desc", "Nicknames on your crew's names: the one the street gives them at Veteran, a Rival's own, or one you give them from Rename. Off takes every one of them away.");
     this.Text("Cyberbane-Settings-CrewHealthBars-Desc", "Your crew's health on the left of the screen while you fight beside them, or while one of them is hurt or down.");
     this.Text("Cyberbane-Settings-RivalTeamSize", "Rivals per team-up");
     this.Text("Cyberbane-Settings-PsychoBreaks", "Cyberpsychotic breaks");
@@ -877,18 +881,19 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Titles-TrophyHunter", "Trophy Hunter");
     this.Text("Cyberbane-Titles-Made", "Made");
     this.Text("Cyberbane-Titles-RewardsForKillsPay25More", "Rewards for kills pay 25% more, and people read you as 10% more frightening.");
-    this.Text("Cyberbane-Titles-EnemiesAre15MoreLikelyTo", "Enemies are 15% more likely to break.");
-    this.Text("Cyberbane-Titles-EnemiesAre10MoreLikelyTo", "Enemies are 10% more likely to break.");
-    this.Text("Cyberbane-Titles-RewardsForKillsPay10More", "Rewards for kills pay 10% more.");
-    this.Text("Cyberbane-Titles-RewardsForKillsPay15More", "Rewards for kills pay 15% more.");
-    this.Text("Cyberbane-Titles-PeopleReadYouAs10More", "People read you as 10% more frightening.");
+    this.Text("Cyberbane-Titles-PerkWarlord", "Your crew counts for 10% more in a gang war, and your kills hurt a gang's hold on its streets 10% more.");
+    this.Text("Cyberbane-Titles-PerkSeasonSurvivor", "Hunters give up on you 15% sooner, and enemies are 10% more likely to break.");
+    this.Text("Cyberbane-Titles-PerkPartyCrasher", "Your kills hurt a gang's hold on its streets 15% more, and crews leave 10% more loot.");
+    this.Text("Cyberbane-Titles-PerkTrophyHunter", "Bounties on Rivals pay 25% more, and your name grows 10% faster.");
+    this.Text("Cyberbane-Titles-PerkMade", "People read you as 10% more frightening, and paying a gang off costs 15% less.");
     this.Text("Cyberbane-Titles-EnemiesAre25MoreLikelyTo", "Enemies are 25% more likely to break and people read you as 15% more frightening. Rewards for kills pay 25% more. Crews send one extra.");
     this.Text("Cyberbane-Titles-YouEarnAnExtra10On", "You earn an extra 10% on every job and vendors charge 5% less. 10% more people recognise you.");
     this.Text("Cyberbane-Titles-EnemiesAre20MoreLikelyTo", "Enemies are 20% more likely to break. Paying a gang off costs 25% more.");
     this.Text("Cyberbane-Titles-PayingAGangOffCosts30", "Paying a gang off costs 30% less, and each kill costs you 25% less standing with that gang.");
+    this.Text("Cyberbane-Titles-PerkRivalBreaker", "Bounties on Rivals pay 50% more, and enemies are 10% more likely to break.");
+    this.Text("Cyberbane-Titles-PerkMaxTacProblem", "Bounties on apex squads pay 50% more, and crews, Rivals and apex squads leave 15% more loot.");
     this.Text("Cyberbane-Titles-YourKillsHurtAGangS", "Your kills hurt a gang's hold on its streets 30% more. Each kill costs you 25% more standing.");
     this.Text("Cyberbane-Titles-HuntersFindYou20LessEasily", "Hunters find you 20% less easily, and 10% fewer people recognise you.");
-    this.Text("Cyberbane-Titles-RewardsForKillsPay40More", "Rewards for kills pay 40% more.");
     this.Text("Cyberbane-Titles-VendorsCharge6LessToKeep", "Vendors charge 6% less to keep you happy. 5% more people recognise you.");
     this.Text("Cyberbane-Titles-PeopleReadYouAs15More", "People read you as 15% more frightening, and enemies are 10% more likely to break.");
     this.Text("Cyberbane-Titles-HuntersGiveUpOnYou25", "Hunters give up on you 25% sooner.");
@@ -897,7 +902,6 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Titles-RewardsForKillsPay20More", "Rewards for kills pay 20% more.");
     this.Text("Cyberbane-Titles-HuntersFindYou15LessEasily", "Hunters find you 15% less easily and give up on you 15% sooner.");
     this.Text("Cyberbane-Titles-EnemiesAre20MoreLikelyTo-2", "Enemies are 20% more likely to break. 10% more people recognise you.");
-    this.Text("Cyberbane-Titles-CrewsRivalsAndApexSquadsLeave", "Crews, Rivals and apex squads leave 25% more loot.");
     this.Text("Cyberbane-Titles-SparingPeopleEarnsTwiceTheGoodwill", "Sparing people earns twice the goodwill and paying a gang off costs 20% less. People find you 25% less frightening.");
     this.Text("Cyberbane-Titles-HuntersFindYou25LessEasily", "Hunters find you 25% less easily and 15% fewer people recognise you. Kills earn you 10% less Renown.");
     this.Text("Cyberbane-Titles-TributePays50More", "Tribute pays 50% more.");
@@ -1245,9 +1249,10 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-TitleEngine-ReachThisMuchDread", "Reach this much Dread");
     this.Text("Cyberbane-TitleEngine-ReachThisMuchRenownInOne", "Reach this much Renown in one district");
     this.Text("Cyberbane-TitleEngine-KillsNobodySaw", "Kills nobody saw");
-    // {0} CBReqStyle(sys, ECBArchetype.Ghost, "Taking people down unseen builds, {1} CBReqNum("Kills nobody saw",
-    // stats.unattributed, CBConfig.KonpekiUnatt
-    this.Text("Cyberbane-TitleEngine-FinishTheHeistOrDoBoth", "Finish The Heist, or do both of these:\n{0}\n{1}.");
+    // {0} "done" or "not yet" (the two below), {1} the fighting style it needs, {2} kills nobody saw, with a count
+    this.Text("Cyberbane-TitleEngine-FinishTheHeistThenBoth", "Finish The Heist ({0}), then do both of these:\n{1}\n{2}.");
+    this.Text("Cyberbane-TitleEngine-HeistDone", "done");
+    this.Text("Cyberbane-TitleEngine-HeistNotYet", "not yet");
     this.Text("Cyberbane-TitleEngine-Renown", "Renown");
     this.Text("Cyberbane-TitleEngine-Dread", "Dread");
     this.Text("Cyberbane-TitleEngine-RivalsKilled", "Rivals killed");
@@ -2115,6 +2120,9 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
   // ---- Allies ----------------------------------------------------------------------------------------------
   protected func DefineAllies() -> Void {
     this.Text("Cyberbane-Allies-RansomYourPeopleCanHaveYou", "[Ransom] Your people can have you back. For a price.");
+    this.Text("Cyberbane-Allies-FateWhatHappensToYou", "[Hands up] Let's talk about what happens to you.");
+    this.Text("Cyberbane-Allies-FateAnswer1", "Whatever you want. Just... don't kill me.");
+    this.Text("Cyberbane-Allies-FateAnswer2", "Okay, okay! What do you want from me?");
     // {0} CBCapFirst(CBFactionLabel(buyer))
     this.Text("Cyberbane-Allies-HandOverWillWantAWord", "[Hand over] {0} will want a word with you.");
     this.Text("Cyberbane-Allies-WatchMyBackSomeOfYours", "[Watch my back] Some of yours could ride with me for a while.");
@@ -2563,10 +2571,10 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Crew-OneScarToShowForIt", ", one scar to show for it");
     // {0} m.scars
     this.Text("Cyberbane-Crew-ScarsToShowForIt", ", {0} scars to show for it");
-    // {0} CBCrewNickname(m.seat, m.seed)
+    // {0} CBCrewNickOf(sys, m), the nickname they go by
     this.Text("Cyberbane-Crew-KnownAs", ", known as \"{0}\"");
-    // {0} wins, {1} scars, {2} CBCrewRankWord(rank), {3} rank, {4} (rank >= 3 ? s", known as \"\(CBCrewNickname(m.seat,
-    // m.seed))\"": "")
+    // {0} wins, {1} scars, {2} CBCrewRankWord(rank), {3} rank, {4} Cyberbane-Crew-KnownAs while they go by a
+    // nickname, "" otherwise
     this.Text("Cyberbane-Crew-RankOf6", "{0}{1}. {2}, rank {3} of 6{4}.\n");
     // {0} m.loyalty, {1} CBCrewLoyaltyWord(m.loyalty)
     this.Text("Cyberbane-Crew-LoyaltyHow", " It grows when you win fights together, stand by them when they go down, pay the cut, sit or drink with them, give them what they ask for, come to a funeral, or make them your second.");
@@ -3396,7 +3404,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-RivalLife-TheyNamedThePlaceAndYou", "They named the place, and you went. {0} didn't walk away from it.");
     this.Text("Cyberbane-RivalLife-SpareWalkAwayNextTimeI", "[Spare] Worked out this time. Don't get used to it.");
     // {0} CBRivalDisplayName(sys.GetContent, other)
-    this.Text("Cyberbane-RivalLife-CollectYouOweMeYourLife", "[Collect] You owe me your life. Where's {0}?");
+    this.Text("Cyberbane-RivalLife-CollectYouOweMeYourLife", "[Collect: where's {0}?] You owe me. Big time.");
     this.Text("Cyberbane-RivalLife-ExileLeaveNightCityTonightDon", "[Exile] Go on, get outta here.");
     this.Text("Cyberbane-RivalLife-HumiliateLookAtYouCrawlingEverybody", "[Humiliate] Look at you. Crawling. Everybody's going to hear about this.");
     // {0} CBRivalDisplayName(sys.GetContent, target)
@@ -3494,7 +3502,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-RivalMoments-DrawLetSGo", "[Draw] Any last words?");
     this.Text("Cyberbane-RivalMoments-WalkAwayNotToday", "[Walk away] Gotta get goin'.");
     this.Text("Cyberbane-RivalMoments-JustYouAndMeTellYour", "[Just you and me] Tell your people to stay out of it.");
-    this.Text("Cyberbane-RivalMoments-CallItEvenILetYou", "[Call it even] I let you live once. We're even.");
+    this.Text("Cyberbane-RivalMoments-CallItEvenILetYou", "[Call it even] But with this, we're even.");
     // {0} CBRivalDisplayName(sys.GetContent, other)
     this.Text("Cyberbane-RivalMoments-AskWhereSThenWeRe", "[Ask] Where's {0}? Then we're done.");
     this.Text("Cyberbane-RivalMoments-ExileGetOutOfNightCity", "[Exile] Go on, get outta here.");
@@ -4314,6 +4322,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-StreetEvents-PrisonerTurnedTheTablesOnThem", "{0} prisoner turned the tables on them.");
     // {0} a
     this.Text("Cyberbane-StreetEvents-TheOneWereHuntingGotAway", "The one {0} were hunting got away. Not your doing.");
+    this.Text("Cyberbane-StreetEvents-FightCameToNothing", "{0} and {1} never got to each other. The fight came to nothing.");
+    this.Text("Cyberbane-StreetEvents-FightBothDown", "{0} and {1} put each other down. Nobody holds the street.");
     // {0} CBFactionLabel(mine), {1} pay
     this.Text("Cyberbane-StreetEvents-YouStoodWithAndTheStreet", "You stood with {0}, and the street is theirs. {1} eddies, and friends who saw it.");
     // {0} CBFactionLabel(mine), {1} CBCapFirst(CBFactionLabel(winner))
@@ -4630,6 +4640,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-HoldIt", "{0} hold it. ");
     // {0} list
     this.Text("Cyberbane-Hud-WhoHasStreetsHere", "Who has streets here: {0}.\n");
+    this.Text("Cyberbane-Hud-CrewTopShare", "That's as far as it goes: the gangs who live here always keep a corner, and your crew gets everything a held district gives.\n");
     this.Text("Cyberbane-Hud-NoGangHasStreetsHere", "No gang has streets here.\n");
     // {0} renown
     this.Text("Cyberbane-Hud-AnswersToYou", "BROKEN, ANSWERS TO YOU");
@@ -4665,6 +4676,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} kbWars.WarsWon
     this.Text("Cyberbane-Hud-WarsYourCrewStartedAndWon", "Wars your crew started and won: {0}.\n");
     this.Text("Cyberbane-Hud-SaveTheName", "Save the name");
+    this.Text("Cyberbane-Hud-SaveTheNickname", "Save the nickname");
     this.Text("Cyberbane-Hud-Cancel", "Cancel");
     this.Text("Cyberbane-Hud-TypeANameForYourCrew", "Type a name for your crew (letters, numbers, spaces and - ' . & !, up to 24). Save it empty to go without one.");
     // {0} name
@@ -5318,9 +5330,22 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-CutOwedWhere", "Your crew is owed their cut: {0} eddies. Pay it on the Crew view, or in the crew's chat.\n");
     this.Text("Cyberbane-Hud-TheyWaitOnIt", "they're waiting on it");
     // Renaming one of the crew
-    this.Text("Cyberbane-Hud-RenameThem", "Rename them");
+    this.Text("Cyberbane-Hud-RenameThem", "Name, nickname and look");
+    this.Text("Cyberbane-Hud-TheirLook", "How they look when they turn up. If you changed their look out in the world, with Appearance Menu Mod or another mod, keep it and they turn up in it from now on. Or send them off to come back in a new one.");
+    this.Text("Cyberbane-Hud-KeepTheLookTheyHaveNow", "Keep the look they have now");
+    this.Text("Cyberbane-Hud-ANewLookNextTime", "A new look next time");
+    this.Text("Cyberbane-Hud-HelpKeepLook", "They turn up looking the way they do right now.");
+    this.Text("Cyberbane-Hud-HelpNewLook", "The next time they turn up it's in a new look, and they keep that one.");
+    this.Text("Cyberbane-Hud-HelpLookBack", "Back to their orders. Their look stays as it is.");
+    this.Text("Cyberbane-Hud-LookKept", "They'll keep this look.");
+    this.Text("Cyberbane-Hud-LookNotHere", "They're not around right now. Call them in first to keep the look they have.");
+    this.Text("Cyberbane-Hud-LookUnreadable", "That look can't be kept: it isn't one their body has, or it hasn't settled yet.");
+    this.Text("Cyberbane-Hud-LookNewNextTime", "A new look next time they turn up.");
     this.Text("Cyberbane-Hud-TheNameTheyCameWith", "the name they came with");
     this.Text("Cyberbane-Hud-ANameForThem", "A name for them");
+    this.Text("Cyberbane-Hud-ANicknameForThem", "No nickname");
+    // {0} CBCrewStreetNick(sys, m), the nickname the street gives them
+    this.Text("Cyberbane-Hud-TypeANickname", "Now the nickname they go by. Leave it empty for none. \"{0}\" is the one the street gives them, once they make Veteran.");
     // {0} the name they came with
     this.Text("Cyberbane-Hud-TypeANameForThem", "Type the name you know them by: their texts, the crew page and the memorial use it. Leave it empty for {0}.");
   }
@@ -7099,8 +7124,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewJobs-KittyEmpty", "empty");
     this.Text("Cyberbane-CrewKit-StyleNoBody", "Feels good. Hits harder. But I'm not changing how I fight now.");
     // Talking to your crew. {0} what they asked for: "a day off", "a cut of 500 eddies"
-    this.Text("Cyberbane-CrewHome-AskYes", "You asked for {0}. You've got it.");
-    this.Text("Cyberbane-CrewHome-AskNo", "You asked for {0}. Not now.");
+    this.Text("Cyberbane-CrewHome-AskYes", "[Yes: {0}] You got it.");
+    this.Text("Cyberbane-CrewHome-AskNo", "[No: {0}] Not now...");
     this.Text("Cyberbane-CrewHome-AskAlreadySettled", "We already settled that.");
     this.Text("Cyberbane-CrewHome-AskThanks1", "Appreciate it. I won't forget.");
     this.Text("Cyberbane-CrewHome-AskThanks2", "Knew I could count on you.");
@@ -7647,6 +7672,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewLoiter-Walk3", "Anybody starts something, I'm right behind you.");
     this.Text("Cyberbane-CrewLoiter-Walk4", "Nice and quiet. Never lasts, does it.");
     this.Text("Cyberbane-Hud-HelpCancelName", "Leave the name as it was.");
+    this.Text("Cyberbane-Hud-HelpCancelNickname", "Leave the nickname as it was. The name you just gave them stays.");
+    this.Text("Cyberbane-Hud-HelpSaveNickname", "Save what you typed. Empty takes their nickname away.");
     this.Text("Cyberbane-Hud-HelpSaveName", "Save what you typed. Empty gives back the name they came with.");
     this.Text("Cyberbane-Hud-HelpPayBounty", "Pay off the price on your head, and the hunters after it stand down. Asks twice.");
     this.Text("Cyberbane-Hud-HelpPayOffGang", "Buy this gang off: their crews stop coming for you, for now. Asks twice.");
@@ -8693,6 +8720,82 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewHeart-ToastCareful2", "To nobody following us home tonight.");
     this.Text("Cyberbane-CrewHeart-ToastOldGang2", "To the ones who stood with us when it counted.");
     this.Text("Cyberbane-CrewHeart-ToastMoney2", "To a full fund and an empty bottle.");
+    // ---- Crew bonds (Reactions/CrewBonds.reds) ----
+    this.Text("Cyberbane-CrewBonds-NotNow", "Not now.");
+    this.Text("Cyberbane-CrewBonds-OutThere", " out there");
+    // {0} " in" and a district, or " out there"
+    this.Text("Cyberbane-CrewBonds-RecallScar", "This scar? Got it{0}. Still aches when it rains. Worth it, though.");
+    // {0} the Rival's name
+    this.Text("Cyberbane-CrewBonds-RecallScarBy", "{0} gave me this one. I haven't forgotten. Next time it goes the other way.");
+    // {0} the rank they made
+    this.Text("Cyberbane-CrewBonds-RecallPromoted", "Remember when you made me {0}? Didn't think I'd last that long. Didn't think you'd notice.");
+    // {0} the gang
+    this.Text("Cyberbane-CrewBonds-RecallWarWon", "I still think about the war with {0}. We hit them and they folded. Good day.");
+    // {0} the gang
+    this.Text("Cyberbane-CrewBonds-RecallWarLost", "{0} pushed us back that time. I still owe them for it. We all do.");
+    // {0} how many
+    this.Text("Cyberbane-CrewBonds-RecallKills", "{0} put down with you now. Not that I'm counting. I'm counting.");
+    // {0} " in" and a district, or " out there"
+    this.Text("Cyberbane-CrewBonds-RecallMourned", "I think about the one we buried{0}. Could've been any of us.");
+    this.Text("Cyberbane-CrewBonds-RecallTrained", "All that training you paid for? Saved my life twice. Didn't tell you. Telling you now.");
+    this.Text("Cyberbane-CrewBonds-RecallChrome", "First chrome I ever had put in was on your eddies. Still feels strange. Good strange.");
+    this.Text("Cyberbane-CrewBonds-RecallNothing", "We haven't done much yet, you and me. Give it time.");
+    // {0} days
+    this.Text("Cyberbane-CrewBonds-BonusInDays", "Another one in {0} days");
+    // {0} first name
+    this.Text("Cyberbane-CrewBonds-BonusFor", "A bonus for {0}");
+    // {0} first name
+    this.Text("Cyberbane-CrewBonds-HelpBonusFor", "Out of your own pocket, sized by {0}'s weekly cut. Warms them and earns loyalty. One soon after another counts for less.");
+    this.Text("Cyberbane-CrewBonds-BonusRow0", "Something for the week");
+    this.Text("Cyberbane-CrewBonds-BonusRow1", "A real thank-you");
+    this.Text("Cyberbane-CrewBonds-BonusRow2", "Something they won't forget");
+    // {0} first name, {1} their weekly cut
+    this.Text("Cyberbane-CrewBonds-BonusIntro", "A bonus for {0}, out of your own pocket. Their cut is {1} eddies a week, and a bonus is one, two or four of those. The bigger it is, the more it means to them. One every few days at most, and one soon after the last means less than the first.");
+    // {0} first name, {1} eddies
+    this.Text("Cyberbane-CrewBonds-YouGaveBonus", "you gave {0} a bonus of {1} eddies.");
+    this.Text("Cyberbane-CrewBonds-Bonus0Hothead", "Ha! Drinks are on me tonight. Well. On you.");
+    this.Text("Cyberbane-CrewBonds-Bonus0Careful", "Thanks. I'll put it somewhere safe.");
+    this.Text("Cyberbane-CrewBonds-Bonus0OldGang", "Didn't have to. Appreciated all the same.");
+    this.Text("Cyberbane-CrewBonds-Bonus0Money", "Now that's a thank-you I understand.");
+    this.Text("Cyberbane-CrewBonds-Bonus1Hothead", "That's a lot of eddies. Whoever's next on the list, they're mine.");
+    this.Text("Cyberbane-CrewBonds-Bonus1Careful", "That's generous. Too generous, maybe. Thank you.");
+    this.Text("Cyberbane-CrewBonds-Bonus1OldGang", "You look after your own. That's rare out here.");
+    this.Text("Cyberbane-CrewBonds-Bonus1Money", "Now we're talking. You just bought yourself a lot of goodwill.");
+    this.Text("Cyberbane-CrewBonds-Bonus2Hothead", "...Choom. I don't know what to say. I'd walk into fire for you. I mean, I already do.");
+    this.Text("Cyberbane-CrewBonds-Bonus2Careful", "This is too much. I mean it. ...I'm keeping it, though.");
+    this.Text("Cyberbane-CrewBonds-Bonus2OldGang", "Nobody's ever done that for me. Not once. I won't forget it.");
+    this.Text("Cyberbane-CrewBonds-Bonus2Money", "Okay. You've got me. Whatever you need, whenever.");
+    this.Text("Cyberbane-CrewBonds-BonusAgainHothead", "Again? Not complaining. Not complaining at all.");
+    this.Text("Cyberbane-CrewBonds-BonusAgainCareful", "Another one? You sure? ...Thanks.");
+    this.Text("Cyberbane-CrewBonds-BonusAgainOldGang", "You keep doing this. You know you don't have to.");
+    this.Text("Cyberbane-CrewBonds-BonusAgainMoney", "Wouldn't say no. Never say no.");
+    // {0} percent
+    this.Text("Cyberbane-CrewBonds-ShareRow", "Share {0}% of it with the crew");
+    this.Text("Cyberbane-CrewBonds-HelpShare", "Out of the crew fund, to everybody on the roster. Earns loyalty from all of them. Once a week.");
+    this.Text("Cyberbane-CrewBonds-HelpShareWin", "Out of the crew fund, to everybody on the roster. After a win like this one it means more. Once a week.");
+    // {0} days
+    this.Text("Cyberbane-CrewBonds-ShareInDays", "Shared lately: again in {0} days");
+    // {0} eddies shared out
+    this.Text("Cyberbane-CrewBonds-YouShared", "you shared {0} eddies of the crew fund with the crew.");
+    // {0} eddies each
+    this.Text("Cyberbane-CrewBonds-Shared", "Fund paid out, {0} each. Nobody's complaining.");
+    // {0} eddies each
+    this.Text("Cyberbane-CrewBonds-SharedAfterWin", "{0} each, right after a win like that. The crew's not going to forget it.");
+    // {0} the district
+    this.Text("Cyberbane-CrewBonds-PartyDistrict", "Your crew is celebrating {0}. It's theirs now, and they know who to thank.");
+    // {0} the gang
+    this.Text("Cyberbane-CrewBonds-PartyWar", "Your crew is celebrating the war with {0}. Loud music, cheap synth-booze, everybody still breathing.");
+
+    // ---- Netrunning (Reactions/Netrunning.reds) ----
+    this.Text("Cyberbane-Netrunning-SayBreach", "[Breach] Let's see what you got.");
+    this.Text("Cyberbane-Netrunning-Emptied1", "That was everything I had! Everything!");
+    this.Text("Cyberbane-Netrunning-Emptied2", "You cleaned me out... Happy now?");
+    this.Text("Cyberbane-Netrunning-NothingLeft", "You already took it all. There's nothing left.");
+    this.Text("Cyberbane-Netrunning-NoDeck", "With what? You don't even have a deck.");
+    // {0} the eddies
+    this.Text("Cyberbane-Netrunning-YouTook", "you emptied their account: {0} eddies.");
+    // {0} the place, {1} the gang, {2} the eddies
+    this.Text("Cyberbane-Netrunning-StrongholdBreached", "you breached the network at {0}. {1} lost {2} eddies of their take, and you can see every one of them in there.");
     this.Text("Cyberbane-CrewTitles-Kingpin", "Kingpin");
     this.Text("Cyberbane-CrewTitles-Conqueror", "Conqueror");
     this.Text("Cyberbane-CrewTitles-FamilyHead", "Head of the Family");
@@ -8710,13 +8813,13 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewTitles-HowIronHand", "Be hard on your crew, again and again");
     this.Text("Cyberbane-CrewTitles-HowOneRoof", "Make one of your homes the crew's stronghold, with at least three of them on the roster.");
     this.Text("Cyberbane-CrewTitles-PerkKingpin", "Street tax and tribute pay 20% more, and your kills hurt a gang's hold on its streets 10% more.");
-    this.Text("Cyberbane-CrewTitles-PerkConqueror", "Enemies are 20% more likely to break and run, and hunters give up searching for you 10% sooner.");
-    this.Text("Cyberbane-CrewTitles-PerkFamilyHead", "Your name grows 10% faster, and people read you as 5% more of a presence.");
-    this.Text("Cyberbane-CrewTitles-PerkKingmaker", "Your kills hurt a gang's hold on its streets 15% more.");
+    this.Text("Cyberbane-CrewTitles-PerkConqueror2", "Your crew counts for 15% more in a gang war, and enemies are 10% more likely to break.");
+    this.Text("Cyberbane-CrewTitles-PerkFamilyHead2", "Your crew warms to you 25% faster, and your name grows 5% faster.");
+    this.Text("Cyberbane-CrewTitles-PerkKingmaker2", "Your crew counts for 10% more in a gang war, and your kills hurt a gang's hold on its streets 15% more.");
     this.Text("Cyberbane-CrewTitles-PerkTurncoat", "Enemies are 15% more likely to break, but every gang thinks 25% worse of you for what you do to them.");
-    this.Text("Cyberbane-CrewTitles-PerkBloodThicker", "The street comes to like you 15% faster, and prices are 5% lower.");
-    this.Text("Cyberbane-CrewTitles-PerkIronHand", "Enemies are 10% more likely to break, but the street warms to you 10% slower.");
-    this.Text("Cyberbane-CrewTitles-PerkOneRoof", "People greet you on the street sooner.");
+    this.Text("Cyberbane-CrewTitles-PerkBloodThicker2", "Your crew warms to you 50% faster and holds 25% less against you.");
+    this.Text("Cyberbane-CrewTitles-PerkIronHand2", "Your crew holds half as much against you when you're hard on them, and enemies are 10% more likely to break, but the street warms to you 10% slower.");
+    this.Text("Cyberbane-CrewTitles-PerkOneRoof2", "Your crew holds 25% less against you, and people greet you on the street sooner.");
   }
 
   // ---- The crew's health bars (UI/CrewBars.reds). ----------------------------------------------------------------
@@ -8747,10 +8850,10 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Mercy-TalkHint", "{0} want something before you walk: talk to the one standing over you, and don't take long.");
     this.Text("Cyberbane-Mercy-NobodyToGiveUpTo", "nobody here to give up to.");
     // What you can say. {0} eddies; {0} the car; {0} the district, {1} days.
-    this.Text("Cyberbane-Mercy-PayLine", "[Pay] {0} eddies, and we're done.");
-    this.Text("Cyberbane-Mercy-CarLine", "[Car] Take the {0}.");
-    this.Text("Cyberbane-Mercy-LeaveLine", "[Leave] I stay out of {0} for {1} days.");
-    this.Text("Cyberbane-Mercy-RefuseLine", "[Refuse] You get nothing.");
+    this.Text("Cyberbane-Mercy-PayLine", "[Pay {0} eddies] Fine. Here you go.");
+    this.Text("Cyberbane-Mercy-CarLine", "[Give up the {0}] Fine, be my guest.");
+    this.Text("Cyberbane-Mercy-LeaveLine", "[Stay out of {0} for {1} days] Stay outta your hair, then.");
+    this.Text("Cyberbane-Mercy-RefuseLine", "[Refuse] No way.");
     this.Text("Cyberbane-Mercy-YourCar", "car");
     // Their answers. {0} the car or the district.
     this.Text("Cyberbane-Mercy-PaidSmart", "Pleasure doing business. Now crawl home.");

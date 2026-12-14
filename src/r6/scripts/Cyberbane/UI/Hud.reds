@@ -2066,6 +2066,18 @@ public class CBHud {
           this.CrewRecordClicked(game, code);
         }
       }
+      if this.m_crewMode == 32 && code > 0 {
+        let cbB = CBCrewBook.Get(game);
+        let kbB = CBCrewKitBook.Get(game);
+        let mB = IsDefined(cbB) ? cbB.Find(this.m_pickCrew) : null;
+        if IsDefined(mB) {
+          if IsDefined(kbB) { kbB.deferTexts = true; }
+          let gave = CBCrewGiveBonus(sys, game, mB, code - 1);
+          if IsDefined(kbB) { kbB.deferTexts = false; }
+          CBMenuNote(game, gave ? CBTf(n"Cyberbane-CrewBonds-YouGaveBonus", [CBCrewFirst(sys, mB), s"\(CBCrewBonusAmount(game, mB, code - 1))"])
+                                : CBCrewBonusBlocked(game, mB, code - 1), 4.0);
+        }
+      }
       this.Render(sys, game);
       return;
     }
@@ -2266,6 +2278,13 @@ public class CBHud {
         if put > 0 {
           CBMenuNote(game, CBTf(n"Cyberbane-CrewJobs-YouPutIn", [s"\(put)"]), 4.0);
         }
+      }
+      // A share of it to the crew (Reactions/CrewBonds.reds): their texts once back in the game.
+      if code >= 4 && code <= 6 {
+        kb.deferTexts = true;
+        let shared = CBCrewShareProfits(sys, game, code - 4);
+        kb.deferTexts = false;
+        CBMenuNote(game, shared > 0 ? CBTf(n"Cyberbane-CrewBonds-YouShared", [s"\(shared)"]) : CBCrewShareBlocked(game), 4.0);
       }
       return;
     }
@@ -2472,16 +2491,38 @@ public class CBHud {
           CBLog.Info(n"Crew", s"V named the crew: \(kbName.Name()).");
         }
       }
-      // One of them, renamed: only words as well, saved here and now. Empty gives them back their own.
+      // One of them, renamed: only words as well, saved here and now. Empty gives them back their own. Their nickname
+      // next, in the same box (30).
       if mode == 10 {
         let nbName = CBCrewNameBook.Get(game);
         if IsDefined(nbName) && IsDefined(this.m_nameInput) && this.m_pickCrew > 0 {
           nbName.SetName(this.m_pickCrew, this.m_nameInput.GetText());
           CBLog.Info(n"Crew", "V renamed one of the crew.");
         }
+        let cbNick = CBCrewBook.Get(game);
+        let mNick = IsDefined(cbNick) ? cbNick.Find(this.m_pickCrew) : null;
+        if IsDefined(mNick) {
+          this.SeedNameInput(CBCrewNickToEdit(sys, mNick), CBT(n"Cyberbane-Hud-ANicknameForThem"));
+          this.m_crewMode = 30;
+          this.Render(sys, game);
+          return;
+        }
       }
-      this.m_crewMode = (mode >= 1 && mode <= 2) || mode == 8 || mode == 10 ? 6 : (mode == 4 || mode == 5 || mode == 9 ? 7 : 0);
-      if mode == 6 && this.m_ordersFrom == CBHudCrewMemberMode() {
+      if mode == 30 {
+        let bond = CBCrewBondBook.Get(game);
+        let cbNick2 = CBCrewBook.Get(game);
+        let mNick2 = IsDefined(cbNick2) ? cbNick2.Find(this.m_pickCrew) : null;
+        if IsDefined(bond) && IsDefined(mNick2) && IsDefined(this.m_nameInput)
+           && bond.SetNick(mNick2.id, this.m_nameInput.GetText(), CBCrewStreetNick(sys, mNick2)) {
+          CBLog.Info(n"Crew", "V gave one of the crew a nickname, or took it away.");
+        }
+        // Their look last (31).
+        this.m_crewMode = 31;
+        this.Render(sys, game);
+        return;
+      }
+      this.m_crewMode = (mode >= 1 && mode <= 2) || mode == 8 || mode == 10 || mode == 30 || mode == 31 ? 6 : (mode == 4 || mode == 5 || mode == 9 ? 7 : 0);
+      if (mode == 6 && this.m_ordersFrom == CBHudCrewMemberMode()) || mode == 32 {
         this.m_crewMode = CBHudCrewMemberMode();   // back to the file they were opened from
       }
       this.m_pickFallen = 0;
@@ -2705,9 +2746,33 @@ public class CBHud {
       this.Render(sys, game);
       return;
     }
+    // Their look: kept as it is now, or a new one next time. Only words in books: done here and now.
+    if this.m_tab == CBHudCrewTab() && this.m_crewMode == 31 {
+      let cbLook = CBCrewBook.Get(game);
+      let mLook = IsDefined(cbLook) ? cbLook.Find(this.m_pickCrew) : null;
+      if IsDefined(mLook) && slot == 1 {
+        let kept = CBCrewKeepLookNow(sys, game, mLook);
+        CBMenuNote(game, kept == 0 ? CBT(n"Cyberbane-Hud-LookKept") : (kept == 1 ? CBT(n"Cyberbane-Hud-LookNotHere") : CBT(n"Cyberbane-Hud-LookUnreadable")), 4.0);
+      }
+      if IsDefined(mLook) && slot == 2 {
+        CBCrewNewLook(game, mLook);
+        CBMenuNote(game, CBT(n"Cyberbane-Hud-LookNewNextTime"), 4.0);
+      }
+      this.Render(sys, game);
+      return;
+    }
     if this.m_tab == CBHudCrewTab() && this.CrewNaming() {
       if slot == 1 {
-        this.m_crewMode = this.m_crewMode == 10 ? 6 : (this.m_crewMode == 24 ? 23 : 7);   // Cancel: the name stays as it was
+        // Cancel: the name stays as it was. On the nickname, the name they were just given stays.
+        this.m_crewMode = this.m_crewMode == 10 || this.m_crewMode == 30 ? 6 : (this.m_crewMode == 24 ? 23 : 7);
+      }
+      this.Render(sys, game);
+      return;
+    }
+    // On one member's file, the second button is a bonus for them.
+    if this.m_tab == CBHudCrewTab() && this.m_crewMode == CBHudCrewMemberMode() && slot == 2 {
+      if this.m_pickCrew > 0 {
+        this.m_crewMode = 32;
       }
       this.Render(sys, game);
       return;
@@ -2838,7 +2903,7 @@ public class CBHud {
   private func CrewView() -> Int32 {
     let m = this.m_crewMode;
     if m == 0 { return 0; }
-    if m == CBHudCrewMemberMode() { return 1; }
+    if m == CBHudCrewMemberMode() || m == 32 { return 1; }
     if m == 20 || m == 21 || m == 22 || m == 11 || m == 12 { return 2; }
     if m == 23 || m == 24 { return 3; }
     if m == 7 || m == 25 || m == 27 || m == 28 || m == 29 { return 4; }
@@ -5271,6 +5336,10 @@ public class CBHud {
         if StrLen(status) > 0 {
           out += CBCapFirst(status) + ".\n";
         }
+        // The gangs who live there never fall below their floor (Model/Territory.reds), so the crew tops out at 99%.
+        if CBIsCrewTurf(holder) && RoundF(shares[top] * 100.0) >= 99 {
+          out += CBT(n"Cyberbane-Hud-CrewTopShare");
+        }
       }
       if CBOwnDistrict(game, d) {
         out += NotEquals(holder, n"") && !CBIsCrewTurf(holder)
@@ -5449,7 +5518,8 @@ public class CBHud {
     let top = CBHudContentTop();
     let m = this.m_pickCrew > 0 ? book.Find(this.m_pickCrew) : null;
     let forMember = (this.m_crewMode >= 1 && this.m_crewMode <= 2) || this.m_crewMode == 6 || this.m_crewMode == 8
-                 || this.m_crewMode == 10 || this.m_crewMode == CBHudCrewMemberMode();
+                 || this.m_crewMode == 10 || this.m_crewMode == 30 || this.m_crewMode == 31 || this.m_crewMode == 32
+                 || this.m_crewMode == CBHudCrewMemberMode();
     if forMember && !IsDefined(m) {
       this.m_crewMode = 0;
       return false;
@@ -5528,6 +5598,28 @@ public class CBHud {
       this.SetBody(x, top + 110.0, w - CBHudActionW() - 40.0,
         CBTf(n"Cyberbane-Hud-TypeANameForThem", [CBCrewFullNameNicked(sys, m.kind, m.faction, m.rival, m.seed, false, m.seat)]),
         CBHudMaxLinesFor(this.m_tab));
+      return true;
+    }
+    if this.m_crewMode == 30 {
+      this.ShowNameInput(game, x, top);
+      this.SetAction(CBT(n"Cyberbane-Hud-SaveTheNickname"), true, CBT(n"Cyberbane-Hud-HelpSaveNickname"));
+      this.SetExtra(1, CBT(n"Cyberbane-Hud-Cancel"), true, CBT(n"Cyberbane-Hud-HelpCancelNickname"));
+      this.SetBody(x, top + 110.0, w - CBHudActionW() - 40.0, CBTf(n"Cyberbane-Hud-TypeANickname", [CBCrewStreetNick(sys, m)]),
+        CBHudMaxLinesFor(this.m_tab));
+      return true;
+    }
+    if this.m_crewMode == 32 {
+      this.ShowCrewViews(true);
+      this.RenderCrewBonus(sys, game, m);
+      return true;
+    }
+    if this.m_crewMode == 31 {
+      let here = IsDefined(CBCrewBodyInWorld(game, m.id));
+      this.SetAction(CBT(n"Cyberbane-Hud-Back"), true, CBT(n"Cyberbane-Hud-HelpLookBack"));
+      this.SetExtra(1, CBT(n"Cyberbane-Hud-KeepTheLookTheyHaveNow"), here, CBT(n"Cyberbane-Hud-HelpKeepLook"));
+      this.SetExtra(2, CBT(n"Cyberbane-Hud-ANewLookNextTime"), true, CBT(n"Cyberbane-Hud-HelpNewLook"));
+      this.SetBody(x, top, w - CBHudActionW() - 40.0,
+        CBT(n"Cyberbane-Hud-TheirLook") + (here ? "" : "\n\n" + CBT(n"Cyberbane-Hud-LookNotHere")), CBHudMaxLinesFor(this.m_tab));
       return true;
     }
     if this.m_crewMode == 5 {
@@ -5693,6 +5785,25 @@ public class CBHud {
       }
     }
     this.SetExtra(1, CBTf(n"Cyberbane-Hud-OrdersFor", [first]), true, CBTf(n"Cyberbane-Hud-HelpOrders", [first]));
+    this.SetExtra(2, CBTf(n"Cyberbane-CrewBonds-BonusFor", [first]), true, CBTf(n"Cyberbane-CrewBonds-HelpBonusFor", [first]));
+  }
+
+  // A bonus for one of them out of V's pocket: three sizes, by their weekly cut (Reactions/CrewBonds.reds).
+  private func RenderCrewBonus(sys: ref<CyberbaneSystem>, game: GameInstance, m: ref<CBCrewMember>) -> Void {
+    this.PlaceRows(CBHudLayoutCrew());
+    let row = 0;
+    while row < 3 {
+      let why = CBCrewBonusBlocked(game, m, row);
+      this.SetRow(row, CBHudLayoutCrew(), StrLen(why) == 0 ? CBHudLabel() : CBHudDim(), StrLen(why) == 0, false,
+                  CBT(StringToName("Cyberbane-CrewBonds-BonusRow" + IntToString(row))), "", "", why, "",
+                  CBTf(n"Cyberbane-Hud-EB", [s"\(CBCrewBonusAmount(game, m, row))"]));
+      this.m_rowCrew[row] = row + 1;
+      row += 1;
+    }
+    this.SetAction(CBT(n"Cyberbane-Hud-Back"), true, CBT(n"Cyberbane-Hud-HelpBack"));
+    let bodyTop = CBHudContentTop() + 3.0 * CBHudRowHeight() + 24.0;
+    this.SetBody(CBHudMarginX(), bodyTop, CBHudContentW() - CBHudActionW() - 40.0,
+                 CBTf(n"Cyberbane-CrewBonds-BonusIntro", [CBCrewFirst(sys, m), s"\(CBCrewMemberCut(game, m))"]), CBHudMaxLinesFor(this.m_tab));
   }
 
   // One member's orders, a row each, carried out back in the game. One asked for says so, and clicked again before then
@@ -6405,6 +6516,18 @@ public class CBHud {
       row += 1;
       k += 1;
     }
+    // Shared out to the crew: once a week, a bigger lift after a win.
+    let shareWhy = CBCrewShareBlocked(game);
+    let share = 0;
+    while share < 3 {
+      let part = Max(0, CBCrewShareOf(kitty, share));
+      this.SetRow(row, CBHudLayoutCrew(), StrLen(shareWhy) == 0 ? CBHudLabel() : CBHudDim(), StrLen(shareWhy) == 0, false,
+                  CBTf(n"Cyberbane-CrewBonds-ShareRow", [s"\(CBCrewSharePercent(share))"]), "", "", shareWhy, "", CBTf(n"Cyberbane-Hud-EB", [s"\(part)"]));
+      this.SetRowHelp(row, CBCrewRecentWin(game) ? CBT(n"Cyberbane-CrewBonds-HelpShareWin") : CBT(n"Cyberbane-CrewBonds-HelpShare"));
+      this.m_rowCrew[row] = 4 + share;
+      row += 1;
+      share += 1;
+    }
     this.SetAction(CBT(n"Cyberbane-Hud-Back"), true, CBT(n"Cyberbane-Hud-HelpBack"));
     let bodyTop = CBHudContentTop() + Cast<Float>(Max(row, 1)) * CBHudRowHeight() + 24.0;
     this.SetBody(CBHudMarginX(), bodyTop, CBHudContentW() - CBHudActionW() - 40.0,
@@ -6704,7 +6827,7 @@ public class CBHud {
   // The name box, built the first time it is wanted (Codeware's HubTextInput), in the page's own panel.
   // The name box is on screen: the crew's name (4) or one of them (10).
   private func CrewNaming() -> Bool {
-    return this.m_crewMode == 4 || this.m_crewMode == 10 || this.m_crewMode == 24;
+    return this.m_crewMode == 4 || this.m_crewMode == 10 || this.m_crewMode == 24 || this.m_crewMode == 30;
   }
 
   // What the name box holds when it opens, and says when empty: one box serves the crew's name and theirs, so it is

@@ -90,6 +90,19 @@ public class CBCrewBodyBook extends ScriptableSystem {
     }
   }
 
+  // A look V chose for a body (CBCrewKeepLookNow), or none so the next one they turn up in is kept.
+  public func SetLook(k: Int32, record: TweakDBID, look: CName) -> Void {
+    if k < 0 {
+      return;
+    }
+    if record == this.m_ownRecord[k] {
+      this.m_ownLook[k] = look;
+    }
+    if record == this.m_altRecord[k] {
+      this.m_altLook[k] = look;
+    }
+  }
+
   public func Drop(id: Int32) -> Void {
     let k = this.Find(id);
     if k < 0 {
@@ -122,6 +135,85 @@ public func CBCrewBodyLearned(game: GameInstance, m: ref<CBCrewMember>) -> Void 
   }
   let k = bb.Remember(m);
   bb.KeepLook(k, m.record, m.look);
+}
+
+// Their body in the world now, wherever it is: out with V, on watch at home, at the stronghold or hanging around. Null
+// when they are not in the world.
+public func CBCrewBodyInWorld(game: GameInstance, id: Int32) -> ref<ScriptedPuppet> {
+  let body: EntityID;
+  let found = false;
+  let crew = CBCrewBook.Get(game);
+  let i = IsDefined(crew) ? crew.OutIndexOfMember(id) : -1;
+  if i >= 0 && i < ArraySize(crew.outBody) {
+    body = crew.outBody[i];
+    found = true;
+  }
+  let guards = CBGuardBook.Get(game);
+  let g = !found && IsDefined(guards) ? guards.BodyIndexOfMember(id) : -1;
+  if g >= 0 {
+    body = guards.BodyAt(g);
+    found = true;
+  }
+  let hq = CBCrewHQBook.Get(game);
+  if !found && IsDefined(hq) {
+    i = 0;
+    while i < Min(ArraySize(hq.bodies), ArraySize(hq.members)) && !found {
+      if hq.members[i] == id {
+        body = hq.bodies[i];
+        found = true;
+      }
+      i += 1;
+    }
+  }
+  let loiter = CBLoiterBook.Get(game);
+  if !found && IsDefined(loiter) {
+    i = 0;
+    while i < Min(ArraySize(loiter.bodies), ArraySize(loiter.members)) && !found {
+      if loiter.members[i] == id {
+        body = loiter.bodies[i];
+        found = true;
+      }
+      i += 1;
+    }
+  }
+  if !found {
+    return null;
+  }
+  let p = GameInstance.FindEntityByID(game, body) as ScriptedPuppet;
+  return IsDefined(p) && p.IsAttached() && !p.IsDead() ? p : null;
+}
+
+// Keep the look their body has now: the one another mod put on it in the world (Appearance Menu Mod), most of the
+// time. They turn up in it from now on. 0 kept, 1 not in the world, 2 their look can't be read or isn't one of theirs.
+public func CBCrewKeepLookNow(sys: ref<CyberbaneSystem>, game: GameInstance, m: ref<CBCrewMember>) -> Int32 {
+  let p = IsDefined(m) ? CBCrewBodyInWorld(game, m.id) : null;
+  if !IsDefined(p) || !CBNpcSafe(sys, p) {
+    return 1;
+  }
+  let look = p.GetCurrentAppearanceName();
+  if !IsNameValid(look) || Equals(look, n"default") || p.GetRecordID() != m.record {
+    return 2;
+  }
+  m.look = look;
+  let bb = CBCrewBodyBook.Get(game);
+  if IsDefined(bb) {
+    bb.SetLook(bb.Remember(m), m.record, look);
+  }
+  CBLog.Info(n"Crew", s"V had one of the crew keep the look they have now (\(NameToString(look))).");
+  return 0;
+}
+
+// A new look the next time they come: the game picks one and that one is kept (CBCrewKeepLook).
+public func CBCrewNewLook(game: GameInstance, m: ref<CBCrewMember>) -> Void {
+  if !IsDefined(m) {
+    return;
+  }
+  m.look = n"";
+  let bb = CBCrewBodyBook.Get(game);
+  if IsDefined(bb) {
+    bb.SetLook(bb.Remember(m), m.record, n"");
+  }
+  CBLog.Info(n"Crew", "One of the crew turns up in a new look next time.");
 }
 
 // They fight another way now (a weapon of another kind, arm chrome): back to their own body when it is their own way,

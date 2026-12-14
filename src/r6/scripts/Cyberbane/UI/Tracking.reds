@@ -342,6 +342,23 @@ public func CBUntrackAllMarkers(sys: ref<CyberbaneSystem>, game: GameInstance) -
   }
 }
 
+// A marker on everyone wearing one of our tags, by the same rules as one at a time (CBTrackOnMap).
+public func CBTrackTagged(game: GameInstance, tag: CName) -> Void {
+  let des = GameInstance.GetDynamicEntitySystem();
+  if !IsDefined(des) {
+    return;
+  }
+  let ids = des.GetTaggedIDs(tag);
+  let i = 0;
+  while i < ArraySize(ids) {
+    let p = GameInstance.FindEntityByID(game, ids[i]) as ScriptedPuppet;
+    if IsDefined(p) {
+      CBTrackOnMap(game, p);
+    }
+    i += 1;
+  }
+}
+
 // Clear the markers off everyone wearing one of our tags. Harmless on tags that were never
 // marked, since each puppet checks its own flag.
 public func CBUntrackTagged(game: GameInstance, tag: CName) -> Void {

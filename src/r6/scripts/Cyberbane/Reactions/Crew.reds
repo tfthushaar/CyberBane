@@ -654,6 +654,11 @@ public func CBCrewFullNameNicked(sys: ref<CyberbaneSystem>, kind: Int32, faction
       return CBRivalDisplayName(sys.GetContent(), r);
     }
   }
+  return CBCrewNamed(sys, kind, faction, rival, seed, nicked && CBCrewNicknamesOn() ? CBCrewNickname(seat, seed) : "");
+}
+
+// The name they came with, the nickname given put in it ("" for none).
+public func CBCrewNamed(sys: ref<CyberbaneSystem>, kind: Int32, faction: CName, rival: Int32, seed: Int32, nick: String) -> String {
   let first = CBCrewFirstName(sys, kind, faction, rival, seed);
   let last = "";
   let content = IsDefined(sys) ? sys.GetContent() : null;
@@ -664,8 +669,7 @@ public func CBCrewFullNameNicked(sys: ref<CyberbaneSystem>, kind: Int32, faction
     let solo = ["Vance", "Okafor", "Reyes", "Lindgren", "Abara", "Castillo", "Moretti", "Sato", "Kowal", "Duarte"];
     last = solo[CBHashIndex(seed, 43, ArraySize(solo))];
   }
-  let nick = nicked ? " \"" + CBCrewNickname(seat, seed) + "\"" : "";
-  return StrLen(last) > 0 ? first + nick + " " + last : first + nick;
+  return CBNameWithNick(first, nick, last);
 }
 
 // A member's name, nicknamed from Veteran up: their rank as the card shows it, fights and training together
@@ -674,12 +678,19 @@ public func CBCrewName(sys: ref<CyberbaneSystem>, m: ref<CBCrewMember>) -> Strin
   if !IsDefined(m) {
     return CBT(n"Cyberbane-Telling-Somebody");
   }
-  // The name V gave them (Reactions/CrewNames.reds), with the nickname they have earned.
+  // The name V gave them (Reactions/CrewNames.reds), with the nickname they go by (Reactions/CrewBonds.reds).
+  let nick = CBCrewNickOf(sys, m);
   let given = CBCrewGivenNameOf(m.id);
   if StrLen(given) > 0 {
-    return CBCrewRankOf(GetGameInstance(), m) >= 3 ? given + " \"" + CBCrewNickname(m.seat, m.seed) + "\"" : given;
+    return CBNameWithNick(given, nick, "");
   }
-  return CBCrewFullNameNicked(sys, m.kind, m.faction, m.rival, m.seed, CBCrewRankOf(GetGameInstance(), m) >= 3, m.seat);
+  if m.rival > 0 && IsDefined(sys) {
+    let r = sys.FindRivalById(m.rival);
+    if IsDefined(r) {
+      return CBRivalNameWith(sys.GetContent(), r, nick);
+    }
+  }
+  return CBCrewNamed(sys, m.kind, m.faction, m.rival, m.seed, nick);
 }
 
 // The name they go by, short enough for a box on the crew picture: first name and nickname once they have one.
@@ -687,11 +698,11 @@ public func CBCrewBoxName(sys: ref<CyberbaneSystem>, m: ref<CBCrewMember>) -> St
   if !IsDefined(m) {
     return "";
   }
-  let given = CBCrewGivenNameOf(m.id);
-  if (m.rival > 0 && StrLen(given) == 0) || CBCrewRankOf(GetGameInstance(), m) < 3 {
+  let nick = CBCrewNickOf(sys, m);
+  if StrLen(nick) == 0 || (m.rival > 0 && StrLen(CBCrewGivenNameOf(m.id)) == 0) {
     return CBCrewName(sys, m);
   }
-  return CBCrewRawFirst(sys, m) + " \"" + CBCrewNickname(m.seat, m.seed) + "\"";
+  return CBNameWithNick(CBCrewRawFirst(sys, m), nick, "");
 }
 
 // What they are called in a text and a list: their first name, or their whole name while somebody else on the roster
@@ -3707,7 +3718,7 @@ public func CBCrewFile(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<
   let rank = CBCrewRankOf(game, m);
   let wins = m.wins == 0 ? CBT(n"Cyberbane-Crew-NoFightsWonWithYouYet") : (m.wins == 1 ? CBT(n"Cyberbane-Crew-OneFightWonWithYou") : CBTf(n"Cyberbane-Crew-FightsWonWithYou", [s"\(m.wins)"]));
   let scars = m.scars == 0 ? "" : (m.scars == 1 ? CBT(n"Cyberbane-Crew-OneScarToShowForIt") : CBTf(n"Cyberbane-Crew-ScarsToShowForIt", [s"\(m.scars)"]));
-  out += CBTf(n"Cyberbane-Crew-RankOf6", [wins, scars, s"\(CBCrewRankWord(rank))", s"\(rank)", (rank >= 3 ? CBTf(n"Cyberbane-Crew-KnownAs", [s"\(CBCrewNickname(m.seat, m.seed))"]) : "")]);
+  out += CBTf(n"Cyberbane-Crew-RankOf6", [wins, scars, s"\(CBCrewRankWord(rank))", s"\(rank)", (StrLen(CBCrewNickOf(sys, m)) > 0 ? CBTf(n"Cyberbane-Crew-KnownAs", [CBCrewNickOf(sys, m)]) : "")]);
   // How far to the next rank.
   let next = CBCrewNextRankLine(game, m);
   if StrLen(next) > 0 {

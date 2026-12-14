@@ -75,9 +75,9 @@ func CBCheckTitleCondition(sys: ref<CyberbaneSystem>, id: CName) -> Bool {
     return sys.GetPrimaryArchetypeIndex() == EnumInt(ECBArchetype.Ghost) && CBAnyDistrictQuietAtLeast(sys, 30);
   }
   if Equals(id, n"T_DISTRICT_PROBLEM") { return CBAnyDistrictProblem(sys, score); }
-  // Earned by working unseen rather than by finishing one specific job.
+  // The Heist, and working unseen since: the story is the same for everybody, so it is not enough on its own.
   if Equals(id, n"T_KONPEKI_GHOST") {
-    return sys.GetPrimaryArchetypeIndex() == EnumInt(ECBArchetype.Ghost)
+    return sys.HasDeed(n"DEED_HEIST") && sys.GetPrimaryArchetypeIndex() == EnumInt(ECBArchetype.Ghost)
         && stats.unattributed >= CBConfig.KonpekiUnattributed();
   }
   if Equals(id, n"T_MERC_FROM") { return EnumInt(score.GetTier()) >= EnumInt(ECBRenownTier.LocalName); }
@@ -197,7 +197,8 @@ public func CBTitleRequirement(sys: ref<CyberbaneSystem>, id: CName) -> String {
          + CBReqNum(CBT(n"Cyberbane-TitleEngine-ReachThisMuchRenownInOne"), best, 80) + CBReqBest(where) + ".";
   }
   if Equals(id, n"T_KONPEKI_GHOST") {
-    return CBTf(n"Cyberbane-TitleEngine-FinishTheHeistOrDoBoth", [CBReqStyle(sys, ECBArchetype.Ghost, CBT(n"Cyberbane-TitleEngine-TakingPeopleDownUnseenBuildsIt")), CBReqNum(CBT(n"Cyberbane-TitleEngine-KillsNobodySaw"), stats.unattributed, CBConfig.KonpekiUnattributed())]);
+    let heist = sys.HasDeed(n"DEED_HEIST") ? CBT(n"Cyberbane-TitleEngine-HeistDone") : CBT(n"Cyberbane-TitleEngine-HeistNotYet");
+    return CBTf(n"Cyberbane-TitleEngine-FinishTheHeistThenBoth", [heist, CBReqStyle(sys, ECBArchetype.Ghost, CBT(n"Cyberbane-TitleEngine-TakingPeopleDownUnseenBuildsIt")), CBReqNum(CBT(n"Cyberbane-TitleEngine-KillsNobodySaw"), stats.unattributed, CBConfig.KonpekiUnattributed())]);
   }
   if Equals(id, n"T_CYBERBANE") {
     return CBReqNum(CBT(n"Cyberbane-TitleEngine-Renown"), renown, 850) + "\n"

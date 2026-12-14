@@ -575,7 +575,7 @@ public class CyberbaneSystem extends ScriptableSystem {
       // its squad, a Rival's build and the health bar - is deferred rather than done here (CBApplySpawnSetup). Nothing
       // in this event touches the body's stats, records or AI: it has only just attached.
       if IsDefined(des) {
-        CBQueueSpawnSetup(this.GetGameInstance(), des, puppet);
+        CBQueueSpawnSetup(this.GetGameInstance(), des, puppet, true);
       }
     }
   }
@@ -3869,6 +3869,10 @@ public class CyberbaneSystem extends ScriptableSystem {
     let nameBook = CBCrewNameBook.Get(game);
     if IsDefined(nameBook) {
       nameBook.Clear();   // nor goes by a name V gave them
+    }
+    let bondBook = CBCrewBondBook.Get(game);
+    if IsDefined(bondBook) {
+      bondBook.Clear();   // or a nickname
     }
     let crewTurf = CBCrewTurfBook.Get(game);
     if IsDefined(crewTurf) {

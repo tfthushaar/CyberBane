@@ -302,7 +302,7 @@ func CBWarAnyLying(game: GameInstance) -> Bool {
     let ids = des.GetTaggedIDs(tag);
     for id in ids {
       let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-      if IsDefined(p) && !CBStillStanding(p) {
+      if CBIsDown(p) {   // not one streaming out
         return true;
       }
     }
@@ -421,6 +421,7 @@ func CBWarFightWatch(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWa
   }
   if !lost {
     CBWarFightSpoils(sys, game, isOrder, order);
+    CBCrewOweParty(game, CBPartyWar(), f.gang);
   }
   CBLog.Info(n"War", s"The fight with \(NameToString(f.gang)) is over: \(lost ? "V lost it" : "their side broke") (\(down) of theirs down, \(mine) by V).");
   return true;

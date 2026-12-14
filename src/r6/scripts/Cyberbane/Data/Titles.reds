@@ -59,41 +59,56 @@ func CBPerkOf(c: ref<CyberbaneContent>, id: CName, effect: String) -> ref<CBTitl
 // What each title gets you while you go by it. Mostly good; the big ones cost something. The text is
 // what the player reads, so a number changed here has to be changed in the sentence too.
 func CBSeedTitlePerks(c: ref<CyberbaneContent>) -> Void {
+  // Top of the hunters' ladder: everybody is after V, and what V puts down is worth more for it.
   let n1 = CBPerkOf(c, n"T_NUMBER_ONE", CBT(n"Cyberbane-Titles-RewardsForKillsPay25More"));
   n1.bountyMult = 1.25;
   n1.crowdMult = 1.1;
-  let wl = CBPerkOf(c, n"T_WARLORD", CBT(n"Cyberbane-Titles-EnemiesAre15MoreLikelyTo"));
-  wl.breakMult = 1.15;
-  let ss = CBPerkOf(c, n"T_SEASON_SURVIVOR", CBT(n"Cyberbane-Titles-EnemiesAre10MoreLikelyTo"));
+  // A district taken in a war: the crew fights like it, and the gangs feel it on their streets.
+  let wl = CBPerkOf(c, n"T_WARLORD", CBT(n"Cyberbane-Titles-PerkWarlord"));
+  wl.warMult = 1.1;
+  wl.turfMult = 1.1;
+  // Lived through a gang's open season: hunters lose heart sooner.
+  let ss = CBPerkOf(c, n"T_SEASON_SURVIVOR", CBT(n"Cyberbane-Titles-PerkSeasonSurvivor"));
+  ss.giveUpMult = 0.85;
   ss.breakMult = 1.1;
-  let pc = CBPerkOf(c, n"T_PARTY_CRASHER", CBT(n"Cyberbane-Titles-RewardsForKillsPay10More"));
-  pc.bountyMult = 1.1;
-  let th = CBPerkOf(c, n"T_TROPHY_HUNTER", CBT(n"Cyberbane-Titles-RewardsForKillsPay15More"));
-  th.bountyMult = 1.15;
-  let md = CBPerkOf(c, n"T_MADE", CBT(n"Cyberbane-Titles-PeopleReadYouAs10More"));
+  // Gatherings broken up: the gang's hold on its streets slips, and what they brought is left behind.
+  let pc = CBPerkOf(c, n"T_PARTY_CRASHER", CBT(n"Cyberbane-Titles-PerkPartyCrasher"));
+  pc.turfMult = 1.15;
+  pc.lootMult = 1.1;
+  // Trophies off named people: Rivals are worth more, and so is the story.
+  let th = CBPerkOf(c, n"T_TROPHY_HUNTER", CBT(n"Cyberbane-Titles-PerkTrophyHunter"));
+  th.rivalPayMult = 1.25;
+  th.renownMult = 1.1;
+  // One of a gang's own: people know who V runs with, and the gangs deal with V as one of theirs.
+  let md = CBPerkOf(c, n"T_MADE", CBT(n"Cyberbane-Titles-PerkMade"));
   md.crowdMult = 1.1;
+  md.peaceMult = 0.85;
   // The crew and its wars.
   let kp = CBPerkOf(c, n"T_KINGPIN", CBT(n"Cyberbane-CrewTitles-PerkKingpin"));
+  kp.streetTaxMult = 1.2;
   kp.tributeMult = 1.2;
   kp.turfMult = 1.1;
-  let cq = CBPerkOf(c, n"T_CONQUEROR", CBT(n"Cyberbane-CrewTitles-PerkConqueror"));
-  cq.breakMult = 1.2;
-  cq.giveUpMult = 0.9;
-  let fh = CBPerkOf(c, n"T_FAMILY_HEAD", CBT(n"Cyberbane-CrewTitles-PerkFamilyHead"));
-  fh.renownMult = 1.1;
-  fh.crowdMult = 1.05;
-  let km = CBPerkOf(c, n"T_KINGMAKER", CBT(n"Cyberbane-CrewTitles-PerkKingmaker"));
+  let cq = CBPerkOf(c, n"T_CONQUEROR", CBT(n"Cyberbane-CrewTitles-PerkConqueror2"));
+  cq.warMult = 1.15;
+  cq.breakMult = 1.1;
+  let fh = CBPerkOf(c, n"T_FAMILY_HEAD", CBT(n"Cyberbane-CrewTitles-PerkFamilyHead2"));
+  fh.crewWarmthMult = 1.25;
+  fh.renownMult = 1.05;
+  let km = CBPerkOf(c, n"T_KINGMAKER", CBT(n"Cyberbane-CrewTitles-PerkKingmaker2"));
+  km.warMult = 1.1;
   km.turfMult = 1.15;
   let tc = CBPerkOf(c, n"T_TURNCOAT", CBT(n"Cyberbane-CrewTitles-PerkTurncoat"));
   tc.breakMult = 1.15;
   tc.standingLossMult = 1.25;
-  let bt = CBPerkOf(c, n"T_BLOOD_THICKER", CBT(n"Cyberbane-CrewTitles-PerkBloodThicker"));
-  bt.esteemMult = 1.15;
-  bt.priceMod = -0.05;
-  let ih = CBPerkOf(c, n"T_IRON_HAND", CBT(n"Cyberbane-CrewTitles-PerkIronHand"));
+  let bt = CBPerkOf(c, n"T_BLOOD_THICKER", CBT(n"Cyberbane-CrewTitles-PerkBloodThicker2"));
+  bt.crewWarmthMult = 1.5;
+  bt.crewGrudgeMult = 0.75;
+  let ih = CBPerkOf(c, n"T_IRON_HAND", CBT(n"Cyberbane-CrewTitles-PerkIronHand2"));
+  ih.crewGrudgeMult = 0.5;
   ih.breakMult = 1.1;
   ih.esteemMult = 0.9;
-  let orf = CBPerkOf(c, n"T_ONE_ROOF", CBT(n"Cyberbane-CrewTitles-PerkOneRoof"));
+  let orf = CBPerkOf(c, n"T_ONE_ROOF", CBT(n"Cyberbane-CrewTitles-PerkOneRoof2"));
+  orf.crewGrudgeMult = 0.75;
   orf.greetMult = 0.85;
   let t = CBPerkOf(c, n"T_CYBERBANE", CBT(n"Cyberbane-Titles-EnemiesAre25MoreLikelyTo"));
   t.breakMult = 1.25;
@@ -127,8 +142,9 @@ func CBSeedTitlePerks(c: ref<CyberbaneContent>) -> Void {
   t.senseMult = 0.8;
   t.recognitionAdd = -0.10;
 
-  t = CBPerkOf(c, n"T_RIVAL_BREAKER", CBT(n"Cyberbane-Titles-RewardsForKillsPay40More"));
-  t.bountyMult = 1.4;
+  t = CBPerkOf(c, n"T_RIVAL_BREAKER", CBT(n"Cyberbane-Titles-PerkRivalBreaker"));
+  t.rivalPayMult = 1.5;
+  t.breakMult = 1.1;
 
   t = CBPerkOf(c, n"T_DISTRICT_PROBLEM", CBT(n"Cyberbane-Titles-VendorsCharge6LessToKeep"));
   t.priceMod = -0.06;
@@ -159,8 +175,10 @@ func CBSeedTitlePerks(c: ref<CyberbaneContent>) -> Void {
   t.breakMult = 1.2;
   t.recognitionAdd = 0.10;
 
-  t = CBPerkOf(c, n"T_MAXTAC_PROBLEM", CBT(n"Cyberbane-Titles-CrewsRivalsAndApexSquadsLeave"));
-  t.lootMult = 1.25;
+  // Ten of MaxTac down: the city's own heaviest. Its apex squads are the nearest thing on the street.
+  t = CBPerkOf(c, n"T_MAXTAC_PROBLEM", CBT(n"Cyberbane-Titles-PerkMaxTacProblem"));
+  t.apexPayMult = 1.5;
+  t.lootMult = 1.15;
 
   t = CBPerkOf(c, n"T_MERCIFUL", CBT(n"Cyberbane-Titles-SparingPeopleEarnsTwiceTheGoodwill"));
   t.mercyMult = 2.0;

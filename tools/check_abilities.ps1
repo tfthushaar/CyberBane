@@ -39,4 +39,25 @@ if ($hits.Count -gt 0) {
          "every target (evasion, health, armour, damage) or as a behaviour ability instead.")
 }
 
-Write-Host "No forbidden NPC abilities ($($files.Count) scripts checked)."
+# A body's own record can carry the same powers, which no grant search sees. CBStripPowers (Spawn/Spawner.reds) zeroes
+# the stat each one tests (its prereqsForUse in gmpl_abilities); every banned ability with such a stat has to be in
+# CBPowerStats. HasKerenzikovOmen and HasHealthMonitor have no stat test to switch off.
+$statOf = @{ 'CanUseOpticalCamoOda' = 'CanUseOpticalCamo' }
+$noStat = @('HasKerenzikovOmen', 'HasHealthMonitor')
+$spawner = Get-Content -Raw (Join-Path $src 'r6/scripts/Cyberbane/Spawn/Spawner.reds')
+$from = $spawner.IndexOf('func CBPowerStats()')
+if ($from -lt 0) {
+  throw "CBPowerStats is missing from Spawn/Spawner.reds."
+}
+$list = $spawner.Substring($from, $spawner.IndexOf('}', $from) - $from)
+$missing = @()
+foreach ($ability in $banned) {
+  if ($noStat -contains $ability) { continue }
+  $stat = if ($statOf.ContainsKey($ability)) { $statOf[$ability] } else { $ability }
+  if ($list -notmatch ("gamedataStatType\." + $stat + "\b")) { $missing += $stat }
+}
+if ($missing.Count -gt 0) {
+  throw ("CBPowerStats does not switch off: " + ($missing -join ', ') + ". Add each to the list in Spawn/Spawner.reds.")
+}
+
+Write-Host "No forbidden NPC abilities ($($files.Count) scripts checked); every power with a stat test is switched off on spawn."

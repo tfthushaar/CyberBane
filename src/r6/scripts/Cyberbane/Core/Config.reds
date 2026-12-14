@@ -353,6 +353,9 @@ public abstract class CBConfig {
   public static func ExecutionDelayTicks() -> Int32 = 25
   public static func FugitiveRunPast() -> Float = 30.0
   public static func FugitiveEscapeDistance() -> Float = 120.0
+  // A street fight's people with no hit taken or landed for this long (sim seconds) are out of it: put somewhere the
+  // other side can't get to, or can't get out of. The fight goes by who is left, and ends when nobody is.
+  public static func EventFightIdleSeconds() -> Float = 75.0
   public static func FrontLineGain() -> Float = 6.0
   public static func FrontLineLoss() -> Float = 6.0
   // A front line squares up this many ticks before it starts, time to pick a side; V's side winning pays this and warms
@@ -542,6 +545,7 @@ public abstract class CBConfig {
 
   // ---- Kitting out the crew (Reactions/CrewKit.reds) ----
   public static func CrewNameMaxLength() -> Int32 = 24
+  public static func CrewNickMaxLength() -> Int32 = 16
   // How many weapons or pieces of chrome a pick list holds (60, scrolled ten at a time; it was 10 and stopped there).
   public static func CrewPickListMax() -> Int32 = 60
   // Each rank above Rookie (1 to 6): this much more health, armour and damage.
@@ -924,6 +928,16 @@ public abstract class CBConfig {
   public static func HeartKindEasesGrudge() -> Int32 = 3
   public static func HeartHarshCoolsWarmth() -> Int32 = 8
   public static func HeartGrudgePerBetrayPoint() -> Int32 = 4
+  // Crew bonds (Reactions/CrewBonds.reds): talking over old jobs, a bonus out of V's pocket (one every this many days,
+  // one within the streak's days of the last counting for half), the crew fund shared out (once a week), and the party
+  // a win is owed (held within this many days, how much it warms each of them there).
+  public static func HeartRecallWarmth() -> Int32 = 3
+  public static func CrewBonusEveryDays() -> Int32 = 3
+  public static func CrewBonusStreakDays() -> Int32 = 14
+  public static func CrewBonusWarmth() -> Int32 = 4
+  public static func CrewShareEveryDays() -> Int32 = 7
+  public static func CrewPartyDays() -> Int32 = 3
+  public static func CrewPartyWarmth() -> Int32 = 6
   // Hunters who regroup (Spawn/Regroup.reds): at least this many down first, and more sent this many ticks later.
   public static func RegroupMinDown() -> Int32 = 3
   public static func RegroupReinforceTicks() -> Int32 = 45
@@ -1746,6 +1760,10 @@ public abstract class CBConfig {
   public static func ApexHitCapAtMin() -> Float = 25.0
   public static func ApexHitCapAtMax() -> Float = 10.0
   public static func RivalHitCapTop() -> Float = 8.0
+  // A headshot may take this much more than the cap above.
+  public static func HitCapHeadshotMult() -> Float = 1.5
+  // The most one of V's hits is scaled up for a weapon slower than the one the body was matched to (CBWeaponGapMult).
+  public static func WeaponGapCeiling() -> Float = 6.0
   public static func ApexArmorMultCeiling() -> Float = 1.8
   // Nobody Cyberbane sends is beyond V's reach (Spawn/Killable.reds): the finished body carries no more effective
   // health (health, and what armour multiplies it by) than this many seconds of V's measured damage, from the lowest to
@@ -1825,6 +1843,16 @@ public abstract class CBConfig {
   public static func StrongholdStashReach() -> Float = 60.0
   // Two cleared gigs this close are one place: a gig played again is not a second base.
   public static func StrongholdSameSite() -> Float = 40.0
+  // Netrunning (Reactions/Netrunning.reds). An access point breached this close to a held stronghold's base is inside it;
+  // the breach pays this, at most once for each Rival holding a place, and costs the gang this much hold on its ground.
+  public static func StrongholdBreachReach() -> Float = 60.0
+  public static func StrongholdBreachPay() -> Int32 = 1500
+  public static func StrongholdBreachLoss() -> Float = 3.0
+  // A surrendered ganger's account: this many eddies for one of the rank and file at level 1, more by rank and level.
+  // Robbing somebody with their hands up costs this much Conduct, and their gang thinks this much worse of V.
+  public static func BreachAccountBase() -> Float = 200.0
+  public static func BreachAccountCode() -> Float = 1.0
+  public static func BreachAccountStanding() -> Float = 3.0
   // How near V a spot has to be for the Badlands part V stands in to name it (CBPlacePhrase).
   public static func SubDistrictNear() -> Float = 400.0
   // An add-on's convoy (API/Convoy.reds): put on the road once V is this near where it is on paper; a route point

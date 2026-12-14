@@ -380,6 +380,7 @@ public func CBHQTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
     sb.nextBanterAt = CBSoundNow(game) + CBConfig.HQBanterGapMin() * 0.5;
   }
   sb.wasHome = true;
+  CBCrewPartyTick(sys, game);   // a win owed a party
   let inFlat = CBInHQFlat(game);
   // The spots, from V's own feet.
   if inFlat && !IsDefined(player.GetMountedVehicle()) && !player.IsInCombat() && sys.GetTickCount() % 2 == 0 {

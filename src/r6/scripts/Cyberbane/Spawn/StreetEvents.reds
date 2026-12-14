@@ -110,6 +110,9 @@ public class CBStreetEvent {
   public let apiHandle: Int32;
   // The gang that asked V to its sit-down (Model/GangBosses.reds), n"" for none.
   public let invitedBy: CName;
+  // When its fight started, and the last hit anybody of it took or landed since (sim seconds).
+  public let fightFrom: Float;
+  public let fightLastHit: Float;
 
   public func Tag() -> CName {
     // Comes for V from the start: the ambush on a job's road.
@@ -556,8 +559,9 @@ public class CBEventEngine {
       CBLog.Info(n"Street", s"The \(NameToString(ev.kind)) runs late: V is waiting at the place and nobody is there yet (\(ev.lateCount)).");
     }
     // A fight V took a side in ends when one side is down, not on the clock, while V is there: V's new friends were
-    // never left mid-fight because the hour on the pin had passed.
-    if now >= ev.until && ev.vSide > 0 && CBEventKindOn(ev.kind) && dist <= CBConfig.MeetSpawnDistance() {
+    // never left mid-fight because the hour on the pin had passed. Not once nobody of it has landed a hit in a while.
+    if now >= ev.until && ev.vSide > 0 && CBEventKindOn(ev.kind) && dist <= CBConfig.MeetSpawnDistance()
+       && !CBFightStalled(game, ev) {
       return;
     }
     if now >= ev.until || !CBEventKindOn(ev.kind) {
@@ -1699,6 +1703,8 @@ public func CBEventStartTicks(kind: CName) -> Int32 {
 }
 
 public func CBStartFight(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>, ev: ref<CBStreetEvent>) -> Void {
+  ev.fightFrom = CBSimNow(game);
+  ev.fightLastHit = ev.fightFrom;
   let i = 0;
   while i < ArraySize(ev.ids) {
     let pa = GameInstance.FindEntityByID(game, ev.ids[i]) as ScriptedPuppet;
@@ -1841,16 +1847,36 @@ func CBEventWalkIns(game: GameInstance, ev: ref<CBStreetEvent>) -> Void {
   }
 }
 
-// How a side stands: how many are still up, and how many V took out.
-func CBSideCount(game: GameInstance, ev: ref<CBStreetEvent>, side: Int32, out standing: Int32, out byV: Int32) -> Void {
+// Somebody of a fight standing there with no hit taken or landed for EventFightIdleSeconds since it started: put
+// where the other side can't get to them, inside a building with no way in or on a roof. "They spawned inside a
+// building and the fight never ended." They don't hold it up; the fight's end takes them away out of V's sight.
+func CBFighterIdle(p: ref<ScriptedPuppet>, ev: ref<CBStreetEvent>, now: Float) -> Bool {
+  return ev.fightFrom > 0.0 && now - MaxF(p.cbFightHitAt, ev.fightFrom) > CBConfig.EventFightIdleSeconds();
+}
+
+// Nobody of the fight has taken or landed a hit for a while.
+func CBFightStalled(game: GameInstance, ev: ref<CBStreetEvent>) -> Bool {
+  return ev.fightFrom > 0.0 && CBSimNow(game) - ev.fightLastHit > CBConfig.EventFightIdleSeconds();
+}
+
+// How a side stands: how many are still up, how many V took out, and how many are standing but out of it (CBFighterIdle).
+func CBSideCount(game: GameInstance, ev: ref<CBStreetEvent>, side: Int32, out standing: Int32, out byV: Int32,
+                 out idle: Int32) -> Void {
   standing = 0;
   byV = 0;
+  idle = 0;
+  let now = CBSimNow(game);
   let i = 0;
   while i < ArraySize(ev.ids) {
     if ev.SideOf(i) == side {
       let p = GameInstance.FindEntityByID(game, ev.ids[i]) as ScriptedPuppet;
       if CBStillStanding(p) && !p.cbMoraleBroken && !p.cbSurrendered {
-        standing += 1;
+        ev.fightLastHit = MaxF(ev.fightLastHit, p.cbFightHitAt);
+        if CBFighterIdle(p, ev, now) {
+          idle += 1;
+        } else {
+          standing += 1;
+        }
       } else {
         // Streamed out with V a street away, not down.
         if !IsDefined(p) && !CBPlacedBodyGone(game, GameInstance.GetDynamicEntitySystem(), ev.ids[i]) {
@@ -1869,10 +1895,12 @@ func CBSideCount(game: GameInstance, ev: ref<CBStreetEvent>, side: Int32, out st
 public func CBFightOver(sys: ref<CyberbaneSystem>, game: GameInstance, ev: ref<CBStreetEvent>) -> Bool {
   let aUp: Int32;
   let aByV: Int32;
+  let aIdle: Int32;
   let bUp: Int32;
   let bByV: Int32;
-  CBSideCount(game, ev, 0, aUp, aByV);
-  CBSideCount(game, ev, 1, bUp, bByV);
+  let bIdle: Int32;
+  CBSideCount(game, ev, 0, aUp, aByV, aIdle);
+  CBSideCount(game, ev, 1, bUp, bByV, bIdle);
   let now = CBGameSeconds(game);
   let where = CBEventDistrict(sys, game);
   let a = CBFactionLabel(ev.a);
@@ -1910,6 +1938,11 @@ public func CBFightOver(sys: ref<CyberbaneSystem>, game: GameInstance, ev: ref<C
       CBEventSay(game, hunt ? CBTf(n"Cyberbane-StreetEvents-YouStoodBetweenAndTheOne", [s"\(a)", s"\(CBCapFirst(b))"]) : CBTf(n"Cyberbane-StreetEvents-YouStoppedExecutionWonTForget", [s"\(CBPossessive(a))", s"\(CBCapFirst(b))"]));
       return true;
     }
+    if aUp == 0 && aIdle > 0 {
+      // Still standing, and nowhere near the one they came for: it came to nothing.
+      CBEventSay(game, hunt ? CBTf(n"Cyberbane-StreetEvents-TheOneWereHuntingGotAway", [s"\(a)"]) : CBTf(n"Cyberbane-StreetEvents-FightCameToNothing", [s"\(CBCapFirst(a))", s"\(b)"]));
+      return true;
+    }
     if aUp == 0 {
       // Their own fight, won by the one they meant to kill: nothing of V's in it.
       CBEventSay(game, hunt ? CBTf(n"Cyberbane-StreetEvents-TheOneWereHuntingFoughtThem", [s"\(a)"]) : CBTf(n"Cyberbane-StreetEvents-PrisonerTurnedTheTablesOnThem", [s"\(CBPossessive(CBCapFirst(a)))"]));
@@ -1920,6 +1953,14 @@ public func CBFightOver(sys: ref<CyberbaneSystem>, game: GameInstance, ev: ref<C
       return true;
     }
     return false;
+  }
+  // Nobody left in it on either side: neither gang takes the street. It named the second side the winner when both
+  // went down together.
+  if aUp == 0 && bUp == 0 {
+    let none = aIdle + bIdle > 0 ? n"Cyberbane-StreetEvents-FightCameToNothing" : n"Cyberbane-StreetEvents-FightBothDown";
+    CBEventSay(game, CBTf(none, [s"\(CBCapFirst(a))", s"\(b)"]));
+    CBLog.Info(n"Street", s"The \(NameToString(ev.kind)) has no winner: \(aIdle + bIdle) of its people stood out of the fight.");
+    return true;
   }
   // A front line: whichever side is left standing takes the street.
   if aUp == 0 || bUp == 0 {

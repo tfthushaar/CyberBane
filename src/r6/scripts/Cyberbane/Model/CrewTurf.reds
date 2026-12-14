@@ -247,7 +247,7 @@ public func CBCrewTurfTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Voi
   let held = CBCrewHeldDistricts(sys, game);
   let jb = CBCrewJobBook.Get(game);
   if ArraySize(held) > 0 && IsDefined(jb) {
-    let per = CBReward(RoundF(CBConfig.CrewTurfTaxPerDistrict() * (0.5 + CBCrewWeight(game) / 200.0)));
+    let per = CBReward(RoundF(CBConfig.CrewTurfTaxPerDistrict() * (0.5 + CBCrewWeight(game) / 200.0) * sys.WornPerk().streetTaxMult));
     // The watch collects more of it in person (Reactions/Squads.reds).
     if CBSquadStanding(game, CBSquadWatch(), 0) {
       per = RoundF(Cast<Float>(per) * CBConfig.SquadWatchTaxMult());

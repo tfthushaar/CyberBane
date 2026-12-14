@@ -436,6 +436,25 @@ class CBCrewBodyBook
   m_altRecord: array<TweakDBID>
   m_altLook: array<CName>
 
+class CBCrewNick
+  member: Int32
+  mode: Int32
+  letters: array<Int32>
+
+class CBCrewBonus
+  member: Int32
+  day: Int32
+  streak: Int32
+
+class CBCrewBondBook
+  m_nicks: array<ref<CBCrewNick>>
+  m_bonuses: array<ref<CBCrewBonus>>
+  m_shareDay: Int32
+  m_partyKind: Int32
+  m_partyWhat: CName
+  m_partyDay: Int32
+  m_partyHeld: Bool
+
 class CBCrewGangBook
   m_runDistrict: array<CName>
   m_runMember: array<Int32>

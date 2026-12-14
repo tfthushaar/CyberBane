@@ -321,8 +321,17 @@ public func CBHeldOutOfFight(p: wref<ScriptedPuppet>) -> Bool {
   return p.cbFacedownHeld || p.cbFacedownWait || p.cbTruceHeld || (p.cbTalkPartner && p.cbTalkLinesUp) || CBSidesWithV(p);
 }
 
-// One of a gang friendly or allied with V: kept out of a fight somebody else started, until V hurts one of them.
+// One of a gang friendly or allied with V: kept out of a fight somebody else started, until V hurts one of them. Read
+// in the attitude hooks below, so it is worked out on the tick (CBGangHurtTick) and only read here: the gangs' standing
+// sits in lists the tick changes, and those hooks run on worker threads.
 public func CBSidesWithV(p: wref<ScriptedPuppet>) -> Bool {
+  return IsDefined(p) && p.cbSidesWithV;
+}
+
+@addField(ScriptedPuppet)
+public let cbSidesWithV: Bool;
+
+func CBSidesWithVNow(p: wref<ScriptedPuppet>) -> Bool {
   if !IsDefined(p) || !p.IsAttached() || p.IsDead() {
     return false;
   }
@@ -379,6 +388,12 @@ public func CBGangHurtTick(sys: ref<CyberbaneSystem>) -> Void {
         k += 1;
       }
       p.cbGangHurtNear = near;
+    }
+  }
+  // After the above: siding with V ends once V hurt one of theirs near them.
+  for p in people {
+    if IsDefined(p) {
+      p.cbSidesWithV = CBSidesWithVNow(p);
     }
   }
 }

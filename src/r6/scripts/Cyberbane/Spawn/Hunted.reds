@@ -133,6 +133,10 @@ public class CBHuntBook extends ScriptableSystem {
   }
   // The roster's oldest gone entries, once it has grown long: nobody reads a dead hunter's place.
   public func DropGone(keep: Int32) -> Void {
+    // Not while a hunter is out or on the way: outSlot and comingSlot point at rows, and an erase moves every row after.
+    if ArraySize(this.outBody) > 0 || this.comingSlot > 0 || this.comingPair > 0 {
+      return;
+    }
     this.Pad();
     let i = 0;
     while ArraySize(this.m_hunterSeed) > keep && i < ArraySize(this.m_hunterSeed) {

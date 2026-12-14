@@ -1340,7 +1340,11 @@ public class CBStreetTalk {
         if this.m_menu == CBTalkMenuBusiness() {
           this.m_lines = CBTalkBusinessLines(sys, game, t);
         } else {
-          this.m_lines = CBTalkChoices(sys, game, t, this.m_exchanges > 0);
+          if this.m_menu == CBTalkMenuFate() {
+            this.m_lines = CBAllyFateMenu(sys, game, t);
+          } else {
+            this.m_lines = CBTalkChoices(sys, game, t, this.m_exchanges > 0);
+          }
         }
       }
     }
@@ -1684,6 +1688,8 @@ public class CBStreetTalk {
       return CBLeadWitnessAnswer(sys, game, player, t, choice);   // Spawn/StreetStories.reds
     }
     if CBTalkActIsAlly(choice) {
+      // Into the list of what happens to them, and back to the first list once one of those is picked.
+      this.m_menu = choice == CBTalkActFate() ? CBTalkMenuFate() : CBTalkMenuMain();
       return CBAllyTalkAnswer(sys, game, player, t, choice);
     }
     if CBApiTalkActIs(choice) {
@@ -3736,7 +3742,7 @@ func CBTalkOnDismiss(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<
     } else {
       CBTalkScare(player, t, 1);
     }
-    return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-GoingIMGoing"), CBT(n"Cyberbane-StreetTalk-SorrySorry"), CBT(n"Cyberbane-StreetTalk-YouGotIt")), n"fear_beg");
+    return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-GoingIMGoing"), CBT(n"Cyberbane-StreetTalk-SorrySorry"), CBT(n"Cyberbane-StreetTalk-YouGotIt")), CBVoiceGivesIn());
   }
   if gang && t.mood == CBTalkFriendly() {
     // Blanking friends once is nothing. Doing it all day is noticed.
@@ -3793,7 +3799,7 @@ func CBTalkOnAntagonize(sys: ref<CyberbaneSystem>, game: GameInstance, player: r
     CBTalkFear(sys, game, t.faction, CBConfig.TalkFoldFear());
     CBTalkConduct(sys, game, t.faction, -CBConfig.TalkBullyConduct());
     CBTalkSendOff(game, t);
-    return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-OkayOkayForgetIt"), CBT(n"Cyberbane-StreetTalk-NotWorthItNotWorthIt"), CBT(n"Cyberbane-StreetTalk-WhateverYouSay")), n"fear_beg");
+    return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-OkayOkayForgetIt"), CBT(n"Cyberbane-StreetTalk-NotWorthItNotWorthIt"), CBT(n"Cyberbane-StreetTalk-WhateverYouSay")), CBVoiceGivesIn());
   }
   if gap < -CBConfig.TalkFoldGap() && CBTalkFight(sys, game, player, t) {
     return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-AlrightLetSDance"), CBT(n"Cyberbane-StreetTalk-YouPickedTheWrongOne"), CBT(n"Cyberbane-StreetTalk-SayThatToMyFaceOh")), n"");
@@ -3834,7 +3840,7 @@ func CBTalkOnIntimidate(sys: ref<CyberbaneSystem>, game: GameInstance, player: r
           sys.AddDeedDreadPoints(CBConfig.TalkCivDread());
         }
       }
-      return CBTalkSayTheirs(CBPick3(CBT(n"Cyberbane-StreetTalk-OkayIMGoing"), CBT(n"Cyberbane-StreetTalk-PleaseIDidnTSeeAnything"), CBT(n"Cyberbane-StreetTalk-DonTHurtMe")), n"fear_beg");
+      return CBTalkSayTheirs(CBPick3(CBT(n"Cyberbane-StreetTalk-OkayIMGoing"), CBT(n"Cyberbane-StreetTalk-PleaseIDidnTSeeAnything"), CBT(n"Cyberbane-StreetTalk-DonTHurtMe")), CBVoiceGivesIn());
     }
     return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-YeahWhateverPoser"), CBT(n"Cyberbane-StreetTalk-IsThatSupposedToScareMe"), CBT(n"Cyberbane-StreetTalk-GoPractiseOnSomeoneElse")), n"bump");
   }
@@ -3872,7 +3878,7 @@ func CBTalkOnIntimidate(sys: ref<CyberbaneSystem>, game: GameInstance, player: r
     return CBTalkSay(CBPick3(CBTf(n"Cyberbane-StreetTalk-HereTakeItAndGo", [s"\(paid)"]), CBTf(n"Cyberbane-StreetTalk-EddiesThatSAllIGot", [s"\(paid)"]), CBTf(n"Cyberbane-StreetTalk-FineWeReSquareRight", [s"\(paid)"])), n"fear_beg");
   }
   CBTalkSendOff(game, t);
-  return CBTalkSayTheirs(CBPick3(CBT(n"Cyberbane-StreetTalk-AlrightAlrightIMGone"), CBT(n"Cyberbane-StreetTalk-IMLeavingLookIM"), CBT(n"Cyberbane-StreetTalk-DidnTMeanAnythingByIt")), n"fear_beg");
+  return CBTalkSayTheirs(CBPick3(CBT(n"Cyberbane-StreetTalk-AlrightAlrightIMGone"), CBT(n"Cyberbane-StreetTalk-IMLeavingLookIM"), CBT(n"Cyberbane-StreetTalk-DidnTMeanAnythingByIt")), CBVoiceGivesIn());
 }
 
 // Somebody leaned on hard enough gives up where one of their own gang's Rivals is lying low: the same

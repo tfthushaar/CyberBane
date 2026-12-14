@@ -21,6 +21,18 @@ public func CBHeartDidPush() -> Int32 = 32
 public func CBHeartDidBelittle() -> Int32 = 64
 public func CBHeartDidWarn() -> Int32 = 128
 
+// Warmth or a grudge going up, by the title V goes by (Head of the Family, Blood Is Thicker, Iron Hand, Under One Roof).
+// Only a rise: what cools them or eases a grudge is never changed. A rise is never rounded away to nothing.
+func CBTitledGain(game: GameInstance, delta: Int32, warmth: Bool) -> Int32 {
+  let sys = CyberbaneSystem.Get(game);
+  if delta <= 0 || !IsDefined(sys) {
+    return delta;
+  }
+  let perk = sys.WornPerk();
+  let mult = warmth ? perk.crewWarmthMult : perk.crewGrudgeMult;
+  return AbsF(mult - 1.0) < 0.001 ? delta : Max(1, RoundF(Cast<Float>(delta) * mult));
+}
+
 public class CBCrewHeartBook extends ScriptableSystem {
   private persistent let m_id: array<Int32>;
   private persistent let m_warmth: array<Int32>;
@@ -86,7 +98,7 @@ public class CBCrewHeartBook extends ScriptableSystem {
   public func AddWarmth(id: Int32, delta: Int32) -> Void {
     let k = this.Row(id);
     if k >= 0 {
-      this.m_warmth[k] = Clamp(this.m_warmth[k] + delta, 0, 100);
+      this.m_warmth[k] = Clamp(this.m_warmth[k] + CBTitledGain(this.GetGameInstance(), delta, true), 0, 100);
     }
   }
 
@@ -98,7 +110,7 @@ public class CBCrewHeartBook extends ScriptableSystem {
   public func AddGrudge(id: Int32, delta: Int32) -> Void {
     let k = this.Row(id);
     if k >= 0 {
-      this.m_grudge[k] = Clamp(this.m_grudge[k] + delta, 0, 100);
+      this.m_grudge[k] = Clamp(this.m_grudge[k] + CBTitledGain(this.GetGameInstance(), delta, false), 0, 100);
     }
   }
 
@@ -171,6 +183,10 @@ public func CBHeartMemberLeaves(game: GameInstance, id: Int32) -> Void {
   if IsDefined(bodies) {
     bodies.Drop(id);
   }
+  let bonds = CBCrewBondBook.Get(game);
+  if IsDefined(bonds) {
+    bonds.Drop(id);
+  }
   CBHQMemberLeaves(game, id);
 }
 
@@ -242,6 +258,13 @@ public func CBHeartTalkAnswer(sys: ref<CyberbaneSystem>, game: GameInstance, t: 
     let story = CBHeartStory(game, hb, m);
     if !CBHeartKind(hb, m, CBHeartDidSit(), day, CBConfig.HeartSitWarmth()) {
       return CBTalkSay(CBLineOf([CBT(n"Cyberbane-CrewHeart-SitAgain1"), CBT(n"Cyberbane-CrewHeart-SitAgain2")]), n"");
+    }
+    // Every other day, somebody with a past with V brings up an old job instead (Reactions/CrewBonds.reds): it warms
+    // them a little more than the usual talk.
+    if (m.seed + day) % 2 == 0 && !hb.Did(m.id, CBHeartDidRecall(), day) && CBCrewHasPast(game, m.id) {
+      hb.SetDid(m.id, CBHeartDidRecall(), day);
+      hb.AddWarmth(m.id, CBConfig.HeartRecallWarmth());
+      return CBTalkSay(CBCrewRecall(sys, game, m), n"");
     }
     return CBTalkSay(story, n"");
   }

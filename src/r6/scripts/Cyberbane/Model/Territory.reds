@@ -622,6 +622,8 @@ func CBTurfChangedHands(sys: ref<CyberbaneSystem>, game: GameInstance, district:
   }
   if !CBIsCrewTurf(winner) {
     CBOweCelebration(game, winner);   // and they celebrate (Spawn/StreetEvents.reds)
+  } else {
+    CBCrewOweParty(game, CBPartyDistrict(), district);   // so does V's crew, at the stronghold (Reactions/CrewBonds.reds)
   }
   CBLog.Info(n"Model", s"\(NameToString(winner)) took \(NameToString(district)) from \(NameToString(loser)).");
   if !CBMessagesOn() {

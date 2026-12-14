@@ -10,7 +10,8 @@ public func CBSeedDeeds(c: ref<CyberbaneContent>) -> Void {
   // Verified: cyberpunk/managers/rpgManager.script:2465 reads GetFact( gi, 'q005_done' ).
   d.fact = n"q005_done";
   d.AddFactionEffect(n"Arasaka", -60.0, 10.0);
-  d.AddTitle(n"T_KONPEKI_GHOST");
+  // Konpeki Ghost needs The Heist and a ghost's work besides (Model/TitleEngine.reds): the story alone gave everybody the
+  // strongest stealth title there is.
   c.AddDeed(d);
 
   d = CBMakeDeed(n"DEED_PICKUP_ROYCE", 0, 60.0, 25.0, n"Watson", 8.0);

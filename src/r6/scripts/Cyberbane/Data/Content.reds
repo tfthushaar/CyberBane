@@ -185,6 +185,12 @@ public class CBTitleDef {
   public let turfMult: Float = 1.0;
   public let mercyMult: Float = 1.0;
   public let lootMult: Float = 1.0;
+  public let rivalPayMult: Float = 1.0;    // a bounty on a Rival (Spawn/Loot.reds, CBPayBounty)
+  public let apexPayMult: Float = 1.0;     // a bounty on an apex squad
+  public let streetTaxMult: Float = 1.0;   // the crew's street tax (Model/CrewTurf.reds)
+  public let warMult: Float = 1.0;         // what V's crew counts for in a gang war (Reactions/CrewWar.reds)
+  public let crewWarmthMult: Float = 1.0;  // how fast the crew warms to V (Reactions/CrewHeart.reds, AddWarmth)
+  public let crewGrudgeMult: Float = 1.0;  // and how much they hold against V (AddGrudge)
 }
 
 // Rival name pools (spec Appendix I). Handle-only factions leave lastNames empty.

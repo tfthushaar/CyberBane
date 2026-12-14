@@ -162,7 +162,7 @@ public func CBRivalDownNow(sys: ref<CyberbaneSystem>, r: ref<CBRival>) -> Bool {
     return false;
   }
   let body = GameInstance.FindEntityByID(sys.GetGameInstance(), r.spawnedEntityId) as ScriptedPuppet;
-  return IsDefined(body) && (body.cbMercyOpen || body.IsDead() || !CBStillStanding(body));
+  return IsDefined(body) && (body.cbMercyOpen || CBIsDown(body));   // one streaming out is not down
 }
 
 public func CBPhoneRows(sys: ref<CyberbaneSystem>, game: GameInstance, store: ref<CBPhone>, thread: Int32, kind: Int32) -> array<Int32> {

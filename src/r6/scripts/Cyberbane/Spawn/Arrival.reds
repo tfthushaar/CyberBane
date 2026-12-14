@@ -1161,10 +1161,20 @@ public class CBArrivalDriveCallback extends DelayCallback {
 }
 
 // Hand a crewed car its chase order.
+// When this car was last sent at V (sim seconds): one poll can ask twice (stuck, and V got out of a car), and the
+// order is the same, so the second waits a second.
+@addField(VehicleObject)
+public let cbDriveOrderAt: Float;
+
 public func CBDriveAtPlayer(game: GameInstance, car: ref<VehicleObject>, player: ref<PlayerPuppet>) -> Void {
   if !IsDefined(car) || !IsDefined(player) {
     return;
   }
+  let now = CBSimNow(game);
+  if car.cbDriveOrderAt > 0.0 && now >= car.cbDriveOrderAt && now - car.cbDriveOrderAt < 1.0 {
+    return;
+  }
+  car.cbDriveOrderAt = now;
   let ai = car.GetAIComponent();
   if !IsDefined(ai) {
     return;

@@ -595,6 +595,15 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.dependency", "myCrew")
   public let crewHealthBars: Bool = true;
 
+  // Nicknames on the crew's names (Reactions/CrewBonds.reds): off takes every one of them away, earned or given.
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-MyCrew")
+  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-CrewNicknames")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-CrewNicknames-Desc")
+  @runtimeProperty("ModSettings.dependency", "myCrew")
+  public let crewNicknames: Bool = true;
+
   @runtimeProperty("ModSettings.mod", "Cyberbane")
   @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-MyCrew")
   @runtimeProperty("ModSettings.category.order", "5")
@@ -1280,6 +1289,13 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.description", "Cyberbane-Settings-Ransom-Desc")
   @runtimeProperty("ModSettings.dependency", "streetTalk")
   public let ransom: Bool = true;
+
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Talk")
+  @runtimeProperty("ModSettings.category.order", "12")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-Netrunning")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-Netrunning-Desc")
+  public let netrunning: Bool = true;
 
   @runtimeProperty("ModSettings.mod", "Cyberbane")
   @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Talk")

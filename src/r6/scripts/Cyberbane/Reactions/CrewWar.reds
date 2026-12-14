@@ -175,7 +175,8 @@ public func CBCrewPartyWarPower(sys: ref<CyberbaneSystem>, game: GameInstance, p
   sum *= 1.0 + CBConfig.WarSeatBonus() * Cast<Float>(Max(ArraySize(seats) - 1, 0));
   let home = CBGangHomeDistrict(sys, game, gang);
   sum += CBConfig.WarFootPower() * CBCrewFoothold(game, home) + CBConfig.WarWeightPower() * CBCrewWeight(game);
-  return sum;
+  // The title V goes by (Conqueror, Warlord, Kingmaker). Every war's odds and outcome pass through here.
+  return IsDefined(sys) ? sum * sys.WornPerk().warMult : sum;
 }
 
 // What the gang has, whole (Reactions/GangWar.reds): its people, money, names, places and friends.
@@ -470,6 +471,9 @@ func CBCrewWarApply(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<CBCre
   // part in this war is spent.
   for wm in party {
     CBCrewLifeNote(game, wm.id, CBLifeWar(), gang, won ? 1 : 0);
+  }
+  if won {
+    CBCrewOweParty(game, CBPartyWar(), gang);   // a party at the stronghold (Reactions/CrewBonds.reds)
   }
   CBUiSound(game, won ? n"ui_phone_incoming_call_positive" : n"ui_phone_incoming_call_negative", n"WarResult", 5.0);
   CBCrewGroupReplies(sys, game, won ? 1 : 2, 0);   // the group chat talks it over

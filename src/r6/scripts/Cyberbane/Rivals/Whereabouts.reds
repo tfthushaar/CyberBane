@@ -849,7 +849,7 @@ func CBSweepStrayLairBodies(sys: ref<CyberbaneSystem>, game: GameInstance, ppos:
     let id = ids[i];
     i += 1;
     let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-    if IsDefined(p) && !p.IsDead() && Vector4.Distance(p.GetWorldPosition(), ppos) > CBConfig.LairLeaveDistance() {
+    if CBEntityReadable(p) && !p.IsDead() && Vector4.Distance(p.GetWorldPosition(), ppos) > CBConfig.LairLeaveDistance() {
       CBRemoveOne(game, des, id, false, true);
     }
   }

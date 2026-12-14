@@ -381,7 +381,16 @@ public class CBPayoutBook extends ScriptableSystem {
 // A bounty earned: on its way, not in V's hand yet.
 func CBPayBounty(sys: ref<CyberbaneSystem>, game: GameInstance, victimFaction: CName, baseAmount: Int32, kind: Int32,
                  rivalId: Int32) -> Void {
-  let amount = CBReward(RoundF(Cast<Float>(baseAmount) * CBBountyLevelScale(game) * sys.WornPerk().bountyMult / 50.0) * 50);
+  // The title V goes by: every bounty, then the kind it is on.
+  let perk = sys.WornPerk();
+  let titled = perk.bountyMult;
+  if kind == CBPayoutRival() {
+    titled *= perk.rivalPayMult;
+  }
+  if kind == CBPayoutApex() {
+    titled *= perk.apexPayMult;
+  }
+  let amount = CBReward(RoundF(Cast<Float>(baseAmount) * CBBountyLevelScale(game) * titled / 50.0) * 50);
   let book = CBPayoutBook.Get(game);
   if amount <= 0 || !CBBountiesOn() || !IsDefined(book) {
     return;

@@ -397,7 +397,7 @@ public func CBApiRecordFit(r: TweakDBID) -> Bool {
 // the dead list. Read as dead, a post V drove away from counted as beaten and a convoy V fell behind ended broken.
 public func CBApiBodyAlive(game: GameInstance, des: ref<DynamicEntitySystem>, id: EntityID, dead: array<EntityID>) -> Bool {
   let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-  return des.IsSpawning(id) || CBStillStanding(p) || (!IsDefined(p) && des.IsManaged(id) && !ArrayContains(dead, id));
+  return des.IsSpawning(id) || CBStillStanding(p) || (!CBEntityReadable(p) && des.IsManaged(id) && !ArrayContains(dead, id));   // streaming out counts as out there
 }
 
 public func CBApiGroupAlive(game: GameInstance, handle: Int32) -> Int32 {

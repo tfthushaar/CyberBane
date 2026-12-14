@@ -253,6 +253,7 @@ public func CBApplyApexBuild(sys: ref<CyberbaneSystem>, game: GameInstance,
   let hitCap = 0.0;
   if isApex || isRival {
     measure = CBMeasureV(game);
+    puppet.cbVBestDps = measure.bestDps;
     let npcId = Cast<StatsObjectID>(matchId);
     let level = ClampF(strength, 0.0, 1.0);
     // A Rival lasts longer the further up their gang's ladder they are: the top of it, the gang's boss, went down as fast
@@ -350,6 +351,29 @@ public func CBSmasherScale(game: GameInstance, powerLevel: Float) -> Vector4 {
 @addField(ScriptedPuppet)
 public let cbHitCap: Float;
 
+// V's best weapon when this body was matched to V (CBApplyApexBuild), 0 for anybody not matched.
+@addField(ScriptedPuppet)
+public let cbVBestDps: Float;
+
+// How much more one of V's weapon hits counts on a body matched to V's best weapon. The match is seconds of fire with that
+// weapon, so a slower one (a sniper carried next to an SMG) took several times as long as the fight was meant to last:
+// fifty headshots on a Rival. 1 for V's best weapon, for anything that is not a weapon hit, and for burning and bleeding.
+public func CBWeaponGapMult(p: ref<ScriptedPuppet>, hitEvent: ref<gameHitEvent>, stats: ref<StatsSystem>) -> Float {
+  if !IsDefined(p) || p.cbVBestDps <= 0.0 || !IsDefined(stats) || AttackData.IsDoT(hitEvent.attackData) {
+    return 1.0;
+  }
+  let instigator = hitEvent.attackData.GetInstigator();
+  let weapon = hitEvent.attackData.GetWeapon();
+  if !IsDefined(instigator) || !instigator.IsPlayer() || !IsDefined(weapon) {
+    return 1.0;
+  }
+  let dps = stats.GetStatValue(Cast<StatsObjectID>(weapon.GetEntityID()), gamedataStatType.EffectiveDPS);
+  if dps <= 0.0 {
+    return 1.0;
+  }
+  return ClampF(p.cbVBestDps / dps, 1.0, CBConfig.WeaponGapCeiling());
+}
+
 @wrapMethod(StatPoolsManager)
 public static func ApplyDamage(hitEvent: ref<gameHitEvent>, forReal: Bool, out valuesLost: array<SDamageDealt>) -> Void {
   // Chippin' In (Reactions/ChippinIn.reds): the blow that would kill V, caught before the game applies it, and nothing
@@ -368,7 +392,9 @@ public static func ApplyDamage(hitEvent: ref<gameHitEvent>, forReal: Bool, out v
     let instigator = hitEvent.attackData.GetInstigator();
     if !IsDefined(instigator) || !instigator.GetIsInFastFinisher() {
       let stats = GameInstance.GetStatsSystem(p.GetGame());
-      let ceiling = p.cbHitCap / 100.0 * stats.GetStatValue(Cast<StatsObjectID>(p.GetEntityID()), gamedataStatType.Health);
+      let gap = CBWeaponGapMult(p, hitEvent, stats);
+      let cap = p.cbHitCap * (hitEvent.attackData.HasFlag(hitFlag.Headshot) ? CBConfig.HitCapHeadshotMult() : 1.0);
+      let ceiling = cap / 100.0 * stats.GetStatValue(Cast<StatsObjectID>(p.GetEntityID()), gamedataStatType.Health);
       let weapon = hitEvent.attackData.GetWeapon();
       if IsDefined(weapon) {
         let per = stats.GetStatValue(Cast<StatsObjectID>(weapon.GetEntityID()), gamedataStatType.ProjectilesPerShot);
@@ -380,7 +406,7 @@ public static func ApplyDamage(hitEvent: ref<gameHitEvent>, forReal: Bool, out v
         let values = hitEvent.attackComputed.GetAttackValues();
         let i = 0;
         while i < ArraySize(values) {
-          values[i] = ClampF(values[i], 0.0, ceiling);
+          values[i] = ClampF(values[i] * gap, 0.0, ceiling);
           i += 1;
         }
         hitEvent.attackComputed.SetAttackValues(values);

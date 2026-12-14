@@ -214,6 +214,16 @@ public func CBTalkVoiceForV(line: ref<CBTalkLine>) -> ref<CBTalkVoiceV> {
   if CBTalkVoiceIs(w, n"Cyberbane-CrewHeart-SayPush") { return CBTalkVoiceVFile("mean_pull", 2.4); }                  // Shut up and pull yourself together.
   if CBTalkVoiceIs(w, n"Cyberbane-CrewHeart-SayBelittle") { return CBTalkVoiceVFile("mean_talk", 1.7); }              // You talk too much.
   if CBTalkVoiceIs(w, n"Cyberbane-CrewHeart-SayWarn") { return CBTalkVoiceVFile("mean_repeat", 2.4); }                // Don't make me repeat myself.
+  // Netrunning, a Rival's debts, the crew's asks and somebody standing over V (3.0.4).
+  if CBTalkVoiceIs(w, n"Cyberbane-Netrunning-SayBreach") { return CBTalkVoiceVFile("netrun_breach", 1.6); }          // Let's see what you got.
+  if CBTalkVoiceIs(w, n"Cyberbane-RivalLife-CollectYouOweMeYourLife") { return CBTalkVoiceVFile("collect_owe", 3.4); }  // You owe me. Big time.
+  if CBTalkVoiceIs(w, n"Cyberbane-RivalMoments-CallItEvenILetYou") { return CBTalkVoiceVFile("even_this", 2.5); }    // But with this, we're even.
+  if CBTalkVoiceIs(w, n"Cyberbane-CrewHome-AskYes") { return CBTalkVoiceVFile("crew_gotit", 1.3); }                 // You got it.
+  if CBTalkVoiceIs(w, n"Cyberbane-CrewHome-AskNo") { return CBTalkVoiceVFile("crew_notnow", 2.2); }                 // Not now...
+  if CBTalkVoiceIs(w, n"Cyberbane-Mercy-PayLine") { return CBTalkVoiceVFile("mercy_pay", 2.1); }                    // Fine. Here you go.
+  if CBTalkVoiceIs(w, n"Cyberbane-Mercy-CarLine") { return CBTalkVoiceVFile("mercy_car", 2.6); }                    // Fine, be my guest.
+  if CBTalkVoiceIs(w, n"Cyberbane-Mercy-LeaveLine") { return CBTalkVoiceVFile("mercy_leave", 2.0); }                // Stay outta your hair, then.
+  if CBTalkVoiceIs(w, n"Cyberbane-Mercy-RefuseLine") { return CBTalkVoiceVFile("mercy_refuse", 1.5); }              // No way.
   // Not a word, under Cyberbane's words: V's laugh at a Rival on the ground.
   if line.act == CBTalkActHumiliate() { return CBTalkVoiceVFile("laugh_heh", 1.2); }
   return null;

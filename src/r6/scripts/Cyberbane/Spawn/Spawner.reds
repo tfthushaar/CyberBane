@@ -892,13 +892,19 @@ public let cbAskedOutAt: Float;
 @addField(ScriptedPuppet)
 public let cbMoveWaits: Int32;
 
+// Which order waiting for the pose is still the one to send: a newer order or a cancel moves it on, and the one waiting
+// is dropped (one order at a time).
+@addField(ScriptedPuppet)
+public let cbMoveLaterId: Int32;
+
 public class CBMoveLaterCallback extends DelayCallback {
   public let puppet: wref<ScriptedPuppet>;
   public let cmd: ref<AIMoveToCommand>;
+  public let id: Int32;
 
   public func Call() -> Void {
     let p = this.puppet;
-    if IsDefined(p) && p.IsAttached() && !p.IsDead() {
+    if IsDefined(p) && p.cbMoveLaterId == this.id && p.IsAttached() && !p.IsDead() {
       CBIssueMove(p, p.GetAIControllerComponent(), this.cmd);
     }
   }
@@ -928,14 +934,17 @@ public func CBIssueMove(puppet: ref<ScriptedPuppet>, ai: ref<AIHumanComponent>, 
     let ds = GameInstance.GetDelaySystem(puppet.GetGame());
     if IsDefined(ws) && IsDefined(ds) && ws.IsActorInWorkspot(puppet) {
       puppet.cbMoveWaits += 1;
+      puppet.cbMoveLaterId += 1;
       let later = new CBMoveLaterCallback();
       later.puppet = puppet;
       later.cmd = cmd;
+      later.id = puppet.cbMoveLaterId;
       ds.DelayCallback(later, 0.5, false);
       return;
     }
   }
   puppet.cbMoveWaits = 0;
+  puppet.cbMoveLaterId += 1;   // this one goes now: any still waiting for the pose is dropped
   if IsDefined(puppet.cbMoveCmd) {
     ai.CancelCommand(puppet.cbMoveCmd);
   }
@@ -951,7 +960,11 @@ public func CBIssueMove(puppet: ref<ScriptedPuppet>, ai: ref<AIHumanComponent>, 
 
 // Drop whatever move order Cyberbane last gave this NPC.
 public func CBCancelMove(puppet: ref<ScriptedPuppet>) -> Void {
-  if !IsDefined(puppet) || !IsDefined(puppet.cbMoveCmd) {
+  if !IsDefined(puppet) {
+    return;
+  }
+  puppet.cbMoveLaterId += 1;   // and one still waiting for the pose to let them go
+  if !IsDefined(puppet.cbMoveCmd) {
     return;
   }
   let ai = puppet.GetAIControllerComponent();
@@ -1082,11 +1095,13 @@ func CBRemoveOne(game: GameInstance, des: ref<DynamicEntitySystem>, id: EntityID
       }
       // Lying there, dead or down and breathing, where V can still come back to them: not now, whoever asked. They wait
       // as an orphan and go once V has left them behind (CBSweepOrphans asks this again).
-      if CBIsDown(p) && CBRemainsInReach(game, p.GetWorldPosition()) {
+      if CBEntityReadable(p) && CBIsDown(p) && CBRemainsInReach(game, p.GetWorldPosition()) {
         return false;
       }
       CBUntrackOnMap(game, p);
-      CBCancelMove(p);
+      if CBEntityReadable(p) {
+        CBCancelMove(p);   // no AI call on one streaming out
+      }
     }
   }
   CBTrace("remove: one of ours");
@@ -1155,7 +1170,7 @@ public func CBSweepOrphans(game: GameInstance) -> Void {
 // Can this be taken out of the world without V noticing: out of V's sight, and, for somebody on their feet who is not
 // out for V, far enough off not to blink out a few steps behind V. Anybody hostile to V goes the moment V can't see them.
 public func CBRemovalHidden(game: GameInstance, ent: ref<Entity>) -> Bool {
-  if !IsDefined(ent) {
+  if !CBEntityReadable(ent) {
     return true;
   }
   if !CBOutOfView(game, ent.GetWorldPosition()) {
@@ -1320,8 +1335,9 @@ public func CBRescueMissedSetup(game: GameInstance) -> Void {
 
 // Hand one of ours to the setup above, once: from the attach event (CyberbaneSystem), or from the sweep above when the
 // event stood down.
-public func CBQueueSpawnSetup(game: GameInstance, des: ref<DynamicEntitySystem>, p: ref<ScriptedPuppet>) -> Bool {
-  if !IsDefined(des) || !IsDefined(p) || p.cbSetupQueued || p.IsDead() {
+// From the attach event no stat is read (dead or not is a health pool read): the setup asks again when it runs.
+public func CBQueueSpawnSetup(game: GameInstance, des: ref<DynamicEntitySystem>, p: ref<ScriptedPuppet>, opt fromAttach: Bool) -> Bool {
+  if !IsDefined(des) || !IsDefined(p) || p.cbSetupQueued || (!fromAttach && p.IsDead()) {
     return false;
   }
   let id = p.GetEntityID();
@@ -1360,6 +1376,8 @@ func CBSpawnSetupBody(sys: ref<CyberbaneSystem>, game: GameInstance, puppet: ref
   let id = puppet.GetEntityID();
   // Never one the game will not let die, whoever they are and however they came back into the world.
   CBDisarmGodMode(game, puppet);
+  // No cyberware power of their record's own either (crash rule 6).
+  CBStripPowers(game, puppet);
   // And nothing brings them back from V's damage (Spawn/Killable.reds): every body Cyberbane puts in the world is
   // watched while V lands hits. One that gets built takes its ceiling again then; this one only keeps what it came
   // with.
@@ -1845,7 +1863,7 @@ public func CBSweepRemains(sys: ref<CyberbaneSystem>, game: GameInstance) -> Voi
     let id = dead[i];
     i += 1;
     let ent = GameInstance.FindEntityByID(game, id);
-    let far = !IsDefined(ent)
+    let far = !CBEntityReadable(ent)
               || !CBRemainsInReach(game, ent.GetWorldPosition()) && CBOutOfView(game, ent.GetWorldPosition());
     if far && !des.IsSpawning(id) && !VehicleComponent.IsMountedToVehicle(game, id) {
       let p = ent as ScriptedPuppet;
@@ -1879,7 +1897,7 @@ public func CBSweepRemains(sys: ref<CyberbaneSystem>, game: GameInstance) -> Voi
     let carId = cars[c];
     c += 1;
     let car = GameInstance.FindEntityByID(game, carId);
-    let farCar = !IsDefined(car)
+    let farCar = !CBEntityReadable(car)
                  || Vector4.Distance(car.GetWorldPosition(), ppos) > reach && CBOutOfView(game, car.GetWorldPosition());
     if farCar && !des.IsSpawning(carId) && !Equals(carId, sys.GetArrivalCarId()) {
       CBTrace("remove: a spent car of ours");
@@ -2010,6 +2028,44 @@ public func CBCompanionHostilityTick(sys: ref<CyberbaneSystem>, game: GameInstan
 }
 
 // Nobody Cyberbane sends is unkillable.
+// The stats the game's cyberware powers test before an NPC may use them (gmpl_abilities: each one's prereqsForUse is a
+// StatPrereq on its stat, "Greater than 0"). Crash rule 6 keeps these off everybody Cyberbane spawns, and
+// tools/check_abilities.ps1 holds the same list of abilities.
+public func CBPowerStats() -> array<gamedataStatType> {
+  return [gamedataStatType.HasKerenzikov, gamedataStatType.HasSandevistan, gamedataStatType.HasSandevistanTier1,
+          gamedataStatType.HasSandevistanTier2, gamedataStatType.HasSandevistanTier3, gamedataStatType.HasSecondHeart,
+          gamedataStatType.HasBerserk, gamedataStatType.HasHealthMonitorBomb, gamedataStatType.HasChargeJump,
+          gamedataStatType.HasMechanicalControl, gamedataStatType.CanUseOpticalCamo, gamedataStatType.CanUseStaticCamo,
+          gamedataStatType.CanUseTerrainCamo, gamedataStatType.CanBuffCamoQuickHack, gamedataStatType.CanUseCombatStims,
+          gamedataStatType.CanUseCoolingSystem, gamedataStatType.CanCallReinforcements, gamedataStatType.CanDeathQuickHack,
+          gamedataStatType.CanSuicideQuickHack, gamedataStatType.CanGrenadeQuickHack, gamedataStatType.CanMadnessQuickHack,
+          gamedataStatType.CanTakeControlQuickHack];
+}
+
+// Powers a body brings from its own record. The ability check only ever looked at what Cyberbane grants, and a Rival is
+// whoever got away from V: one made from a Dogtown cyberjunkie kept its optical camo, vanished, and turned up at V's
+// side. Each power's stat goes to zero, so the game's own test says no; nothing is granted and no system is started.
+public func CBStripPowers(game: GameInstance, puppet: ref<ScriptedPuppet>) -> Void {
+  let stats = GameInstance.GetStatsSystem(game);
+  if !IsDefined(stats) || !IsDefined(puppet) || !puppet.IsAttached() {
+    return;
+  }
+  let id = Cast<StatsObjectID>(puppet.GetEntityID());
+  let off = "";
+  for stat in CBPowerStats() {
+    if stats.GetStatValue(id, stat) > 0.0 {
+      let m = RPGManager.CreateStatModifier(stat, gameStatModifierType.Multiplier, 0.0);
+      if IsDefined(m) {
+        stats.AddModifier(id, m);
+        off += (StrLen(off) > 0 ? ", " : "") + EnumValueToString("gamedataStatType", Cast<Int64>(EnumInt(stat)));
+      }
+    }
+  }
+  if StrLen(off) > 0 {
+    CBLog.Info(n"Spawn", s"One of ours came with powers of their own (\(TDBID.ToStringDEBUG(puppet.GetRecordID()))): \(off); switched off.");
+  }
+}
+
 func CBDisarmGodMode(game: GameInstance, puppet: ref<ScriptedPuppet>) -> Void {
   let gms = GameInstance.GetGodModeSystem(game);
   if !IsDefined(gms) || !IsDefined(puppet) {

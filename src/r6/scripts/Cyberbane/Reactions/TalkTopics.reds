@@ -25,6 +25,7 @@ public func CBTalkMenuMain() -> Int32 = 0
 public func CBTalkMenuAsk() -> Int32 = 1
 public func CBTalkMenuDeal() -> Int32 = 2
 public func CBTalkMenuBusiness() -> Int32 = 3
+public func CBTalkMenuFate() -> Int32 = 4   // what happens to somebody who gave up (Reactions/Allies.reds)
 
 // What the deal on the table is for.
 public func CBTalkDealLead() -> Int32 = 0
@@ -343,7 +344,7 @@ public func CBTalkAnswerMenuAsk(t: ref<CBTalkTarget>) -> ref<CBTalkAnswer> {
     return CBTalkSay(CBPick3(CBT(n"Cyberbane-TalkTopics-SureChoomWhatDoYouNeed"), CBT(n"Cyberbane-TalkTopics-ForYouAlways"), CBT(n"Cyberbane-TalkTopics-Shoot")), n"greeting");
   }
   if t.mood == CBTalkAfraid() {
-    return CBTalkSay(CBPick3(CBT(n"Cyberbane-TalkTopics-WWhatDoYouWantTo"), CBT(n"Cyberbane-TalkTopics-IDonTKnowAnythingI"), CBT(n"Cyberbane-TalkTopics-OkayOkayWhat")), n"fear_beg");
+    return CBTalkSay(CBPick3(CBT(n"Cyberbane-TalkTopics-WWhatDoYouWantTo"), CBT(n"Cyberbane-TalkTopics-IDonTKnowAnythingI"), CBT(n"Cyberbane-TalkTopics-OkayOkayWhat")), CBVoiceGivesIn());
   }
   if t.mood == CBTalkHostile() {
     return CBTalkSay(CBPick2(CBT(n"Cyberbane-TalkTopics-TalkFast"), CBT(n"Cyberbane-TalkTopics-YouVeGotAMinuteLess")), n"urge");

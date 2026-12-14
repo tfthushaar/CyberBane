@@ -369,8 +369,15 @@ public func CBCrewRememberFallen(game: GameInstance, m: ref<CBCrewMember>, by: I
 }
 
 public func CBCrewFallenName(sys: ref<CyberbaneSystem>, f: ref<CBCrewFallen>) -> String {
-  // Nicknamed as they were when they fell: their rank then counted their training (CBCrewRankOf), kept as f.rank.
-  return IsDefined(f) ? CBCrewFullNameNicked(sys, f.kind, f.faction, f.rival, f.seed, f.rank >= 3, f.seat) : CBT(n"Cyberbane-Telling-Somebody");
+  // Nicknamed as they were when they fell: their rank then counted their training (CBCrewRankOf), kept as f.rank, or
+  // the nickname V gave them, or none.
+  if !IsDefined(f) {
+    return CBT(n"Cyberbane-Telling-Somebody");
+  }
+  if f.rival > 0 {
+    return CBCrewFullNameNicked(sys, f.kind, f.faction, f.rival, f.seed, false, f.seat);
+  }
+  return CBCrewNamed(sys, f.kind, f.faction, f.rival, f.seed, CBCrewNickFor(f.id, f.rank >= 3 ? CBCrewNickname(f.seat, f.seed) : ""));
 }
 
 // How they died, short enough for a row: "beside you", "at war, Maelstrom", "killed by Maelstrom".

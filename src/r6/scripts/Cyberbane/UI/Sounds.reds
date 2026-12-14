@@ -155,6 +155,8 @@ public func CBVoiceFamilyOf(npc: ref<ScriptedPuppet>) -> Int32 {
 // Is this one of the lines this family of voice has? Only the lines Cyberbane asks for are listed; the sets are the
 // game's (civilians_vo_context, npc_combat_vo_context with the NCPD's and security's copies, quest_combat_context,
 // scene_context).
+public func CBVoiceGivesIn() -> CName = n"cb_gives_in"
+
 public func CBVoiceHas(family: Int32, line: CName) -> Bool {
   let every = Equals(line, n"urge") || Equals(line, n"return_answer") || Equals(line, n"interrupt");
   if family == CBVoiceSceneOnly() || family == CBVoiceOfV() {
@@ -196,6 +198,16 @@ public func CBVoiceLineFor(npc: ref<ScriptedPuppet>, line: CName) -> CName {
              || Equals(line, n"netrunner_warning") || Equals(line, n"sniper_warning");
   if warning && CBVoiceHas(family, n"danger") {
     return n"danger";
+  }
+  // Giving in ("okay, okay, I'm going"): a gang voice has it as rep_complies, a crowd voice only as its frightened
+  // fear_beg. Not a line of the game's own name, so it never matches above.
+  if Equals(line, CBVoiceGivesIn()) {
+    if CBVoiceHas(family, n"rep_complies") {
+      return n"rep_complies";
+    }
+    if CBVoiceHas(family, n"fear_beg") {
+      return n"fear_beg";
+    }
   }
   return n"";
 }

@@ -291,9 +291,13 @@ func CBOnPuppetHit(puppet: ref<ScriptedPuppet>, evt: ref<gameHitEvent>) -> Void 
   let attacker = instigator as ScriptedPuppet;
   // In a fight: a hit taken, and one landed by somebody who is not V. Read by V's crew's win (Reactions/Crew.reds,
   // CBCrewHitInFight) and cleared when that fight is over; only flags on the two people, never shared state here.
+  // When, too: a street fight goes by who is still in it (Spawn/StreetEvents.reds, CBFighterIdle).
+  let hitAt = CBSimNow(puppet.GetGame());
   puppet.cbFightHitTaken = true;
+  puppet.cbFightHitAt = hitAt;
   if IsDefined(attacker) && !attacker.IsPlayer() && !Equals(attacker.GetEntityID(), puppet.GetEntityID()) {
     attacker.cbFightHitDealt = true;
+    attacker.cbFightHitAt = hitAt;
   }
   if IsDefined(attacker) && !attacker.IsPlayer() {
     puppet.cbLastAttacker = attacker;
@@ -329,6 +333,10 @@ public let cbFightHitTaken: Bool;
 
 @addField(ScriptedPuppet)
 public let cbFightHitDealt: Bool;
+
+// The last time they took or landed a hit (sim seconds), 0 for never.
+@addField(ScriptedPuppet)
+public let cbFightHitAt: Float;
 
 func CBNoEntity() -> EntityID {
   let none: EntityID;
