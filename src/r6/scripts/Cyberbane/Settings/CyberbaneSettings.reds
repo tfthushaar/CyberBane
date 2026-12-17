@@ -337,6 +337,29 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.description", "Cyberbane-Settings-RivalsWarnFirst-Desc")
   public let rivalsWarnFirst: Bool = true;
 
+  // The chance one arrival comes without a word anyway (Spawn/Hunt.reds, CBRivalsWarnFirst).
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Rivals")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-RivalSurprise")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-RivalSurprise-Desc")
+  @runtimeProperty("ModSettings.min", "0")
+  @runtimeProperty("ModSettings.max", "100")
+  @runtimeProperty("ModSettings.step", "5")
+  @runtimeProperty("ModSettings.dependency", "rivalsWarnFirst")
+  public let rivalSurpriseChance: Int32 = 0;
+
+  // Hours before somebody spared or who got away comes back as a Rival (Rivals/Births.reds, CBRivalWaitBook).
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Rivals")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-RivalGrudgeHours")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-RivalGrudgeHours-Desc")
+  @runtimeProperty("ModSettings.min", "0")
+  @runtimeProperty("ModSettings.max", "48")
+  @runtimeProperty("ModSettings.step", "1")
+  public let rivalGrudgeHours: Int32 = 0;
+
   // Two or three Rivals of one gang coming for V together (Spawn/RivalEncounter.reds). On by default.
   @runtimeProperty("ModSettings.mod", "Cyberbane")
   @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Rivals")
@@ -1143,6 +1166,14 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-Whispers")
   @runtimeProperty("ModSettings.description", "Cyberbane-Settings-Whispers-Desc")
   public let whispers: Bool = true;
+
+  // Word from the district brokers kept until V texts them (UI/PhoneMessages.reds, CBBrokerSend).
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Word")
+  @runtimeProperty("ModSettings.category.order", "11")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-BrokersWait")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-BrokersWait-Desc")
+  public let brokersWait: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Cyberbane")
   @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Word")

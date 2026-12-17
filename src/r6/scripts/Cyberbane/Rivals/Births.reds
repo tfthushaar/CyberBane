@@ -15,6 +15,138 @@ public class CBPendingBirth {
   public let predecessor: String;    // the slain Rival a successor picks up from
   public let calmNeeded: Int32;      // settled ticks out of combat before they are made
   public let kinOf: Int32;           // the slain Rival a successor is family of; 0 none
+  public let scarMask: Int32;        // how it went, for one that waited without its escapee (CBRivalWaitBook)
+  public let waited: Bool;           // already held its hours
+  public let seen: Bool;             // where they were last seen, kept through the wait
+  public let seenAt: Vector4;
+}
+
+// Grudges take time (Settings): somebody V left lying, or who got clear, comes back as a Rival hours later instead of
+// the moment V walks off. Saved, so a load in between does not lose them; a system of its own, because new saved data
+// never goes on a class that already has some.
+public class CBRivalWaitBook extends ScriptableSystem {
+  private persistent let m_faction: array<CName>;
+  private persistent let m_record: array<TweakDBID>;
+  private persistent let m_look: array<CName>;
+  private persistent let m_source: array<Int32>;
+  private persistent let m_origin: array<CName>;
+  private persistent let m_at: array<Float>;
+  private persistent let m_ready: array<Float>;
+  private persistent let m_scar: array<Int32>;
+  // Where they were last seen standing (CBNoteEscapeeSeen), for a Rival made after their escapee is long gone.
+  private persistent let m_seenX: array<Float>;
+  private persistent let m_seenY: array<Float>;
+  private persistent let m_seenZ: array<Float>;
+  private persistent let m_seen: array<Bool>;
+
+  public static func Get(game: GameInstance) -> ref<CBRivalWaitBook> {
+    let container = GameInstance.GetScriptableSystemsContainer(game);
+    if !IsDefined(container) {
+      return null;
+    }
+    return container.Get(n"CBRivalWaitBook") as CBRivalWaitBook;
+  }
+
+  // Every list the same length, or none of it is trusted.
+  private func Aligned() -> Bool {
+    let n = ArraySize(this.m_faction);
+    if ArraySize(this.m_record) != n || ArraySize(this.m_look) != n || ArraySize(this.m_source) != n
+       || ArraySize(this.m_origin) != n || ArraySize(this.m_at) != n || ArraySize(this.m_ready) != n
+       || ArraySize(this.m_scar) != n || ArraySize(this.m_seenX) != n || ArraySize(this.m_seenY) != n
+       || ArraySize(this.m_seenZ) != n || ArraySize(this.m_seen) != n {
+      this.Clear();
+      return false;
+    }
+    return true;
+  }
+
+  public func Count() -> Int32 {
+    return this.Aligned() ? ArraySize(this.m_faction) : 0;
+  }
+
+  public func Hold(b: ref<CBPendingBirth>, scar: Int32, ready: Float, seen: Bool, at: Vector4) -> Void {
+    if !IsDefined(b) {
+      return;
+    }
+    if this.Count() >= CBConfig.RivalBirthQueueCap() {
+      this.EraseAt(0);
+    }
+    ArrayPush(this.m_faction, b.faction);
+    ArrayPush(this.m_record, b.record);
+    ArrayPush(this.m_look, b.appearance);
+    ArrayPush(this.m_source, b.source);
+    ArrayPush(this.m_origin, b.origin);
+    ArrayPush(this.m_at, b.at);
+    ArrayPush(this.m_ready, ready);
+    ArrayPush(this.m_scar, scar);
+    ArrayPush(this.m_seenX, at.X);
+    ArrayPush(this.m_seenY, at.Y);
+    ArrayPush(this.m_seenZ, at.Z);
+    ArrayPush(this.m_seen, seen);
+  }
+
+  // The first one whose hours are up, off the list; null for none.
+  public func TakeDue(now: Float) -> ref<CBPendingBirth> {
+    let n = this.Count();
+    let i = 0;
+    while i < n {
+      if now >= this.m_ready[i] {
+        let b = new CBPendingBirth();
+        b.faction = this.m_faction[i];
+        b.record = this.m_record[i];
+        b.appearance = this.m_look[i];
+        b.source = this.m_source[i];
+        b.origin = this.m_origin[i];
+        b.at = this.m_at[i];
+        b.scarMask = this.m_scar[i];
+        b.waited = true;
+        b.seen = this.m_seen[i];
+        b.seenAt = new Vector4(this.m_seenX[i], this.m_seenY[i], this.m_seenZ[i], 1.0);
+        this.EraseAt(i);
+        return b;
+      }
+      i += 1;
+    }
+    return null;
+  }
+
+  private func EraseAt(i: Int32) -> Void {
+    if i < 0 || i >= ArraySize(this.m_faction) {
+      return;
+    }
+    ArrayErase(this.m_faction, i);
+    ArrayErase(this.m_record, i);
+    ArrayErase(this.m_look, i);
+    ArrayErase(this.m_source, i);
+    ArrayErase(this.m_origin, i);
+    ArrayErase(this.m_at, i);
+    ArrayErase(this.m_ready, i);
+    ArrayErase(this.m_scar, i);
+    ArrayErase(this.m_seenX, i);
+    ArrayErase(this.m_seenY, i);
+    ArrayErase(this.m_seenZ, i);
+    ArrayErase(this.m_seen, i);
+  }
+
+  public func Clear() -> Void {
+    ArrayClear(this.m_faction);
+    ArrayClear(this.m_record);
+    ArrayClear(this.m_look);
+    ArrayClear(this.m_source);
+    ArrayClear(this.m_origin);
+    ArrayClear(this.m_at);
+    ArrayClear(this.m_ready);
+    ArrayClear(this.m_scar);
+    ArrayClear(this.m_seenX);
+    ArrayClear(this.m_seenY);
+    ArrayClear(this.m_seenZ);
+    ArrayClear(this.m_seen);
+  }
+}
+
+public func CBRivalGrudgeHours() -> Int32 {
+  let rt = CyberbaneRuntime.Get();
+  return IsDefined(rt) && rt.HasSettings() ? rt.GetSettings().rivalGrudgeHours : 0;
 }
 
 // Hold a Rival until the fight is over. The roll has already been made and won.
@@ -64,6 +196,17 @@ public func CBRivalBirthTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> V
   } else {
     sys.SetCalmTicks(Min(sys.GetCalmTicks() + 1, 100000));
   }
+  // A grudge whose hours are up, with V out of a fight: one a tick, like the rest.
+  if !player.IsInCombat() {
+    let wait = CBRivalWaitBook.Get(game);
+    if IsDefined(wait) && wait.Count() > 0 {
+      let due = wait.TakeDue(CBGameSeconds(game));
+      if IsDefined(due) {
+        CBRivalBirth(sys, game, due);
+        return;
+      }
+    }
+  }
   let count = sys.CountPendingBirths();
   if count == 0 {
     return;
@@ -94,6 +237,28 @@ func CBRivalBirth(sys: ref<CyberbaneSystem>, game: GameInstance, b: ref<CBPendin
     CBLog.Info(n"Rivals", s"A Rival from \(NameToString(b.faction)) died before the fight was over; nobody comes back.");
     return;
   }
+  // Somebody V left or who got away, with Grudges take time set: kept for the hours, then made (CBRivalWaitBook).
+  let fromFight = b.source == EnumInt(ECBRivalSource.Spared) || b.source == EnumInt(ECBRivalSource.Survivor);
+  if fromFight && !b.waited && CBRivalGrudgeHours() > 0 {
+    let wait = CBRivalWaitBook.Get(game);
+    if IsDefined(wait) {
+      let hours = Cast<Float>(CBRivalGrudgeHours()) * RandRangeF(0.5, 1.5);
+      let seenAt: Vector4;
+      let seen = false;
+      if IsDefined(e) && CBNpcSafe(sys, e.puppet) {
+        seenAt = e.puppet.GetWorldPosition();
+        seen = true;
+      } else {
+        if IsDefined(e) && e.hasPos {
+          seenAt = e.lastPos;
+          seen = true;
+        }
+      }
+      wait.Hold(b, IsDefined(e) ? e.scarMask : 0, CBGameSeconds(game) + hours * CBConfig.SecondsPerHour(), seen, seenAt);
+      CBLog.Info(n"Rivals", s"A Rival from \(NameToString(b.faction)) comes back in about \(RoundF(hours)) hours.");
+      return;
+    }
+  }
   // Family is announced after it has the family's name: the gang texted "Tomas Castillo has your name now" and a moment
   // later Tomas Morales, the same Rival under the slain one's surname, texted V.
   let kinDead = b.kinOf > 0 ? sys.FindRivalById(b.kinOf) : null;
@@ -105,6 +270,13 @@ func CBRivalBirth(sys: ref<CyberbaneSystem>, game: GameInstance, b: ref<CBPendin
   if IsDefined(e) {
     r.scarMask = e.scarMask;   // they remember how it went
     CBNoteEscapeeSeen(sys, game, r, e);
+  } else {
+    if b.scarMask != 0 {
+      r.scarMask = b.scarMask;
+    }
+    if b.seen && CBWorldStable(game) {
+      CBNoteRivalSeenAt(sys, game, r, b.seenAt);
+    }
   }
   let spared = b.source == EnumInt(ECBRivalSource.Spared);
   let survivor = b.source == EnumInt(ECBRivalSource.Survivor);

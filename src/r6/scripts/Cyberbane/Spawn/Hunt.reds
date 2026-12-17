@@ -1007,9 +1007,29 @@ public func CBRivalWarning(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref
 // Does a Rival say they are coming before they do? The setting covers everything that would tell V of their own accord:
 // their text, the top line's count down to them and its word that they are asking around. What V goes and looks up
 // (the Hub, a ganger's word, a lookout V paid) still tells.
+// With a surprise chance set, one arrival in so many comes without a word anyway, for the Rival on their way now.
 public func CBRivalsWarnFirst() -> Bool {
   let rt = CyberbaneRuntime.Get();
-  return !IsDefined(rt) || !rt.HasSettings() || rt.GetSettings().rivalsWarnFirst;
+  if !IsDefined(rt) || !rt.HasSettings() {
+    return true;
+  }
+  if !rt.GetSettings().rivalsWarnFirst {
+    return false;
+  }
+  let chance = rt.GetSettings().rivalSurpriseChance;
+  if chance <= 0 {
+    return true;
+  }
+  let sys = CyberbaneSystem.Get(GetGameInstance());
+  let id = IsDefined(sys) ? sys.GetLaneRivalId(CBLaneRival()) : 0;
+  let r = id > 0 ? sys.FindRivalById(id) : null;
+  return !IsDefined(r) || !CBRivalComesUnannounced(r, chance);
+}
+
+// Rolled once for each time they come, from who they are and how often they have come before (counted when it is
+// over), so their text, the top line's count down and its word all agree for the whole of one arrival.
+public func CBRivalComesUnannounced(r: ref<CBRival>, chance: Int32) -> Bool {
+  return CBHashIndex(r.id * 37 + r.encounters, 59, 100) < chance;
 }
 
 // ---- Scouts --------------------------------------------------------------------

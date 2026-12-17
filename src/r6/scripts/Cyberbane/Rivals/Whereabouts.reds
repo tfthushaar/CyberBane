@@ -34,7 +34,11 @@ func CBLairPointUsable(sys: ref<CyberbaneSystem>, game: GameInstance, at: Vector
     return false;
   }
   // Nor V's own building (Spawn/HomeGround.reds).
-  return !CBHomePointKept(game, at);
+  if CBHomePointKept(game, at) {
+    return false;
+  }
+  // Nor inside a room while V is out on the street: somewhere V may not be able to get into (CBPointEnclosed).
+  return CBPlayerIndoors(game) || !CBPointEnclosed(game, at);
 }
 
 // This Rival was standing here, alive, as an encounter ended. Called from the places where one

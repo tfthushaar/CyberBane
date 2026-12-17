@@ -294,12 +294,15 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-MaxRivals-Desc", "How many Rivals you carry at once. At the limit nobody new takes against you, and the ones you have close in faster.");
     this.Text("Cyberbane-Settings-DeathsRemembered-Desc", "Whether whoever kills you can come back as a Rival.");
     this.Text("Cyberbane-Settings-RivalHideouts-Desc", "Gangs and the street sometimes text you where a Rival was last seen. Go there on foot and they may be waiting, not expecting you.");
+    this.Text("Cyberbane-Settings-RivalSurprise-Desc", "With Rivals warn you first on: the chance that a Rival comes without a word anyway, rolled each time one comes for you.");
+    this.Text("Cyberbane-Settings-RivalGrudgeHours-Desc", "Hours before somebody you spared, or who got away, comes back as a Rival. 0: soon after the fight. Each takes between half and one and a half times this. Rival frequency sets how often it happens at all.");
+    this.Text("Cyberbane-Settings-BrokersWait-Desc", "On: the local brokers keep what they hear about you until you text them. The first time one has word, they only text to say so; answer \"Anything for me?\" in their thread. Needs texts in the phone.");
     this.Text("Cyberbane-Settings-RivalsWarnFirst-Desc", "On: a Rival texts you before they come for you, and the line at the top of the screen counts down to them. Off: they turn up without a word. A lookout you paid, or your crew's lookouts, can still see them coming.");
     this.Text("Cyberbane-Settings-RivalTeamUps-Desc", "Now and then, a Rival who comes for you brings other Rivals of the same gang, more often when the one leading runs a crew. Each fights, falls, runs or is spared on their own. Off, Rivals always come one at a time.");
     this.Text("Cyberbane-Settings-RivalTeamSize-Desc", "How many Rivals one team-up can be, counting the one leading it.");
     this.Text("Cyberbane-Settings-PsychoBreaks-Desc", "A top-rank Rival who keeps losing to you may push their chrome too far and come back a cyberpsycho: relentless, harder to put down, but never unkillable.");
     this.Text("Cyberbane-Settings-RivalFreq-Desc", "How soon a Rival comes looking again. Each waits by how much they hold against you; this stretches or shortens all of it.");
-    this.Text("Cyberbane-Settings-Whispers-Desc", "Whether you overhear people talking about you as you pass.");
+    this.Text("Cyberbane-Settings-Whispers-Desc", "Whether you overhear people talking about you as you pass, and the tips passers-by give (who is hanging out where, who is asking about you). Off: none of it, and the asking-about tips come by text.");
     this.Text("Cyberbane-Settings-WhisperCooldown-Desc", "The gap between overheard lines.");
     this.Text("Cyberbane-Settings-CarsOnFoot-Desc", "Lets gangs, Rivals and apex squads drive to you while you are on foot, pull up and get out. Off, they only drive while you are driving and otherwise walk in out of sight. Turning it off takes effect at once.");
     this.Text("Cyberbane-Settings-Toasts-Desc", "Whether Cyberbane says anything on screen at all: phone, cards, notices and overheard lines. Off changes nothing about the way the mod plays. The answer to a button you press on the Hub or here still shows. Two things have settings of their own: the line at the top of the screen (Hunt line on the HUD, under General) and the health bar under it (Health bar in fights, under Messages and HUD).");
@@ -511,6 +514,9 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-DeathsRemembered", "Night City remembers your deaths");
     this.Text("Cyberbane-Settings-RivalHideouts", "Tips on where Rivals are");
     this.Text("Cyberbane-Settings-RivalTeamUps", "Rivals team up");
+    this.Text("Cyberbane-Settings-RivalSurprise", "Chance a Rival comes unannounced");
+    this.Text("Cyberbane-Settings-RivalGrudgeHours", "Grudges take time (hours)");
+    this.Text("Cyberbane-Settings-BrokersWait", "Brokers wait to be asked");
     this.Text("Cyberbane-Settings-RivalsWarnFirst", "Rivals warn you first");
     this.Text("Cyberbane-Settings-AtTheirMercy", "At their mercy");
     this.Text("Cyberbane-Settings-AtTheirMercy-Desc", "On: when people sent after you land the blow that would kill you, you go down instead and they decide. A gang that hates you most (a vendetta, or standing at its worst) finishes it. Most name a price: eddies, one of your cars, or staying out of the district for three days. A gang you have spared before, or one that likes you, only makes its point and leaves. Say nothing and they go through your pockets. What they take comes back when you beat that gang. Never with Fenix Rebirth installed or a Second Heart ready. Turning this off gives back every car they hold; do that before you uninstall.");
@@ -5414,6 +5420,10 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
   // ---- RealPhone -------------------------------------------------------------------------------------------
   protected func DefineRealPhone() -> Void {
     this.Text("Cyberbane-RealPhone-ForgetIt", "Forget it");
+    // A broker keeping word for V (Brokers wait to be asked): their first text, V's ask, and nothing yet.
+    this.Text("Cyberbane-RealPhone-BrokerHasWord", "Got some word on you. Text me when you want it.");
+    this.Text("Cyberbane-RealPhone-AnythingForMe", "Anything for me?");
+    this.Text("Cyberbane-RealPhone-BrokerNothing", "Nothing yet. I'll keep my ears open.");
     // {0} CBPeaceQuote(sys, game, store.ThreadOffer(thread))
     this.Text("Cyberbane-RealPhone-PayEbToCallItOff", "Pay {0} eddies to call it off");
     this.Text("Cyberbane-RealPhone-GiveMeADay", "Give me a day");
@@ -8722,6 +8732,11 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewHeart-ToastMoney2", "To a full fund and an empty bottle.");
     // ---- Crew bonds (Reactions/CrewBonds.reds) ----
     this.Text("Cyberbane-CrewBonds-NotNow", "Not now.");
+    // A name with its nickname, for every crew member, Rival and hunter. {0} first name, {1} nickname, {2} last name.
+    // Put the nickname wherever your language has it, in front of the name if you like; keep its straight quotes.
+    this.Text("Cyberbane-CrewBonds-NameWithNick", "{0} \"{1}\" {2}");
+    // The same with a first name only. {0} first name, {1} nickname.
+    this.Text("Cyberbane-CrewBonds-NameWithNickShort", "{0} \"{1}\"");
     this.Text("Cyberbane-CrewBonds-OutThere", " out there");
     // {0} " in" and a district, or " out there"
     this.Text("Cyberbane-CrewBonds-RecallScar", "This scar? Got it{0}. Still aches when it rains. Worth it, though.");

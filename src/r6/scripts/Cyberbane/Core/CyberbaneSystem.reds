@@ -3837,6 +3837,10 @@ public class CyberbaneSystem extends ScriptableSystem {
     if IsDefined(rivalBook) {
       rivalBook.Clear();  // and no Rival has a bond, an ending or a place
     }
+    let waitBook = CBRivalWaitBook.Get(game);
+    if IsDefined(waitBook) {
+      waitBook.Clear();   // nor is anybody nursing a grudge against the old name
+    }
     let crewBook = CBCrewBook.Get(game);
     if IsDefined(crewBook) {
       crewBook.Clear();   // and nobody works for V

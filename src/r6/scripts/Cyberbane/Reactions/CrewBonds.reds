@@ -264,15 +264,24 @@ public func CBCrewNickToEdit(sys: ref<CyberbaneSystem>, m: ref<CBCrewMember>) ->
 }
 
 // A name with a nickname in it: First "Nick" Last.
-public func CBNameWithNick(first: String, nick: String, last: String) -> String {
-  let out = first;
-  if StrLen(nick) > 0 {
-    out += " \"" + nick + "\"";
+// Where the nickname goes is the translator's call (Cyberbane-CrewBonds-NameWithNick): a Korean player asked for it in
+// front of the name. The HUD's short forms find the quotes wherever they are (UI/Hud.reds, CBHudBoxName).
+public func CBNameWithNick(given: String, nick: String, family: String) -> String {
+  let first = StrLen(given) > 0 ? given : family;
+  let last = StrLen(given) > 0 ? family : "";
+  let name = StrLen(last) > 0 ? first + " " + last : first;
+  if StrLen(nick) == 0 {
+    return name;
   }
-  if StrLen(last) > 0 {
-    out += " " + last;
+  if StrLen(name) == 0 {
+    return "\"" + nick + "\"";
   }
-  return out;
+  let key = StrLen(last) > 0 ? n"Cyberbane-CrewBonds-NameWithNick" : n"Cyberbane-CrewBonds-NameWithNickShort";
+  // Named before the game's text has loaded: the English order, never the key as somebody's name.
+  if StrLen(GetLocalizedTextByKey(key)) == 0 {
+    return StrLen(last) > 0 ? first + " \"" + nick + "\" " + last : first + " \"" + nick + "\"";
+  }
+  return CBTf(key, [first, nick, last]);
 }
 
 // ---- Talking about old jobs ------------------------------------------------------------------------------------------

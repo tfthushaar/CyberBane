@@ -180,6 +180,65 @@ public class CBPhone {
   private let m_thAnsweredAt: array<Float>;
   // Threads the phone carries while everything else goes to cards (CBCardsCrewPhoneOn): a crew ask and its answers.
   private let m_thPhone: array<Bool>;
+  // Word a broker keeps until V asks for it (CBBrokerSend). Session only, like the threads.
+  private let m_heldSender: array<String>;
+  private let m_heldBody: array<String>;
+
+  public func HasThread(sender: String) -> Bool {
+    for name in this.m_thName {
+      if Equals(name, sender) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  public func HeldFor(sender: String) -> Int32 {
+    let n = 0;
+    for name in this.m_heldSender {
+      if Equals(name, sender) {
+        n += 1;
+      }
+    }
+    return n;
+  }
+
+  // Kept for when V asks. True when this is the first V could know of the broker at all: no thread, nothing kept yet.
+  public func HoldForBroker(sender: String, body: String) -> Bool {
+    let kept = this.HeldFor(sender);
+    let first = kept == 0 && !this.HasThread(sender);
+    // Word goes stale: past a few, their oldest goes.
+    if kept >= CBBrokerHeldCap() {
+      let i = 0;
+      while i < ArraySize(this.m_heldSender) {
+        if Equals(this.m_heldSender[i], sender) {
+          ArrayErase(this.m_heldSender, i);
+          ArrayErase(this.m_heldBody, i);
+          i = ArraySize(this.m_heldSender);
+        }
+        i += 1;
+      }
+    }
+    ArrayPush(this.m_heldSender, sender);
+    ArrayPush(this.m_heldBody, body);
+    return first;
+  }
+
+  // Everything this broker kept for V, oldest first, kept no longer.
+  public func TakeHeld(sender: String) -> array<String> {
+    let out: array<String>;
+    let i = 0;
+    while i < ArraySize(this.m_heldSender) {
+      if Equals(this.m_heldSender[i], sender) {
+        ArrayPush(out, this.m_heldBody[i]);
+        ArrayErase(this.m_heldSender, i);
+        ArrayErase(this.m_heldBody, i);
+      } else {
+        i += 1;
+      }
+    }
+    return out;
+  }
   private let m_pendPhone: array<Bool>;
 
   // Texts on their way to V. "The texts happen instantly, so it kinda defeats immersiveness": a Rival's answer landed
@@ -1542,6 +1601,8 @@ public class CBPhone {
   // Take everything off the screen and out of the phone. Called after a hard reset, when the
   // messages describe a reputation that no longer exists.
   public func Clear() -> Void {
+    ArrayClear(this.m_heldSender);
+    ArrayClear(this.m_heldBody);
     ArrayClear(this.m_waitSender);
     ArrayClear(this.m_waitBody);
     ArrayClear(this.m_waitAccent);
@@ -1985,12 +2046,45 @@ func CBPhoneOfferPeace(game: GameInstance, faction: CName) -> Void {
 
 // Somebody who works this part of town is talking to you.
 public func CBPhoneFromDistrict(game: GameInstance, district: CName, body: String) -> Void {
-  CBPhoneSend(game, CBPhoneDistrictSender(district), body);
+  CBBrokerSend(game, CBPhoneDistrictSender(district), body);
 }
 
 // Somebody on the street is talking to you.
 public func CBPhoneFromStreet(game: GameInstance, body: String) -> Void {
-  CBPhoneSend(game, CBPhoneStreetSender(RandRange(0, 4)), body);
+  CBBrokerSend(game, CBPhoneStreetSender(RandRange(0, 4)), body);
+}
+
+// Brokers wait to be asked (Settings): what a broker hears about V is kept until V texts them, the way a fixer you have
+// to call first works. The first word from a broker V has no thread with is only that they have some, so V has
+// somebody to text. Only with texts in the phone, where V can answer; anything else sends it as it comes.
+public func CBBrokerSend(game: GameInstance, sender: String, body: String) -> Void {
+  let sys = CyberbaneSystem.Get(game);
+  if !CBBrokersWaitOn() || !IsDefined(sys) || !CBMessagesOn() || !CBRealPhoneOn() || !CBIsBrokerSender(sender) {
+    CBPhoneSend(game, sender, body);
+    return;
+  }
+  CBLineHeard(body);   // picked now, so the same line is not picked again while it waits
+  if sys.GetPhone().HoldForBroker(sender, body) {
+    CBPhoneSend(game, sender, CBT(n"Cyberbane-RealPhone-BrokerHasWord"));
+  }
+}
+
+public func CBBrokerHeldCap() -> Int32 = 4
+
+public func CBBrokersWaitOn() -> Bool {
+  let rt = CyberbaneRuntime.Get();
+  return IsDefined(rt) && rt.HasSettings() && rt.GetSettings().brokersWait;
+}
+
+// One of the district brokers by name (CBPhoneDistrictSender), not the unknown number.
+public func CBIsBrokerSender(sender: String) -> Bool {
+  let districts = [n"Watson", n"Westbrook", n"CityCenter", n"Heywood", n"Pacifica", n"SantoDomingo", n"Badlands", n"Dogtown"];
+  for d in districts {
+    if Equals(CBPhoneDistrictSender(d), sender) {
+      return true;
+    }
+  }
+  return false;
 }
 
 // Cyberbane itself is talking to you, and there is no pretending otherwise: a tracker pinged, a fatal flaw found, a

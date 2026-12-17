@@ -39,8 +39,8 @@ public func CBHunterName(seed: Int32) -> String {
                 "Wren", "Idris", "Kira", "Osric", "Petra", "Zane", "Ines", "Bram", "Selene", "Hollis", "Dagny"];
   let lasts = ["Kovach", "Okoro", "Lindqvist", "Marchetti", "Haddad", "Novak", "Achebe", "Dubois", "Varga",
                "Castell", "Mbeki", "Sorel", "Halloran", "Ferro", "Quist", "Dragan", "Ilves", "Moreau", "Brandt"];
-  return firsts[CBHashIndex(seed, 11, ArraySize(firsts))] + " \"" + CBHunterHandle(seed) + "\" "
-       + lasts[CBHashIndex(seed, 13, ArraySize(lasts))];
+  return CBNameWithNick(firsts[CBHashIndex(seed, 11, ArraySize(firsts))], CBHunterHandle(seed),
+                        lasts[CBHashIndex(seed, 13, ArraySize(lasts))]);
 }
 
 public func CBHunterHandle(seed: Int32) -> String {

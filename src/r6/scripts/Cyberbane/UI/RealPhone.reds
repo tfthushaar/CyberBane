@@ -126,6 +126,7 @@ public func CBPhoneAnswerNone() -> Int32 = 0
 public func CBPhoneAnswerLead() -> Int32 = 1
 public func CBPhoneAnswerOffer() -> Int32 = 2
 public func CBPhoneAnswerRival() -> Int32 = 3   // a Rival's own thread can be answered ([U13])
+public func CBPhoneAnswerBroker() -> Int32 = -3  // a broker keeping word for V (CBBrokerSend)
 
 // The rows of a thread, by what each does: one list for what is shown and what is done (CBRealPhoneChoices,
 // CBRealPhoneReply), so the two can never disagree about which row is which.
@@ -236,7 +237,13 @@ func CBRealPhoneAnswerKind(sys: ref<CyberbaneSystem>, game: GameInstance, store:
       }
       return store.ThreadAwaitsAnswer(thread) ? CBPhoneAnswerRival() : CBPhoneAnswerNone();
     }
-    return CBCrewPhoneKind(sys, game, store, thread);   // the crew's own thread, a Debtor's, a solo on offer
+    let crewKind = CBCrewPhoneKind(sys, game, store, thread);   // the crew's own thread, a Debtor's, a solo on offer
+    // A broker keeping word for V, when nothing else in their thread waits on an answer: a solo they put forward, or a
+    // defector, is answered first.
+    if crewKind == CBPhoneAnswerNone() && CBBrokersWaitOn() && CBIsBrokerSender(store.ThreadName(thread)) {
+      return CBPhoneAnswerBroker();
+    }
+    return crewKind;
   }
   if CBPeaceQuote(sys, game, faction) < 0 {
     store.ClearOffer(thread);
@@ -261,6 +268,10 @@ public func CBRealPhoneChoices(hash: Int32) -> array<String> {
   let kind = CBRealPhoneAnswerKind(sys, game, store, thread);
   if kind == CBPhoneAnswerApi() {
     return CBApiAskChoices(game, store.ThreadName(thread));
+  }
+  if kind == CBPhoneAnswerBroker() {
+    ArrayPush(out, CBT(n"Cyberbane-RealPhone-AnythingForMe"));
+    return out;
   }
   if kind == CBPhoneAnswerLead() {
     ArrayPush(out, CBTf(n"Cyberbane-Crew-DealEb", [s"\(store.ThreadLeadPrice(thread))"]));
@@ -311,6 +322,10 @@ public func CBRealPhoneReply(hash: Int32, choice: Int32) -> Void {
     CBRealPhoneLeadReply(sys, game, store, thread, choice, ArraySize(choices));
     return;
   }
+  if kind == CBPhoneAnswerBroker() {
+    CBBrokerAsked(game, store, thread);
+    return;
+  }
   let rows = CBPhoneRows(sys, game, store, thread, kind);
   let row = choice < ArraySize(rows) ? rows[choice] : -1;
   if kind == CBPhoneAnswerRival() {
@@ -356,6 +371,20 @@ public func CBRealPhoneReply(hash: Int32, choice: Int32) -> Void {
     store.Reply(game, thread, CBT(n"Cyberbane-RealPhone-NotPayingSendWhoeverYouWant"));
     let no = CBGangPriceLine(faction, CBPriceRefused(), 0);
     CBPhoneFromGangFinal(game, faction, StrLen(no) > 0 ? no : CBT(n"Cyberbane-RealPhone-ThenWeWillBeSeeingYou"));
+  }
+}
+
+// V asked a broker what they have: everything they kept, or that there is nothing yet.
+func CBBrokerAsked(game: GameInstance, store: ref<CBPhone>, thread: Int32) -> Void {
+  let sender = store.ThreadName(thread);
+  store.Reply(game, thread, CBT(n"Cyberbane-RealPhone-AnythingForMe"));
+  let held = store.TakeHeld(sender);
+  if ArraySize(held) == 0 {
+    CBPhoneSend(game, sender, CBT(n"Cyberbane-RealPhone-BrokerNothing"));
+    return;
+  }
+  for line in held {
+    CBPhoneSend(game, sender, line);
   }
 }
 

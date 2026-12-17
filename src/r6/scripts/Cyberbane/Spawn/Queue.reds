@@ -1250,7 +1250,7 @@ public func CBTrackingNotice(sys: ref<CyberbaneSystem>, game: GameInstance, lane
   }
   // Overheard only with Whispers on, only now and then, and only when it would be heard (CBOverhearOpen): a line in
   // passing held back for How much you hear lost the notice, already spent, and V never heard it at all.
-  if !CBWhispersOn() || RandF() < 0.6 || NotEquals(CBMessageDelivery(), ECBMessageDelivery.Phone) || !CBOverhearOpen(game) {
+  if !CBStreetTipHeard(game) || RandF() < 0.6 || NotEquals(CBMessageDelivery(), ECBMessageDelivery.Phone) || !CBOverhearOpen(game) {
     let district = sys.GetCurrentDistrict();
     if NotEquals(district, n"") {
       CBPhoneFromDistrict(game, district, line);

@@ -117,7 +117,8 @@ public func CBClashTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
   }
   if tick >= book.clashNextTick && !player.IsInCombat() {
     if Equals(book.clashA, n"") {
-      CBStreetWhyNot(game, "street clash", s"no two gangs at war on these streets (\(NameToString(sys.GetCurrentDistrict())): \(CBClashSharesWord(sys, game, book)))");
+      CBStreetWhyNot(game, "street clash", s"no two gangs at war on these streets (\(NameToString(sys.GetCurrentDistrict())))",
+                     CBClashSharesWord(sys, game, book));
     } else {
       if ArraySize(book.candA) == 0 || ArraySize(book.candB) == 0 {
         CBStreetWhyNot(game, "street clash", s"not enough of \(NameToString(book.clashA)) and \(NameToString(book.clashB)) out near V");

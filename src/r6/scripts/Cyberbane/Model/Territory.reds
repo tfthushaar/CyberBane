@@ -585,7 +585,8 @@ func CBCrewCounterGang(sys: ref<CyberbaneSystem>, game: GameInstance, district: 
     return n"";
   }
   for prof in content.GetFactions() {
-    if IsDefined(prof) && prof.isGang && CBFactionFieldsSquads(prof.id) && !CBCrewWarOn(game, prof.id) && !CBWarIsClient(game, prof.id) {
+    if IsDefined(prof) && prof.isGang && CBFactionFieldsSquads(prof.id) && !CBCrewWarOn(game, prof.id) && !CBWarIsClient(game, prof.id)
+       && !CBGangLeavesCrewBe(sys, prof.id) {
       let grudge = IsDefined(fb) && fb.Grudge(prof.id, now);
       let lost = Equals(prof.id, lostIt);
       if grudge || lost {

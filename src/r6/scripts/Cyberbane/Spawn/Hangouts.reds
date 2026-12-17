@@ -178,7 +178,7 @@ func CBHangoutStart(sys: ref<CyberbaneSystem>, game: GameInstance, st: ref<CBHan
                                                                 CBT(n"Cyberbane-MapPins-HangoutDesc"))), st.at);
     st.pinned = true;
   }
-  if CBMessagesOn() {
+  if CBStreetTipHeard(game) {
     CBOverheard(game, CBT(n"Cyberbane-Whispers-PasserBy"), CBLineOf([CBTf(n"Cyberbane-Hangouts-SomeOfTheHangOutRound", [s"\(CBFactionLabel(gang))"]),
                                              CBTf(n"Cyberbane-Hangouts-LookingForAFewOfThem", [s"\(CBFactionLabel(gang))"])]));
   }

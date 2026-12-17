@@ -623,6 +623,14 @@ func CBOnPuppetDeath(puppet: ref<ScriptedPuppet>) -> Void {
 
   // They were put down alive earlier and V has now finished them. A burn or a poison V started before they went down
   // is not V finishing them: the mercy stands.
+  // A cyberpsycho counted as pacified, then killed: not pacified after all.
+  if puppet.cbPsychoCounted && !CBDiedOfLingering(puppet) {
+    puppet.cbPsychoCounted = false;
+    let ps = sys.GetStats();
+    if IsDefined(ps) && ps.psychosPacified > 0 {
+      ps.psychosPacified -= 1;
+    }
+  }
   if puppet.cbSparedLogged && puppet.cbMercyScored && !CBDiedOfLingering(puppet) {
     CBRevokeMercy(sys, info.faction, puppet.cbMercyInfo, puppet.cbMercyPsycho);
     puppet.cbMercyScored = false;

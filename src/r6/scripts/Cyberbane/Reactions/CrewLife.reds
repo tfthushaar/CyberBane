@@ -1598,13 +1598,14 @@ func CBCrewFrontPinsTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<
       if IsDefined(f) {
         let label = CBCapFirst(CBFactionLabel(f.gang));
         if CBWarOrderFights(f.order) && !f.orderDone && CBWarSpotKnown(f.OrderPlace()) {
-          ArrayPush(wantKey, StringToName(NameToString(f.gang) + "_o" + IntToString(RoundF(f.orderAt))));
+          // Where it is in the key too: a place moved off a busy corner (CBQuietSpotNear) gets its pin moved.
+          ArrayPush(wantKey, StringToName(NameToString(f.gang) + "_o" + IntToString(RoundF(f.orderAt)) + "_" + IntToString(RoundF(f.OrderPlace().X)) + "_" + IntToString(RoundF(f.OrderPlace().Y))));
           ArrayPush(wantAt, f.OrderPlace());
           ArrayPush(wantText, CBTf(n"Cyberbane-GangWar-OrderPin", [CBWarOrderWord(f.order), label, CBClockWord(f.orderAt)]));
           ArrayPush(wantDesc, CBT(n"Cyberbane-MapPins-OrderDesc"));
         }
         if f.moveTold && !f.moveDone && f.move != CBWarMoveNone() && CBWarSpotKnown(f.MovePlace()) {
-          ArrayPush(wantKey, StringToName(NameToString(f.gang) + "_m" + IntToString(RoundF(f.moveAt))));
+          ArrayPush(wantKey, StringToName(NameToString(f.gang) + "_m" + IntToString(RoundF(f.moveAt)) + "_" + IntToString(RoundF(f.MovePlace().X)) + "_" + IntToString(RoundF(f.MovePlace().Y))));
           ArrayPush(wantAt, f.MovePlace());
           ArrayPush(wantText, CBTf(n"Cyberbane-GangWar-MovePin", [label, CBClockWord(f.moveAt)]));
           ArrayPush(wantDesc, CBT(n"Cyberbane-MapPins-MoveDesc"));

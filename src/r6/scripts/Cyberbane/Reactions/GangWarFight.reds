@@ -197,10 +197,24 @@ public func CBWarFightNear(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref
   if isOrder && f.order == CBWarOrderLieutenant() && CBWarLieutenantSeen(sys, f) {
     return CBWarLieutenantWatch(sys, game, f, dist, now > deadline);
   }
+  let raid = !isOrder && f.move == CBWarMoveRaid();
+  // Off a busy corner before it starts, once for each place, as V comes into reach (CBQuietSpotNear). Never a raid on
+  // the crew's own home.
+  if !raid && !(isOrder ? f.orderQuiet : f.moveQuiet) && dist <= CBConfig.WarFightReach() && CBWorldStable(game)
+     && CBNavmeshReady(game, at) {
+    let quiet: Vector4;
+    let moved = CBQuietSpotNear(sys, game, at, quiet);
+    if moved {
+      if isOrder { f.SetOrderPlace(quiet); } else { f.SetMovePlace(quiet); }
+      at = quiet;
+      dist = CBWarDistTo(player, at);
+      CBLog.Info(n"War", s"The fight with \(NameToString(f.gang)) moved off a busy corner, away from the police or the crowd.");
+    }
+    if isOrder { f.orderQuiet = true; } else { f.moveQuiet = true; }
+  }
   if now > deadline || dist > CBConfig.WarFightReach() {
     return false;
   }
-  let raid = !isOrder && f.move == CBWarMoveRaid();
   if CBWarFightHeld(sys, game, f.gang, raid) {
     CBWarSayHeld(sys, game, wf, f.gang, deadline, raid);
     return true;   // it waits for the moment, until its deadline

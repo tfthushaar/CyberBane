@@ -21,6 +21,10 @@ public let cbMercyInfo: ref<CBKillInfo>;
 @addField(ScriptedPuppet)
 public let cbMercyPsycho: Bool;
 
+// A cyberpsycho V put down alive, counted as pacified (CBSparedCheck).
+@addField(ScriptedPuppet)
+public let cbPsychoCounted: Bool;
+
 // Called from OnHit when V has just damaged this puppet. If that blow put them down without killing them - a knockout,
 // a non-lethal takedown, a defeat - log it.
 public func CBSparedCheck(sys: ref<CyberbaneSystem>, game: GameInstance, puppet: ref<ScriptedPuppet>) -> Void {
@@ -45,6 +49,20 @@ public func CBSparedCheck(sys: ref<CyberbaneSystem>, game: GameInstance, puppet:
   }
   // CanAffect rules out dead, quest, companion, vendor and in-scene puppets.
   if !CBSafetyGate.CanAffect(puppet) {
+    // Night City's cyberpsychos are the story's people (a quest's, at the objective V tracks), so the gate refuses them,
+    // and one put down alive was never counted: Psycho Whisperer could not be earned. Counted here, alive and put down
+    // by V, and nothing else done to them; killing them after takes it back (the death path, cbPsychoCounted). The dead
+    // pass the test above too (OnDied incapacitates them), so the death is asked here, not left to the gate.
+    if !puppet.IsDead() && puppet.cbDamagedByPlayer && !puppet.cbPsychoCounted && !CBLastHitWasOthers(game, puppet)
+       && CBIsCyberpsycho(puppet) {
+      puppet.cbSparedLogged = true;
+      puppet.cbPsychoCounted = true;
+      let st = sys.GetStats();
+      if IsDefined(st) {
+        st.psychosPacified += 1;
+      }
+      CBLog.Info(n"Rep", "V put a cyberpsycho down alive.");
+    }
     return;
   }
   let faction = CBClassifyFaction(puppet);

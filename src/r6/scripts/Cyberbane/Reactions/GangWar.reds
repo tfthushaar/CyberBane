@@ -90,8 +90,11 @@ public class CBWarFront {
 
   public func OrderPlace() -> Vector4 { return new Vector4(this.orderX, this.orderY, this.orderZ, 1.0); }
   public func MovePlace() -> Vector4 { return new Vector4(this.moveX, this.moveY, this.moveZ, 1.0); }
-  public func SetOrderPlace(at: Vector4) -> Void { this.orderX = at.X; this.orderY = at.Y; this.orderZ = at.Z; }
-  public func SetMovePlace(at: Vector4) -> Void { this.moveX = at.X; this.moveY = at.Y; this.moveZ = at.Z; }
+  public func SetOrderPlace(at: Vector4) -> Void { this.orderX = at.X; this.orderY = at.Y; this.orderZ = at.Z; this.orderQuiet = false; }
+  public func SetMovePlace(at: Vector4) -> Void { this.moveX = at.X; this.moveY = at.Y; this.moveZ = at.Z; this.moveQuiet = false; }
+  // Each place looked at for police and a crowd once (CBQuietSpotNear). Session only.
+  public let orderQuiet: Bool;
+  public let moveQuiet: Bool;
 }
 
 // A war that is over.
@@ -540,6 +543,13 @@ public func CBWarIsBetrayal(sys: ref<CyberbaneSystem>, gang: CName) -> Bool {
   }
   let p = score.GetPosture(gang);
   return Equals(p, ECBPosture.Friendly) || Equals(p, ECBPosture.Allied);
+}
+
+// A gang that leaves V's crew be: friendly or allied with V, or set by hand to leave V alone. It never goes to war on the
+// crew or comes at its corners: "I'm allied with the Mox, one of them even, and my second says the Mox are coming for
+// our corners in Westbrook."
+public func CBGangLeavesCrewBe(sys: ref<CyberbaneSystem>, gang: CName) -> Bool {
+  return CBGangViewPeaceful(gang) || CBWarIsBetrayal(sys, gang);
 }
 
 // V's crew turned on a friend: the friendship is over at once, hostile to V from now, and every other gang that counted
@@ -2358,6 +2368,7 @@ public func CBWarClientsDaily(sys: ref<CyberbaneSystem>, game: GameInstance) -> 
       let wb = CBWarBook.Get(game);
       // Only while the crew could be at war with them: past its limit the threat came, the tribute stopped and nobody did.
       if !IsNameValid(broke) && fb.Count() < CBCrewWarsAtOnce(game) && IsDefined(wb) && wb.Men(c.gang) >= 80.0 && CBGangStrength(sys, c.gang) >= 70.0
+         && !CBGangLeavesCrewBe(sys, c.gang)
          && now - c.since > 14.0 * CBConfig.SecondsPerDay() && RandF() < CBConfig.WarClientBreakChance() {
         broke = c.gang;
       }
@@ -2413,7 +2424,7 @@ public func CBWarTheyDeclareDaily(sys: ref<CyberbaneSystem>, game: GameInstance)
   let now = CBGameSeconds(game);
   for fs in sys.GetFactionStates() {
     if IsDefined(fs) && CBFactionFieldsSquads(fs.id) && !CBIsCorpFaction(fs.id) && !CBCrewWarOn(game, fs.id) && !CBWarIsClient(game, fs.id)
-       && !CBGangBrokenByCrew(game, fs.id) && wb.Men(fs.id) >= CBConfig.WarTheyDeclareMen()
+       && !CBGangBrokenByCrew(game, fs.id) && !CBGangLeavesCrewBe(sys, fs.id) && wb.Men(fs.id) >= CBConfig.WarTheyDeclareMen()
        && (fb.Grudge(fs.id, now) || CBCrewStandingWith(game, fs.id) <= -CBConfig.WarTheyDeclareHate()) {
       CBGangWarDeclare(sys, game, fs.id, true);
       return;

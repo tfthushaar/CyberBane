@@ -228,7 +228,14 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
     let names = CBVehicleSeatNames(r);
     seatsWanted += Min(ArraySize(names), CBConfig.CarMaxSeats());
   }
-  if ArraySize(crewRecs) == 0 || CBSpawnRoom(game) < seatsWanted {
+  if ArraySize(crewRecs) == 0 {
+    return false;
+  }
+  // A convoy V is waiting for comes before a hangout, the way a street event does (Spawn/StreetEvents.reds, Place): a
+  // street full of Cyberbane's loiterers left no room for its crew, and a courier never came while V stood at the marker.
+  if CBSpawnRoom(game) < seatsWanted {
+    CBDeleteTaggedSafe(game, n"CB_Hangout", true, true);
+    CBStreetWhyNot(game, "convoy", "no room for its crew yet", CBSpawnRoomNote(game));
     return false;
   }
   let ppos = player.GetWorldPosition();
@@ -237,7 +244,12 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
   let dir = new Vector4(ahead.X - at.X, ahead.Y - at.Y, 0.0, 0.0);
   let toward = Vector4.Length(dir) > 1.0 ? ahead : new Vector4(at.X + 20.0, at.Y, at.Z, 1.0);
   let spots: array<Vector4>;
-  if !CBPursuitPointsAround(game, ppos, at, Max(CBConfig.CarPointCandidates(), ArraySize(records) * 3), 4.0, 60.0, spots) {
+  // V standing at the marker sees the corner round it: once V has waited a while, its cars are looked for further down
+  // the street too, still out of V's sight, and it drives up to V from there.
+  let waited = run.heldSince > 0.0 && CBGameSeconds(game) - run.heldSince >= CBConfig.ConvoyWideAfter();
+  if !CBPursuitPointsAround(game, ppos, at, Max(CBConfig.CarPointCandidates(), ArraySize(records) * 3), 4.0,
+                            waited ? CBConfig.ConvoyWideReach() : 60.0, spots) {
+    CBStreetWhyNot(game, "convoy", "no road near its start to put its cars on yet");
     return false;
   }
   let openAir = !CBPointCovered(game, at);
@@ -256,6 +268,7 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
       k += 1;
     }
     if best < 0 {
+      CBStreetWhyNot(game, "convoy", "nowhere near its start out of V's sight to put its cars yet");
       return false;
     }
     taken[best] = true;

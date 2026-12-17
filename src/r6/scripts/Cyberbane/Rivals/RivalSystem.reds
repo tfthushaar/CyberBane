@@ -1195,6 +1195,10 @@ public func CBPurgeRivals(sys: ref<CyberbaneSystem>, game: GameInstance) -> Int3
   sys.SetActiveRivalId(0);
   sys.ClearPack();
   sys.ClearPendingBirths();   // nor anybody still waiting for a fight to be over
+  let waitBook = CBRivalWaitBook.Get(game);
+  if IsDefined(waitBook) {
+    waitBook.Clear();         // or for their grudge's hours to pass
+  }
   CBDeleteTaggedSafe(game, n"CB_Rival");
   CBLog.Info(n"Rivals", s"Purged \(removed) rivals at the player's request.");
   return removed;

@@ -4,12 +4,14 @@
 
 // Why one of the street's features did not happen when its turn came, in the log at most once a game hour for each
 // feature and reason.
-public func CBStreetWhyNot(game: GameInstance, feature: String, why: String) -> Void {
+// `detail` is said with it but is not part of what is held back for an hour: a count that changes every tick made each
+// line a new one, filled the log and pushed every other feature's out of the list of lines already said.
+public func CBStreetWhyNot(game: GameInstance, feature: String, why: String, opt detail: String) -> Void {
   let rt = CyberbaneRuntime.Get();
   if !IsDefined(rt) || !rt.ShouldNoteWhy(feature + "|" + why, CBGameSeconds(game), CBConfig.SecondsPerHour()) {
     return;
   }
-  CBLog.Info(n"Street", s"No \(feature) this time: \(why).");
+  CBLog.Info(n"Street", StrLen(detail) > 0 ? s"No \(feature) this time: \(why): \(detail)." : s"No \(feature) this time: \(why).");
 }
 
 // Work for the corporations: contracts offered to V. Not CBCorpContractsOn (Spawn/Bounty.reds), the corporations'
@@ -796,7 +798,7 @@ public class CBStreetLife {
       return;
     }
     if CBSpawnRoom(game) < 2 + CBConfig.TurfPatrolKeepRoom() {
-      CBStreetWhyNot(game, "bagman", s"too many of Cyberbane's people are out already: \(CBSpawnRoomNote(game))");
+      CBStreetWhyNot(game, "bagman", "too many of Cyberbane's people are out already", CBSpawnRoomNote(game));
       return;
     }
     let body: EntityID;

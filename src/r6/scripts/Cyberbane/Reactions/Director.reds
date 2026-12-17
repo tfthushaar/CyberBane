@@ -160,8 +160,29 @@ func CBSentAfterV(des: ref<DynamicEntitySystem>, npc: wref<ScriptedPuppet>) -> B
   return true;
 }
 
+// Somebody on the street is close enough to V to have said it: a civilian the Director's walk saw within whisper range
+// moments ago. A tip "from a passer-by" came with nobody near (Spawn/Hangouts.reds, Spawn/Queue.reds).
+public func CBPasserByNear(game: GameInstance) -> Bool {
+  let sys = CyberbaneSystem.Get(game);
+  let d = IsDefined(sys) ? sys.GetDirector() : null;
+  return IsDefined(d) && d.PasserBySeen(sys.GetTickCount());
+}
+
+// A line in passing from somebody V cannot see: Whispers on, and a passer-by there to say it.
+public func CBStreetTipHeard(game: GameInstance) -> Bool {
+  return CBWhispersOn() && CBPasserByNear(game);
+}
+
 public class CBReactionDirector {
   private let m_whisperCooldownTicks: Int32;
+  // The tick the walk last saw a civilian within whisper range of V (CBPasserByNear). Session only.
+  private let m_passerByTick: Int32;
+
+  public func PasserBySeen(tick: Int32) -> Bool {
+    // The walk looks at a few dozen people a tick, so a whole lap of a crowded street takes a few ticks.
+    return this.m_passerByTick > 0 && tick - this.m_passerByTick <= CBConfig.PasserByTicks();
+  }
+
   // When each gang's spoken warning was last said (game seconds), so the same gang does not say it to V every minute
   // (CBConfig.GangWarnLineHours). Session only.
   private let m_warnSaidFaction: array<CName>;
@@ -319,6 +340,9 @@ public class CBReactionDirector {
       if !resting && CBNpcSafe(sys, npc) {
         looked += 1;
         let dist = Vector4.Distance(ppos, npc.GetWorldPosition());
+        if dist <= CBConfig.WhisperRadius() && !npc.IsDead() && CBIsCivilianBody(npc) {
+          this.m_passerByTick = Max(sys.GetTickCount(), 1);
+        }
         // Nobody standing at any job site, tracked or not: turning a gig's people hostile or sending them running is
         // the story's business.
         let passes = false;

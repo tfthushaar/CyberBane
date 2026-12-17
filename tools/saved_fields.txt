@@ -733,6 +733,20 @@ class CBIntelBook
   m_kinRival: array<Int32>
   m_kinOf: array<Int32>
 
+class CBRivalWaitBook
+  m_faction: array<CName>
+  m_record: array<TweakDBID>
+  m_look: array<CName>
+  m_source: array<Int32>
+  m_origin: array<CName>
+  m_at: array<Float>
+  m_ready: array<Float>
+  m_scar: array<Int32>
+  m_seenX: array<Float>
+  m_seenY: array<Float>
+  m_seenZ: array<Float>
+  m_seen: array<Bool>
+
 class CBRivalNameBook
   m_names: array<CName>
 

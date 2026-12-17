@@ -8,6 +8,44 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 3.0
 
+### 3.0.5 (17 December 2026)
+**New**
+- **Brokers wait to be asked (experimental):** A new setting under Word on the street. The local brokers keep what
+  they hear about you until you text them "Anything for me?". The first time one has news, they only text to say so.
+  Off by default.
+- **Grudges take time (experimental):** A new Rivals setting: how many in-game hours pass before someone you spared,
+  or who got away, comes back as a Rival. 0, the default, keeps it as before. Rival frequency still sets how often it
+  happens at all.
+- **Surprise Rivals (experimental):** A new Rivals setting: the chance that a Rival comes without warning even with
+  "Rivals warn you first" on. 0 by default.
+- **Nickname order:** Where a nickname sits in a name is now a line translators can change, so it can come before the
+  name.
+
+*Experimental: new, and not yet tested much in play. If one misbehaves, please report it.*
+
+**Changed**
+- **Gang business off busy corners (experimental):** Sit-downs, street fights and gang war fights, going after the boss
+  included, now move off the corner when police or a crowd are standing there, so the NCPD isn't dragged in. The map
+  marker moves with it.
+- **Passer-by tips:** Tips from a passer-by (who is hanging out where, who is asking about you) now need someone
+  actually nearby, and turning Whispers off turns them off.
+- **Allied gangs leave your crew alone:** A gang that is friendly or allied with you, or one you set to leave you
+  alone, no longer declares war on your crew or comes for your corners.
+
+**Fixed**
+- At an execution, the prisoner you save no longer turns on you after you shoot their captors.
+- Psycho Whisperer now counts cyberpsychos you put down alive, including the game's own cyberpsycho sightings.
+  Killing one afterwards takes it back.
+- Enemies no longer appear inside closed buildings you can't get into.
+- Convoys you wait for at their start (Corpo couriers, Nomad caravans) now make room for themselves and look further
+  down the street for a hidden spot to appear, instead of sometimes never showing up.
+
+**For translators and add-on authors**
+- New lines: `Cyberbane-CrewBonds-NameWithNick` and `NameWithNickShort` (where the nickname goes in a name),
+  `Cyberbane-RealPhone-BrokerHasWord`, `AnythingForMe` and `BrokerNothing`, `Cyberbane-Settings-BrokersWait`,
+  `RivalGrudgeHours` and `RivalSurprise` (each with `-Desc`).
+- Changed: `Cyberbane-Settings-Whispers-Desc`.
+
 ### 3.0.4 (14 December 2026)
 **New**
 - **Netrunning:** Got a cyberdeck? A ganger who surrenders can have their bank account drained. **(Experimental)**

@@ -1861,6 +1861,8 @@ public abstract class CBConfig {
   public static func ConvoyReach() -> Float = 300.0
   public static func ConvoyStartWaitReach() -> Float = 150.0    // V this near a convoy's start when it is due: it waits
   public static func ConvoyStartHoldSeconds() -> Float = 1800.0 // for this long at most (game seconds)
+  public static func ConvoyWideAfter() -> Float = 300.0         // V waited this long at its start: its cars looked for
+  public static func ConvoyWideReach() -> Float = 120.0         // this far down the street too
   public static func ConvoyPointReach() -> Float = 25.0
   public static func ConvoyGapMin() -> Float = 6.0
   public static func ConvoyGapMax() -> Float = 18.0
@@ -2113,6 +2115,16 @@ public abstract class CBConfig {
   public static func CeilingRayStart() -> Float = 2.0
   public static func CeilingRayEnd() -> Float = 10.0
   public static func CeilingRaysNeeded() -> Int32 = 4
+  // A room, not a street: under a ceiling with a wall this close in nearly every direction (CBPointEnclosed).
+  public static func EnclosedWallReach() -> Float = 12.0
+  public static func EnclosedWallsNeeded() -> Int32 = 7
+  // Gang business off a busy corner (CBQuietSpotNear): police this close, or this many people round the spot, and it
+  // moves this far off.
+  public static func EventPoliceClear() -> Float = 60.0
+  public static func EventCrowdClear() -> Float = 20.0
+  public static func EventCrowdMax() -> Int32 = 6
+  public static func EventQuietMove() -> Float = 45.0
+  public static func PasserByTicks() -> Int32 = 6
   // How much a gang's own clothes slow that gang down, as a share of the chance they place V.
   public static func GangColoursDisguise() -> Float = 0.35
 

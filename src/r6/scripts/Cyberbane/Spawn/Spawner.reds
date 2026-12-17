@@ -106,6 +106,30 @@ public func CBWalkJoins(game: GameInstance, from: Vector4, to: Vector4) -> Bool 
   return walk > 0.0 && walk <= straight * CBConfig.PathDetourMax() + CBConfig.WalkJoinSlack();
 }
 
+// Inside a room rather than on a street: a ceiling over it and a wall close by in nearly every direction. The navmesh
+// runs through doors V cannot open, so a point inside a shut building passed every walk test and a sit-down's people
+// stood where V could not get to them (Spawn/StreetEvents.reds).
+public func CBPointEnclosed(game: GameInstance, at: Vector4) -> Bool {
+  let sqs = GameInstance.GetSpatialQueriesSystem(game);
+  if !IsDefined(sqs) || !CBPointCovered(game, at) {
+    return false;
+  }
+  let reach = CBConfig.EnclosedWallReach();
+  let from = new Vector4(at.X, at.Y, at.Z + 1.2, 1.0);
+  let walls = 0;
+  let k = 0;
+  while k < 8 {
+    let ang = Cast<Float>(k) * 0.785398;
+    k += 1;
+    let to = new Vector4(at.X + CosF(ang) * reach, at.Y + SinF(ang) * reach, at.Z + 1.2, 1.0);
+    let res: TraceResult;
+    if sqs.SyncRaycastByCollisionGroup(from, to, n"Static", res) {
+      walls += 1;
+    }
+  }
+  return walls >= CBConfig.EnclosedWallsNeeded();
+}
+
 // Is there a ceiling over this point?
 public func CBPointCovered(game: GameInstance, at: Vector4) -> Bool {
   let sqs = GameInstance.GetSpatialQueriesSystem(game);

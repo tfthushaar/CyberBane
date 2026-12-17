@@ -104,6 +104,7 @@ public class CBStreetEvent {
   public let jobHeldTold: Bool;
   // Ticks spent waiting for the ground at the place to load, V near and its time come.
   public let groundWait: Int32;
+  public let quietChecked: Bool;     // looked at for police and a crowd once (CBQuietSpotNear)
   // The tick its people may next be tried, after a try that found nowhere out of V's sight.
   public let nextTry: Int32;
   // The group an add-on's kind placed (API/EventKinds.reds), 0 for none.
@@ -476,6 +477,21 @@ public class CBEventEngine {
     }
     // The ground there has to be loaded before anybody can stand on it (the game's NavigationSystem asks it before a
     // path): until it is, wait, and say so once, rather than fail to place and count it.
+    // Off a busy corner before its people come, once, with its street loaded (CBQuietSpotNear). After the place has
+    // settled onto its street, which happens on the first tick V is in range.
+    if !ev.placed && !ev.quietChecked && dist <= CBConfig.MeetSpawnDistance() && CBWorldStable(game) && CBNavmeshReady(game, ev.at) {
+      ev.quietChecked = true;
+      let quiet: Vector4;
+      if CBQuietSpotNear(sys, game, ev.at, quiet) {
+        ev.at = quiet;
+        let msQ = GameInstance.GetMappinSystem(game);
+        if ev.pinned && IsDefined(msQ) {
+          msQ.SetMappinPosition(ev.pin, ev.at);
+        }
+        dist = AbsF(ppos.Z - ev.at.Z) <= CBConfig.EventSameLevel() ? Vector4.Distance2D(ppos, ev.at) : Vector4.Distance(ppos, ev.at);
+        CBLog.Info(n"Street", s"\(NameToString(ev.kind)) moved off a busy corner, away from the police or the crowd.");
+      }
+    }
     let due = !ev.placed && !storyBusy && now >= ev.from && dist <= CBConfig.MeetSpawnDistance();
     let groundReady = !due || ev.anchored || ev.groundWait >= CBConfig.EventGroundWaitTicks() || CBNavmeshReady(game, ev.at);
     if due && !groundReady {
@@ -510,6 +526,10 @@ public class CBEventEngine {
     // them, as if V had said so. "Mox and Tyger Claws were meeting, I wanted to side with the Mox": nothing let V.
     if ev.placed && ev.vSide == 0 && ev.Sides() == 2 && ev.Lone() == 0 {
       CBEventSideByDeed(sys, game, player, ev);
+    }
+    // V opened fire on the ones holding a prisoner or hunting somebody: the one V is saving is with V.
+    if ev.placed && ev.Lone() > 0 {
+      CBEventShieldLone(sys, game, player, ev);
     }
     // A fight: once its people are in the world, the sides are set against each other, and it ends its own way. Any two
     // gangs' business V took a side in is one now, and ends when one side is down.
@@ -626,7 +646,7 @@ public class CBEventEngine {
     // never came. The hangout goes out of V's sight, the way every sweep does, and the next try has the room.
     if CBSpawnRoom(game) < Max(2, full / 2) {
       CBDeleteTaggedSafe(game, n"CB_Hangout", true, true);
-      CBStreetWhyNot(game, NameToString(ev.kind), s"no room for its people yet: \(CBSpawnRoomNote(game))");
+      CBStreetWhyNot(game, NameToString(ev.kind), "no room for its people yet", CBSpawnRoomNote(game));
     }
     let want = Min(full, CBSpawnRoom(game));
     if lone == 0 {
@@ -907,6 +927,65 @@ func CBEventFarPlace(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<
   let k = RandRange(0, n);
   spot = picks[k];
   name = names[k];
+  return true;
+}
+
+// A busy corner is no place for gang business: a sit-down or a fight where a patrol stands or a crowd is was the NCPD's
+// before it started. Asked as V comes up on the place, with its street loaded: police within EventPoliceClear, or a crowd
+// round it, and it moves off along the navmesh, away from them, to open ground a person can walk to from where it was.
+// The police system's own units are never read (CBNpcSafe refuses them). False when it stays.
+public func CBQuietSpotNear(sys: ref<CyberbaneSystem>, game: GameInstance, at: Vector4, out moved: Vector4) -> Bool {
+  let reg = IsDefined(sys) ? sys.GetRegistry() : null;
+  let nav = GameInstance.GetNavigationSystem(game);
+  if !IsDefined(reg) || !IsDefined(nav) || !CBWorldStable(game) {
+    return false;
+  }
+  let clear = CBConfig.EventPoliceClear();
+  let copDist = clear;
+  let cops = 0;
+  let copAt: Vector4;
+  let crowd = 0;
+  let sx = 0.0;
+  let sy = 0.0;
+  let all = reg.GetAll();
+  for p in all {
+    if CBNpcSafe(sys, p) && !p.IsDead() {
+      let pos = p.GetWorldPosition();
+      let d = Vector4.Distance(pos, at);
+      if d <= clear {
+        let faction = CBClassifyFaction(p);
+        if Equals(faction, n"NCPD") || Equals(faction, n"MaxTac") || Equals(faction, n"Police") {
+          cops += 1;
+          if d <= copDist {
+            copDist = d;
+            copAt = pos;
+          }
+        } else {
+          if d <= CBConfig.EventCrowdClear() && CBIsCivilianBody(p) {
+            crowd += 1;
+            sx += pos.X;
+            sy += pos.Y;
+          }
+        }
+      }
+    }
+  }
+  if cops == 0 && crowd < CBConfig.EventCrowdMax() {
+    return false;
+  }
+  let from = cops > 0 ? copAt : new Vector4(sx / Cast<Float>(crowd), sy / Cast<Float>(crowd), at.Z, 1.0);
+  let seed = nav.GetNearestNavmeshPointBelowOnlyHumanNavmesh(new Vector4(at.X, at.Y, at.Z + 1.0, 1.0), 0.5, 6);
+  if Vector4.Length(seed) < 1.0 {
+    return false;
+  }
+  let found: Vector4;
+  if !nav.FindNavmeshPointAwayFromReferencePoint(seed, from, CBConfig.EventQuietMove(), NavGenAgentSize.Human, found, 10.0, 60.0) {
+    return false;
+  }
+  if CBPointCovered(game, found) || !CBPointReachable(game, found, seed) || !CBLairPointUsable(sys, game, found) {
+    return false;
+  }
+  moved = found;
   return true;
 }
 
@@ -1616,6 +1695,40 @@ func CBEventSideByDeed(sys: ref<CyberbaneSystem>, game: GameInstance, player: re
   if Equals(gang, ev.invitedBy) || Equals(posture, ECBPosture.Friendly) || Equals(posture, ECBPosture.Allied) {
     CBEventTakeSide(sys, game, player, ev, other, true);
   }
+}
+
+// The prisoner at an execution, the one being hunted: once V has hurt one of those after them and not them, they take V
+// for a friend, the way a side V stands with does (cbSidedWithV keeps the game's own reactions from turning them on V).
+// "I saved the Mox they were going to execute, and the Mox started shooting me." Nobody follows V: they run (CBFightOver).
+func CBEventShieldLone(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>, ev: ref<CBStreetEvent>) -> Void {
+  if ArraySize(ev.ids) == 0 || !IsDefined(player) {
+    return;
+  }
+  let lone = GameInstance.FindEntityByID(game, ev.ids[0]) as ScriptedPuppet;
+  if !IsDefined(lone) || lone.cbSidedWithV || lone.cbDamagedByPlayer || !CBNpcSafe(sys, lone) || !CBStillStanding(lone) {
+    return;
+  }
+  let hurtThem = false;
+  let i = 0;
+  while i < ArraySize(ev.ids) && !hurtThem {
+    if ev.SideOf(i) == 0 {
+      let p = GameInstance.FindEntityByID(game, ev.ids[i]) as ScriptedPuppet;
+      hurtThem = IsDefined(p) && p.cbDamagedByPlayer;
+    }
+    i += 1;
+  }
+  if !hurtThem {
+    return;
+  }
+  lone.cbSidedWithV = true;
+  let agent = lone.GetAttitudeAgent();
+  let pagent = player.GetAttitudeAgent();
+  if IsDefined(agent) && IsDefined(pagent) {
+    agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Friendly);
+    pagent.SetAttitudeTowards(agent, EAIAttitude.AIA_Friendly);
+  }
+  CBCalmTowardCompanions(sys, lone);
+  CBLog.Info(n"Street", s"V took on the ones after a lone \(NameToString(ev.b)); that one is with V now (\(NameToString(ev.kind))).");
 }
 
 // Everybody who stood with V goes back to their own (the role cleared, their own group back), still friendly to V.
