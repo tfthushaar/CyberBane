@@ -212,34 +212,80 @@ public func CBStreetWalkNear(p: ref<ScriptedPuppet>, to: Vector4, near: Float) -
 // placement, for a witness. True when they were queued.
 public func CBPlaceHiddenNear(sys: ref<CyberbaneSystem>, game: GameInstance, des: ref<DynamicEntitySystem>, player: ref<PlayerPuppet>,
                               center: Vector4, record: TweakDBID, tag: CName, out body: EntityID) -> Bool {
+  let spots: array<Vector4>;
+  let walks: array<Bool>;
+  if CBHiddenSpotsNear(game, player, center, 1, false, spots, walks) == 0 {
+    return false;
+  }
+  return CBPutHiddenAt(game, des, record, n"", spots[0], walks[0], center, tag, body);
+}
+
+// Spots round a place where somebody can be put down minding their own business: the Rival at their place, the one who
+// owes, a contract's mark and guards, a witness. Out of V's sight, on the place's own ground, with a way to V, outside a
+// safe area and never nearer V than anybody may be put down (CBSpawnTooNear). The floor is one of the tests, and the
+// cheapest, so a spot too near is passed over rather than chosen and then refused at the door. The place itself first,
+// then a ring round it and one further out (and the far ring, `wide`). With V already at the place all of those can be
+// too near, so then rings further out are tried as well, and whoever stands there walks in (`walkIn` true).
+public func CBHiddenSpotsNear(game: GameInstance, player: ref<PlayerPuppet>, center: Vector4, want: Int32, wide: Bool,
+                              out spots: array<Vector4>, out walkIn: array<Bool>) -> Int32 {
+  ArrayClear(spots);
+  ArrayClear(walkIn);
   let ppos = player.GetWorldPosition();
   let fwd = player.GetWorldForward();
-  let k = 0;
-  while k < 13 {
-    let px = center.X;
-    let py = center.Y;
-    if k > 0 && k <= 6 {
-      let angIn = Cast<Float>(k - 1) * 1.0472;
-      px = center.X + CosF(angIn) * CBConfig.LairSearchRadius();
-      py = center.Y + SinF(angIn) * CBConfig.LairSearchRadius();
-    }
-    if k > 6 {
-      let angOut = Cast<Float>(k - 7) * 1.0472 + 0.5236;
-      px = center.X + CosF(angOut) * CBConfig.LairOuterSearchRadius();
-      py = center.Y + SinF(angOut) * CBConfig.LairOuterSearchRadius();
-    }
-    k += 1;
-    let snapped: Vector4;
-    let spot: Vector4;
-    if CBNavSnap(game, px, py, center.Z, snapped) && CBSettleOnGround(game, snapped, spot)
-       && Vector4.Distance(spot, ppos) >= CBConfig.LairMinDistance() && !CBSafeAreaBlocksSpawn(game, spot)
-       && CBPointHiddenFrom(game, ppos, fwd, spot) && CBStandsWith(game, spot, center, 8.0) && CBPointReachable(game, spot, ppos) {
-      let yaw = RandRangeF(0.0, 6.2831);
-      let facing = Quaternion.BuildFromDirectionVector(new Vector4(CosF(yaw), SinF(yaw), 0.0, 0.0));
-      return CBCreateSpawn(des, record, n"", spot, facing, tag, body);
+  let rings: array<Float> = [0.0, CBConfig.LairSearchRadius(), CBConfig.LairOuterSearchRadius()];
+  let turns: array<Float> = [0.0, 0.0, 0.5236];
+  if wide {
+    ArrayPush(rings, CBConfig.LairFarSearchRadius());
+    ArrayPush(turns, 0.2618);
+  }
+  let near = ArraySize(rings);
+  let widest = rings[near - 1];
+  if Vector4.Distance(ppos, center) < CBConfig.SpawnNeverNearer() + widest {
+    for r in CBConfig.PlaceWalkInRings() {
+      if r > widest {
+        ArrayPush(rings, r);
+        ArrayPush(turns, 0.3927);
+      }
     }
   }
-  return false;
+  let i = 0;
+  while i < ArraySize(rings) && ArraySize(spots) < want {
+    let radius = rings[i];
+    let slots = radius < 0.5 ? 1 : (i < near ? 6 : 8);
+    let s = 0;
+    while s < slots && ArraySize(spots) < want {
+      let ang = Cast<Float>(s) * 6.28318 / Cast<Float>(slots) + turns[i];
+      s += 1;
+      let snapped: Vector4;
+      let spot: Vector4;
+      if CBNavSnap(game, center.X + CosF(ang) * radius, center.Y + SinF(ang) * radius, center.Z, snapped)
+         && !CBSpawnTooNear(game, snapped, false) && CBSettleOnGround(game, snapped, spot)
+         && !CBSpawnTooNear(game, spot, false) && !CBSafeAreaBlocksSpawn(game, spot)
+         && CBPointHiddenFrom(game, ppos, fwd, spot) && CBStandsWith(game, spot, center, 8.0)
+         && CBPointReachable(game, spot, ppos) {
+        ArrayPush(spots, spot);
+        ArrayPush(walkIn, i >= near);
+      }
+    }
+    i += 1;
+  }
+  return ArraySize(spots);
+}
+
+// One of them at a spot CBHiddenSpotsNear gave: minding their own business, facing anywhere but V, or, from a ring
+// further out, facing the place and walking to it once standing.
+public func CBPutHiddenAt(game: GameInstance, des: ref<DynamicEntitySystem>, record: TweakDBID, look: CName, spot: Vector4,
+                          walkIn: Bool, center: Vector4, tag: CName, out body: EntityID) -> Bool {
+  let toward = new Vector4(center.X - spot.X, center.Y - spot.Y, 0.0, 0.0);
+  let yaw = RandRangeF(0.0, 6.2831);
+  let dir = walkIn && Vector4.Length(toward) > 0.1 ? Vector4.Normalize(toward) : new Vector4(CosF(yaw), SinF(yaw), 0.0, 0.0);
+  if !CBCreateSpawn(des, record, look, spot, Quaternion.BuildFromDirectionVector(dir), tag, body) {
+    return false;
+  }
+  if walkIn {
+    CBQueueWalkIn(game, body, new Vector4(center.X - dir.X * 2.5, center.Y - dir.Y * 2.5, center.Z, 1.0));
+  }
+  return true;
 }
 
 // ---- The witness ---------------------------------------------------------------------------------------------------

@@ -64,3 +64,40 @@ public func CBModSettingsEnumByLabel(mod: CName, label: CName) -> Int32 {
 
 @if(!ModuleExists("ModSettingsModule"))
 public func CBModSettingsEnumByLabel(mod: CName, label: CName) -> Int32 = -1
+
+// Every switch and choice another mod keeps in Mod Settings, in one pass: each one's label, and its value (a switch as
+// 0 or 1, a choice as its stored value). False when Mod Settings has nothing of that mod's.
+@if(ModuleExists("ModSettingsModule"))
+public func CBModSettingsReadMod(mod: CName, out labels: array<CName>, out values: array<Int32>) -> Bool {
+  ArrayClear(labels);
+  ArrayClear(values);
+  let cats = ModSettings.GetCategories(mod);
+  let c = 0;
+  while c < ArraySize(cats) {
+    let vars = ModSettings.GetVars(mod, cats[c]);
+    let v = 0;
+    while v < ArraySize(vars) {
+      let b = vars[v] as ModConfigVarBool;
+      if IsDefined(b) {
+        ArrayPush(labels, b.GetDisplayName());
+        ArrayPush(values, b.GetValue() ? 1 : 0);
+      } else {
+        let e = vars[v] as ModConfigVarEnum;
+        if IsDefined(e) {
+          ArrayPush(labels, e.GetDisplayName());
+          ArrayPush(values, e.GetValue());
+        }
+      }
+      v += 1;
+    }
+    c += 1;
+  }
+  return ArraySize(labels) > 0;
+}
+
+@if(!ModuleExists("ModSettingsModule"))
+public func CBModSettingsReadMod(mod: CName, out labels: array<CName>, out values: array<Int32>) -> Bool {
+  ArrayClear(labels);
+  ArrayClear(values);
+  return false;
+}

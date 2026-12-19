@@ -39,6 +39,22 @@ public func CBIsFightKind(kind: CName) -> Bool {
   return Equals(kind, CBEvExecution()) || Equals(kind, CBEvFrontLine()) || Equals(kind, CBEvFugitive());
 }
 
+// The gang of the two at war with V's crew, if this is business that sets its people calm (a gathering, a deal, a
+// sit-down), else none. A gang at war with V's crew holds none: its people would be set calm by the event and at war
+// by the crew's front at once, and V was asked to walk up to the people the war sends after V's crew.
+public func CBEventWarBars(game: GameInstance, kind: CName, a: CName, b: CName) -> CName {
+  if CBIsFightKind(kind) || Equals(kind, CBEvAmbush()) {
+    return n"";
+  }
+  if IsNameValid(a) && CBCrewAtWarWith(game, a) {
+    return a;
+  }
+  if IsNameValid(b) && CBCrewAtWarWith(game, b) {
+    return b;
+  }
+  return n"";
+}
+
 func CBGangLifeOften() -> Float {
   let rt = CyberbaneRuntime.Get();
   return IsDefined(rt) && rt.HasSettings() ? ClampF(rt.GetSettings().gangLifeOften, 0.1, 5.0) : 1.0;
@@ -71,6 +87,7 @@ public class CBStreetEvent {
   public let until: Float;
   public let pin: NewMappinID;
   public let pinned: Bool;
+  public let word: String;             // what the broker was told of it, taken back from them when it is over (DropHeld)
   public let placed: Bool;
   public let ids: array<EntityID>;
   public let approached: Bool;         // V paid their respects at a funeral
@@ -269,7 +286,7 @@ public class CBEventEngine {
   }
 
   // Why the last Start came to nothing, for CBStreetWhyNot.
-  private let m_why: String;
+  private let m_why: String;   // for the log only: plain English, nothing for a translator
 
   public func OweInformantHunt(gang: CName, rivalId: Int32, now: Float) -> Void {
     this.m_huntFor = gang;
@@ -286,10 +303,13 @@ public class CBEventEngine {
     if CBGangFightsOn() && NotEquals(this.m_huntFor, n"") && now >= this.m_huntAt {
       return CBEvFugitive();
     }
-    if CBGatheringsOn() && NotEquals(this.m_funeralFor, n"") && now >= this.m_funeralAt {
+    // Not while that gang is at war with V's crew (CBEventWarBars refuses it): it waits for the war to end or lapses, and
+    // everything else goes on meanwhile.
+    let game = sys.GetGameInstance();
+    if CBGatheringsOn() && NotEquals(this.m_funeralFor, n"") && now >= this.m_funeralAt && !CBCrewAtWarWith(game, this.m_funeralFor) {
       return CBEvFuneral();
     }
-    if CBGatheringsOn() && NotEquals(this.m_partyFor, n"") && now >= this.m_partyAt {
+    if CBGatheringsOn() && NotEquals(this.m_partyFor, n"") && now >= this.m_partyAt && !CBCrewAtWarWith(game, this.m_partyFor) {
       return CBEvCelebration();
     }
     let kinds: array<CName>;
@@ -328,14 +348,14 @@ public class CBEventEngine {
       // On their own streets: only where they are, near V.
       let gangsHere = CBTurfGangsHere(sys);   // a local, never a temporary (UI/HubWeb.reds, CBWebPair)
       if !ArrayContains(gangsHere, a) {
-        this.m_why = CBTf(n"Cyberbane-StreetEvents-HaveNoStreetsHere", [s"\(NameToString(a))"]);
+        this.m_why = s"\(NameToString(a)) have no streets here";
         return false;
       }
     } else {
       a = CBTurfHolder(sys, game, district);
     }
     if Equals(a, n"") || !CBFactionFieldsSquads(a) || !CBFactionOn(a) {
-      this.m_why = CBTf(n"Cyberbane-StreetEvents-NoGangThatFieldsPeopleHolds", [s"\(NameToString(district))"]);
+      this.m_why = s"no gang that fields people holds \(NameToString(district))";
       return false;
     }
     // An informant's own gang runs them down: one of theirs, the hunters theirs too ([U12]).
@@ -359,28 +379,33 @@ public class CBEventEngine {
         }
       }
       if Equals(b, n"") {
-        this.m_why = CBTf(n"Cyberbane-StreetEvents-HaveNoRivalGangThatFields", [s"\(NameToString(a))"]);
+        this.m_why = s"\(NameToString(a)) have no rival gang that fields people";
         return false;
       }
       // Two gangs in a truce against V do not fight each other (Economy/War.reds, [36]).
       if CBIsFightKind(kind) && Equals(CBTrucePartner(game, a), b) {
-        this.m_why = CBTf(n"Cyberbane-StreetEvents-AndAreInATruce", [s"\(NameToString(a))", s"\(NameToString(b))"]);
+        this.m_why = s"\(NameToString(a)) and \(NameToString(b)) are in a truce";
         return false;
       }
     }
     if Equals(kind, CBEvArmsDeal()) {
       b = CBDealPartner(sys, a);
       if Equals(b, n"") {
-        this.m_why = CBTf(n"Cyberbane-StreetEvents-NobodyToDealWith", [s"\(NameToString(a))"]);
+        this.m_why = s"nobody to deal with \(NameToString(a))";
         return false;
       }
+    }
+    let atWar = CBEventWarBars(game, kind, a, b);
+    if IsNameValid(atWar) {
+      this.m_why = s"\(NameToString(atWar)) are at war with V's crew";
+      return false;
     }
     // Somewhere to go to: "the places of street events are still close to me, it can be in the same district but I want
     // to travel".
     let spot: Vector4;
     let placeName = "";
     if !CBEventFarPlace(sys, game, player, spot, placeName) && !CBWhereaboutsSpot(sys, game, player, spot) {
-      this.m_why = CBT(n"Cyberbane-StreetEvents-NoPlaceForItInThis");
+      this.m_why = "no place for it in this district, clear of jobs and safe places";
       return false;
     }
     let now = CBGameSeconds(game);
@@ -415,7 +440,8 @@ public class CBEventEngine {
     this.KeepPin(game);
     // A message, not word going round: something V can go to is never held back as chatter.
     if CBMessagesOn() {
-      CBPhoneFromDistrict(game, district, CBEventWordLine(ev));
+      ev.word = CBEventWordLine(ev);
+      CBPhoneFromDistrict(game, district, ev.word);
     }
     // A gang that respects V asks V to its sit-down.
     if Equals(kind, CBEvSitDown()) {
@@ -491,6 +517,16 @@ public class CBEventEngine {
         dist = AbsF(ppos.Z - ev.at.Z) <= CBConfig.EventSameLevel() ? Vector4.Distance2D(ppos, ev.at) : Vector4.Distance(ppos, ev.at);
         CBLog.Info(n"Street", s"\(NameToString(ev.kind)) moved off a busy corner, away from the police or the crowd.");
       }
+    }
+    // A war with V's crew that began after it was set calls it off before anybody is put there (CBEventWarBars).
+    let warOn = ev.placed ? n"" : CBEventWarBars(game, ev.kind, ev.a, ev.b);
+    if IsNameValid(warOn) {
+      CBLog.Info(n"Street", s"The \(NameToString(ev.kind)) is off: \(NameToString(warOn)) are at war with V's crew.");
+      if CBMessagesOn() {
+        CBSystemNote(game, CBTf(n"Cyberbane-StreetEvents-OffForTheWar", [CBCapFirst(CBFactionLabel(warOn))]), 6.0);
+      }
+      this.End(game);
+      return;
     }
     let due = !ev.placed && !storyBusy && now >= ev.from && dist <= CBConfig.MeetSpawnDistance();
     let groundReady = !due || ev.anchored || ev.groundWait >= CBConfig.EventGroundWaitTicks() || CBNavmeshReady(game, ev.at);
@@ -672,6 +708,7 @@ public class CBEventEngine {
         let snapped: Vector4;
         let at: Vector4;
         if CBNavSnap(game, ev.at.X + CosF(ang) * radius, ev.at.Y + SinF(ang) * radius, ev.at.Z, snapped)
+           && !CBSpawnTooNear(game, snapped, false)
            && CBSettleOnGround(game, snapped, at) && CBPointHiddenFrom(game, ppos, fwd, at)
            && CBStandsWith(game, at, ev.at, CBConfig.GroundMaxDrop()) && CBLairPointUsable(sys, game, at) {
           let facing = Quaternion.BuildFromDirectionVector(new Vector4(-CosF(ang), -SinF(ang), 0.0, 0.0));
@@ -711,7 +748,7 @@ public class CBEventEngine {
         let snappedOut: Vector4;
         let atOut: Vector4;
         if CBNavSnap(game, ev.at.X + CosF(angOut) * far, ev.at.Y + SinF(angOut) * far, ev.at.Z, snappedOut)
-           && Vector4.Distance(ppos, snappedOut) <= CBConfig.MeetWalkInReach()
+           && Vector4.Distance(ppos, snappedOut) <= CBConfig.MeetWalkInReach() && !CBSpawnTooNear(game, snappedOut, false)
            && CBSettleOnGround(game, snappedOut, atOut) && CBPointHiddenFrom(game, ppos, fwd, atOut)
            && CBStandsWith(game, atOut, ev.at, CBConfig.GroundMaxDrop()) && CBLairPointUsable(sys, game, atOut) {
           let n2 = ArraySize(ev.ids);
@@ -743,7 +780,7 @@ public class CBEventEngine {
       if CBPursuitPointsAround(game, ppos, ev.at, want - ArraySize(ev.ids), CBConfig.EventPursuitMin(), CBConfig.EventPursuitMax(), pts) {
         for p in pts {
           if ArraySize(ev.ids) < want && Vector4.Distance(ppos, p) <= CBConfig.MeetWalkInReach()
-             && CBPointHiddenFrom(game, ppos, fwd, p) && CBStandsWith(game, p, ev.at, CBConfig.GroundMaxDrop())
+             && !CBSpawnTooNear(game, p, false) && CBPointHiddenFrom(game, ppos, fwd, p) && CBStandsWith(game, p, ev.at, CBConfig.GroundMaxDrop())
              && CBLairPointUsable(sys, game, p) {
             this.PutOne(des, ev, p, tag, gangA, gangB, recA, recB, lone, sides, apexPerSide);
           }
@@ -854,6 +891,7 @@ public class CBEventEngine {
       if StrLen(senderName) > 0 {
         CBPhoneSendTinted(game, senderName, text, CBHudCyan());
       } else {
+        ev.word = text;
         CBPhoneFromDistrict(game, ev.district, text);
       }
     }
@@ -894,6 +932,10 @@ public class CBEventEngine {
     // Whoever stood with V goes back to their own first: a follower walks with V, is never out of V's sight, and so
     // would never be taken away. Every way an event ends comes through here.
     CBEventReleaseSide(game, ev);
+    let sysEnd = CyberbaneSystem.Get(game);
+    if IsDefined(sysEnd) && IsDefined(sysEnd.GetPhone()) {
+      sysEnd.GetPhone().DropHeld(ev.word);
+    }
     let tag = ev.Tag();
     this.m_ev = null;
     CBSkipTimeWithdraw(game, n"Event");

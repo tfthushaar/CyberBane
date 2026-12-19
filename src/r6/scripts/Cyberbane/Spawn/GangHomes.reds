@@ -205,6 +205,7 @@ public func CBPlaceAround(sys: ref<CyberbaneSystem>, game: GameInstance, record:
   let want = Min(wanted, CBSpawnRoom(game) - CBCrewRoomKept(game));
   let ppos = player.GetWorldPosition();
   let fwd = player.GetWorldForward();
+  let side = CBSpawnSideTag(tag);
   let placed = 0;
   let ring = 0;
   while ring < 3 && placed < want {
@@ -216,7 +217,9 @@ public func CBPlaceAround(sys: ref<CyberbaneSystem>, game: GameInstance, record:
       k += 1;
       let snapped: Vector4;
       let spot: Vector4;
+      // The floor first: it is one distance, and the tests after it cast rays.
       if CBNavSnap(game, at.X + CosF(ang) * radius, at.Y + SinF(ang) * radius, at.Z, snapped)
+         && !CBSpawnTooNear(game, snapped, side)
          && CBSettleOnGround(game, snapped, spot) && CBPointHiddenFrom(game, ppos, fwd, spot)
          && CBStandsWith(game, spot, at, CBConfig.GroundMaxDrop()) && CBLairPointUsable(sys, game, spot) {
         let facing = Quaternion.BuildFromDirectionVector(new Vector4(-CosF(ang), -SinF(ang), 0.0, 0.0));
@@ -233,8 +236,8 @@ public func CBPlaceAround(sys: ref<CyberbaneSystem>, game: GameInstance, record:
     let pts: array<Vector4>;
     if CBPursuitPointsAround(game, ppos, at, want - placed, 3.0, CBConfig.PlaceAroundPursuitMax(), pts) {
       for p in pts {
-        if placed < want && CBPointHiddenFrom(game, ppos, fwd, p) && CBStandsWith(game, p, at, CBConfig.GroundMaxDrop())
-           && CBLairPointUsable(sys, game, p) {
+        if placed < want && !CBSpawnTooNear(game, p, side) && CBPointHiddenFrom(game, ppos, fwd, p)
+           && CBStandsWith(game, p, at, CBConfig.GroundMaxDrop()) && CBLairPointUsable(sys, game, p) {
           let toward = new Vector4(at.X - p.X, at.Y - p.Y, 0.0, 0.0);
           let face = Quaternion.BuildFromDirectionVector(Vector4.Length(toward) > 0.1 ? Vector4.Normalize(toward) : fwd);
           let pid: EntityID;
@@ -245,7 +248,87 @@ public func CBPlaceAround(sys: ref<CyberbaneSystem>, game: GameInstance, record:
       }
     }
   }
+  // V at the place, so nobody may be put down round it (CBSpawnTooNear): the rest come from further out, out of V's
+  // sight, and walk to a spot by it once they are standing, as a street event's people do. Without this, a group an
+  // add-on asks for at the place V waits at never came.
+  if placed < want && Vector4.Distance(ppos, at) < CBConfig.SpawnNeverNearer() + CBConfig.PlaceAroundPursuitMax() {
+    let rings = CBConfig.PlaceWalkInRings();
+    let r = 0;
+    while r < ArraySize(rings) && placed < want {
+      let far = rings[r];
+      let slots = 10 + r * 2;
+      r += 1;
+      let o = 0;
+      while o < slots && placed < want {
+        let angOut = Cast<Float>(o) * 6.28318 / Cast<Float>(slots);
+        o += 1;
+        let snappedOut: Vector4;
+        let atOut: Vector4;
+        if CBNavSnap(game, at.X + CosF(angOut) * far, at.Y + SinF(angOut) * far, at.Z, snappedOut)
+           && !CBSpawnTooNear(game, snappedOut, side)
+           && CBSettleOnGround(game, snappedOut, atOut) && CBPointHiddenFrom(game, ppos, fwd, atOut)
+           && CBStandsWith(game, atOut, at, CBConfig.GroundMaxDrop()) && CBLairPointUsable(sys, game, atOut) {
+          let faceIn = Quaternion.BuildFromDirectionVector(new Vector4(-CosF(angOut), -SinF(angOut), 0.0, 0.0));
+          let oid: EntityID;
+          if CBCreateSpawn(des, record, n"", atOut, faceIn, tag, oid) {
+            let by = 2.2 + Cast<Float>(placed % 3) * 1.6;
+            CBQueueWalkIn(game, oid, new Vector4(at.X + CosF(angOut) * by, at.Y + SinF(angOut) * by, at.Z, 1.0));
+            placed += 1;
+          }
+        }
+      }
+    }
+  }
   return placed;
+}
+
+// One of ours put down away from where they belong, to walk there once they are standing.
+public func CBQueueWalkIn(game: GameInstance, id: EntityID, to: Vector4) -> Void {
+  let rt = CyberbaneRuntime.Get();
+  if !IsDefined(rt) || !EntityID.IsDefined(id) {
+    return;
+  }
+  ArrayPush(rt.walkInIds, id);
+  ArrayPush(rt.walkInTo, to);
+  ArrayPush(rt.walkInAt, CBSimNow(game));
+}
+
+// Somebody standing still for V: in a talk, hands up, at a facedown or in a truce. No walk takes them out of it.
+func CBHeldInPlace(p: ref<ScriptedPuppet>) -> Bool {
+  return IsDefined(p.cbTalkHold) || p.cbTalkHeld || p.cbTruceHeld || p.cbSurrendered || p.cbGaveUp
+      || p.cbFacedownOpen || p.cbFacedownHeld || p.cbFacedownWait;
+}
+
+// Each of them walks, once, as soon as they are standing in the world: never somebody already in a fight or held where
+// they are, and forgotten if they never turn up. Their set-up has given them a step by then (CBWakeStep), so having an
+// order is no reason to leave them: CBIssueMove takes that one back first, and cbEventWalked says they have walked.
+public func CBPlacedWalkIns(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
+  let rt = CyberbaneRuntime.Get();
+  if !IsDefined(rt) || ArraySize(rt.walkInIds) == 0 || !CBWorldStable(game) {
+    return;
+  }
+  let now = CBSimNow(game);
+  let i = ArraySize(rt.walkInIds) - 1;
+  while i >= 0 {
+    // A clock from an earlier session runs ahead of this one's.
+    let done = now < rt.walkInAt[i] || now - rt.walkInAt[i] > CBConfig.PlacedWalkInSeconds();
+    if !done {
+      let p = GameInstance.FindEntityByID(game, rt.walkInIds[i]) as ScriptedPuppet;
+      if IsDefined(p) && CBNpcSafe(sys, p) {
+        if CBStillStanding(p) && !p.cbEventWalked && !CBNpcInCombat(p) && !CBHeldInPlace(p) {
+          p.cbEventWalked = true;
+          CBEventWalkTo(p, rt.walkInTo[i]);
+        }
+        done = true;
+      }
+    }
+    if done {
+      ArrayErase(rt.walkInIds, i);
+      ArrayErase(rt.walkInTo, i);
+      ArrayErase(rt.walkInAt, i);
+    }
+    i -= 1;
+  }
 }
 
 // ---- Asked on the street --------------------------------------------------------------------------------

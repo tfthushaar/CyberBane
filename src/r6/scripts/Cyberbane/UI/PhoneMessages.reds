@@ -224,6 +224,18 @@ public class CBPhone {
     return first;
   }
 
+  // Word that is over: a gathering V never asked about has ended, and telling V of it now would send them to nobody.
+  public func DropHeld(body: String) -> Void {
+    let i = ArraySize(this.m_heldBody) - 1;
+    while i >= 0 {
+      if StrLen(body) > 0 && Equals(this.m_heldBody[i], body) {
+        ArrayErase(this.m_heldSender, i);
+        ArrayErase(this.m_heldBody, i);
+      }
+      i -= 1;
+    }
+  }
+
   // Everything this broker kept for V, oldest first, kept no longer.
   public func TakeHeld(sender: String) -> array<String> {
     let out: array<String>;
@@ -927,6 +939,11 @@ public class CBPhone {
       return;
     }
     this.File(game, thread, body, true);
+    // What they say next answers V, even word for word what they said last: "Nothing right now", asked twice within the
+    // hour, was taken for a repeat and V's second question got no answer at all.
+    if thread < ArraySize(this.m_thLastBody) {
+      this.m_thLastBody[thread] = "";
+    }
     if thread < ArraySize(this.m_thAnsweredAt) {
       this.m_thAnsweredAt[thread] = MaxF(CBGameSeconds(game), 0.0);
     }
@@ -2060,6 +2077,13 @@ public func CBPhoneFromStreet(game: GameInstance, body: String) -> Void {
 public func CBBrokerSend(game: GameInstance, sender: String, body: String) -> Void {
   let sys = CyberbaneSystem.Get(game);
   if !CBBrokersWaitOn() || !IsDefined(sys) || !CBMessagesOn() || !CBRealPhoneOn() || !CBIsBrokerSender(sender) {
+    // The setting switched off with word still kept: it comes now, ahead of the new.
+    if IsDefined(sys) && sys.GetPhone().HeldFor(sender) > 0 {
+      let kept = sys.GetPhone().TakeHeld(sender);
+      for line in kept {
+        CBPhoneSend(game, sender, line);
+      }
+    }
     CBPhoneSend(game, sender, body);
     return;
   }

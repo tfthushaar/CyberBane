@@ -47,6 +47,7 @@ foreach ($a in @('content\lang_en_voice.archive', 'ep1\lang_en_voice.archive')) 
 
 foreach ($r in $rows) {
   $longest = 0.0
+  $shortest = 999.0
   foreach ($v in @(@('f', $r.F), @('m', $r.M))) {
     $wem = Join-Path $Work $v[1]
     if (-not (Test-Path -LiteralPath $wem)) { throw "Not extracted: $($v[1])" }
@@ -56,6 +57,9 @@ foreach ($r in $rows) {
     & $Ffmpeg -v error -y -i $wav -ac 1 -ar 48000 -c:a libvorbis -b:a 96k $ogg
     $secs = [double](& $Ffprobe -v error -show_entries format=duration -of csv=p=0 $ogg)
     if ($secs -gt $longest) { $longest = $secs }
+    if ($secs -lt $shortest) { $shortest = $secs }
   }
   Write-Host ("{0,-20} {1:0.0} s" -f $r.Name, $longest)
+  # A few of the game's files hold more than their line (a whole scene's worth of readings): listen before shipping.
+  if ($longest -gt 2.0 * $shortest) { Write-Warning "$($r.Name): one voice runs $shortest s, the other $longest s. Pick another line." }
 }

@@ -270,7 +270,7 @@ func CBSpawnRival(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>
     // long as the player stood somewhere unsuitable and nothing anywhere said what was wrong.
     let why = CBBlockLabel(CBLastSpawnBlock());
     if StrLen(why) == 0 {
-      why = CBT(n"Cyberbane-FactionApex-NoReasonRecorded");
+      why = "no reason recorded";
     }
     CBLog.Info(n"Spawn", s"Rival \(r.id) could not be placed: \(why).");
     return false;

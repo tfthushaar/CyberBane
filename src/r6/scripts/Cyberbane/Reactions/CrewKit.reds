@@ -1220,8 +1220,12 @@ public func CBCrewChromeLeftOut(game: GameInstance) -> Int32 {
 
 // ---- Their own weapon in their hands (experimental) ---------------------------------------------------------
 //
-// The weapon handed over stays V's, kept for them (CBCrewKit.weapon), and what reaches the fight is how they fight and
-// the damage its grade brings.
+// The weapon handed over stays V's, kept for them (CBCrewKit.weapon): what they carry is a copy, and V's own comes back
+// as it went however they leave the crew.
+//
+// The game puts a follower's weapon away when V's goes away and draws the one their record names the next time
+// (followeractions.tweak, EquipWeaponSequence), so an order to draw V's lasted until V first put a gun away. The copy
+// stands in for the one their record names instead, at the one place the game asks which that is (GetItemID, below).
 public func CBCrewWeaponInHandOn() -> Bool {
   let rt = CyberbaneRuntime.Get();
   return IsDefined(rt) && rt.HasSettings() && rt.GetSettings().crewWeaponInHand;
@@ -1230,7 +1234,52 @@ public func CBCrewWeaponInHandOn() -> Bool {
 @addField(ScriptedPuppet)
 public let cbCrewArmed: Bool;
 
-public func CBCrewArmFromKit(game: GameInstance, puppet: ref<ScriptedPuppet>, m: ref<CBCrewMember>) -> Void {
+// The weapon V gave them, and the one of their record's it stands in for.
+@addField(ScriptedPuppet)
+public let cbCrewGun: TweakDBID;
+
+@addField(ScriptedPuppet)
+public let cbCrewOwnGun: TweakDBID;
+
+// Which item one of an NPC's record's weapons is, asked by every draw and every "is it in hand" of the game's AI
+// (transactionSystem.script). Only while they still have the copy: a follower whose weapon was knocked away draws their own.
+@wrapMethod(AIActionTransactionSystem)
+public final static func GetItemID(obj: wref<ScriptedPuppet>, itemRecord: wref<Item_Record>, const onBodySlotID: TweakDBID, out itemID: ItemID) -> Bool {
+  let found = wrappedMethod(obj, itemRecord, onBodySlotID, itemID);
+  if !found || !IsDefined(obj) || !obj.cbCrewArmed || !IsDefined(itemRecord) || itemRecord.GetID() != obj.cbCrewOwnGun {
+    return found;
+  }
+  let given = ItemID.CreateQuery(obj.cbCrewGun);
+  let ts = GameInstance.GetTransactionSystem(obj.GetGame());
+  if IsDefined(ts) && ts.HasItem(obj, given) {
+    itemID = given;
+  }
+  return true;
+}
+
+// The weapon an NPC's record has them fight with, in the right hand (or in either, with `eitherHand`), the way the game
+// works it out. Not valid when they have none.
+public func CBRecordWeaponOf(puppet: ref<ScriptedPuppet>, opt eitherHand: Bool) -> TweakDBID {
+  let none: TweakDBID;
+  if !IsDefined(puppet) {
+    return none;
+  }
+  let items: array<wref<NPCEquipmentItem_Record>>;
+  AIActionTransactionSystem.CalculateEquipmentItems(puppet, n"PrimaryEquipment", items, -1);
+  for it in items {
+    let rec = IsDefined(it) ? it.Item() : null;
+    let slot = IsDefined(it) ? it.EquipSlot() : null;
+    if IsDefined(rec) && (eitherHand || (IsDefined(slot) && slot.GetID() == t"AttachmentSlots.WeaponRight"))
+       && IsDefined(TweakDBInterface.GetWeaponItemRecord(rec.GetID())) {
+      return rec.GetID();
+    }
+  }
+  return none;
+}
+
+// With the rest of what lives on the puppet (CBCrewKitOnPuppet), so every body of theirs carries it: out with V, on
+// watch, at the stronghold or hanging around.
+func CBCrewCarryGiven(game: GameInstance, puppet: ref<ScriptedPuppet>, m: ref<CBCrewMember>) -> Void {
   if !CBCrewWeaponInHandOn() || !IsDefined(puppet) || !IsDefined(m) || puppet.cbCrewArmed || !puppet.IsAttached() || puppet.IsDead() {
     return;
   }
@@ -1244,39 +1293,35 @@ public func CBCrewArmFromKit(game: GameInstance, puppet: ref<ScriptedPuppet>, m:
   if !TDBID.IsValid(rec) || !IsDefined(TweakDBInterface.GetWeaponItemRecord(rec)) {
     return;
   }
-  let ai = puppet.GetAIControllerComponent();
-  if !IsDefined(ai) {
-    return;
-  }
+  puppet.cbCrewGun = rec;
+  puppet.cbCrewOwnGun = CBRecordWeaponOf(puppet);
   puppet.cbCrewArmed = true;
-  CBTrace("inventory: one of V's crew is handed their weapon");
-  ts.GiveItem(puppet, ItemID.FromTDBID(rec), 1);
-  let cmd = new AIEquipCommand();
-  cmd.slotId = t"AttachmentSlots.WeaponRight";
-  cmd.itemId = rec;
-  cmd.failIfItemNotFound = true;
-  CBTrace("order: one of V's crew draws their own weapon");
-  ai.SendCommand(cmd);
+  // A body back in the world after streaming out still has it.
+  if !ts.HasItem(puppet, ItemID.CreateQuery(rec)) {
+    CBTrace("inventory: one of V's crew is handed their weapon");
+    ts.GiveItem(puppet, ItemID.FromTDBID(rec), 1);
+  }
   CBLog.Info(n"Crew", "One of the crew came carrying the weapon V gave them.");
 }
 
-// Down for good with it in their hand: it fell with them, and is theirs no longer (nothing to hand back twice).
-public func CBCrewArmedFell(game: GameInstance, puppet: ref<ScriptedPuppet>, m: ref<CBCrewMember>) -> Bool {
-  if !IsDefined(puppet) || !puppet.cbCrewArmed || !IsDefined(m) {
-    return false;
+// With V from here: one who came with their own gun out already swaps it for the one V gave them. With nothing in their
+// hands they draw it when V does, with no order.
+public func CBCrewDrawGiven(game: GameInstance, puppet: ref<ScriptedPuppet>) -> Void {
+  if !IsDefined(puppet) || !puppet.cbCrewArmed || !puppet.IsAttached() || puppet.IsDead() {
+    return;
   }
-  let kb = CBCrewKitBook.Get(game);
-  let k = IsDefined(kb) ? kb.Find(m.id) : null;
-  if !IsDefined(k) || !k.hasWeapon {
-    return false;
+  let ts = GameInstance.GetTransactionSystem(game);
+  let ai = puppet.GetAIControllerComponent();
+  let held = IsDefined(ts) ? ts.GetItemInSlot(puppet, t"AttachmentSlots.WeaponRight") : null;
+  if !IsDefined(ai) || !IsDefined(held) || ItemID.GetTDBID(held.GetItemID()) == puppet.cbCrewGun {
+    return;
   }
-  k.hasWeapon = false;
-  k.weaponTier = 0;
-  let gb = CBCrewGunBook.Get(game);
-  if IsDefined(gb) {
-    gb.Release(m.id);
-  }
-  return true;
+  let cmd = new AIEquipCommand();
+  cmd.slotId = t"AttachmentSlots.WeaponRight";
+  cmd.itemId = puppet.cbCrewGun;
+  cmd.failIfItemNotFound = true;
+  CBTrace("order: one of V's crew draws the weapon V gave them");
+  ai.SendCommand(cmd);
 }
 
 func CBCrewChromeStat(e: ref<CBCrewChromeEffect>, stat: gamedataStatType, modType: gameStatModifierType, value: Float) -> Void {
@@ -1401,7 +1446,8 @@ public func CBCrewWarTargets(sys: ref<CyberbaneSystem>) -> array<CName> {
   // and they know it (Reactions/GangWar.reds, CBGangWarBetray). Left off the list, a friend's streets could never be taken.
   let friends: array<CName>;
   for f in content.GetFactions() {
-    if IsDefined(f) && CBFactionFieldsSquads(f.id) && CBFactionOn(f.id) && !CBIsCorpFaction(f.id) {
+    // Never a gang Street Allegiance holds at peace with V (CBGangWarDeclare refuses it).
+    if IsDefined(f) && CBFactionFieldsSquads(f.id) && CBFactionOn(f.id) && !CBIsCorpFaction(f.id) && !CBStreetAllegianceHolds(f.id) {
       if CBWarIsBetrayal(sys, f.id) {
         ArrayPush(friends, f.id);
       } else {
@@ -1802,6 +1848,7 @@ func CBCrewKitOnPuppet(game: GameInstance, puppet: ref<ScriptedPuppet>, m: ref<C
   puppet.cbCrewHitMult = n.damage;
   CBCrewStartMeasuring(puppet, m.id, n);
   puppet.cbHitCap = n.hitCap;   // no single hit takes more than this share of them (Spawn/FactionApex.reds, ApplyDamage)
+  CBCrewCarryGiven(game, puppet, m);
 }
 
 // The weapon back to V, wherever it was going: on request, and whenever they leave the crew.

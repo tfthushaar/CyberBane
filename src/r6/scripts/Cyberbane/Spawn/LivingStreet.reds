@@ -701,8 +701,9 @@ public class CBStreetLife {
     while i >= 0 && i >= ArraySize(log) - 40 {
       let e = log[i];
       i -= 1;
-      if IsDefined(e) && now - e.at <= CBConfig.SecondsPerDay() && CBWhileOutWorthIt(e.kind) {
-        CBSystemNote(game, CBTf(n"Cyberbane-LivingStreet-LastYouHeard", [CBHudLogLine(sys, e, now, true)]), 9.0);
+      let told = IsDefined(e) && now - e.at <= CBConfig.SecondsPerDay() && CBWhileOutWorthIt(e.kind) ? CBHudLogLine(sys, e, now, true) : "";
+      if StrLen(told) > 0 {
+        CBSystemNote(game, CBTf(n"Cyberbane-LivingStreet-LastYouHeard", [told]), 9.0);
         return;
       }
     }
@@ -1068,36 +1069,15 @@ public class CBStreetLife {
       return;
     }
     center = this.FavourWayIn(sys, game, player, center);
-    let fwd = player.GetWorldForward();
-    let k = 0;
-    while k < 13 {
-      let px = center.X;
-      let py = center.Y;
-      if k > 0 && k <= 6 {
-        let angIn = Cast<Float>(k - 1) * 1.0472;
-        px = center.X + CosF(angIn) * CBConfig.LairSearchRadius();
-        py = center.Y + SinF(angIn) * CBConfig.LairSearchRadius();
-      }
-      if k > 6 {
-        let angOut = Cast<Float>(k - 7) * 1.0472 + 0.5236;
-        px = center.X + CosF(angOut) * CBConfig.LairOuterSearchRadius();
-        py = center.Y + SinF(angOut) * CBConfig.LairOuterSearchRadius();
-      }
-      k += 1;
-      let snapped: Vector4;
-      let spot: Vector4;
-      if CBNavSnap(game, px, py, center.Z, snapped) && CBSettleOnGround(game, snapped, spot)
-         && Vector4.Distance(spot, ppos) >= CBConfig.LairMinDistance() && !CBSafeAreaBlocksSpawn(game, spot)
-         && CBPointHiddenFrom(game, ppos, fwd, spot) && CBStandsWith(game, spot, center, 8.0) && CBPointReachable(game, spot, ppos) {
-        let yaw = RandRangeF(0.0, 6.2831);
-        let facing = Quaternion.BuildFromDirectionVector(new Vector4(CosF(yaw), SinF(yaw), 0.0, 0.0));
-        let body: EntityID;
-        if CBCreateSpawn(des, record, n"", spot, facing, n"CB_Debtor", body) {
-          this.m_favBody = body;
-          this.m_favPlaced = true;
-          CBLog.Info(n"Street", "The one who owes is at the place.");
-        }
-        return;
+    // Round the place, out of V's sight (Spawn/StreetStories.reds); with V already there, from further out, walking in.
+    let spots: array<Vector4>;
+    let walks: array<Bool>;
+    if CBHiddenSpotsNear(game, player, center, 1, false, spots, walks) > 0 {
+      let body: EntityID;
+      if CBPutHiddenAt(game, des, record, n"", spots[0], walks[0], center, n"CB_Debtor", body) {
+        this.m_favBody = body;
+        this.m_favPlaced = true;
+        CBLog.Info(n"Street", "The one who owes is at the place.");
       }
     }
   }
@@ -1452,39 +1432,21 @@ public class CBStreetLife {
       return;
     }
     center = this.FavourWayIn(sys, game, player, center);
-    let fwd = player.GetWorldForward();
     let placed = 0;
+    let spots: array<Vector4>;
+    let walks: array<Bool>;
+    CBHiddenSpotsNear(game, player, center, want, false, spots, walks);
     let k = 0;
-    while k < 13 && placed < want {
-      let px = center.X;
-      let py = center.Y;
-      if k > 0 && k <= 6 {
-        let angIn = Cast<Float>(k - 1) * 1.0472;
-        px = center.X + CosF(angIn) * CBConfig.LairSearchRadius();
-        py = center.Y + SinF(angIn) * CBConfig.LairSearchRadius();
-      }
-      if k > 6 {
-        let angOut = Cast<Float>(k - 7) * 1.0472 + 0.5236;
-        px = center.X + CosF(angOut) * CBConfig.LairOuterSearchRadius();
-        py = center.Y + SinF(angOut) * CBConfig.LairOuterSearchRadius();
+    while k < ArraySize(spots) {
+      let rec = placed == 0 || !TDBID.IsValid(guardRec) ? markRec : guardRec;
+      let body: EntityID;
+      if CBPutHiddenAt(game, des, rec, n"", spots[k], walks[k], center, n"CB_Mark", body) {
+        if placed == 0 {
+          this.m_favBody = body;
+        }
+        placed += 1;
       }
       k += 1;
-      let snapped: Vector4;
-      let spot: Vector4;
-      if CBNavSnap(game, px, py, center.Z, snapped) && CBSettleOnGround(game, snapped, spot)
-         && Vector4.Distance(spot, ppos) >= CBConfig.LairMinDistance() && !CBSafeAreaBlocksSpawn(game, spot)
-         && CBPointHiddenFrom(game, ppos, fwd, spot) && CBStandsWith(game, spot, center, 8.0) && CBPointReachable(game, spot, ppos) {
-        let yaw = RandRangeF(0.0, 6.2831);
-        let facing = Quaternion.BuildFromDirectionVector(new Vector4(CosF(yaw), SinF(yaw), 0.0, 0.0));
-        let rec = placed == 0 || !TDBID.IsValid(guardRec) ? markRec : guardRec;
-        let body: EntityID;
-        if CBCreateSpawn(des, rec, n"", spot, facing, n"CB_Mark", body) {
-          if placed == 0 {
-            this.m_favBody = body;
-          }
-          placed += 1;
-        }
-      }
     }
     if placed > 0 {
       this.m_favPlaced = true;
@@ -2020,8 +1982,8 @@ public class CBStreetLife {
     let gangs: array<CName>;
     let enemy = n"";
     for p in reg.GetAll() {
-      if CBNpcSafe(sys, p) && !p.IsDead() && CBStillStanding(p) && CBNpcInCombat(p)
-         && Vector4.Distance(ppos, p.GetWorldPosition()) <= 45.0 {
+      if CBNpcSafe(sys, p) && Vector4.Distance(ppos, p.GetWorldPosition()) <= 45.0 && CBNpcInCombat(p)
+         && CBStillStanding(p) {
         let agent = p.GetAttitudeAgent();
         if IsDefined(agent) && IsDefined(pagent) && Equals(agent.GetAttitudeTowards(pagent), EAIAttitude.AIA_Hostile) {
           let f = CBClassifyFaction(p);

@@ -10,7 +10,8 @@ Checks, over src/r6/scripts/Cyberbane:
   - every CBTf call passes as many slot values as its English uses ({0} {1} ...), and a CBT call's English uses none;
   - every Define method of the English class is called from DefineTexts, and every call has a method;
   - every name in the Rival name pools (Data/Names.reds, the compound handles made from them, and the fallback handles in
-    Rivals/RivalSystem.reds) has its Cyberbane-Name- key, with the name itself as its English (CBNameText).
+    Rivals/RivalSystem.reds) has its Cyberbane-Name- key, with the name itself as its English (CBNameText);
+  - every kind of entry filed in the History (CBFileLog) has its words there. One without showed its own internal name.
 
   python -I tools/check_loc.py --name-lines         print a this.Text line for every pool name, for DefineNames
 """
@@ -151,6 +152,34 @@ def call_args(src, start):
     return -1
 
 
+# The functions that word a History entry (UI/Hud.reds, CBHudLogLine, and what it asks).
+WORDED_IN = ('CBHudLogLine', 'CBHudTalkLogLine', 'CBHubWarLogLine', 'CBCrewHistoryLine', 'CBPactLogLine')
+
+
+def filed_kinds(srcs):
+    """Every kind CBFileLog is called with by name, and every kind the History has words for."""
+    filed, worded = {}, set()
+    for rel, src in srcs.items():
+        for m in re.finditer(r'\bCBFileLog\(', src):
+            depth, i, args = 1, m.end(), ['']
+            while i < len(src) and depth > 0:
+                c = src[i]
+                depth += (c in '([') - (c in ')]')
+                if c == ',' and depth == 1:
+                    args.append('')
+                elif depth > 0:
+                    args[-1] += c
+                i += 1
+            kind = re.sub(r'\bEquals\([^()]*\)', '', args[1] if len(args) > 1 else '')   # what picks between two kinds
+            for k in re.findall(r'n"(\w+)"', kind):
+                filed.setdefault(k, rel)
+        for f in WORDED_IN:
+            m = re.search(r'func %s\(.*?\n\}' % f, src, re.S)
+            if m:
+                worded |= set(re.findall(r'n"(\w+)"', m.group(0)))
+    return filed, worded
+
+
 def main():
     if '--name-lines' in sys.argv:
         for n in pool_names():
@@ -165,6 +194,7 @@ def main():
     for m in sorted(called - methods):
         faults.append('DefineTexts calls a method that does not exist: %s' % m)
     used = 0
+    srcs = {}
     for d, _, fs in os.walk(ROOT):
         for f in fs:
             if not f.endswith('.reds'):
@@ -172,6 +202,7 @@ def main():
             path = os.path.join(d, f)
             rel = os.path.relpath(path, ROOT)
             src = strip_comments(open(path, encoding='utf-8').read())
+            srcs[rel] = src
             for m in re.finditer(r'\bCBT\(n"([^"]+)"\)', src):
                 used += 1
                 k = m.group(1)
@@ -194,6 +225,9 @@ def main():
                 used += 1
                 if k.startswith('Cyberbane-') and k not in defs:
                     faults.append('%s: Mod Settings key not defined: %s' % (rel, k))
+    filed, worded = filed_kinds(srcs)
+    for k in sorted(set(filed) - worded):
+        faults.append('%s: files "%s" in the History, which has no words for it (UI/Hud.reds, CBHudLogLine)' % (filed[k], k))
     by_slug = {}
     for n in pool_names():
         s = name_slug(n)

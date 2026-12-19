@@ -597,68 +597,38 @@ func CBLairTryPlace(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<P
   if !IsDefined(des) || CBLairBodyAround(game, des) {
     return CBLairMissNone();
   }
-  let fwd = player.GetWorldForward();
-  let inner = CBConfig.LairSearchRadius();
-  let outer = CBConfig.LairOuterSearchRadius();
-  // The spot itself, then six round it, then six further out between those.
-  let k = 0;
-  while k < 19 {
-    let px = center.X;
-    let py = center.Y;
-    if k > 0 && k <= 6 {
-      let angIn = Cast<Float>(k - 1) * 1.0472;
-      px = center.X + CosF(angIn) * inner;
-      py = center.Y + SinF(angIn) * inner;
-    }
-    if k > 6 && k <= 12 {
-      let angOut = Cast<Float>(k - 7) * 1.0472 + 0.5236;
-      px = center.X + CosF(angOut) * outer;
-      py = center.Y + SinF(angOut) * outer;
-    }
-    if k > 12 {
-      let angFar = Cast<Float>(k - 13) * 1.0472 + 0.2618;
-      px = center.X + CosF(angFar) * CBConfig.LairFarSearchRadius();
-      py = center.Y + SinF(angFar) * CBConfig.LairFarSearchRadius();
-    }
-    k += 1;
-    let snapped: Vector4;
-    let at: Vector4;
-    if CBNavSnap(game, px, py, center.Z, snapped) && CBSettleOnGround(game, snapped, at)
-       && Vector4.Distance(at, ppos) >= CBConfig.LairMinDistance()
-       && !CBSafeAreaBlocksSpawn(game, at)
-       && CBPointHiddenFrom(game, ppos, fwd, at)
-       && CBStandsWith(game, at, center, 8.0)
-       && CBPointReachable(game, at, ppos) {
-      // Facing anywhere but at V: they are minding their own business.
-      let yaw = RandRangeF(0.0, 6.2831);
-      let facing = Quaternion.BuildFromDirectionVector(new Vector4(CosF(yaw), SinF(yaw), 0.0, 0.0));
-      let body: EntityID;
-      if CBCreateSpawn(des, r.recordID, r.appearance, at, facing, n"CB_Lair", body) {
-        r.spawnedEntityId = body;
-        // V found them before their turn came round: the lane lets them go rather than send the
-        // same person after V from somewhere else as well. The lane is busy while they wait, and
-        // picks again once this encounter is over.
-        if sys.GetLaneRivalId(CBLaneRival()) == r.id {
-          sys.ClearLane(CBLaneRival());
-        }
-        // Nothing else may think it sent them: a leftover arrival check from an earlier walk-in
-        // would otherwise have the Rival tick re-examine this body as if it had.
-        r.arrivalCheckTicks = 0;
-        // At large, not hunting: CBLiveRivalPresent and everything keyed off it must not read a
-        // Rival who is minding their own business as one who is out looking for V.
-        r.state = EnumInt(ECBRivalState.Active);
-        sys.SetLair(r.id);
-        CBSkipTimeWithdraw(game, n"Lair");
-        let alarmBook = CBRivalBook.Get(game);
-        if IsDefined(alarmBook) {
-          alarmBook.ResetLairAlarm();   // nobody has seen V yet at this place
-        }
-        CBLog.Info(n"Rivals", s"Rival \(r.id) is waiting at their place.");
-        // Their people with them (Rivals/RivalLife.reds).
-        CBLairGuards(sys, game, des, r, at);
+  // The spot itself, then rings round it out to the far one (Spawn/StreetStories.reds); with V already there, from
+  // further out, walking in.
+  let spots: array<Vector4>;
+  let walks: array<Bool>;
+  if CBHiddenSpotsNear(game, player, center, 1, true, spots, walks) > 0 {
+    let at = spots[0];
+    let body: EntityID;
+    if CBPutHiddenAt(game, des, r.recordID, r.appearance, at, walks[0], center, n"CB_Lair", body) {
+      r.spawnedEntityId = body;
+      // V found them before their turn came round: the lane lets them go rather than send the
+      // same person after V from somewhere else as well. The lane is busy while they wait, and
+      // picks again once this encounter is over.
+      if sys.GetLaneRivalId(CBLaneRival()) == r.id {
+        sys.ClearLane(CBLaneRival());
       }
-      return CBLairMissNone();
+      // Nothing else may think it sent them: a leftover arrival check from an earlier walk-in
+      // would otherwise have the Rival tick re-examine this body as if it had.
+      r.arrivalCheckTicks = 0;
+      // At large, not hunting: CBLiveRivalPresent and everything keyed off it must not read a
+      // Rival who is minding their own business as one who is out looking for V.
+      r.state = EnumInt(ECBRivalState.Active);
+      sys.SetLair(r.id);
+      CBSkipTimeWithdraw(game, n"Lair");
+      let alarmBook = CBRivalBook.Get(game);
+      if IsDefined(alarmBook) {
+        alarmBook.ResetLairAlarm();   // nobody has seen V yet at this place
+      }
+      CBLog.Info(n"Rivals", s"Rival \(r.id) is waiting at their place.");
+      // Their people with them (Rivals/RivalLife.reds).
+      CBLairGuards(sys, game, des, r, at, walks[0], center);
     }
+    return CBLairMissNone();
   }
   return CBLairMissNoSpot();
 }

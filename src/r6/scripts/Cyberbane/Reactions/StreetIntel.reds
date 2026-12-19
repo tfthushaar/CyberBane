@@ -834,7 +834,7 @@ public class CBStreetIntel {
     }
     let reg = IsDefined(sys) ? sys.GetRegistry() : null;
     if IsDefined(reg) {
-      for p in reg.GetAll() {
+      for p in reg.Near(sys, game, ppos) {
         if this.LyingHere(sys, p, ppos, fwd, des) {
           return p;
         }

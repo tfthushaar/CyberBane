@@ -4,6 +4,31 @@
 
 // Gang cars.
 
+// Somebody of ours into a seat: the one way anybody Cyberbane moves is put in a car. Only a seat the car in the world
+// really has and nobody sits in (the game's own test, VehicleComponent.IsSlotAvailable, read from the live car): a seat
+// list read from a record can differ from the car standing there, a car another mod rebuilt or repainted at runtime
+// among them, and the engine was handed a seat that car did not have. False when they were not sent.
+public func CBMountSeat(game: GameInstance, p: ref<ScriptedPuppet>, car: ref<VehicleObject>, seat: CName, instant: Bool,
+                        opt entry: CName) -> Bool {
+  if !IsDefined(p) || !IsDefined(car) || !car.IsAttached() || !IsNameValid(seat)
+     || !VehicleComponent.IsSlotAvailable(game, car, seat) {
+    return false;
+  }
+  let data = new MountEventData();
+  data.slotName = seat;
+  data.mountParentEntityId = car.GetEntityID();
+  data.isInstant = instant;
+  data.ignoreHLS = true;
+  if IsNameValid(entry) {
+    data.entrySlotName = entry;
+  }
+  let evt = new MountAIEvent();
+  evt.name = n"Mount";
+  evt.data = data;
+  p.QueueEvent(evt);
+  return true;
+}
+
 // The seats a vehicle record really has, driver first.
 public func CBVehicleSeatNames(record: TweakDBID) -> array<CName> {
   let names: array<CName>;
@@ -328,6 +353,13 @@ public func CBSpawnVehicleArrival(sys: ref<CyberbaneSystem>, game: GameInstance,
     CBCarRefused(CBSpawnBlockWhy());
     return false;
   }
+  // The crew are created beside the car, so the car's spot meets the floor every person does (CBCreateSpawn). An
+  // ambush spot up the road is still never on top of V.
+  if CBSpawnTooNear(game, pos, false) {
+    CBNoteSpawnBlock(CBBlockTooNear());
+    CBCarRefused(CBBlockLabel(CBBlockTooNear()));
+    return false;
+  }
   let carSeats = 0;
   let record = CBArrivalVehicle(factionId, crew, RandRange(0, 4), carSeats);
   if !TDBID.IsValid(record) || carSeats <= 0 {
@@ -575,6 +607,13 @@ public func CBOnArrivalCarAttached(sys: ref<CyberbaneSystem>, game: GameInstance
     CBRemoveOne(game, des, car.GetEntityID(), false, true);
     return;
   }
+  // V right beside it by now: its crew would appear next to V (CBSpawnTooNear). The car goes, and they come another way.
+  if CBSpawnTooNear(game, car.GetWorldPosition(), false) {
+    CBCarRefused(CBBlockLabel(CBBlockTooNear()));
+    sys.ClearPendingArrival();
+    CBRemoveOne(game, des, car.GetEntityID(), false, true);
+    return;
+  }
   // The seats this car really has, from its own record (CBVehicleSeatNames).
   let seatNames: array<CName>;
   let rec: ref<Vehicle_Record>;
@@ -724,16 +763,8 @@ public func CBOnArrivalCrewAttached(sys: ref<CyberbaneSystem>, game: GameInstanc
   if !IsNameValid(seatName) {
     return;
   }
-  let data = new MountEventData();
-  data.slotName = seatName;
-  data.mountParentEntityId = carId;
-  data.isInstant = true;
-  data.ignoreHLS = true;
   CBTrace("vehicle: seating a crew member");
-  let evt = new MountAIEvent();
-  evt.name = n"Mount";
-  evt.data = data;
-  puppet.QueueEvent(evt);
+  CBMountSeat(game, puppet, car, seatName, true);   // a seat the car lacks: this one walks
 
   if sys.IsArrivalFull() {
     CBSendCarOff(sys, game, carId, sys.GetArrivalCarSlot());

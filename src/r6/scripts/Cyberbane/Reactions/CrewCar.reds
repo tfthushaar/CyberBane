@@ -95,22 +95,17 @@ func CBBoardWithV(owner: ref<ScriptedPuppet>, vehicle: wref<VehicleObject>, inst
       human.OnSeatReserved(carId);   // the game's note of which car holds their reservation, released on death or detach
     }
   }
+  CBTrace("vehicle: one of V's people takes a seat of their own");
+  let entry = Equals(owner.GetHighLevelStateFromBlackboard(), gamedataNPCHighLevelState.Combat) ? n"combat" : n"";
+  if !CBMountSeat(game, owner, vehicle, seat, instant, entry) {
+    if IsDefined(ai) {
+      ai.ReleaseSeatReservedBy(id);
+    }
+    return false;
+  }
   owner.cbSeatCar = carId;
   owner.cbSeatName = seat;
   owner.cbSeatAt = now;
-  let data = new MountEventData();
-  data.slotName = seat;
-  data.mountParentEntityId = carId;
-  data.isInstant = instant;
-  data.ignoreHLS = true;
-  if Equals(owner.GetHighLevelStateFromBlackboard(), gamedataNPCHighLevelState.Combat) {
-    data.entrySlotName = n"combat";
-  }
-  let evt = new MountAIEvent();
-  evt.name = n"Mount";
-  evt.data = data;
-  CBTrace("vehicle: one of V's people takes a seat of their own");
-  owner.QueueEvent(evt);
   return true;
 }
 

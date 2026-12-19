@@ -11,6 +11,14 @@ public class CBNpcRegistry {
   private let m_npcs: array<wref<ScriptedPuppet>>;
   // Whether Add may prune once more before the next tick's own prune.
   private let m_addPruneArmed: Bool;
+  // The people right by V (Near), where V was when they were gathered, and when.
+  private let m_near: array<wref<ScriptedPuppet>>;
+  private let m_nearAt: Vector4;
+  private let m_nearUntil: Float;
+  // What was looked through since the last report (Report).
+  private let m_walks: Int32;
+  private let m_walked: Int32;
+  private let m_gathers: Int32;
 
   public func Add(puppet: ref<ScriptedPuppet>) -> Void {
     if !IsDefined(puppet) {
@@ -90,6 +98,40 @@ public class CBNpcRegistry {
 
   // Ask CBNpcSafe of each entry before reading native state from it (see the top of this file).
   public func GetAll() -> array<wref<ScriptedPuppet>> {
+    this.m_walks += 1;
+    this.m_walked += ArraySize(this.m_npcs);
     return this.m_npcs;
+  }
+
+  // The people close enough to V to talk to or lean over, for what asks several times a second who V is facing: the
+  // whole list, two hundred people on a busy street, was walked five times a second for somebody within arm's reach.
+  // Gathered again twice a second, or once V has moved, from far enough out (RegistryNearRadius) that nobody reaches V in
+  // between. The same rule as GetAll: CBNpcSafe before anything native.
+  public func Near(sys: ref<CyberbaneSystem>, game: GameInstance, at: Vector4) -> array<wref<ScriptedPuppet>> {
+    let now = CBSimNow(game);
+    if now < this.m_nearUntil && this.m_nearUntil - now <= CBConfig.RegistryNearSeconds()
+       && Vector4.Distance(at, this.m_nearAt) <= CBConfig.RegistryNearMoved() {
+      return this.m_near;
+    }
+    ArrayClear(this.m_near);
+    for p in this.m_npcs {
+      // Somebody still coming into the world goes in unread: nothing native is asked of them yet, and the caller's own
+      // CBNpcSafe lets them in on the same tick the whole list would have.
+      if IsDefined(p) && (!CBNpcSafe(sys, p) || Vector4.Distance(at, p.GetWorldPosition()) <= CBConfig.RegistryNearRadius()) {
+        ArrayPush(this.m_near, p);
+      }
+    }
+    this.m_nearAt = at;
+    this.m_nearUntil = now + CBConfig.RegistryNearSeconds();
+    this.m_gathers += 1;
+    return this.m_near;
+  }
+
+  // Once a minute, in the log at Verbose: how much was looked through, for telling a slow spot from a fast one.
+  public func Report() -> Void {
+    CBLog.Verbose(n"Perf", s"People looked through in the last minute: \(this.m_walked) in \(this.m_walks) passes, and \(this.m_gathers) gatherings of the people by V. \(this.Count()) around now.");
+    this.m_walks = 0;
+    this.m_walked = 0;
+    this.m_gathers = 0;
   }
 }

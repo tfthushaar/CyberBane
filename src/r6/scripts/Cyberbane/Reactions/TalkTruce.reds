@@ -136,7 +136,7 @@ public class CBTalkTruce {
                         ppos: Vector4, p: wref<ScriptedPuppet>) -> Void {
     // Our own fields first, then the per-NPC gate before anything native is read.
     if !IsDefined(p) || p.cbFacedownHeld || p.cbSurrendered || p.cbGaveUp || p.cbMercyOpen || p.cbMoraleBroken
-       || p.cbDamagedByPlayer || !CBNpcSafe(sys, p) || p.IsPlayer() || p.IsDead() || !CBStillStanding(p) {
+       || p.cbDamagedByPlayer || !CBNpcSafe(sys, p) || p.IsPlayer() {
       return;
     }
     let id = p.GetEntityID();
@@ -157,6 +157,9 @@ public class CBTalkTruce {
     let forFacedown = (this.m_owners & CBTruceFacedown()) != 0 && Equals(faction, this.m_fdFaction);
     let forParley = (this.m_owners & CBTruceParley()) != 0 && Equals(faction, this.m_parleyFaction);
     if !forTalk && !forFacedown && !forParley {
+      return;
+    }
+    if !CBStillStanding(p) {
       return;
     }
     // A street conversation does not stop a crew sent after V; a Rival's facedown holds the Rival's own, and a sergeant's
@@ -331,26 +334,23 @@ public func CBSidesWithV(p: wref<ScriptedPuppet>) -> Bool {
 @addField(ScriptedPuppet)
 public let cbSidesWithV: Bool;
 
-func CBSidesWithVNow(p: wref<ScriptedPuppet>) -> Bool {
-  if !IsDefined(p) || !p.IsAttached() || p.IsDead() {
-    return false;
-  }
-  let sys = CyberbaneSystem.Get(p.GetGame());
-  if !IsDefined(sys) || !CBNpcSafe(sys, p) || p.IsCrowd() {
-    return false;
-  }
-  let des = GameInstance.GetDynamicEntitySystem();
-  if IsDefined(des) && des.IsTagged(p.GetEntityID(), n"CB_Turned") {
-    return false;   // one of V's crew who turned on V
-  }
-  let gang = CBClassifyFaction(p);
+// A gang whose people stand with V: switched on, and friendly or allied.
+func CBGangSidesWithV(sys: ref<CyberbaneSystem>, gang: CName) -> Bool {
   let score = sys.GetScore();
   if !IsNameValid(gang) || !IsDefined(score) || !CBFactionOn(gang) {
     return false;
   }
   let posture = score.GetPosture(gang);
-  if !Equals(posture, ECBPosture.Allied) && !Equals(posture, ECBPosture.Friendly) {
+  return Equals(posture, ECBPosture.Allied) || Equals(posture, ECBPosture.Friendly);
+}
+
+// One of a gang that stands with V (CBGangSidesWithV, asked by the caller once for the whole gang), past CBNpcSafe.
+func CBOneSidesWithV(des: ref<DynamicEntitySystem>, p: wref<ScriptedPuppet>) -> Bool {
+  if p.IsDead() || p.IsCrowd() {
     return false;
+  }
+  if IsDefined(des) && des.IsTagged(p.GetEntityID(), n"CB_Turned") {
+    return false;   // one of V's crew who turned on V
   }
   // V turned on their own, close by: then it is their fight too, as it is for any gang. Held regardless, V could cut down a
   // friendly gang's people one at a time while the rest stood and watched.
@@ -390,10 +390,25 @@ public func CBGangHurtTick(sys: ref<CyberbaneSystem>) -> Void {
       p.cbGangHurtNear = near;
     }
   }
-  // After the above: siding with V ends once V hurt one of theirs near them.
+  // After the above: siding with V ends once V hurt one of theirs near them. How a gang stands with V is asked once for
+  // each gang here, not once for everybody in the street.
+  let des = GameInstance.GetDynamicEntitySystem();
+  let asked: array<CName>;
+  let sides: array<Bool>;
   for p in people {
     if IsDefined(p) {
-      p.cbSidesWithV = CBSidesWithVNow(p);
+      let with = false;
+      if CBNpcSafe(sys, p) {
+        let gang = CBClassifyFaction(p);
+        let g = ArrayFindFirst(asked, gang);
+        if g < 0 {
+          g = ArraySize(asked);
+          ArrayPush(asked, gang);
+          ArrayPush(sides, CBGangSidesWithV(sys, gang));
+        }
+        with = sides[g] && CBOneSidesWithV(des, p);
+      }
+      p.cbSidesWithV = with;
     }
   }
 }

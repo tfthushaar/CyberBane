@@ -195,6 +195,7 @@ public func CBCrewKeepLookNow(sys: ref<CyberbaneSystem>, game: GameInstance, m: 
     return 2;
   }
   m.look = look;
+  p.cbLookPassed = false;
   let bb = CBCrewBodyBook.Get(game);
   if IsDefined(bb) {
     bb.SetLook(bb.Remember(m), m.record, look);
@@ -203,10 +204,19 @@ public func CBCrewKeepLookNow(sys: ref<CyberbaneSystem>, game: GameInstance, m: 
   return 0;
 }
 
-// A new look the next time they come: the game picks one and that one is kept (CBCrewKeepLook).
+// The look this body has on is one V wants them out of.
+@addField(ScriptedPuppet)
+public let cbLookPassed: Bool;
+
+// A new look the next time they come: the game picks one and that one is kept (CBCrewKeepLook). The body they are in now
+// is marked, or the look it has on was learnt again a moment later (CBCrewLearnLooks) and they came back in it.
 public func CBCrewNewLook(game: GameInstance, m: ref<CBCrewMember>) -> Void {
   if !IsDefined(m) {
     return;
+  }
+  let here = CBCrewBodyInWorld(game, m.id);
+  if IsDefined(here) {
+    here.cbLookPassed = true;
   }
   m.look = n"";
   let bb = CBCrewBodyBook.Get(game);

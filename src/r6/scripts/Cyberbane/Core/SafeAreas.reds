@@ -23,7 +23,9 @@ public func CBBlockStory() -> Int32 = 11
 public func CBBlockHomeGround() -> Int32 = 12
 public func CBBlockTalking() -> Int32 = 13
 public func CBBlockNoPath() -> Int32 = 14
-public func CBBlockCount() -> Int32 = 15
+// Closer to V than anybody may be put down (CBSpawnTooNear).
+public func CBBlockTooNear() -> Int32 = 15
+public func CBBlockCount() -> Int32 = 16
 
 // Every refusal is counted for the placement under way, so the log and the Hub name the reason that refused the most
 // spots, never only the last one tried: the last-resort spot used to write "out of your sight" whatever stopped it, 237
@@ -86,6 +88,9 @@ public func CBBlockLabel(reason: Int32) -> String {
   }
   if reason == CBBlockNoPath() {
     return CBT(n"Cyberbane-SafeAreas-NoWayToYou");
+  }
+  if reason == CBBlockTooNear() {
+    return CBT(n"Cyberbane-SafeAreas-OnlyRightBesideYou");
   }
   return "";
 }

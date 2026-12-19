@@ -916,8 +916,8 @@ func CBCrewTaxCollectTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref
   let ppos = player.GetWorldPosition();
   let shop: ref<ScriptedPuppet>;
   for p in reg.GetAll() {
-    if !IsDefined(shop) && CBNpcSafe(sys, p) && !p.IsDead() && p.IsVendor()
-       && Vector4.Distance(p.GetWorldPosition(), ppos) <= CBConfig.CrewTaxShopRange() {
+    if !IsDefined(shop) && CBNpcSafe(sys, p) && Vector4.Distance(p.GetWorldPosition(), ppos) <= CBConfig.CrewTaxShopRange()
+       && !p.IsDead() && p.IsVendor() {
       shop = p;
     }
   }
@@ -1012,7 +1012,7 @@ func CBCrewCounterTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CB
 
 // Their people come for V as one of their hit squads, as a war's wave does (Reactions/GangWarFight.reds). True when
 // the fight is set.
-func CBCrewCounterStart(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName) -> Bool {
+func CBCrewCounterStart(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName, opt ally: CName) -> Bool {
   let wf = CBWarFightBook.Get(game);
   let player = GetPlayer(game);
   if !IsDefined(wf) || !IsDefined(player) || wf.on || sys.GetTickCount() < wf.nextTry || CBWarFightHeld(sys, game, gang, false) {
@@ -1030,6 +1030,10 @@ func CBCrewCounterStart(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CNa
     wf.Reset();
     wf.nextTry = sys.GetTickCount() + CBConfig.WarFightRetryTicks();
     return false;
+  }
+  // On streets shared with a friend, the friend's people first (Model/Pacts.reds).
+  if IsNameValid(ally) {
+    CBWarAllyComes(sys, game, ally);
   }
   // The fighters and the guards come to hold the crew's own corners (Reactions/GangWarFight.reds).
   CBWarSquadsJoin(sys, game, wf, 0, gang, CBConfig.WarFightSize());
@@ -1631,6 +1635,18 @@ func CBCrewFrontPinsTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<
       ArrayPush(wantAt, ca);
       ArrayPush(wantText, CBTf(n"Cyberbane-CrewLife-CounterPin", [CBCapFirst(CBFactionLabel(lb.CaGang()))]));
       ArrayPush(wantDesc, CBT(n"Cyberbane-MapPins-CounterDesc"));
+    }
+  }
+  // A friend the crew shares a district with, asking for help there (Model/Pacts.reds).
+  let pb = CBPactBook.Get(game);
+  if IsDefined(pb) && pb.HelpWantsV() {
+    let help: Vector4;
+    let helpIn = CBPactDistrict(pb.HelpRule());
+    if CBPlaceInDistrict(game, helpIn, help) {
+      ArrayPush(wantKey, n"CB_PactHelp");
+      ArrayPush(wantAt, help);
+      ArrayPush(wantText, CBTf(n"Cyberbane-Pact-HelpPin", [CBCapFirst(CBFactionLabel(pb.HelpGang())), CBDistrictLabel(helpIn)]));
+      ArrayPush(wantDesc, CBT(n"Cyberbane-Pact-HelpPinDesc"));
     }
   }
   // Map markers off: none of them.

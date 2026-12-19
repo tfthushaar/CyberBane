@@ -179,7 +179,7 @@ func CBLoiterJoin(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CBLoite
       book.AddOut(body, m.id, tick);
       CBCancelMove(p);   // the step they were standing on, before the one order they get now
       CBMakeFollower(p, player);
-      CBCrewArmFromKit(game, p, m);
+      CBCrewDrawGiven(game, p);
       joined += 1;
       if !IsDefined(speaker) {
         speaker = p;

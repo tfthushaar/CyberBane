@@ -296,6 +296,21 @@ class CBLedgerBook
   m_quiet: array<Float>
   m_adapt: array<Int32>
 
+class CBPactBook
+  m_rule: array<Int32>
+  m_state: array<Int32>
+  m_beaten: array<Int32>
+  m_since: array<Float>
+  m_nextAt: array<Float>
+  m_missed: array<Int32>
+  m_told: Int32
+  m_nextOffer: Float
+  m_helpRule: Int32
+  m_helpGang: CName
+  m_helpAt: Float
+  m_helpState: Int32
+  m_helpSaid: Int32
+
 class CBStreetBook
   m_placeKind: array<CName>
   m_placeGang: array<CName>

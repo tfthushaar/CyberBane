@@ -133,15 +133,16 @@ public func OnRoleSet(owner: wref<GameObject>) -> Void {
 @addField(AIFollowerRole)
 public let cbCleared: Bool;
 
+public func CBOnFollowerRole(npc: ref<ScriptedPuppet>) -> Bool {
+  let ai = IsDefined(npc) && npc.IsAttached() ? npc.GetAIControllerComponent() : null;
+  let role = IsDefined(ai) ? ai.GetCurrentRole() : null;
+  return IsDefined(role) && Equals(role.GetRoleEnum(), EAIRole.Follower);
+}
+
 // Off the follower role, when that is the role they are on: the way the game takes one off (quickhackEffectors.script,
 // at the end of its friendly hack), so no role is cleared that was never set. True when it was cleared.
 public func CBDropFollowerRole(npc: ref<ScriptedPuppet>) -> Bool {
-  if !IsDefined(npc) || !npc.IsAttached() {
-    return false;
-  }
-  let ai = npc.GetAIControllerComponent();
-  let role = IsDefined(ai) ? ai.GetCurrentRole() : null;
-  if !IsDefined(role) || NotEquals(role.GetRoleEnum(), EAIRole.Follower) {
+  if !CBOnFollowerRole(npc) {
     return false;
   }
   // Never on a body whose senses never ran (CBSensesNeverRan): the game's tidy-up would read a sensor that was never

@@ -246,7 +246,9 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
   let spots: array<Vector4>;
   // V standing at the marker sees the corner round it: once V has waited a while, its cars are looked for further down
   // the street too, still out of V's sight, and it drives up to V from there.
-  let waited = run.heldSince > 0.0 && CBGameSeconds(game) - run.heldSince >= CBConfig.ConvoyWideAfter();
+  // Standing right at it, at once: nothing may be put down round V there (CBSpawnTooNear), so the near search is spent.
+  let waited = Vector4.Distance(ppos, at) < CBConfig.SpawnNeverNearer()
+            || (run.heldSince > 0.0 && CBGameSeconds(game) - run.heldSince >= CBConfig.ConvoyWideAfter());
   if !CBPursuitPointsAround(game, ppos, at, Max(CBConfig.CarPointCandidates(), ArraySize(records) * 3), 4.0,
                             waited ? CBConfig.ConvoyWideReach() : 60.0, spots) {
     CBStreetWhyNot(game, "convoy", "no road near its start to put its cars on yet");
@@ -277,7 +279,7 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
     let ori: Quaternion;
     if CBCarSpotOn(game, spots[best], at, CBConfig.ConvoyRoadRise(), toward, openAir, ground, pos, ori)
        && CBPointHiddenFrom(game, ppos, fwd, ground) && !CBSafeAreaBlocksSpawn(game, ground)
-       && CBConvoySpotClear(usable, pos) {
+       && !CBSpawnTooNear(game, ground, false) && CBConvoySpotClear(usable, pos) {
       ArrayPush(usable, pos);
       ArrayPush(facings, ori);
     }
@@ -355,16 +357,8 @@ public func CBApiConvoySetUp(sys: ref<CyberbaneSystem>, game: GameInstance, pupp
   if !IsDefined(car) || !car.IsAttached() || VehicleComponent.IsMountedToVehicle(game, puppet.GetEntityID()) {
     return;
   }
-  let data = new MountEventData();
-  data.slotName = run.crewSeat[k];
-  data.mountParentEntityId = run.cars[run.crewCar[k]];
-  data.isInstant = true;
-  data.ignoreHLS = true;
   CBTrace("vehicle: seating a convoy crew member");
-  let evt = new MountAIEvent();
-  evt.name = n"Mount";
-  evt.data = data;
-  puppet.QueueEvent(evt);
+  CBMountSeat(game, puppet, car, run.crewSeat[k], true);
 }
 
 // One order to one car: the game's way, the event and the first order together (as CBDriveAtPlayer gives them).

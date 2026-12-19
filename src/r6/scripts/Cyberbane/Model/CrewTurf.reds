@@ -272,6 +272,18 @@ public func CBCrewTurfTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Voi
     }
     CBLog.Info(n"Model", s"Street tax from \(ArraySize(held)) districts the crew holds: \(total)eb into the kitty.");
   }
+  // And its cut of those it shares with a friend (Model/Pacts.reds): all of it through the crew, the friend's people do the
+  // collecting.
+  let shared: array<String>;
+  let cut = IsDefined(jb) ? CBPactCutToday(sys, game, shared) : 0;
+  if cut > 0 {
+    jb.AddKitty(cut);
+    CBFileLog(sys, n"CrewTax", now, sys.GetCurrentDistrict(), n"", Cast<Float>(cut));
+    if CBMessagesOn() {
+      CBCrewText(sys, game, null, CBTf(n"Cyberbane-Pact-CutIsIn", [s"\(cut)", CBListWords(shared)]));
+    }
+    CBLog.Info(n"Model", s"The crew's cut of \(ArraySize(shared)) shared districts: \(cut)eb into the kitty.");
+  }
 }
 
 // What the crew counts for and the streets it holds, a line for the Crew page; "" with no crew.

@@ -14,6 +14,21 @@ public class CyberbaneRuntime extends ScriptableService {
   // Where the last of ours was put down (Spawn/Spawner.reds, CBCreateSpawn), for a place pin before the body is in the
   // world (a favour's lookout, Spawn/LivingStreet.reds).
   public let lastSpawnAt: Vector4;
+  // Whether the game hands Cyberbane its words (Localization/Text.reds, CBLocalizationDown): 0 not known yet, 1 it does,
+  // 2 it does not, and Cyberbane reads its own English. The English package, built once when it is needed.
+  public let locState: Int32;
+  public let englishPack: ref<IScriptable>;
+  public let locTold: Bool;
+  // Street Allegiance's choices, from its last look (Compat/StreetAllegiance.reds): the gangs it holds, and at which
+  // view (1 Allied, 3 Neutral).
+  public let saGangs: array<CName>;
+  public let saView: Int32;
+  public let saFound: Bool;
+  // People put down away from a place they belong at, who walk to it once they are standing (CBPlacedWalkIns): who,
+  // where to, and when they were put down (sim seconds).
+  public let walkInIds: array<EntityID>;
+  public let walkInTo: array<Vector4>;
+  public let walkInAt: array<Float>;
   // What the log last said about the language V speaks (Compat/NativeLanguage.reds): 0 nothing yet, 1 English, 2 not.
   public let vLanguageSaid: Int32;
   // The apex squad last sent and the seed its warning named it from (Spawn/FactionApex.reds, CBProcessPendingApex): the

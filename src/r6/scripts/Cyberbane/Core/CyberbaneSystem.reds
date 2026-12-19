@@ -148,6 +148,7 @@ public class CyberbaneSystem extends ScriptableSystem {
   private let m_lastTickGameTime: Float;      // in-game seconds at the last processed tick (time-jump detector)
   private let m_streamSettleTicks: Int32;     // ticks to sit out after a transition / time jump (crash safety)
   private let m_attachCount: Int32;           // entities attached since the last tick (streaming-flood detector)
+  private let m_heavyStreaming: Bool;         // this tick saw a flood of them (read by the hunt's search orders)
   // The car arrival in progress (spec §9.9). Session-only: a convoy half way through boarding
   // is not something that should survive a save, and the hunt timer will send another.
   private let m_pendingSquadFaction: CName;   // gang whose vendetta squad is on its way
@@ -906,6 +907,7 @@ public class CyberbaneSystem extends ScriptableSystem {
     let attached = this.m_attachCount;
     this.m_attachCount = 0;
     let heavyStreaming = attached >= CBConfig.FloodAttachThreshold();
+    this.m_heavyStreaming = heavyStreaming;
     if IsDefined(this.m_registry) {
       this.m_registry.ArmPrune();   // one prune from a full registry's next add, at most
     }
@@ -1027,6 +1029,7 @@ public class CyberbaneSystem extends ScriptableSystem {
     // check above on purpose: a payment comes out of the player's pocket, and the player has to be V.
     this.ServiceHubActions(game);
     CBProtectionTick(this, game);   // protection asked for on the Hub, and each deal's collections (Economy/Protection.reds)
+    CBPactTick(this, game);         // the districts V's crew shares with a friend (Model/Pacts.reds)
 
     this.m_tickCount += 1;
     // Safe-area check every tick, not on the slow sample: you can walk into a bar or a
@@ -1040,8 +1043,17 @@ public class CyberbaneSystem extends ScriptableSystem {
     if IsDefined(homeBook) {
       homeBook.Tick(this, game, heavyStreaming);
     }
+    if this.m_tickCount % 60 == 7 && IsDefined(this.m_registry) && CBCurrentLogLevel() >= CBLogLevelVerbose() {
+      this.m_registry.Report();
+    }
     if this.m_tickCount % 30 == 0 {
       CBRefreshJobPins(this, game);       // every active objective's pins, not only the tracked one
+    }
+    if this.m_tickCount % 10 == 6 {
+      CBLocalizationNotice(game);       // once, if the game is not handing mods their texts
+    }
+    if this.m_tickCount % 5 == 1 {
+      CBStreetAllegianceTick(this, game);   // the gangs chosen in Street Allegiance, held at peace with V here too
     }
     if this.m_tickCount % 3 == 0 {
       CBRefreshQuestPins(this, game);
@@ -1055,6 +1067,9 @@ public class CyberbaneSystem extends ScriptableSystem {
     }
     if this.m_tickCount % 5 == 2 {
       CBCompanionHostilityTick(this, game);   // V's companions and ours, set against each other
+    }
+    if this.m_tickCount % 2 == 1 {
+      CBPlacedWalkIns(this, game);      // people put down away from their place walk to it
     }
     if this.m_tickCount % CBConfig.CutOffPassTicks() == 0 {
       CBCutOffTick(this, game);         // and of anyone who cannot get to V, however close
@@ -1237,6 +1252,11 @@ public class CyberbaneSystem extends ScriptableSystem {
 
   public func SetLastLoggedChrome(v: Int32) -> Void {
     this.m_lastLoggedChrome = v;
+  }
+
+  // A flood of entities streaming in this tick: work that can wait a tick waits.
+  public func IsHeavyStreaming() -> Bool {
+    return this.m_heavyStreaming;
   }
 
   public func GetTickCount() -> Int32 {
@@ -3858,6 +3878,7 @@ public class CyberbaneSystem extends ScriptableSystem {
     if IsDefined(protection) {
       protection.Clear();   // and nobody is paid to stay away
     }
+    CBPactsForget(this, game);   // nor shares a district with the crew
     let carry = CBCarryBook.Get(game);
     if IsDefined(carry) {
       carry.Clear();        // nor is the street waiting on anything the old name had going
@@ -4640,6 +4661,11 @@ public class CyberbaneSystem extends ScriptableSystem {
   // Drop a pending escapee when V catches and kills it (by entity id). This is what stops someone you knocked out and
   // then finished from still coming back as a Spared Rival.
   public func DropEscapeeByEntity(id: EntityID) -> Void {
+    // And one already put by to come back later as a Rival (Grudges take time, Rivals/Births.reds).
+    let waiting = CBRivalWaitBook.Get(this.GetGameInstance());
+    if IsDefined(waiting) {
+      waiting.BodyDied(id);
+    }
     let i = 0;
     while i < ArraySize(this.m_escapees) {
       let e = this.m_escapees[i];
@@ -4770,6 +4796,11 @@ public class CyberbaneSystem extends ScriptableSystem {
       if IsDefined(prof) {
         st.standing = prof.baselineStanding;
       }
+    }
+    // Somebody to send from the first day, until V meets one of theirs to go by (Model/Reputation.reds): without it, a war on a gang
+    // V had never fought put nobody on the street until the next load.
+    if CBFactionFieldsSquads(id) {
+      st.sampleRecord = CBGangRankRecord(id);
     }
     ArrayPush(this.m_factions, st);
     return st;

@@ -505,8 +505,11 @@ public func CBHuntTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
   // Orders, a few at a time. Searching hunters get a fresh point every so often; located hunters
   // are kept coming while they are not already on V.
   let every = sys.GetHuntState() == CBHuntLocated() ? CBConfig.ChaseRefreshEveryTicks() : CBConfig.HuntSearchOrderTicks();
-  // No search orders while V is on a job: they hold where they are rather than walk into it.
-  if now % every == 0 && !(sys.IsInQuestArea() && sys.GetHuntState() != CBHuntLocated())
+  // No search orders while V is on a job: they hold where they are rather than walk into it. Nor, while they are only
+  // searching, in a tick a flood of people streamed in: picking search points asks the navmesh, and a searcher missing
+  // one pass is not noticed. Hunters who have found V are never held.
+  let searchWaits = sys.IsHeavyStreaming() && sys.GetHuntState() != CBHuntLocated();
+  if now % every == 0 && !searchWaits && !(sys.IsInQuestArea() && sys.GetHuntState() != CBHuntLocated())
      && sys.GetStoryHold() == CBStoryNone() && !sys.IsInSanctuary() && !jobLike {
     let done = 0;
     CBHuntOrderTag(sys, game, des, ppos, n"CB_Rival", done);

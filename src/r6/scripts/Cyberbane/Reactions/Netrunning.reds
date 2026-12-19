@@ -190,22 +190,25 @@ public class CBHackedAllyCallback extends DelayCallback {
     }
     p.cbHackedQueued = false;
     let game = p.GetGame();
-    // A drone burnt out at the end of the hack keeps the role; it goes with the body, as a fallen follower's does.
-    if !CBNpcSafe(CyberbaneSystem.Get(game), p) || !CBStillStanding(p) {
+    if !CBNpcSafe(CyberbaneSystem.Get(game), p) {
       return;
     }
-    let friendly = StatusEffectSystem.ObjectHasStatusEffect(p, t"BaseStatusEffect.SetFriendly");
-    if friendly && !p.cbHackedAlly {
-      // A quest's robot is the quest's: on a follower role it read as a story companion and held Cyberbane back.
-      if CBNetrunningOn() && !p.IsQuest() && CBMakeFollower(p, GetPlayer(game)) {
-        p.cbHackedAlly = true;
-        CBLog.Info(n"Crew", "A robot V set friendly follows V while the hack lasts.");
+    if !StatusEffectSystem.ObjectHasStatusEffect(p, t"BaseStatusEffect.SetFriendly") {
+      // Over, and forgotten before anything else is asked: an android is shut down with the hack, and one that was not
+      // standing kept the mark and never followed when V hacked it again. A drone burnt out at the end keeps the role; it
+      // goes with the body, as a fallen follower's does.
+      let was = p.cbHackedAlly;
+      p.cbHackedAlly = false;
+      if was && !p.IsDead() && Equals(p.GetNPCType(), gamedataNPCType.Android) {
+        CBDropFollowerRole(p);
       }
       return;
     }
-    if !friendly && p.cbHackedAlly {
-      p.cbHackedAlly = false;
-      CBDropFollowerRole(p);
+    // On the role itself, not the mark: the game takes the follower role off every time the hack goes on (SetFriendlyEffector).
+    // A quest's robot is the quest's: on a follower role it read as a story companion and held Cyberbane back.
+    if CBStillStanding(p) && !CBOnFollowerRole(p) && CBNetrunningOn() && !p.IsQuest() && CBMakeFollower(p, GetPlayer(game)) {
+      p.cbHackedAlly = true;
+      CBLog.Info(n"Crew", "A robot V set friendly follows V while the hack lasts.");
     }
   }
 }

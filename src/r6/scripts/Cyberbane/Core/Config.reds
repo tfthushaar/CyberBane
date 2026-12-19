@@ -667,6 +667,32 @@ public abstract class CBConfig {
   public static func CrewFootPerLoss() -> Float = 0.03
   public static func CrewTurfPush() -> Float = 1.0
   public static func CrewTurfTaxPerDistrict() -> Float = 250.0
+  // Districts shared with a friendly gang (Model/Pacts.reds). What the crew has to count for before one is offered, more
+  // for the strongest; what each side's standing moves by when it is agreed, won, held, let down and ended.
+  public static func PactWeight() -> Float = 25.0
+  public static func PactWeightStrong() -> Float = 50.0
+  public static func PactAgreedStanding() -> Float = 8.0
+  public static func PactHeldStanding() -> Float = 4.0
+  public static func PactMissedStanding() -> Float = 4.0
+  public static func PactEndedStanding() -> Float = 15.0
+  // The crew's hold there once it is won; a day's money for a whole district, of which it gets its share; the ground lost
+  // for each call for help in a row that went badly, and how many of those let down end it.
+  public static func PactFoothold() -> Float = 0.3
+  public static func PactCutPerDistrict() -> Float = 400.0
+  public static func PactSlipPerMiss() -> Float = 0.1
+  public static func PactMissesMost() -> Int32 = 3
+  // Between one of its wars and the next; between offers, and how long one waits on the phone; between calls for help.
+  public static func PactWarGapHours() -> Float = 20.0
+  public static func PactOfferGapDays() -> Float = 2.0
+  public static func PactOfferOpenHours() -> Float = 12.0
+  public static func PactHelpMinDays() -> Float = 3.0
+  public static func PactHelpMaxDays() -> Float = 6.0
+  // People sent instead of V: how many, the odds either way, and who comes back hurt.
+  public static func PactPartyMost() -> Int32 = 4
+  public static func PactPartyOddsLeast() -> Float = 0.25
+  public static func PactPartyOddsMost() -> Float = 0.95
+  public static func PactHurtWon() -> Float = 0.15
+  public static func PactHurtLost() -> Float = 0.6
   // In a district the crew holds, the gang that lost it breaks this much sooner (Reactions/Morale.reds); and the crew's
   // weight adds to V's menace up to this much (Signals/PlayerBuild.reds).
   public static func CrewHeldBreakBonus() -> Float = 0.15
@@ -1396,6 +1422,11 @@ public abstract class CBConfig {
   public static func SpawnMaxFacingCosine() -> Float = 0.342
   // And the shortest distance worth queuing an out-of-view spawn at.
   public static func SpawnMinDistance() -> Float = 25.0
+  // The nearest anybody may be put down at all, whatever placed them (CBCreateSpawn): far enough that they walk into
+  // view rather than appear in it. The engine holds a body until its spot is out of the camera, so a spot a few
+  // metres off behind a pillar became somebody standing right behind V the moment V turned. V's own side, nearer.
+  public static func SpawnNeverNearer() -> Float = 25.0
+  public static func SpawnNeverNearerSide() -> Float = 8.0
   // Nobody sent from a distance is put down nearer than this share of it (the innermost ring the spawner tries).
   public static func SpawnNearestShare() -> Float = 0.4
   // Bearings tried around V before giving up, starting directly behind and widening.
@@ -2358,6 +2389,11 @@ public abstract class CBConfig {
   // ticks), exile's odds, a successor being family, a Rival calling V out instead of coming, what finishing a
   // called-out Rival pays, and what each fallen bodyguard costs the Rival.
   public static func RegistryKeepRadius() -> Float = 120.0
+  // The people by V (CBNpcRegistry.Near): how far out they are gathered, for how long, and how far V may move first.
+  // Talk reaches 5.5 m (TalkKeepRange), so somebody has to come 20 m in half a second to be missed.
+  public static func RegistryNearRadius() -> Float = 30.0
+  public static func RegistryNearSeconds() -> Float = 0.5
+  public static func RegistryNearMoved() -> Float = 5.0
   public static func MercyHolsterTicks() -> Int32 = 3
   // Within this of a Rival V put down, V is still deciding: empty hands do not spare them.
   public static func MercyTalkRadius() -> Float = 10.0
@@ -2453,6 +2489,10 @@ public abstract class CBConfig {
   public static func EventRetryTicks() -> Int32 = 3
   // How far from a home, a guard's post or a stronghold the navmesh's hidden points may be, when the rings find none.
   public static func PlaceAroundPursuitMax() -> Float = 25.0
+  // V at the place: how far out the rest are put down to walk in (CBPlaceAround), and how long a body still being built
+  // keeps its walk waiting before it is forgotten.
+  public static func PlaceWalkInRings() -> array<Float> = [30.0, 38.0, 48.0, 60.0]
+  public static func PlacedWalkInSeconds() -> Float = 60.0
   // V driving faster than this (m/s): people on foot are looked for ahead of the car, this far at a crawl and this far at
   // 30 m/s and over (the game's police look 20 to 60 m ahead).
   public static func SpawnAheadMinSpeed() -> Float = 5.0
@@ -2685,9 +2725,10 @@ public abstract class CBConfig {
   public static func LeadLifetimeHours() -> Float = 24.0
   // V within this distance of the place puts the Rival there, out of V's sight.
   public static func LairPlaceDistance() -> Float = 85.0
-  // No closer to V than this, wherever V is standing. It was 30 m and measured from the place itself, so V standing at
-  // the pin was too close for anybody ever to be put there.
-  public static func LairMinDistance() -> Float = 10.0
+  // Retired in 3.0.6, kept for anything that still reads it: a place's people meet the floor every spawn does
+  // (CBSpawnTooNear), and with V at the pin they come from rings further out and walk in (CBHiddenSpotsNear). It was
+  // once 30 m from the place itself, so V standing at the pin was too close for anybody ever to be put there.
+  public static func LairMinDistance() -> Float = 25.0
   // Further than this from a waiting Rival who never noticed V, and they are taken back out.
   public static func LairLeaveDistance() -> Float = 160.0
   // Buying where a Rival is (the Hub's Ambush button). A rank-one name costs about a mid gig's pay, a gang's leader a

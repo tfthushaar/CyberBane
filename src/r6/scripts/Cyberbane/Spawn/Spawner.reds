@@ -274,16 +274,27 @@ public func CBArrivalMinAway(dist: Float) -> Float {
 // from.
 func CBArrivalUnseen(game: GameInstance, ppos: Vector4, fwd: Vector4, at: Vector4, side: Bool, inSightOk: Bool,
                      minAway: Float) -> Bool {
+  return CBArrivalBlock(game, ppos, fwd, at, side, inSightOk, minAway) == CBBlockNone();
+}
+
+// Why not, or CBBlockNone(). The floor every spawn meets comes first (CBSpawnTooNear), so a spot too near is passed over
+// and the next one tried, rather than spent on a body the door then refuses. Even V's own crew, allowed in sight, are
+// never put down on top of V.
+func CBArrivalBlock(game: GameInstance, ppos: Vector4, fwd: Vector4, at: Vector4, side: Bool, inSightOk: Bool,
+                    minAway: Float) -> Int32 {
+  if CBTooNearFrom(ppos, at, side) {
+    return CBBlockTooNear();
+  }
   if inSightOk {
-    return true;
+    return CBBlockNone();
   }
   if side {
-    return CBPointOutOfSight(game, ppos, fwd, at);
+    return CBPointOutOfSight(game, ppos, fwd, at) ? CBBlockNone() : CBBlockInView();
   }
   if Vector4.Distance(ppos, at) < minAway {
-    return false;
+    return CBBlockInView();
   }
-  return CBPointHiddenFrom(game, ppos, fwd, at);
+  return CBPointHiddenFrom(game, ppos, fwd, at) ? CBBlockNone() : CBBlockInView();
 }
 
 // Stand a candidate navmesh point on the floor under it, or refuse it.
@@ -420,10 +431,45 @@ public func CBFacing(at: Vector4, vAt: Vector4, otherwise: Quaternion) -> Quater
   return Quaternion.BuildFromDirectionVector(new Vector4(dx, dy, 0.0, 0.0));
 }
 
-// Queue one NPC. Split out so the placement loop stays readable.
+// On V's side by the tag they are put down with: V's crew, people lent to V, the crew at a post, on a corner or at home.
+public func CBSpawnSideTag(tag: CName) -> Bool {
+  return Equals(tag, n"CB_Own") || Equals(tag, n"CB_Ally") || Equals(tag, n"CB_Guard") || Equals(tag, n"CB_Loiter")
+      || Equals(tag, n"CB_Home");
+}
+
+// Too close to V for anybody to be put down: the one floor every placement route meets, at the door they all use
+// (CBCreateSpawn). Routes that place round a spot only asked whether a wall hid it, and an event V stood at put its
+// people a few metres off, where they appeared behind V as V turned.
+public func CBSpawnTooNear(game: GameInstance, at: Vector4, side: Bool) -> Bool {
+  let player = GetPlayer(game);
+  return IsDefined(player) && CBTooNearFrom(player.GetWorldPosition(), at, side);
+}
+
+// The same floor, for a caller that already has V's position.
+public func CBTooNearFrom(ppos: Vector4, at: Vector4, side: Bool) -> Bool {
+  return Vector4.Distance(ppos, at) < (side ? CBConfig.SpawnNeverNearerSide() : CBConfig.SpawnNeverNearer());
+}
+
+// One of a group sent to V or called by V (CBSpawnGroup): the same door, and a refusal is written down as what held the
+// arrival up. Only here: the Hub and the log read the last reason as the last arrival's (CBLastSpawnBlock), and a guard
+// post or a hangout turned down at the door would have put its own reason on a crew still on its way.
+func CBCreateArrival(des: ref<DynamicEntitySystem>, record: TweakDBID, appearance: CName, pos: Vector4, orient: Quaternion,
+                     squadTag: CName, out created: EntityID, opt extraTag: CName) -> Bool {
+  if CBCreateSpawn(des, record, appearance, pos, orient, squadTag, created, extraTag) {
+    return true;
+  }
+  CBNoteSpawnBlock(CBSpawnTooNear(GetGameInstance(), pos, CBSpawnSideTag(squadTag)) ? CBBlockTooNear() : CBBlockEngineRefused());
+  return false;
+}
+
+// Queue one NPC. Split out so the placement loop stays readable. Every person Cyberbane puts in the world comes through
+// here (a car's crew is created beside its car, which passes the same floor).
 func CBCreateSpawn(des: ref<DynamicEntitySystem>, record: TweakDBID, appearance: CName,
                    pos: Vector4, orient: Quaternion, squadTag: CName, out created: EntityID,
                    opt extraTag: CName) -> Bool {
+  if CBSpawnTooNear(GetGameInstance(), pos, CBSpawnSideTag(squadTag)) {
+    return false;
+  }
   let spec = new DynamicEntitySpec();
   spec.recordID = record;
   spec.appearanceName = appearance;
@@ -595,7 +641,9 @@ public func CBSpawnGroup(game: GameInstance, record: TweakDBID, appearance: CNam
   let ppos = player.GetWorldPosition();
   let fwd = player.GetWorldForward();
   let openAir = CBArrivalOpenAir(game, ppos);
-  // On V's side (CBSafeAreaBlocksSpawn): V's crew and people lent to V go where their own gate lets them.
+  // On V's side (CBSafeAreaBlocksSpawn): V's crew and people lent to V go where their own gate lets them. Narrower than
+  // CBSpawnSideTag on purpose: those two are called to V, and the crew on a corner (CB_Loiter) is set down like anybody
+  // on the street, out of sight and outside safe areas.
   let side = Equals(squadTag, n"CB_Own") || Equals(squadTag, n"CB_Ally");
   // The same placement that found nowhere a moment ago, with V still about where V was: nowhere again. Answered from
   // that try, with its reason, instead of asking the navmesh and the path finder the same questions every tick (a crew
@@ -675,9 +723,10 @@ public func CBSpawnGroup(game: GameInstance, record: TweakDBID, appearance: CNam
       // Nobody appears where the player is looking (CBArrivalUnseen). V's own side asks it of the first body only, and
       // the rest form up within SpawnGroupRadius; everybody else asks it of every body.
       if ok && (ArraySize(used) == 0 || !side) {
-        ok = CBArrivalUnseen(game, ppos, fwd, at, side, inSightOk, minAway);
+        let why = CBArrivalBlock(game, ppos, fwd, at, side, inSightOk, minAway);
+        ok = why == CBBlockNone();
         if !ok {
-          CBNoteSpawnBlock(CBBlockInView());
+          CBNoteSpawnBlock(why);
         }
       }
       if ok && ArraySize(used) > 0 {
@@ -695,11 +744,9 @@ public func CBSpawnGroup(game: GameInstance, record: TweakDBID, appearance: CNam
       if ok {
         let facing = Quaternion.BuildFromDirectionVector(
           Vector4.Normalize2D(new Vector4(ppos.X - at.X, ppos.Y - at.Y, 0.0, 0.0)));
-        if CBCreateSpawn(des, record, appearance, at, facing, squadTag, lastSpawned, extraTag) {
+        if CBCreateArrival(des, record, appearance, at, facing, squadTag, lastSpawned, extraTag) {
           spawned += 1;
           ArrayPush(used, at);
-        } else {
-          CBNoteSpawnBlock(CBBlockEngineRefused());
         }
       }
     }
@@ -731,10 +778,10 @@ public func CBSpawnGroup(game: GameInstance, record: TweakDBID, appearance: CNam
       let snapped: Vector4;
       let standing: Vector4;
       if CBNavSnap(game, ax, ay, baseZ, snapped) && CBSettleOnGround(game, snapped, standing)
-         && CBPointIsFree(used, standing) && !CBSafeAreaBlocksSpawn(game, standing, side)
+         && !CBTooNearFrom(ppos, standing, side) && CBPointIsFree(used, standing) && !CBSafeAreaBlocksSpawn(game, standing, side)
          && ((side && ArraySize(used) > 0) || CBArrivalUnseen(game, ppos, fwd, standing, side, inSightOk, minAway))
          && CBPointArrivable(game, standing, used, ppos, openAir) {
-        if CBCreateSpawn(des, record, appearance, standing, CBFacing(standing, ppos, orient), squadTag, lastSpawned, extraTag) {
+        if CBCreateArrival(des, record, appearance, standing, CBFacing(standing, ppos, orient), squadTag, lastSpawned, extraTag) {
           spawned += 1;
           ArrayPush(used, standing);
         }
@@ -766,17 +813,19 @@ public func CBSpawnGroup(game: GameInstance, record: TweakDBID, appearance: CNam
            && CBStandOnNavmesh(game, px, py, gz, stand) {
           // Only a usable point ends this lane: placed, or the engine itself turned it down. A point taken, in V's
           // sight or with no way to V is the wrong point, not a refusal, so the next bearing is tried.
-          if (ArraySize(used) == 0 || !side) && !CBArrivalUnseen(game, ppos, fwd, stand, side, inSightOk, minAway) {
-            CBNoteSpawnBlock(CBBlockInView());
+          let why = (ArraySize(used) == 0 || !side) ? CBArrivalBlock(game, ppos, fwd, stand, side, inSightOk, minAway)
+                                                    : (CBTooNearFrom(ppos, stand, side) ? CBBlockTooNear() : CBBlockNone());
+          if why != CBBlockNone() {
+            CBNoteSpawnBlock(why);
           } else {
-            if !CBPointIsFree(used, stand) || !CBPointArrivable(game, stand, used, ppos, openAir) {
-              CBNoteSpawnBlock(!CBPointIsFree(used, stand) ? CBBlockNoGround() : CBBlockNoPath());
+            // Taken is the cheap test: asked once, before the path is.
+            let free = CBPointIsFree(used, stand);
+            if !free || !CBPointArrivable(game, stand, used, ppos, openAir) {
+              CBNoteSpawnBlock(!free ? CBBlockNoGround() : CBBlockNoPath());
             } else {
-              if CBCreateSpawn(des, record, appearance, stand, CBFacing(stand, ppos, orient), squadTag, lastSpawned, extraTag) {
+              if CBCreateArrival(des, record, appearance, stand, CBFacing(stand, ppos, orient), squadTag, lastSpawned, extraTag) {
                 spawned += 1;
                 ArrayPush(used, stand);
-              } else {
-                CBNoteSpawnBlock(CBBlockEngineRefused());
               }
               placed = true;
             }
@@ -798,8 +847,9 @@ public func CBSpawnGroup(game: GameInstance, record: TweakDBID, appearance: CNam
         if CBSafeAreaBlocksSpawn(game, fallback, side) {
           // noted by the gate itself
         } else {
-          if !CBArrivalUnseen(game, ppos, fwd, fallback, side, inSightOk, minAway) {
-            CBNoteSpawnBlock(CBBlockInView());
+          let whyNot = CBArrivalBlock(game, ppos, fwd, fallback, side, inSightOk, minAway);
+          if whyNot != CBBlockNone() {
+            CBNoteSpawnBlock(whyNot);
           } else {
             if !CBPointIsFree(used, fallback) {
               CBNoteSpawnBlock(CBBlockNoGround());
@@ -807,11 +857,9 @@ public func CBSpawnGroup(game: GameInstance, record: TweakDBID, appearance: CNam
               if !CBPointArrivable(game, fallback, used, ppos, false) {
                 CBNoteSpawnBlock(CBBlockNoPath());
               } else {
-                if CBCreateSpawn(des, record, appearance, fallback, CBFacing(fallback, ppos, orient), squadTag, lastSpawned, extraTag) {
+                if CBCreateArrival(des, record, appearance, fallback, CBFacing(fallback, ppos, orient), squadTag, lastSpawned, extraTag) {
                   spawned += 1;
                   ArrayPush(used, fallback);
-                } else {
-                  CBNoteSpawnBlock(CBBlockEngineRefused());
                 }
               }
             }

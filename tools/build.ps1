@@ -71,6 +71,12 @@ $verText = [regex]::Replace($verText, 'CyberbaneVersionCode\(\) -> Int32 = \d+',
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 [System.IO.File]::WriteAllText($verFile, $verText, $utf8NoBom)
 
+# The README's version badge follows it, so it never falls behind a release.
+$readme = Join-Path $root 'README.md'
+$readmeText = [System.IO.File]::ReadAllText($readme)
+$readmeText = [regex]::Replace($readmeText, 'badge/version-\d+\.\d+\.\d+-', "badge/version-$Version-")
+[System.IO.File]::WriteAllText($readme, $readmeText, $utf8NoBom)
+
 # --- package ---------------------------------------------------------------
 # Zip with forward-slash entry paths so mod managers (Vortex) and all extractors
 # read the game-root layout correctly. Windows PowerShell 5.1's Compress-Archive

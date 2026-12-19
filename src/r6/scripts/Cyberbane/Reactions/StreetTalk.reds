@@ -206,14 +206,33 @@ func CBTalkMayHush(sys: ref<CyberbaneSystem>, npc: ref<ScriptedPuppet>) -> Bool 
   return !IsDefined(sys) || !sys.NearQuestPins(npc.GetWorldPosition(), CBConfig.TalkJobClearance());
 }
 
-// Somebody whose own conversation is the point of them: a vendor, a joytoy, a fixer, a ripperdoc.
+// Somebody whose own conversation is the point of them: a vendor, a joytoy, a fixer, a ripperdoc. Known by the game's
+// marks for them: a vendor ID, or the tag on the person (their look's visual tags) or on their record (the record's
+// tags, where a mod using TweakXL puts it: tags: [ Vendor ]). None of that changes while they are in the world, so the
+// answer is worked out once and kept on them.
 public func CBTalkOwnBusiness(npc: wref<ScriptedPuppet>) -> Bool {
   if !IsDefined(npc) {
     return false;
   }
-  return npc.IsVendor() || npc.MatchVisualTag(n"Prostitute") || npc.MatchVisualTag(n"Vendor")
-      || npc.MatchVisualTag(n"Ripperdoc") || npc.MatchVisualTag(n"Fixer");
+  if npc.cbOwnBusiness == 0 {
+    npc.cbOwnBusiness = CBOwnBusinessNow(npc) ? 1 : 2;
+  }
+  return npc.cbOwnBusiness == 1;
 }
+
+func CBOwnBusinessNow(npc: wref<ScriptedPuppet>) -> Bool {
+  if npc.IsVendor() || npc.MatchVisualTag(n"Prostitute") || npc.MatchVisualTag(n"Vendor")
+     || npc.MatchVisualTag(n"Ripperdoc") || npc.MatchVisualTag(n"Fixer") {
+    return true;
+  }
+  let rec = TweakDBInterface.GetCharacterRecord(npc.GetRecordID());
+  return IsDefined(rec) && (rec.TagsContains(n"Vendor") || rec.TagsContains(n"Ripperdoc") || rec.TagsContains(n"Fixer")
+                            || rec.TagsContains(n"Prostitute"));
+}
+
+// CBTalkOwnBusiness, worked out once: 0 not yet, 1 yes, 2 no.
+@addField(ScriptedPuppet)
+public let cbOwnBusiness: Int32;
 
 public func CBTalkWhyOwnBusiness() -> String = "they have business of their own (a vendor, a joytoy, a fixer or a ripperdoc)"
 
@@ -1024,7 +1043,7 @@ public class CBStreetTalk {
     let armed = IsDefined(GameObject.GetActiveWeapon(player));
     let why = "";
     if this.m_quietLeft > 0.0 {
-      why = CBT(n"Cyberbane-StreetTalk-VReachedForAWeaponA");
+      why = "V reached for a weapon a moment ago";
     } else {
       if IsDefined(npc) {
         why = CBTalkWhyNot(sys, game, player, npc, CBConfig.TalkRange());
@@ -1212,7 +1231,7 @@ public class CBStreetTalk {
     if skipSet {
       skipId = skip.GetEntityID();
     }
-    for p in reg.GetAll() {
+    for p in reg.Near(sys, player.GetGame(), ppos) {
       // Our own field first, then the per-NPC gate before anything native is read (CBTalkMayHush asks CBNpcSafe).
       if ArraySize(this.m_hushedNear) < CBConfig.TalkHushNearCap() && IsDefined(p) && !p.cbTalkHushedTalk
          && !p.cbTalkPartner && (!skipSet || NotEquals(p.GetEntityID(), skipId)) && CBNpcSafe(sys, p) && !p.IsPlayer() {
@@ -2019,7 +2038,7 @@ public class CBStreetTalk {
     let best: ref<ScriptedPuppet>;
     let bestDot = CBConfig.TalkFacingDot();
     // The per-NPC gate first (Reactions/NpcRegistry.reds): the registry still holds people who are streaming in or out.
-    for p in reg.GetAll() {
+    for p in reg.Near(sys, game, ppos) {
       if CBNpcSafe(sys, p) && !p.IsPlayer() && !p.IsDead() {
         let pos = p.GetWorldPosition();
         if Vector4.Distance(ppos, pos) <= CBConfig.TalkRange() && AbsF(pos.Z - ppos.Z) <= 1.5 {
@@ -2055,7 +2074,7 @@ public class CBStreetTalk {
     let fwd = Vector4.Normalize2D(player.GetWorldForward());
     let best: ref<ScriptedPuppet>;
     let bestDot = CBConfig.TalkNextDot();
-    for p in reg.GetAll() {
+    for p in reg.Near(sys, game, ppos) {
       if CBNpcSafe(sys, p) && !p.IsPlayer() && !p.IsDead()
          && (!IsDefined(skip) || !Equals(p.GetEntityID(), skip.GetEntityID())) {
         let pos = p.GetWorldPosition();
@@ -2563,9 +2582,16 @@ func CBTalkGateReason(sys: ref<CyberbaneSystem>, npc: wref<ScriptedPuppet>) -> S
   if npc.IsVendor() {
     return "a vendor";
   }
+  // The Safety Gate's scene test (CBInGameScene): their part in a scene, the game's or another mod's.
+  if CBInGameScene(npc.GetGame(), npc.GetEntityID()) {
+    return CBTalkWhyStory();
+  }
+  let des = GameInstance.GetDynamicEntitySystem();
+  if IsDefined(des) && CBAnotherModsPerson(des, npc.GetEntityID()) {
+    return "another mod's person, run by that mod";
+  }
   if npc.IsPlayerCompanion() {
     // Which kind, so the log says whether one of V's own was turned away.
-    let des = GameInstance.GetDynamicEntitySystem();
     if IsDefined(des) && des.IsTagged(npc.GetEntityID(), n"CB_Own") {
       return "V's companion: one of V's crew the roster has no body on record for";
     }
@@ -2845,11 +2871,7 @@ public func CBStoryTalking(game: GameInstance, npc: wref<ScriptedPuppet>) -> Boo
   if IsDefined(player) && si.IsEntityInDialogue(player.GetEntityID()) {
     return true;
   }
-  if !IsDefined(npc) {
-    return false;
-  }
-  let id = npc.GetEntityID();
-  return si.IsEntityInDialogue(id) || si.IsEntityInScene(id);
+  return IsDefined(npc) && CBInGameScene(game, npc.GetEntityID());
 }
 
 // Is one of the game's dialogues on screen (a hub that is not street talk's)? Texts wait for it.

@@ -273,6 +273,7 @@ func CBCrewCarBoard(sys: ref<CyberbaneSystem>, game: GameInstance, drive: ref<CB
     while seat < ArraySize(drive.seats) && !VehicleComponent.IsSlotAvailable(game, car, drive.seats[seat]) && seat > 0 {
       seat += 1;
     }
+    // Asked again at the door (CBMountSeat); here it picks who gets in.
     if CBCrewOnFoot(sys, game, p) && seat < ArraySize(drive.seats) && VehicleComponent.IsSlotAvailable(game, car, drive.seats[seat]) {
       // A seat they still held in V's car goes back to it, or nobody else could take it while they ride in their own.
       CBGiveSeatBack(p, vcar);
@@ -282,18 +283,10 @@ func CBCrewCarBoard(sys: ref<CyberbaneSystem>, game: GameInstance, drive: ref<CB
       p.cbCrewCarRider = true;
       p.cbCrewCarOutAsked = false;
       p.cbCrewCarOutAt = 0.0;
-      let data = new MountEventData();
-      data.slotName = drive.seats[seat];
-      data.mountParentEntityId = car.GetEntityID();
       // Seen walking to the car when V is watching; otherwise straight into the seat.
       let at = p.GetWorldPosition();
-      data.isInstant = CBOutOfView(game, at) || Vector4.Distance(at, carPos) > CBConfig.CrewCarWalkDistance();
-      data.ignoreHLS = true;
-      let evt = new MountAIEvent();
-      evt.name = n"Mount";
-      evt.data = data;
       CBTrace("vehicle: one of V's crew into the crew's car");
-      p.QueueEvent(evt);
+      CBMountSeat(game, p, car, drive.seats[seat], CBOutOfView(game, at) || Vector4.Distance(at, carPos) > CBConfig.CrewCarWalkDistance());
       ArrayPush(kept, drive.riders[i]);
       sent += 1;
       seat += 1;

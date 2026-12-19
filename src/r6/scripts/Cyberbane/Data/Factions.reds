@@ -42,7 +42,15 @@ public func CBGangView(faction: CName) -> Int32 {
     return 0;
   }
   let rt = CyberbaneRuntime.Get();
-  if !IsDefined(rt) || !rt.HasSettings() {
+  if !IsDefined(rt) {
+    return 0;
+  }
+  // Chosen in Street Allegiance: that mod holds their people at peace with V whatever is set here, so this is the
+  // answer (Compat/StreetAllegiance.reds).
+  if ArraySize(rt.saGangs) > 0 && ArrayContains(rt.saGangs, faction) {
+    return rt.saView;
+  }
+  if !rt.HasSettings() {
     return 0;
   }
   return rt.GetSettings().GangView(faction);

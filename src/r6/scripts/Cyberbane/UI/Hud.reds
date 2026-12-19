@@ -610,6 +610,9 @@ public class CBHud {
   private let m_forgetArmed: Int32;        // forgetting one Rival asks twice too
   private let m_payArmed: CName;           // paying a gang off asks twice too: the gang it is armed for
   private let m_protectArmed: CName;       // and starting or stopping protection money (Economy/Protection.reds)
+  private let m_pactArmed: Int32;          // and sharing a district or ending that (Model/Pacts.reds): its rule plus one
+  private let m_pactRules: array<Int32>;   // the deals with a button on the gang's page, in order
+  private let m_pactSlot: Int32;           // and the first one's button
   // A list longer than the page scrolls (ListWindow): which entry is in the top row, how long the
   // list is, how many rows it gets, the line saying so, and the stick's latch.
   private let m_listTop: Int32;
@@ -703,7 +706,7 @@ public class CBHud {
     this.m_resetArmed = false;
     this.m_undoArmed = false;
     this.m_bountyArmed = false;
-    this.m_payArmed = n"";
+    this.DisarmGang();
     this.m_findArmed = 0;
     this.m_forgetArmed = 0;
     this.m_letGoArmed = 0;
@@ -722,7 +725,7 @@ public class CBHud {
     this.m_resetArmed = false;
     this.m_undoArmed = false;
     this.m_bountyArmed = false;
-    this.m_payArmed = n"";
+    this.DisarmGang();
     this.m_findArmed = 0;
     this.m_forgetArmed = 0;
     this.m_hover = n"";
@@ -1746,7 +1749,7 @@ public class CBHud {
       if CBHudHasPicture(this.m_tab) {
         this.Click();
         sys.SetHubVisual(this.m_tab, !sys.HubVisual(this.m_tab));
-        this.m_payArmed = n"";
+        this.DisarmGang();
         this.m_listTop = 0;
         this.Render(sys, game);
       }
@@ -1990,7 +1993,7 @@ public class CBHud {
     this.m_resetArmed = false;
     this.m_undoArmed = false;
     this.m_bountyArmed = false;
-    this.m_payArmed = n"";
+    this.DisarmGang();
     this.m_findArmed = 0;
     this.m_forgetArmed = 0;
     this.m_letGoArmed = 0;
@@ -2091,7 +2094,7 @@ public class CBHud {
       let f = this.m_rowFaction[row];
       // Clicking the one already open closes it again.
       this.m_pickFaction = Equals(f, this.m_pickFaction) ? n"" : f;
-      this.m_payArmed = n"";
+      this.DisarmGang();
     } else {
       if this.m_tab == CBHudRivalsTab() {
         this.m_pickRival = this.m_rowRival[row];
@@ -2598,6 +2601,7 @@ public class CBHud {
               sys.RequestPeace(this.m_pickFaction);
               CBLog.Info(n"UI", s"Pay-off confirmed on the Hub for \(NameToString(this.m_pickFaction)).");
             } else {
+              this.DisarmGang();
               this.m_payArmed = this.m_pickFaction;
             }
           }
@@ -2649,8 +2653,8 @@ public class CBHud {
       return;
     }
     if !Equals(this.m_protectArmed, gang) {
+      this.DisarmGang();
       this.m_protectArmed = gang;
-      this.m_payArmed = n"";
       return;
     }
     this.m_protectArmed = n"";
@@ -2663,6 +2667,89 @@ public class CBHud {
         CBLog.Info(n"UI", s"Protection money to \(NameToString(gang)), chosen on the Hub.");
       }
     }
+  }
+
+  // Nothing on a gang's page asks for a second click any more.
+  private func DisarmGang() -> Void {
+    this.m_payArmed = n"";
+    this.m_protectArmed = n"";
+    this.m_pactArmed = 0;
+  }
+
+  // The districts this gang could share with V's crew, or does (Model/Pacts.reds): a line each, and a button for each one
+  // that has something to decide, from `first` down. While they wait for help there, the button sends the crew.
+  private func PactLines(sys: ref<CyberbaneSystem>, game: GameInstance, id: CName, first: Int32) -> String {
+    let out = "";
+    let pb = CBPactBook.Get(game);
+    ArrayClear(this.m_pactRules);
+    this.m_pactSlot = first;
+    if !IsDefined(pb) {
+      return out;
+    }
+    let rules = CBPactRulesOf(sys, game, id);
+    for rule in rules {
+      out += CBPactHubLine(sys, game, rule) + "\n";
+      let place = CBDistrictLabel(CBPactDistrict(rule));
+      let armed = this.m_pactArmed == rule + 1;
+      let label = "";
+      let help = "";
+      if CBPactHelpOpenFor(game, rule) {
+        label = pb.askSend ? CBT(n"Cyberbane-Pact-HubSending") : CBTf(n"Cyberbane-Pact-HubSend", [place]);
+        help = CBT(n"Cyberbane-Pact-HubHelpSend");
+      } else {
+        if pb.IndexOf(rule) >= 0 {
+          label = armed ? CBT(n"Cyberbane-Pact-HubEndConfirm") : CBTf(n"Cyberbane-Pact-HubEnd", [place]);
+          if pb.askEnd == rule + 1 {
+            label = CBT(n"Cyberbane-Pact-HubEnding");
+          }
+          help = CBT(n"Cyberbane-Pact-HubHelpEnd");
+        } else {
+          if StrLen(CBPactWhyNot(sys, game, rule)) == 0 {
+            label = armed ? CBT(n"Cyberbane-Pact-HubClaimConfirm") : CBTf(n"Cyberbane-Pact-HubClaim", [place]);
+            if pb.askShare == rule + 1 {
+              label = CBT(n"Cyberbane-Pact-HubAsked");
+            }
+            help = CBT(n"Cyberbane-Pact-HubHelpClaim");
+          }
+        }
+      }
+      if StrLen(label) > 0 {
+        this.SetExtra(first + ArraySize(this.m_pactRules), label, true, help);
+        ArrayPush(this.m_pactRules, rule);
+      }
+    }
+    return out;
+  }
+
+  // Asks twice, and what was asked can be taken back in one click. Carried out once the game is back (CBPactTick).
+  private func PactClicked(sys: ref<CyberbaneSystem>, game: GameInstance, rule: Int32) -> Void {
+    let pb = CBPactBook.Get(game);
+    if !IsDefined(pb) {
+      return;
+    }
+    if CBPactHelpOpenFor(game, rule) {
+      this.DisarmGang();
+      pb.askSend = !pb.askSend;
+      return;
+    }
+    if pb.askShare == rule + 1 || pb.askEnd == rule + 1 {
+      this.DisarmGang();
+      pb.askShare = pb.askShare == rule + 1 ? 0 : pb.askShare;
+      pb.askEnd = pb.askEnd == rule + 1 ? 0 : pb.askEnd;
+      return;
+    }
+    if this.m_pactArmed != rule + 1 {
+      this.DisarmGang();
+      this.m_pactArmed = rule + 1;
+      return;
+    }
+    this.DisarmGang();
+    if pb.IndexOf(rule) >= 0 {
+      pb.askEnd = rule + 1;
+    } else {
+      pb.askShare = rule + 1;
+    }
+    CBLog.Info(n"UI", s"\(pb.askEnd == rule + 1 ? "Ending the deal on" : "Sharing") \(NameToString(CBPactDistrict(rule))) with \(NameToString(CBPactFriend(rule))), chosen on the Hub.");
   }
 
   // Protection money on a gang's page: what the deal is, and the button under the pay-off.
@@ -2721,6 +2808,13 @@ public class CBHud {
     if this.m_tab == CBHudTurfTab() && slot == 1 {
       this.m_streetsName = !this.m_streetsName;
       this.m_pickDistrict = n"";
+      this.Render(sys, game);
+      return;
+    }
+    // A district shared with them, or to be.
+    let pact = slot - this.m_pactSlot;
+    if this.m_tab == CBHudFactionsTab() && pact >= 0 && pact < ArraySize(this.m_pactRules) {
+      this.PactClicked(sys, game, this.m_pactRules[pact]);
       this.Render(sys, game);
       return;
     }
@@ -3211,6 +3305,7 @@ public class CBHud {
       this.SetExtra(k, "", false);
       k += 1;
     }
+    ArrayClear(this.m_pactRules);
   }
 
   // ---- Widget helpers. Every one checks the handle first, so a widget that failed to build can
@@ -3671,7 +3766,8 @@ public class CBHud {
     let postureText = CBPostureName(posture);
     // Set by hand under How gangs see you in Mod Settings.
     if CBGangViewSet(fs.id) {
-      postureText = CBTf(n"Cyberbane-Hud-Set", [postureText]);
+      postureText = CBStreetAllegianceHolds(fs.id) ? CBTf(n"Cyberbane-Hud-SetByAllegiance", [postureText])
+                                                   : CBTf(n"Cyberbane-Hud-Set", [postureText]);
     }
     // Switched off under Factions in Mod Settings: Cyberbane has no posture for them at all.
     let off = !CBFactionOn(fs.id);
@@ -3799,12 +3895,18 @@ public class CBHud {
     if StrLen(crewLine) > 0 {
       out += crewLine + "\n";   // the crew's own standing with them
     }
+    // The two things a friend or an enemy can be asked for have the buttons under the pay-off. The districts are told up
+    // here, or the page's line limit took what their buttons mean.
+    let money = CBHudEddies(game);
+    let protection = this.ProtectionLines(sys, game, id, money);
+    out += this.PactLines(sys, game, id, StrLen(protection) > 0 ? 2 : 1);
     if !isOn {
       out += CBT(n"Cyberbane-Hud-SwitchedOffUnderFactionsInMod");
     } else {
       // Set by hand: what they do, and what V has earned with them underneath.
       if CBGangViewSet(id) {
-        out += CBTf(n"Cyberbane-Hud-SetToUnderHowGangsSee", [CBPostureName(posture), CBPostureName(CBPostureFromStanding(fs.standing))]);
+        out += CBTf(CBStreetAllegianceHolds(id) ? n"Cyberbane-Hud-SetToByAllegiance" : n"Cyberbane-Hud-SetToUnderHowGangsSee",
+                    [CBPostureName(posture), CBPostureName(CBPostureFromStanding(fs.standing))]);
       }
       out += CBGangBossLines(sys, id);   // their boss, and what where V stands gets V (Model/GangBosses.reds)
     }
@@ -3865,7 +3967,6 @@ public class CBHud {
     }
     out += "\n";
     let quote = CBPeaceQuote(sys, game, id);
-    let money = CBHudEddies(game);
     if Equals(sys.GetPendingPeace(), id) {
       let price = quote >= 0 ? CBTf(n"Cyberbane-Hud-Eb", [s"\(quote)"]) : CBT(n"Cyberbane-Hud-WhatTheyAsk");
       out += CBTf(n"Cyberbane-Hud-YouArePayingThemItGoes", [price]);
@@ -3888,7 +3989,7 @@ public class CBHud {
         this.SetAction("", false);
       }
     }
-    out += this.ProtectionLines(sys, game, id, money);
+    out += protection;
     // Below the price, so the page can only ever lose these to its line limit, never the price: what the street knows V
     // by (Model/StreetBook.reds), and their code as V has learnt it (Data/GangCodes.reds).
     let knownBy = CBKnownByLine(game);
@@ -4475,7 +4576,7 @@ public class CBHud {
     }
     let gang = CBWebSlotGang(slot);
     this.m_pickFaction = (Equals(gang, n"") || Equals(gang, this.m_pickFaction)) ? n"" : gang;
-    this.m_payArmed = n"";
+    this.DisarmGang();
     this.Render(sys, game);
   }
 
@@ -5314,6 +5415,7 @@ public class CBHud {
       if StrLen(runs) > 0 {
         out += runs + ".\n";
       }
+      out += CBPactMapLine(game, d);   // shared with a friend, or being fought for with one
       if IsDefined(CBGangWarFront(game, holder)) {
         out += CBTf(n"Cyberbane-HubWar-WarOnHere", [CBCapFirst(CBFactionLabel(holder))]);
       }
@@ -7292,7 +7394,7 @@ func CBHudWhyNoPeace(game: GameInstance, id: CName, posture: ECBPosture) -> Stri
     return CBT(n"Cyberbane-Hud-SwitchedOffUnderFactionsInMod-2");
   }
   if CBGangViewSet(id) {
-    return CBT(n"Cyberbane-Hud-HowTheyTreatYouIsSet");
+    return CBStreetAllegianceHolds(id) ? CBT(n"Cyberbane-Hud-AllegianceDecides") : CBT(n"Cyberbane-Hud-HowTheyTreatYouIsSet");
   }
   let content = CBContent(game);
   if IsDefined(content) {
@@ -8099,8 +8201,8 @@ func CBHudTitles(sys: ref<CyberbaneSystem>, id: CName) -> String {
       out += CBTf(n"Cyberbane-Hud-WHATITTAKES", [need]);
     }
   }
-  // Every title says what it does, the ones that do nothing but name V too: an add-on's titles (MADMAX, Corpo) carry no
-  // effect, and a page with no word on it read as a title whose effect was missing.
+  // Every title says what it does, one that does nothing but name V too (an add-on's may): a page with no word on it read
+  // as a title whose effect was missing.
   let def = content.GetTitle(shown);
   if IsDefined(def) && StrLen(def.effect) > 0 {
     out += CBTf(n"Cyberbane-Hud-WHATITDOES", [CBDisplay(def.effect)]);
@@ -8168,8 +8270,11 @@ func CBHudLog(sys: ref<CyberbaneSystem>, opt filter: Int32) -> String {
     i -= 1;
     // Filtered: fights, the crew, money, Rivals.
     if IsDefined(e) && (filter <= 0 || CBHudLogGroup(e.kind) == filter) {
-      out += CBHudLogLine(sys, e, now) + "\n";
-      shown += 1;
+      let line = CBHudLogLine(sys, e, now);
+      if StrLen(line) > 0 {
+        out += line + "\n";
+        shown += 1;
+      }
     }
   }
   return out;
@@ -8178,14 +8283,14 @@ func CBHudLog(sys: ref<CyberbaneSystem>, opt filter: Int32) -> String {
 // Which filter an entry falls under: 1 fights, 2 the crew, 3 money, 4 Rivals.
 public func CBHudLogGroup(kind: CName) -> Int32 {
   let k = NameToString(kind);
-  if StrBeginsWith(k, "Crew") || StrBeginsWith(k, "War") || Equals(kind, n"HoodTaken") || Equals(kind, n"SpokeAtSitDown") {
+  if StrBeginsWith(k, "Crew") || StrBeginsWith(k, "War") || StrBeginsWith(k, "Pact") || Equals(kind, n"HoodTaken") || Equals(kind, n"SpokeAtSitDown") {
     return 2;
   }
   if StrContains(k, "Rival") {
     return 4;
   }
   if Equals(kind, n"BagmanRobbed") || Equals(kind, n"RacketHit") || StrContains(k, "Tribute") || StrContains(k, "Paid") || StrContains(k, "Peace")
-     || StrContains(k, "Bounty") || StrContains(k, "Tax") || Equals(kind, n"DealCrashed") {
+     || StrContains(k, "Bounty") || StrContains(k, "Tax") || Equals(kind, n"DealCrashed") || Equals(kind, n"GoodsSold") {
     return 3;
   }
   return 1;
@@ -8241,8 +8346,8 @@ func CBHudTalkToday(sys: ref<CyberbaneSystem>, faction: CName) -> String {
   return line + ".";
 }
 
-// What street talk put in the file (Reactions/StreetTalk.reds), and the entry's own name for anything this file does
-// not know how to say.
+// What street talk and the street put in the file (Reactions/StreetTalk.reds, Spawn/StreetEvents.reds); "" for anything this
+// file does not know how to say.
 func CBHudTalkLogLine(sys: ref<CyberbaneSystem>, e: ref<CBLogEntry>, gang: String) -> String {
   let who = StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-OneOf", [gang]) : CBT(n"Cyberbane-TalkTopics-Somebody");
   if Equals(e.kind, n"Informant") {
@@ -8530,7 +8635,26 @@ func CBHudTalkLogLine(sys: ref<CyberbaneSystem>, e: ref<CBLogEntry>, gang: Strin
   if Equals(e.kind, n"ApexBeaten") {
     return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-YouBeatApexSquadAllFour", [s"\(CBPossessive(gang))"]) : CBT(n"Cyberbane-Hud-YouBeatAnApexSquadAll");
   }
-  return NameToString(e.kind);
+  if Equals(e.kind, n"FavourKilled") {
+    return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-LogFavourKilled", [gang]) : CBT(n"Cyberbane-Hud-LogFavourKilledSomebody");
+  }
+  if Equals(e.kind, n"GoodsSold") {
+    return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-LogGoodsSold", [gang, s"\(RoundF(e.value))"]) : CBTf(n"Cyberbane-Hud-LogGoodsSoldSomebody", [s"\(RoundF(e.value))"]);
+  }
+  if Equals(e.kind, n"RansomBetrayed") {
+    return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-LogRansomTrap", [gang]) : CBT(n"Cyberbane-Hud-LogRansomTrapSomebody");
+  }
+  if Equals(e.kind, n"StrongholdCleared") {
+    return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-LogStronghold", [gang, s"\(RoundF(e.value))"]) : CBTf(n"Cyberbane-Hud-LogStrongholdSomebody", [s"\(RoundF(e.value))"]);
+  }
+  if Equals(e.kind, n"SpokeAtSitDown") {
+    return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-LogSpokeFor", [gang]) : CBT(n"Cyberbane-Hud-LogSpokeForSomebody");
+  }
+  if Equals(e.kind, n"Betrayal") {
+    return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-LogBetrayal", [gang]) : CBT(n"Cyberbane-Hud-LogBetrayalSomebody");
+  }
+  // Nothing to say it with: never the entry's own name (tools/check_loc.py checks that every kind filed has its words).
+  return "";
 }
 
 // One entry as a sentence. This printed the entry's internal name and its raw number, so the
@@ -8616,6 +8740,11 @@ func CBHudLogLine(sys: ref<CyberbaneSystem>, e: ref<CBLogEntry>, now: Float, opt
   if StrLen(warLine) > 0 {
     line = warLine;
   }
+  // A district shared with a friend (Model/Pacts.reds).
+  let pactLine = CBPactLogLine(e.kind, gangCap);
+  if StrLen(pactLine) > 0 {
+    line = pactLine;
+  }
   // A Rival somebody else killed (CBRivalSlain): before, every Rival's death was written as V's.
   if Equals(e.kind, n"RivalDied") {
     line = StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-ARankRivalFromDiedAnd", [s"\(RoundF(e.value))", s"\(gang)"])
@@ -8625,6 +8754,13 @@ func CBHudLogLine(sys: ref<CyberbaneSystem>, e: ref<CBLogEntry>, now: Float, opt
   // Cyberbane's own kinds never carry a dash.
   if StrLen(line) == 0 && StrContains(NameToString(e.kind), "-") {
     line = CBTf(e.kind, [gang]);   // {0} is the faction's label (API level 3, FileHistoryFor)
+    // The add-on is gone, and its words with it.
+    if Equals(line, NameToString(e.kind)) {
+      line = "";
+    }
+  }
+  if StrLen(line) == 0 {
+    return "";
   }
   let place = CBDistrictLabel(e.district);
   let ago = CBHudSince(now, e.at);

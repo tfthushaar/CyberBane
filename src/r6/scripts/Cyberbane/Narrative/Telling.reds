@@ -197,7 +197,8 @@ public func CBMorningBriefTick(sys: ref<CyberbaneSystem>, game: GameInstance) ->
     if IsDefined(e) && now - e.at <= CBConfig.BriefHours() * CBConfig.SecondsPerHour() {
       night += 1;
       if CBWhileOutWorthIt(e.kind) {
-        worst = CBHudLogLine(sys, e, now, true);
+        let told = CBHudLogLine(sys, e, now, true);
+        worst = StrLen(told) > 0 ? told : worst;
       }
     }
   }

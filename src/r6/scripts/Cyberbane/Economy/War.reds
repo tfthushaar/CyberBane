@@ -424,7 +424,7 @@ public func CBWarTalkLines(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref
   if CBInciteOn() && t.mood != CBTalkHostile() && now >= book.InciteUntil() {
     let enemy = CBWarIncitable(sys, t.faction);
     if NotEquals(enemy, n"") {
-      ArrayPush(out, CBTalkMakeLine(CBTf(n"Cyberbane-War-LieArePlanningAHitOn", [CBCapFirst(CBFactionLabel(enemy))]), CBTalkActIncite(),
+      ArrayPush(out, CBTalkMakeLine(CBTf(n"Cyberbane-War-LieArePlanningAHitOn", [CBFactionLabel(enemy)]), CBTalkActIncite(),
                                     t"ChoiceCaptionParts.ClueIcon"));
     }
   }

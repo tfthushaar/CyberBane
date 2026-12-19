@@ -931,8 +931,8 @@ func CBHQGuestNear(sys: ref<CyberbaneSystem>, game: GameInstance, out name: Stri
   }
   let ppos = player.GetWorldPosition();
   for p in reg.GetAll() {
-    if CBNpcSafe(sys, p) && !p.IsDead() && !des.IsTagged(p.GetEntityID(), n"Cyberbane") && !des.IsTagged(p.GetEntityID(), n"AMM_NPC")
-       && Vector4.Distance(p.GetWorldPosition(), ppos) <= CBConfig.HQGuestRadius()
+    if CBNpcSafe(sys, p) && Vector4.Distance(p.GetWorldPosition(), ppos) <= CBConfig.HQGuestRadius() && !p.IsDead()
+       && !des.IsTagged(p.GetEntityID(), n"Cyberbane") && !des.IsTagged(p.GetEntityID(), n"AMM_NPC")
        && AbsF(p.GetWorldPosition().Z - ppos.Z) <= CBConfig.HQFloorTolerance()
        && (p.IsQuest() || CBRecordIsUniqueCharacter(p.GetRecordID())) && CBPersonSeesV(game, p) {
       let rec = TweakDBInterface.GetCharacterRecord(p.GetRecordID());

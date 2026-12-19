@@ -265,6 +265,7 @@ public func CBTurfShares(sys: ref<CyberbaneSystem>, game: GameInstance, district
     ArrayClear(shares);
     ArrayPush(ids, fixed);
     ArrayPush(shares, 1.0);
+    CBTurfSharedWithCrew(game, district, fixed, ids, shares);
     return;
   }
   let weights: array<Float>;
@@ -278,6 +279,17 @@ public func CBTurfShares(sys: ref<CyberbaneSystem>, game: GameInstance, district
   while k < ArraySize(weights) {
     ArrayPush(shares, total > 0.0 ? weights[k] / total : 1.0 / Cast<Float>(ArraySize(weights)));
     k += 1;
+  }
+  CBTurfSharedWithCrew(game, district, n"", ids, shares);
+}
+
+// A district a gang shares with V's crew is split as the two agreed, whatever else pushes there (Model/Pacts.reds).
+func CBTurfSharedWithCrew(game: GameInstance, district: CName, fixed: CName, out ids: array<CName>, out shares: array<Float>) -> Void {
+  let newIds: array<CName>;
+  let newShares: array<Float>;
+  if CBPactSplit(game, district, fixed, ids, shares, newIds, newShares) {
+    ids = newIds;
+    shares = newShares;
   }
 }
 
@@ -463,6 +475,11 @@ func CBTurfTickDistrict(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref
   if IsNameValid(CBApiFixedHolder(game, district)) {
     return;
   }
+  // Shared with V's crew: the friend runs it for both while the deal stands, and whoever comes for it comes through the
+  // deal's own calls for help (Model/Pacts.reds).
+  if CBPactKeepsDistrict(game, district, now) {
+    return;
+  }
   let content = sys.GetContent();
   let ids: array<CName>;
   let shares: array<Float>;
@@ -494,6 +511,13 @@ func CBTurfTickDistrict(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref
   // By claim: a gang that guards a corner leads the district only once those who run it are bled white.
   let claims = CBTurfClaims(sys, ids, shares);
   let leader = CBTurfLeader(ids, claims);
+  // Being taken together with a friend: what V's crew wins there is for the friend to run, never taken off them.
+  if CBIsCrewTurf(leader) {
+    let friend = CBPactRunsIt(game, district);
+    if IsNameValid(friend) {
+      leader = friend;
+    }
+  }
   if Equals(held, n"") {
     book.StartHolding(i, leader, now);
     return;

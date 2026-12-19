@@ -1813,10 +1813,7 @@ public func CBSetUpCrewMember(sys: ref<CyberbaneSystem>, game: GameInstance, pup
     CBKitSquadMember(puppet);
   }
   CBMakeFollower(puppet, player);
-  // When asked for, that weapon in their hand (experimental): after the role, so setting it cannot drop the order.
-  if IsDefined(m) {
-    CBCrewArmFromKit(game, puppet, m);
-  }
+  CBCrewDrawGiven(game, puppet);   // after the role, so setting it cannot drop the order
   // In their own voices: into a fight, or a greeting for a walk.
   CBVoice(sys, game, puppet, book.escort && !CBCrewTrouble(sys, game) ? n"greeting" : n"start_combat", n"CrewArrive", 12.0);
 }
@@ -1834,7 +1831,7 @@ public func CBCrewKeepLook(sys: ref<CyberbaneSystem>, m: ref<CBCrewMember>, pupp
     m.record = rec;
     m.look = n"";
   }
-  if Equals(m.look, n"") && rec == m.record {
+  if Equals(m.look, n"") && rec == m.record && !puppet.cbLookPassed {
     let look = puppet.GetCurrentAppearanceName();
     if IsNameValid(look) && NotEquals(look, n"default") {
       m.look = look;
@@ -2329,8 +2326,8 @@ func CBCrewHostilityTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: re
   // Somebody the crew was set against who is down now, alive, is stood down from them too: the pair was only ever undone
   // for people on their feet, so the crew went on shooting a Rival V had put down to spare, and V stayed in the fight.
   for p in reg.GetAll() {
-    if CBNpcSafe(sys, p) && !p.IsDead() && (CBStillStanding(p) || p.cbCrewPaired)
-       && Vector4.Distance(p.GetWorldPosition(), ppos) <= CBConfig.MyCrewFightRange()
+    if CBNpcSafe(sys, p) && Vector4.Distance(p.GetWorldPosition(), ppos) <= CBConfig.MyCrewFightRange()
+       && !p.IsDead() && (p.cbCrewPaired || CBStillStanding(p))
        && !ScriptedPuppet.IsPlayerCompanion(p) && !des.IsTagged(p.GetEntityID(), n"CB_Own") && !ArrayContains(crew, p) {
       let agent = p.GetAttitudeAgent();
       if IsDefined(agent) {
@@ -2936,12 +2933,7 @@ public func CBCrewBodyDied(sys: ref<CyberbaneSystem>, game: GameInstance, puppet
   if m.kind == CBCrewLent() {
     CBCrewStandingShift(game, m.faction, -CBConfig.CrewStandMemberKilled());
   }
-  // The weapon in their hand fell with them: the one on the ground is it, so nothing is handed back twice.
-  let armedFell = CBCrewArmedFell(game, puppet, m);
-  book.Remove(m, CBCrewEndFell(), byRival, district, now);
-  if armedFell && CBMessagesOn() {
-    CBCrewText(sys, game, null, CBTf(n"Cyberbane-CrewKit-WeaponWhereTheyFell", [CBCrewFirst(sys, m)]), true);
-  }
+  book.Remove(m, CBCrewEndFell(), byRival, district, now);   // a weapon V gave them comes back (CBCrewKitLeaves)
   CBMapRemember(sys, game, CBMemCrewFell(), puppet.GetWorldPosition(), m.id, m.faction, n"", n"", false);   // [85]
   // One who was a Rival dies as one: on the board as fallen, and not by V's hand.
   if m.rival > 0 {
@@ -3516,10 +3508,22 @@ public func CBCrewHistoryLine(sys: ref<CyberbaneSystem>, e: ref<CBLogEntry>) -> 
   let k = e.kind;
   if !Equals(k, n"CrewJoined") && !Equals(k, n"CrewCalled") && !Equals(k, n"CrewWon") && !Equals(k, n"CrewFell")
      && !Equals(k, n"CrewTurned") && !Equals(k, n"CrewSold") && !Equals(k, n"CrewWalked") && !Equals(k, n"CrewLetGo")
-     && !Equals(k, n"CrewPaid") && !Equals(k, n"CrewAvenged") && !Equals(k, n"TraitorDown") {
+     && !Equals(k, n"CrewPaid") && !Equals(k, n"CrewAvenged") && !Equals(k, n"TraitorDown") && !Equals(k, n"CrewDuelWon")
+     && !Equals(k, n"CrewDuelLost") && !Equals(k, n"CrewHit") && !Equals(k, n"CrewHitLost") && !Equals(k, n"CrewBag")
+     && !Equals(k, n"CrewTax") && !Equals(k, n"CrewHarsh") {
     return "";
   }
   let n = RoundF(e.value);
+  let gang = StrLen(CBFactionLabel(e.faction)) > 0 ? CBFactionLabel(e.faction) : CBT(n"Cyberbane-Telling-Somebody");
+  if Equals(k, n"CrewTax") { return CBTf(n"Cyberbane-Crew-LogTax", [s"\(n)"]); }
+  if Equals(k, n"CrewBag") { return CBTf(n"Cyberbane-Crew-LogBag", [gang, s"\(n)"]); }
+  if Equals(k, n"CrewHarsh") { return CBT(n"Cyberbane-Crew-LogHarsh"); }
+  // A job on a Rival: theirs is the number filed.
+  if Equals(k, n"CrewHit") || Equals(k, n"CrewHitLost") {
+    let r = sys.FindRivalById(n);
+    let rival = IsDefined(r) ? CBRivalDisplayName(sys.GetContent(), r) : CBT(n"Cyberbane-Telling-Somebody");
+    return Equals(k, n"CrewHit") ? CBTf(n"Cyberbane-Crew-LogHit", [rival]) : CBTf(n"Cyberbane-Crew-LogHitLost", [rival]);
+  }
   if Equals(k, n"CrewCalled") { return n == 1 ? CBT(n"Cyberbane-Crew-YouCalledYourCrewAndOne") : CBTf(n"Cyberbane-Crew-YouCalledYourCrewAndCame", [s"\(n)"]); }
   if Equals(k, n"CrewWon") { return CBT(n"Cyberbane-Crew-YourCrewFoughtBesideYouAnd"); }
   if Equals(k, n"CrewPaid") { return CBTf(n"Cyberbane-Crew-YouPaidYourCrewTheirCut", [s"\(n)"]); }
@@ -3534,6 +3538,8 @@ public func CBCrewHistoryLine(sys: ref<CyberbaneSystem>, e: ref<CBLogEntry>) -> 
   if Equals(k, n"CrewSold") { return CBTf(n"Cyberbane-Crew-SoldYouOutToThePeople", [s"\(name)"]); }
   if Equals(k, n"CrewWalked") { return CBTf(n"Cyberbane-Crew-WalkedOutOnYourCrew", [s"\(name)"]); }
   if Equals(k, n"CrewLetGo") { return CBTf(n"Cyberbane-Crew-YouLetGo", [s"\(name)"]); }
+  if Equals(k, n"CrewDuelWon") { return CBTf(n"Cyberbane-Crew-LogDuelWon", [name, gang]); }
+  if Equals(k, n"CrewDuelLost") { return CBTf(n"Cyberbane-Crew-LogDuelLost", [name, gang]); }
   return CBTf(n"Cyberbane-Crew-YouAvenged", [s"\(name)"]);
 }
 

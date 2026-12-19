@@ -475,9 +475,10 @@ public func CBPickLookout(sys: ref<CyberbaneSystem>, game: GameInstance, gang: C
   let des = GameInstance.GetDynamicEntitySystem();
   let ppos = player.GetWorldPosition();
   for npc in reg.GetAll() {
-    if CBNpcSafe(sys, npc) && CBStillStanding(npc) && !CBSentByUs(des, npc) && !npc.cbTalkPartner {
+    if CBNpcSafe(sys, npc) && !npc.cbTalkPartner {
       let d = Vector4.Distance(ppos, npc.GetWorldPosition());
-      if d >= CBConfig.LookoutMinDistance() && d <= CBConfig.LookoutMaxDistance() && Equals(CBClassifyFaction(npc), n"") {
+      if d >= CBConfig.LookoutMinDistance() && d <= CBConfig.LookoutMaxDistance() && Equals(CBClassifyFaction(npc), n"")
+         && CBStillStanding(npc) && !CBSentByUs(des, npc) {
         npc.cbLookoutFor = gang;
         npc.SetScannerDirty(true);
         return npc.GetEntityID();

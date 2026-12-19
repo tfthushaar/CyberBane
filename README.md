@@ -4,7 +4,7 @@
 
 ### Reputation, Gangs, Rivals and Your Own Crew for Cyberpunk 2077
 
-[![Version](https://img.shields.io/badge/version-3.0.3-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.0.6-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Phantom Liberty](https://img.shields.io/badge/Phantom%20Liberty-supported-FF003C?style=for-the-badge&labelColor=0a0a0a)](#-gangs)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -73,7 +73,7 @@ Loyalty matters. Look after them and they'll stick with you. Treat them badly an
 
 ## ◢ Gang Wars
 
-Declare war on a gang and lead the fights yourself, or send the crew without you. The gang fights back and goes after your corners and your people. Win districts, put your own people in charge of them and build up squads, and your crew turns into a gang in its own right. Each war gets a name and goes into your history, along with who fought and who died.
+Declare war on a gang and lead the fights yourself, or send the crew without you. The gang fights back and goes after your corners and your people. Win districts, put your own people in charge of them and build up squads, and your crew turns into a gang in its own right. A gang that trusts you may offer to share a district instead: fight whoever is in the way together, then split the streets and the money. Each war gets a name and goes into your history, along with who fought and who died.
 
 ---
 
@@ -131,7 +131,7 @@ Two optional downloads, on [Cyberbane's Nexus page](https://www.nexusmods.com/cy
 - Road warlords: a raffen warlord holds a toll on a Badlands road for a week, as a Rival in a stronghold. Break it and the Badlands belong to the nations until the next one comes.
 - Storms: raiders strike closer in the dust, and a family stranded in a sandstorm may need bringing in.
 - Salvage and stories: a wreck you hold is goods to sell, and what you do out there becomes a story the street tells.
-- Seven titles of its own, from Friend of the Fire to Word Kept.
+- Seven titles of its own, from Friend of the Fire to Word Kept, each with its own effect.
 - The Nomad Relay: with the Browser Extension Framework, its pages (the Nations, the Road, the Clans, and buttons to pay) live on a site on any in-game computer. Without it they're on Cyberbane's Hub.
 
 </details>
@@ -191,7 +191,7 @@ Two optional downloads, on [Cyberbane's Nexus page](https://www.nexusmods.com/cy
 
 - With NCSE (Night City Stock Exchange), the stock you hold changes how a corporation treats you: a slower-growing file at 1%, a partner code and no price on your head at 5%, a seat on the board at 20%, control at 50%.
 - With the Browser Extension Framework, Partner Net (the corporations' extranet) is on every in-game computer: your file at each corporation, every service as a button, Careers, Investor Relations, and your contracts as an Asset.
-- Twelve titles of its own, from Company Rat to The Quiet Professional.
+- Twelve titles of its own, from Company Rat to The Quiet Professional, each with its own effect.
 
 </details>
 
@@ -259,7 +259,7 @@ lives in your saves: a save made while the mod is removed loses it.
 
 ## ◢ Compatibility
 
-Works with Fenix Rebirth, Crowd Gangers, Edgerunner Expanded, Stealthrunner (a Hero objective raises your Conduct), Vault 404 and other apartment mods (their apartments count as home), They Will Remember, Night City Remembers, Much Better Contracts, Smasher Encounters, Much Better AI, Street Sense, Night City Allies, Night City Alive, Equipment-EX, WEAVE, Lizzie's Braindances, Change V's Native Language and Cosmopolitan Night City. Cyberbane leaves story characters, quest NPCs and AMM characters alone.
+Works with Fenix Rebirth, Crowd Gangers, Edgerunner Expanded, Stealthrunner (a Hero objective raises your Conduct), Vault 404 and other apartment mods (their apartments count as home), They Will Remember, Night City Remembers, Much Better Contracts, Smasher Encounters, Much Better AI, Street Sense, Night City Allies, Street Allegiance, Car Modification Shop, Personal Mechanics, Night City Alive, Equipment-EX, WEAVE, Lizzie's Braindances, Change V's Native Language and Cosmopolitan Night City. Cyberbane leaves story characters, quest NPCs and AMM characters alone.
 
 ---
 
@@ -432,6 +432,30 @@ No daily limit. Each gang that hates you has its own clock:
 - A district you hold pays 125-250 eddies a day: half to the crew fund, half kept by its shops for you to collect (up to 6,000), up to 75% more the better known you are there.
 - Counterattacks come with 3 game hours' warning and last 3 hours. Be there and fight beside your crew; stay away and you lose ground.
 
+### Sharing a district
+
+- Offered by a gang that is Friendly or Allied with you, once your crew counts for something on the street (25 of 100; 50 for Maelstrom in Watson). They text you once; after that the offer stays on their page in the Hub, under Gangs.
+- Saying yes turns the gangs in the way on you. You fight them one war at a time, with your friends beside you, about a day apart.
+
+| District | Shared with | Your crew's share | Turns on you |
+|---|---|---|---|
+| Watson | Maelstrom | 40% | Scavengers, the Mox, Tyger Claws |
+| Watson | Tyger Claws | 20%, and 20% for the Mox | Scavengers, Maelstrom |
+| Watson | The Mox | 50% | Scavengers, Maelstrom, Tyger Claws |
+| Westbrook | Tyger Claws | 40% | Scavengers, the Mox |
+| Westbrook | The Mox | 50% | Scavengers, Tyger Claws |
+| Heywood | Valentinos | 30% | Nobody |
+| Santo Domingo | 6th Street | 30% | Nobody |
+| Pacifica | Voodoo Boys | 30% | Scavengers, Animals |
+| Pacifica | Animals | 40% | Scavengers, Voodoo Boys |
+| Badlands | Wraiths | 40% | Aldecaldos |
+| Badlands | Aldecaldos | 40% | Wraiths |
+
+- The Voodoo Boys only offer if you finished Transmission without taking NetWatch's deal and left Placide and Brigitte alive.
+- Your share is paid into the crew fund every day.
+- Every 3 to 6 days somebody comes to take it back and your friends ask for help. Go yourself, send up to 4 of your people, or say no. Each fight lost costs 10% of the ground until you hold it again. Let your friends down three times in a row and the deal is off.
+- Dogtown stays Barghest's and City Center stays with the corporations.
+
 ### Off by default
 
 - Turf patrols and Cleared streets (turn them on in Mod Settings).
@@ -556,7 +580,8 @@ No daily limit. Each gang that hates you has its own clock:
   you back up from a killing blow. Call or send home one member at a time, rename them, and read each one's own thread
   beside the crew's group chat.
 - **Fenix Rebirth, and fairer fights.** With Fenix Rebirth, being brought back counts as dying: your killer
-  becomes a Rival and the fight ends where you fell. Nobody appears out of thin air behind you, people you put down stay
+  becomes a Rival and the fight ends where you fell. Nobody appears out of thin air: enemies turn up at least 25 m away and
+  walk in, and your own people at least 8 m away. People you put down stay
   until you're done with them, and your crew take a seat each in your car and get out when sent home.
 - **Much Better Contracts, side by side.** Detected on its own. Its contracts are jobs to Cyberbane, it sends
   nobody into a fight while one is running, and each contract you are paid for counts as a finished job. A car you took
@@ -633,7 +658,7 @@ No daily limit. Each gang that hates you has its own clock:
   jobs and gang turf, and with nothing to fight they walk with you until you send them home. When they can't come,
   they say exactly why.
 - **Words you can read.** Conversations and messages stay up as long as they take to read, one after another,
-  and **How long words stay on screen** stretches them all. A weapon in your hand shows **Holster to talk** where Talk
+  and **How long messages stay on screen** stretches them all. A weapon in your hand shows **Holster to talk** where Talk
   would be.
 - **Enemies measured against you.** Apex squads, Rivals and bounty hunters read your level, attributes, armour, best
   weapon and chrome from the game, and come ready for how you fight.
@@ -798,7 +823,7 @@ at the top of the screen, and map markers. The pages after it go deeper, one sub
 - **Fewer interruptions:** set **Where messages go** to Off. Nothing about how the mod plays changes. **Cards, crew asks
   by phone** keeps everything as cards except your crew asking for a day off, their cut or a ripperdoc, which comes to
   your phone to answer there.
-- **Words gone before you can read them:** raise **How long words stay on screen**, first on the
+- **Words gone before you can read them:** raise **How long messages stay on screen**, first on the
   **Messages and HUD** page. It covers messages, phone pop-ups, what you overhear and every line of a
   conversation.
 - **Set how the gangs and corporations see you:** **How gangs and corps see you** puts every gang, or any one of them,
@@ -894,6 +919,12 @@ Each playthrough keeps its own record, and nothing one character does reaches an
   Allies with your weapons handed back, and become one of your crew in Cyberbane, with their name, their look and how
   much they like you. Without Night City Allies the file Cyberbane puts in its folder does nothing (CET notes the folder
   once in its own log).
+- **Street Allegiance:** detected automatically, nothing to set. A gang you pick there counts as Allied (its Friendly mode)
+  or Neutral (its Neutral mode) for everything in Cyberbane: nobody of theirs is sent after you, and a war your crew had
+  with them ends. It wins over what you set under **How gangs and corps see you**, because Street Allegiance stops their
+  people fighting you anyway. The Hub says which gangs it decides.
+- **Car Modification Shop and Personal Mechanics:** work alongside, nothing to set. The mechanics keep their own
+  conversation, and Cyberbane offers no street talk with them.
 - **Combat Evolved:** works alongside. Its damage multipliers count when Cyberbane sizes up how hard you hit, so the
   people it builds to last against you still do, and your crew's strength next to yours stays true. It needs its own
   requirements up to date (DigitalVixenCore and RedLogger); an old one stops every script mod from loading, Cyberbane
@@ -909,7 +940,16 @@ Each playthrough keeps its own record, and nothing one character does reaches an
   your home when you walk up to it, and can be your crew's stronghold.
 - **Phone Extension:** works alongside.
 - **Companions** (the game's and modded ones) fight the people Cyberbane sends after you.
-- **Story characters, quest NPCs, AMM and romance mods** are never touched.
+- **Story characters, quest NPCs, AMM and romance mods** are never touched, and neither is anybody who is part of one of
+  the game's scenes at the moment, another mod's scenes included.
+- **Another mod's shopkeeper or contact gets Cyberbane's street talk?** Give their record the tag `Vendor` and Cyberbane
+  leaves them to their own conversation. With TweakXL, in a `.yaml` file in `r6\tweaks`:
+
+  ```yaml
+  Character.their_record_name:
+    tags:
+      - !append-once Vendor
+  ```
 - **Safe areas:** nothing happens in apartments, clinics, bars and other places the game treats as
   safe. Two switches under **Safe areas and jobs** change that. The building around your apartments is home ground
   (see Settings).
@@ -1015,6 +1055,10 @@ on an older Cyberbane instead of breaking every script mod on the install.
     `CancelBounty`, `BountyOn`, `OfferCorpWork`.
   - Titles and history: `UnlockTitle` and `CBTitleDef.conditionKey`; `FileHistoryFor` (`{0}` is the faction's name).
   - Groups and cards: `CBSpawnSpec.neutralToV` with `GroupSideTaken`; `CBConvoySpec.friendly`; `CBHubCardSpec.order`.
+- `Cyberbane/WarEnded` carries how the war ended: 1 they took your terms, 2 broken, 3 you took theirs, 4 your crew was
+  routed, 5 called off, and from 3.0.6 also 6, ended because the player picked that gang in Street Allegiance (nobody won).
+- An NPC of your mod with a conversation of their own: give their record the tag `Vendor`, `Ripperdoc`, `Fixer` or
+  `Prostitute`, as the game's own are, and Cyberbane never offers street talk with them.
 - An add-on's text contact can't share a name with one of Cyberbane's own threads (a gang, a district's broker, an
   unknown number); its texts are refused and the log says why.
 - An API function is never removed or renamed; a retired one stays and does nothing. Every change is compiled on the
@@ -1025,21 +1069,34 @@ on an older Cyberbane instead of breaking every script mod on the install.
 
 ## ◢ Translating
 
-Every line Cyberbane shows is in `r6\scripts\Cyberbane\Localization\en-us\English.reds`. To translate it:
+Every line Cyberbane shows is in one file, `r6\scripts\Cyberbane\Localization\en-us\English.reds`, and a translation is a download of its own, so updating
+Cyberbane never touches it.
 
-1. Copy that file into a folder of your own beside Cyberbane's, for example `r6\scripts\Cyberbane_de\German.reds`, so
-   updating Cyberbane never overwrites your work.
-2. In your copy, rename `CBLocalizationEnUs` to `CyberbaneText_` and your game language with its dash as an underscore:
-   `CyberbaneText_de_de`, `CyberbaneText_fr_fr`, `CyberbaneText_pt_br` and so on. Change the `module` line to one of your
-   own.
-3. Translate the second text in each line and leave the first, the key, as it is. `{0}` and `{1}` are filled in by the
-   game and can go wherever your language needs them.
+**The easy way.** It needs [Python](https://www.python.org/downloads/) 3.8 or newer and nothing else. Download
+[`translate.py`](https://github.com/tfthushaar/CyberBane/blob/main/tools/translate.py) into the game folder (the one with `bin` and `r6`), open a
+terminal there, and run:
 
-The top of the file explains the rest. Lines you have not translated yet show in English, so after an update you can
-compare your file with the new `English.reds` to find what was added. Rival nicknames and names are translatable too (`DefineEpithets`, `DefineNames`): a translation changes only what the
-player reads, never who a Rival is, so switching language renames nobody in a save. The log says whether your translation
-loaded ("Translation for ... loaded"), and once a launch whether translations can load at all ("Translations can load
-here"). Share your translation as a mod of its own on Nexus, with Cyberbane as a requirement.
+| Command | What it does |
+|---|---|
+| `python translate.py new de-de` | Makes `Cyberbane_de_de\German.reds`, ready to translate: every line in English, the class and module already named for your language, and the English kept at the end of each line. |
+| `python translate.py check Cyberbane_de_de\German.reds` | Lists what the game would show wrong (a `{0}` slot lost, a talk tag dropped, a misspelt key) and how much is left. |
+| `python translate.py update Cyberbane_de_de\German.reds` | After Cyberbane updates: keeps everything you translated, adds the new lines marked `// NEW`, marks lines whose English changed `// CHANGED`, and sets aside lines Cyberbane dropped. Your old file is kept as `.bak`. |
+
+Translate the second text in each line and leave the first, the key, as it is. `{0}` and `{1}` are filled in by the
+game: put them wherever your language needs them. Copy your folder into `r6\scripts`, set the game's text language to
+yours, and play. Rival nicknames and names are translatable too (`DefineEpithets`, `DefineNames`): a
+translation changes only what the player reads, never who a Rival is, so switching language renames nobody in a save.
+The two expansions are translated the same way, each with its own file (`new de-de madmax`, `new de-de corpo`).
+
+**In the game, no Python needed:** when your translation loads, the log (CET's `gamelog.log`) says how many lines it
+covers, the first lines still in English, keys Cyberbane does not have, and lines whose slots differ from the English.
+Once a launch it also says whether translations can load at all ("Translations can load here").
+
+**By hand:** copy `English.reds` into a folder of your own, rename `CBLocalizationEnUs` to `CyberbaneText_de_de` (your language with its
+dash as an underscore), change the `module` line to one of your own, and translate. The top of the file explains the
+rest.
+
+Share your translation as a mod of its own on Nexus, with Cyberbane as a requirement.
 
 ---
 

@@ -4,12 +4,65 @@
 // language in a package of the translator's own (Localization/CyberbaneLocalization.reds finds it by name). Log lines
 // are not: they are for bug reports.
 
+import Cyberbane.Localization.*
+
 public func CBT(key: CName) -> String {
   let s = GetLocalizedTextByKey(key);
   if StrLen(s) > 0 {
     return s;
   }
+  // The game handed back nothing. On a setup whose mod texts never load (Codeware's localization not running) that is
+  // every line, and the player read keys instead of words: there, Cyberbane reads its own English.
+  if CBLocalizationDown() {
+    let english = CBEnglishText(key);
+    if StrLen(english) > 0 {
+      return english;
+    }
+  }
   return NameToString(key);
+}
+
+// Is the game not handing Cyberbane its words at all? Asked of a line every language has. Not known until V is in the
+// world: before the game's localization has loaded the answer is empty everywhere, and a line kept then (a title's name)
+// stays a key, looked up again when shown (CBDisplay), so a translated game still shows it translated. Settled once a
+// session either way.
+public func CBLocalizationDown() -> Bool {
+  let rt = CyberbaneRuntime.Get();
+  if !IsDefined(rt) {
+    return false;
+  }
+  if rt.locState == 0 {
+    if StrLen(GetLocalizedTextByKey(n"Cyberbane-Probe")) > 0 {
+      rt.locState = 1;
+    } else {
+      let player = GetPlayer(GetGameInstance());
+      if IsDefined(player) && player.IsAttached() {
+        rt.locState = 2;
+        FTLog("[Cyberbane][Localization] The game is not handing mods their texts: Cyberbane reads them from Codeware's table, or its own English. Mod Settings reads its labels itself, so they show as keys. Please report this with red4ext/logs/red4ext.log and the newest red4ext/plugins/Codeware/Codeware-*.log.");
+      }
+    }
+  }
+  return rt.locState == 2;
+}
+
+// Told once a session, in the world: the player saw keys in Mod Settings and in Cyberbane's own screens and had no way to
+// know their setup, not the mod, was why.
+public func CBLocalizationNotice(game: GameInstance) -> Void {
+  let rt = CyberbaneRuntime.Get();
+  if !IsDefined(rt) || rt.locTold {
+    return;
+  }
+  if rt.locState == 0 {
+    CBLocalizationDown();
+  }
+  // Asked once more: texts that only came in late are working now, and nothing is wrong.
+  if rt.locState == 2 && StrLen(GetLocalizedTextByKey(n"Cyberbane-Probe")) > 0 {
+    rt.locState = 1;
+  }
+  if rt.locState == 2 {
+    rt.locTold = true;
+    CBSystemNote(game, CBT(n"Cyberbane-Localization-NotLoading"), 12.0);
+  }
 }
 
 // Text worked out once and kept (a title's name, a trait's), shown now: still a key if it was kept before the game's

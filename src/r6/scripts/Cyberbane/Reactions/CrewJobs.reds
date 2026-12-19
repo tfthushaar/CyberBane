@@ -8,6 +8,7 @@ public func CBCrewJobBag() -> Int32 = 2
 public func CBCrewJobDuel() -> Int32 = 3
 public func CBCrewWorkRunner() -> Int32 = 4
 public func CBCrewJobAddOn() -> Int32 = 5   // an add-on's job (API level 6): `rival` holds the pay, `gang` the client
+public func CBCrewJobHold() -> Int32 = 6    // holding a district shared with a friend (Model/Pacts.reds)
 public func CBCrewAskJob() -> Int32 = 9
 public func CBCrewAskDuel() -> Int32 = 10
 
@@ -387,11 +388,16 @@ public func CBCrewJobsTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: 
       let gang = jb.GangAt(i);
       let odds = jb.OddsAt(i);
       jb.RemoveAt(i);
+      // Sent to hold a district shared with a friend: everybody who went is back at once (Model/Pacts.reds).
+      let party = kind == CBCrewJobHold();
+      if party {
+        CBPactPartyBack(sys, game, jb, book, m, odds, now);
+      }
       // A Rival who put them on the ground before may be waiting (Rivals/RivalTimeline.reds).
-      if IsDefined(m) {
+      if IsDefined(m) && !party {
         odds = CBRivalHuntsCrewOnJob(sys, game, m, odds);
       }
-      if IsDefined(m) {
+      if IsDefined(m) && !party {
         if kind == CBCrewJobHit() {
           CBCrewHitResolve(sys, game, book, m, rival, odds, now);
         } else {

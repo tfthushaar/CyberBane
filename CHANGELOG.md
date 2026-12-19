@@ -8,6 +8,70 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 3.0
 
+### 3.0.6 (19 December 2026)
+**New**
+- **Share a district (experimental):** A gang that is friendly or allied with you may text you an offer: your crew and
+  theirs run a district together. Say yes and whoever is in the way turns on you. You fight them one war at a time, with
+  your friends beside you, then split the streets and the money. Every few days somebody comes to take it back: go
+  yourself, send your crew, or leave your friends to it. Eleven deals, in every district except Dogtown and City Center.
+  The offers are also on each gang's page in the Hub.
+- **Works with Street Allegiance:** Gangs you pick there leave you alone in Cyberbane too. Nobody of theirs comes after
+  you, and a war your crew had with them ends.
+- **Works with Car Modification Shop and Personal Mechanics:** Mechanics keep their own conversation, with no Cyberbane
+  talk prompt in the way.
+- **V speaks more:** 24 more of the things you can say to people on the street are now spoken in V's own voice.
+
+*Experimental: new, and not yet tested much in play. If it misbehaves, please report it.*
+
+**Changed**
+- **Nobody appears on top of you:** Enemies now turn up at least 25 metres away and walk in, whatever sent them. Your own
+  crew turns up at least 8 metres away.
+- **No parties with the enemy:** A gang your crew is at war with no longer holds recruitments, celebrations or sit-downs
+  around you.
+- **A crew member's weapon (experimental):** With "Their own weapon in their hands" on, they keep using the weapon you gave
+  them instead of going back to their own after the first fight. If they die or leave, it always comes back to you as it
+  was.
+- **Easier to find:** The setting for how long messages stay up is now called "How long messages stay on screen", under
+  Messages and HUD.
+- **Lighter on your game:** Cyberbane does less work in crowded streets and big fights. Nothing about how it plays changes.
+
+**Fixed**
+- The History page, the morning brief and street gossip no longer show code names instead of words for some of the things
+  you did.
+- On setups where mod texts don't load, talk, messages and the Hub now show real words instead of codes, and a message tells
+  you about it. The Mod Settings page itself can still show codes there (like Cyberbane-Settings-Enabled): that needs
+  Codeware working.
+- A robot you hack a second time follows and fights for you again, instead of standing still.
+- "A new look next time" for a crew member no longer undoes itself when they are standing near you.
+- A weapon lent to a crew member from your stash no longer stays marked as lent after they're gone.
+- A war on a gang you had never fought now has people in it straight away, not only after you load a save.
+- Brokers answer when you send them the same text twice.
+- Your crew no longer tries to sit in a seat a modified car doesn't have.
+
+**For translators and add-on authors**
+- **A new tool does the dull part.** `translate.py` makes a file ready to translate, brings an old translation up to date
+  (your work stays, new lines and changed lines are marked) and lists mistakes. See "Translating" in the README.
+- An NPC of your own mod with their own conversation: give their record the tag `Vendor` and Cyberbane leaves them to it.
+- New lines: everything starting with `Cyberbane-Pact-` (sharing a district), `Cyberbane-Crew-LogDuelWon`, `LogDuelLost`,
+  `LogHit`, `LogHitLost`, `LogBag`, `LogTax` and `LogHarsh`; `Cyberbane-Hud-LogFavourKilled`, `LogRansomTrap`, `LogSpokeFor`,
+  `LogBetrayal`, `LogGoodsSold` and `LogStronghold` (each also with `Somebody`); `Cyberbane-Hud-SetByAllegiance`,
+  `SetToByAllegiance` and `AllegianceDecides`; `Cyberbane-GangWar-EndAllegiance`; `Cyberbane-HubWar-PastAllegiance` and
+  `LogEndAllegiance`; `Cyberbane-StreetEvents-OffForTheWar`; `Cyberbane-SafeAreas-OnlyRightBesideYou`;
+  `Cyberbane-Localization-NotLoading`. `Cyberbane-Probe` stays as it is.
+- Changed: `Cyberbane-Settings-MessageHold` and `CrewWeaponInHand-Desc`. What V says for 24 options now matches the
+  recording: `Cyberbane-StreetTalk-GreetEveningOfficer`, `AskQuickQuestionOfficer`, `AmbushTipWhereSLyingLow`,
+  `AntagonizeShouldnTYouBeEating` and `IntimidateBackOffBadge`; `Cyberbane-StreetPay-PayEbYouDidnTSee` and
+  `NobodyHearsAboutThisUnderstand`; `Cyberbane-StreetStories-AskYouSawWhere` and `PayEbYouNeverSawMe`;
+  `Cyberbane-TalkTopics-AskAnyoneLookingForMe`, `PayEbForSafePassage`, `PayEbMakeTheCall` and `PayCallOffTheCrewYou`;
+  `Cyberbane-TalkMore-AskWhatAmIWorth`; `Cyberbane-War-PayEbProtection` and `LieArePlanningAHitOn`;
+  `Cyberbane-Allies-WatchMyBackSomeOfYours` and `PayEbAndYouTellThem`; `Cyberbane-Crew-StreetRecruit`;
+  `Cyberbane-CrewJobs-SellBack` and `SellTo`; `Cyberbane-RivalLife-SetOnIsTheOneYou`; `Cyberbane-Hunted-PayEbTellThemYouDidn`;
+  `Cyberbane-Stronghold-AskHowIsThePlace`.
+- Six map lines (`Cyberbane-Hud-MapCrewLives`, `MapCrewWar`, `MapCounter`, `MapTaxOwed`, `MapCrewHome`, `LogShowing`) read the
+  same as before; their line breaks are now written as `\n`.
+- Dropped: `Cyberbane-Name`, `Cyberbane-Settings-ClaimHelp` (and `-Desc`), `Cyberbane-PhoneMessages-Ripperdoc` and
+  `NoCallerID`, `Cyberbane-CrewKit-WeaponWhereTheyFell`, and eight lines only ever written to the log.
+
 ### 3.0.5 (17 December 2026)
 **New**
 - **Brokers wait to be asked (experimental):** A new setting under Word on the street. The local brokers keep what

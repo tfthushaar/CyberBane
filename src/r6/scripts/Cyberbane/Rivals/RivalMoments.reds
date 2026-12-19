@@ -1008,20 +1008,17 @@ func CBRivalTrophy(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBRi
   if !IsDefined(player) || !IsDefined(ts) {
     return;
   }
-  let items: array<wref<NPCEquipmentItem_Record>>;
-  AIActionTransactionSystem.CalculateEquipmentItems(puppet, n"PrimaryEquipment", items, -1);
-  for it in items {
-    let rec = IsDefined(it) ? it.Item() : null;
-    if IsDefined(rec) && IsDefined(TweakDBInterface.GetWeaponItemRecord(rec.GetID())) {
-      book.SetFlag(r.id, CBRivalFlagTrophy());
-      ts.GiveItem(player, ItemID.FromTDBID(rec.GetID()), 1);
-      CBFileLog(sys, n"Trophy", CBGameSeconds(game), CBEventDistrict(sys, game), r.faction, Cast<Float>(r.id));
-      if CBToastsOn() {
-        let what = GetLocalizedTextByKey(rec.DisplayName());
-        CBSystemNote(game, CBTf(n"Cyberbane-RivalMoments-YouTookOffSomethingToRemember", [StrLen(what) > 0 ? what : CBT(n"Cyberbane-RivalMoments-TheirGun"), s"\(CBRivalDisplayName(sys.GetContent(), r))"]), 5.0);
-      }
-      return;
-    }
+  let gun = CBRecordWeaponOf(puppet, true);
+  let rec = TDBID.IsValid(gun) ? TweakDBInterface.GetWeaponItemRecord(gun) : null;
+  if !IsDefined(rec) {
+    return;
+  }
+  book.SetFlag(r.id, CBRivalFlagTrophy());
+  ts.GiveItem(player, ItemID.FromTDBID(gun), 1);
+  CBFileLog(sys, n"Trophy", CBGameSeconds(game), CBEventDistrict(sys, game), r.faction, Cast<Float>(r.id));
+  if CBToastsOn() {
+    let what = GetLocalizedTextByKey(rec.DisplayName());
+    CBSystemNote(game, CBTf(n"Cyberbane-RivalMoments-YouTookOffSomethingToRemember", [StrLen(what) > 0 ? what : CBT(n"Cyberbane-RivalMoments-TheirGun"), s"\(CBRivalDisplayName(sys.GetContent(), r))"]), 5.0);
   }
 }
 

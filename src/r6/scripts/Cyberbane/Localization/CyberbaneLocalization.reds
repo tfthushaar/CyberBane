@@ -41,6 +41,132 @@ public class CBLocalizationProvider extends ModLocalizationProvider {
   }
 }
 
+// A line for a key without asking the game (CBT, when the game hands back nothing at all): Codeware's own table first,
+// which holds the player's language and is filled by script even when the game's lookup is not (LocalizationSystem,
+// GetText answers the key itself for a key it lacks), then Cyberbane's English, read from its own package, built once
+// when first needed and kept. "" for a key the English does not have.
+public func CBEnglishText(key: CName) -> String {
+  let k = NameToString(key);
+  let ls = LocalizationSystem.GetInstance(GetGameInstance());
+  if IsDefined(ls) {
+    let own = ls.GetText(k);
+    if StrLen(own) > 0 && NotEquals(own, k) {
+      return own;
+    }
+  }
+  let pack = CBEnglishPack();
+  if !IsDefined(pack) {
+    return "";
+  }
+  let entries = pack.GetEntries(EntryType.Interface);
+  if !IsDefined(entries) {
+    return "";
+  }
+  let entry = entries.Get(LocalizationEntry.Hash(k)) as LocalizationEntry;
+  return IsDefined(entry) ? entry.GetVariant(PlayerGender.Default) : "";
+}
+
+// Cyberbane's English package, built once a launch when first needed and kept (null during a world transition).
+func CBEnglishPack() -> ref<ModLocalizationPackage> {
+  let rt = CyberbaneRuntime.Get();
+  if !IsDefined(rt) {
+    return null;
+  }
+  let pack = rt.englishPack as ModLocalizationPackage;
+  if !IsDefined(pack) {
+    pack = new CBLocalizationEnUs();
+    rt.englishPack = pack;
+  }
+  return pack;
+}
+
+// What a translator needs after an update, in the log as their package loads: how much of the English it covers, the
+// lines still in English, keys the English does not have (misspelt, or lines Cyberbane dropped), and lines that lost
+// or gained a numbered slot, where a name or a number would go missing or {1} show as it is. The full lists:
+// tools/translate.py check.
+func CBTranslationReport(language: CName, pkg: ref<ModLocalizationPackage>) -> Void {
+  let english = CBEnglishPack();
+  if !IsDefined(english) || !IsDefined(pkg) {
+    return;
+  }
+  let ours = english.GetEntries(EntryType.Interface);
+  let theirs = pkg.GetEntries(EntryType.Interface);
+  if !IsDefined(ours) || !IsDefined(theirs) {
+    return;
+  }
+  let lang = NameToString(language);
+  let total = 0;
+  let missing = 0;
+  let missingList = "";
+  let slots = 0;
+  let slotList = "";
+  let englishLines = english.GetEntriesList(EntryType.Interface);   // a local, never a temporary (crash rules)
+  for value in englishLines {
+    let e = value as LocalizationEntry;
+    if IsDefined(e) {
+      total += 1;
+      let hash = LocalizationEntry.Hash(e.GetKey());
+      if !theirs.KeyExist(hash) {
+        missing += 1;
+        if missing <= 25 {
+          missingList += (missing > 1 ? ", " : "") + e.GetKey();
+        }
+      } else {
+        let t = theirs.Get(hash) as LocalizationEntry;
+        let gap = "";
+        if IsDefined(t) {
+          gap = CBSlotGap(e.GetVariant(PlayerGender.Default), t.GetVariant(PlayerGender.Female));
+          if StrLen(gap) == 0 {
+            gap = CBSlotGap(e.GetVariant(PlayerGender.Default), t.GetVariant(PlayerGender.Male));
+          }
+        }
+        if StrLen(gap) > 0 {
+          slots += 1;
+          if slots <= 25 {
+            slotList += (slots > 1 ? ", " : "") + e.GetKey() + " (" + gap + ")";
+          }
+        }
+      }
+    }
+  }
+  let extra = 0;
+  let extraList = "";
+  let theirLines = pkg.GetEntriesList(EntryType.Interface);
+  for value in theirLines {
+    let t = value as LocalizationEntry;
+    if IsDefined(t) && !ours.KeyExist(LocalizationEntry.Hash(t.GetKey())) {
+      extra += 1;
+      if extra <= 25 {
+        extraList += (extra > 1 ? ", " : "") + t.GetKey();
+      }
+    }
+  }
+  FTLog(s"[Cyberbane][Localization] \(lang): \(total - missing) of \(total) lines translated, \(missing) still in English.");
+  if missing > 0 {
+    FTLog(s"[Cyberbane][Localization] \(lang), still in English\(missing > 25 ? " (the first 25)" : ""): \(missingList)");
+  }
+  if extra > 0 {
+    FTLog(s"[Cyberbane][Localization] \(lang), \(extra) keys Cyberbane does not have (misspelt, or lines it dropped)\(extra > 25 ? ", the first 25" : ""): \(extraList)");
+  }
+  if slots > 0 {
+    FTLog(s"[Cyberbane][Localization] \(lang), \(slots) lines whose numbered slots differ from the English\(slots > 25 ? ", the first 25" : ""): \(slotList)");
+  }
+}
+
+// The numbered slots ({0} to {9}) one line has and the other does not, as "{1} {2}"; "" when they match.
+func CBSlotGap(english: String, theirs: String) -> String {
+  let out = "";
+  let i = 0;
+  while i < 10 {
+    let mark = "{" + IntToString(i) + "}";
+    if NotEquals(StrContains(english, mark), StrContains(theirs, mark)) {
+      out += (StrLen(out) > 0 ? " " : "") + mark;
+    }
+    i += 1;
+  }
+  return out;
+}
+
 // The translation for a language, if one is installed: a package class whose name ends in CyberbaneText_<language>.
 func CBFindTranslation(language: CName, opt quiet: Bool) -> ref<ModLocalizationPackage> {
   let want = "CyberbaneText_" + StrReplaceAll(NameToString(language), "-", "_");
@@ -58,6 +184,7 @@ func CBFindTranslation(language: CName, opt quiet: Bool) -> ref<ModLocalizationP
       if IsDefined(pkg) {
         if !quiet {
           FTLog(s"[Cyberbane][Localization] Translation for \(NameToString(language)) loaded from \(NameToString(cls.GetName())).");
+          CBTranslationReport(language, pkg);
         }
         return pkg;
       }

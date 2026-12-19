@@ -241,8 +241,10 @@ public func CBWordKept(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBR
 // ---- Bodyguards ------------------------------------------------------------------------------------------
 
 // Somebody senior waiting at their place has their people round them: one for a lieutenant, two for a leader, one more
-// when they are expecting V.
-public func CBLairGuards(sys: ref<CyberbaneSystem>, game: GameInstance, des: ref<DynamicEntitySystem>, r: ref<CBRival>, at: Vector4) -> Void {
+// when they are expecting V. Round `at`, where the Rival was put down; with `walkIn` the Rival walks from there to
+// `center` (CBPutHiddenAt), and they walk with them.
+public func CBLairGuards(sys: ref<CyberbaneSystem>, game: GameInstance, des: ref<DynamicEntitySystem>, r: ref<CBRival>, at: Vector4,
+                         walkIn: Bool, center: Vector4) -> Void {
   let book = CBIntelBook.Get(game);
   let count = 0;
   if r.rank >= CBConfig.LeaderMinRank() {
@@ -258,9 +260,12 @@ public func CBLairGuards(sys: ref<CyberbaneSystem>, game: GameInstance, des: ref
   count = Min(count, CBSpawnRoom(game) - 1);
   let fs = sys.FindFaction(r.faction);
   let intel = CBStreetIntelFor(game);
-  if count <= 0 || !IsDefined(fs) || !TDBID.IsValid(fs.sampleRecord) || !IsDefined(intel) {
+  let player = GetPlayer(game);
+  if count <= 0 || !IsDefined(fs) || !TDBID.IsValid(fs.sampleRecord) || !IsDefined(intel) || !IsDefined(player) {
     return;
   }
+  let ppos = player.GetWorldPosition();
+  let fwd = player.GetWorldForward();
   intel.ClearGuards();
   let k = 0;
   let placed = 0;
@@ -269,13 +274,18 @@ public func CBLairGuards(sys: ref<CyberbaneSystem>, game: GameInstance, des: ref
     k += 1;
     let snapped: Vector4;
     let spot: Vector4;
-    if CBNavSnap(game, at.X + CosF(ang) * 2.6, at.Y + SinF(ang) * 2.6, at.Z, snapped) && CBSettleOnGround(game, snapped, spot)
-       && CBStandsWith(game, spot, at, CBConfig.GroundMaxDrop()) {
+    // Out of V's sight like the one they guard: a spot beside a hidden one can still be in view.
+    if CBNavSnap(game, at.X + CosF(ang) * 2.6, at.Y + SinF(ang) * 2.6, at.Z, snapped) && !CBSpawnTooNear(game, snapped, false)
+       && CBSettleOnGround(game, snapped, spot) && CBStandsWith(game, spot, at, CBConfig.GroundMaxDrop())
+       && CBPointHiddenFrom(game, ppos, fwd, spot) {
       let facing = Quaternion.BuildFromDirectionVector(new Vector4(CosF(ang), SinF(ang), 0.0, 0.0));
       let gid: EntityID;
       if CBCreateSpawn(des, fs.sampleRecord, n"", spot, facing, n"CB_Lair", gid) {
         intel.NoteGuard(gid, r.id);
         placed += 1;
+        if walkIn {
+          CBQueueWalkIn(game, gid, new Vector4(center.X + CosF(ang) * 2.6, center.Y + SinF(ang) * 2.6, center.Z, 1.0));
+        }
       }
     }
   }

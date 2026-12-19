@@ -45,6 +45,8 @@ public func CBWarEndBroken() -> Int32 = 2
 public func CBWarEndLostTerms() -> Int32 = 3
 public func CBWarEndRouted() -> Int32 = 4
 public func CBWarEndCalledOff() -> Int32 = 5
+// V sided with them in Street Allegiance (Compat/StreetAllegiance.reds): no win, no loss.
+public func CBWarEndAllegiance() -> Int32 = 6
 
 public class CBWarFront {
   public persistent let gang: CName;
@@ -497,6 +499,10 @@ public func CBGangWarDeclare(sys: ref<CyberbaneSystem>, game: GameInstance, gang
   if !IsDefined(sys) || !IsDefined(fb) || !IsDefined(book) || !IsNameValid(gang) || IsDefined(fb.Find(gang)) || book.Count() == 0 {
     return false;
   }
+  // Never with a gang Street Allegiance holds at peace with V, whoever starts it: its people would never fight.
+  if CBStreetAllegianceHolds(gang) {
+    return false;
+  }
   if fb.Count() >= CBCrewWarsAtOnce(game) {
     return false;
   }
@@ -549,7 +555,7 @@ public func CBWarIsBetrayal(sys: ref<CyberbaneSystem>, gang: CName) -> Bool {
 // crew or comes at its corners: "I'm allied with the Mox, one of them even, and my second says the Mox are coming for
 // our corners in Westbrook."
 public func CBGangLeavesCrewBe(sys: ref<CyberbaneSystem>, gang: CName) -> Bool {
-  return CBGangViewPeaceful(gang) || CBWarIsBetrayal(sys, gang);
+  return CBGangViewPeaceful(gang) || CBWarIsBetrayal(sys, gang) || CBPactWith(sys.GetGameInstance(), gang);
 }
 
 // V's crew turned on a friend: the friendship is over at once, hostile to V from now, and every other gang that counted
@@ -666,6 +672,11 @@ public func CBWarLieutenantTarget(sys: ref<CyberbaneSystem>, game: GameInstance,
 // at all, else its home. A gang holding no district of its own went to its profile's home, which was the crew's own
 // streets for Maelstrom in Watson.
 public func CBWarTargetDistrict(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName) -> CName {
+  // Fought for a district V's crew is taking together with a friend: there (Model/Pacts.reds).
+  let pact = CBPactWarGround(game, gang);
+  if IsNameValid(pact) {
+    return pact;
+  }
   let held = CBCrewHeldDistricts(sys, game);
   let best = n"";
   let bestShare = 0.0;
@@ -1751,7 +1762,8 @@ func CBWarPickMove(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarFr
   let gb = CBGuardBook.Get(game);
   if (IsDefined(gb) && gb.Count() > 0) || CBWarHasHome(game) { ArrayPush(kinds, CBWarMoveRaid()); ArrayPush(kinds, CBWarMoveRaid()); }
   if CBCrewSecondId(game) > 0 { ArrayPush(kinds, CBWarMovePrice()); }
-  if IsNameValid(f.ally) || IsNameValid(CBWarFriendOfV(sys, game, f.gang)) { ArrayPush(kinds, CBWarMoveLean()); }
+  // Nobody leans on a friend who is in it for a district of their own.
+  if IsNameValid(f.ally) ? !CBPactWith(game, f.ally) : IsNameValid(CBWarFriendOfV(sys, game, f.gang)) { ArrayPush(kinds, CBWarMoveLean()); }
   if !IsNameValid(f.theirAlly) && IsNameValid(CBWarCoalitionPartner(sys, game, f.gang)) { ArrayPush(kinds, CBWarMoveCoalition()); }
   // A broken gang licks its wounds.
   let wb = CBWarBook.Get(game);
@@ -1912,7 +1924,7 @@ func CBWarMoveLands(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarF
   }
   if f.move == CBWarMoveLean() {
     let friend = IsNameValid(f.ally) ? f.ally : CBWarFriendOfV(sys, game, f.gang);
-    if IsNameValid(friend) {
+    if IsNameValid(friend) && !(Equals(friend, f.ally) && CBPactWith(game, friend)) {
       if Equals(friend, f.ally) {
         f.ally = n"";
       }
@@ -2291,7 +2303,10 @@ public func CBWarEnd(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWar
     CBWarStreetsShow(sys, game, f, true);
     CBWarRivalSwears(sys, game, f.gang);
   } else {
-    CBWarStreetsShow(sys, game, f, false);
+    // Ended by V's allegiance: nobody lost, so the streets show nothing.
+    if how != CBWarEndAllegiance() {
+      CBWarStreetsShow(sys, game, f, false);
+    }
   }
   fb.End(f, how, now);
   CBFileLog(sys, n"WarEnded", now, f.place, f.gang, Cast<Float>(how));
@@ -2303,12 +2318,18 @@ public func CBWarEnd(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWar
     if how == CBWarEndLostTerms() { line = CBTf(n"Cyberbane-GangWar-EndLostTerms", [name, label]); }
     if how == CBWarEndRouted() { line = CBTf(n"Cyberbane-GangWar-EndRouted", [name, label]); }
     if how == CBWarEndCalledOff() { line = CBTf(n"Cyberbane-GangWar-EndCalledOff", [name, label]); }
+    if how == CBWarEndAllegiance() { line = CBTf(n"Cyberbane-GangWar-EndAllegiance", [name, label]); }
     CBCrewText(sys, game, CBCrewSecond(game), line, true);
-    CBHearsayFromDistrict(game, f.place, won ? CBTf(n"Cyberbane-GangWar-StreetSaysWon", [CBCapFirst(CBCrewTurfLabel()), CBFactionLabel(f.gang), name])
-                                             : CBTf(n"Cyberbane-GangWar-StreetSaysLost", [label, CBCrewTurfLabel(), name]), n"");
+    if how != CBWarEndAllegiance() {
+      CBHearsayFromDistrict(game, f.place, won ? CBTf(n"Cyberbane-GangWar-StreetSaysWon", [CBCapFirst(CBCrewTurfLabel()), CBFactionLabel(f.gang), name])
+                                               : CBTf(n"Cyberbane-GangWar-StreetSaysLost", [label, CBCrewTurfLabel(), name]), n"");
+    }
   }
-  CBCrewGroupReplies(sys, game, won ? 1 : 2, 0);
+  if how != CBWarEndAllegiance() {
+    CBCrewGroupReplies(sys, game, won ? 1 : 2, 0);
+  }
   CBLog.Info(n"War", s"The war on \(NameToString(f.gang)) is over (\(how)).");
+  CBPactWarEnded(sys, game, f.gang, how, now);   // and what it means for a district it was fought for (Model/Pacts.reds)
 }
 
 // The streets show who won (W8): the people on them think better of V, the shops pay the crew in person; a loss empties

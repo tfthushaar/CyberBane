@@ -201,7 +201,8 @@ func CBGuardOtherPost(homes: ref<CBHomeBook>, home: Int32, post: Vector4) -> Vec
   return Vector4.Distance(post, other) >= 0.5 ? other : new Vector4(0.0, 0.0, 0.0, 0.0);
 }
 
-// One body at a post, out of V's sight.
+// One body at a post, out of V's sight. With V at the place, somebody not on V's side comes from further out and walks
+// to it (Spawn/StreetStories.reds, CBHiddenSpotsNear): nobody may be put down that near V (CBSpawnTooNear).
 func CBPlaceOneAt(sys: ref<CyberbaneSystem>, game: GameInstance, record: TweakDBID, look: CName, at: Vector4, tag: CName,
                   out body: EntityID, avoid: array<Vector4>) -> Bool {
   let des = GameInstance.GetDynamicEntitySystem();
@@ -215,6 +216,7 @@ func CBPlaceOneAt(sys: ref<CyberbaneSystem>, game: GameInstance, record: TweakDB
   }
   let ppos = player.GetWorldPosition();
   let fwd = player.GetWorldForward();
+  let side = CBSpawnSideTag(tag);
   let ring = 0;
   while ring < 4 {
     // Ring 0 is the post alone.
@@ -227,7 +229,7 @@ func CBPlaceOneAt(sys: ref<CyberbaneSystem>, game: GameInstance, record: TweakDB
       let snapped: Vector4;
       let spot: Vector4;
       if CBNavSnap(game, post.X + CosF(ang) * radius, post.Y + SinF(ang) * radius, post.Z, snapped)
-         && CBSettleOnGround(game, snapped, spot) && CBPlaceKeepsApart(spot, avoid)
+         && !CBTooNearFrom(ppos, snapped, side) && CBSettleOnGround(game, snapped, spot) && CBPlaceKeepsApart(spot, avoid)
          && CBPointHiddenFrom(game, ppos, fwd, spot) && CBStandsWith(game, spot, post, CBConfig.GroundMaxDrop()) {
         // On a ring, facing out from the post, as somebody watching it would; on the post, the way V faces.
         let facing = Quaternion.BuildFromDirectionVector(ring == 0 ? Vector4.Normalize2D(new Vector4(fwd.X, fwd.Y, 0.0, 0.0))
@@ -243,13 +245,20 @@ func CBPlaceOneAt(sys: ref<CyberbaneSystem>, game: GameInstance, record: TweakDB
   let pts: array<Vector4>;
   if CBPursuitPointsAround(game, ppos, post, 2, 3.0, CBConfig.PlaceAroundPursuitMax(), pts) {
     for p in pts {
-      if CBPlaceKeepsApart(p, avoid) && CBPointHiddenFrom(game, ppos, fwd, p) && CBStandsWith(game, p, post, CBConfig.GroundMaxDrop()) {
+      if !CBTooNearFrom(ppos, p, side) && CBPlaceKeepsApart(p, avoid) && CBPointHiddenFrom(game, ppos, fwd, p) && CBStandsWith(game, p, post, CBConfig.GroundMaxDrop()) {
         let toward = new Vector4(post.X - p.X, post.Y - p.Y, 0.0, 0.0);
         let face = Quaternion.BuildFromDirectionVector(Vector4.Length(toward) > 0.1 ? Vector4.Normalize(toward) : fwd);
         if CBCreateSpawn(des, record, look, p, face, tag, body) {
           return true;
         }
       }
+    }
+  }
+  if !side && Vector4.Distance(ppos, post) < CBConfig.SpawnNeverNearer() + CBConfig.PlaceAroundPursuitMax() {
+    let spots: array<Vector4>;
+    let walks: array<Bool>;
+    if CBHiddenSpotsNear(game, player, post, 1, false, spots, walks) > 0 && CBPlaceKeepsApart(spots[0], avoid) {
+      return CBPutHiddenAt(game, des, record, look, spots[0], walks[0], post, tag, body);
     }
   }
   return false;
@@ -389,8 +398,8 @@ func CBGuardsDefend(sys: ref<CyberbaneSystem>, game: GameInstance, gb: ref<CBGua
       looked = reg.GetAll();
     }
     for p in looked {
-      if CBNpcSafe(sys, p) && !p.IsDead() && des.IsTagged(p.GetEntityID(), n"Cyberbane") && !CBKillableFriend(p)
-         && CBNpcInCombat(p) && Vector4.Distance(gpos, p.GetWorldPosition()) <= CBConfig.GuardDefendRange() {
+      if CBNpcSafe(sys, p) && Vector4.Distance(gpos, p.GetWorldPosition()) <= CBConfig.GuardDefendRange() && !p.IsDead()
+         && des.IsTagged(p.GetEntityID(), n"Cyberbane") && !CBKillableFriend(p) && CBNpcInCombat(p) {
         let pAgent = p.GetAttitudeAgent();
         if IsDefined(gAgent) && IsDefined(pAgent) && NotEquals(gAgent.GetAttitudeTowards(pAgent), EAIAttitude.AIA_Hostile) {
           gAgent.SetAttitudeTowards(pAgent, EAIAttitude.AIA_Hostile);

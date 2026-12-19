@@ -887,7 +887,7 @@ public func CBProcessPendingApex(sys: ref<CyberbaneSystem>, game: GameInstance) 
     // no-show.
     let why = CBBlockLabel(CBLastSpawnBlock());
     if StrLen(why) == 0 {
-      why = CBT(n"Cyberbane-FactionApex-NoReasonRecorded");
+      why = "no reason recorded";
     }
     CBLog.Info(n"Spawn", s"Apex squad for \(NameToString(faction)) could not be placed: \(why).");
     if sys.AgePendingApexHold() {

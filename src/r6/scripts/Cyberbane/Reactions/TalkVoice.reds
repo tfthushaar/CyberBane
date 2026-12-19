@@ -224,6 +224,38 @@ public func CBTalkVoiceForV(line: ref<CBTalkLine>) -> ref<CBTalkVoiceV> {
   if CBTalkVoiceIs(w, n"Cyberbane-Mercy-CarLine") { return CBTalkVoiceVFile("mercy_car", 2.6); }                    // Fine, be my guest.
   if CBTalkVoiceIs(w, n"Cyberbane-Mercy-LeaveLine") { return CBTalkVoiceVFile("mercy_leave", 2.0); }                // Stay outta your hair, then.
   if CBTalkVoiceIs(w, n"Cyberbane-Mercy-RefuseLine") { return CBTalkVoiceVFile("mercy_refuse", 1.5); }              // No way.
+  // Paying, dealing and asking around (3.0.6).
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetPay-PayEbYouDidnTSee")
+     || CBTalkVoiceIs(w, n"Cyberbane-Hunted-PayEbTellThemYouDidn")
+     || CBTalkVoiceIs(w, n"Cyberbane-Allies-PayEbAndYouTellThem")
+     || CBTalkVoiceIs(w, n"Cyberbane-StreetStories-PayEbYouNeverSawMe")
+     || CBTalkVoiceIs(w, n"Cyberbane-Crew-StreetRecruit") {
+    return CBTalkVoiceVFile("pay_worth", 2.1);   // I'll make it worth your while.
+  }
+  if CBTalkVoiceIs(w, n"Cyberbane-War-PayEbProtection")
+     || CBTalkVoiceIs(w, n"Cyberbane-TalkTopics-PayEbForSafePassage")
+     || CBTalkVoiceIs(w, n"Cyberbane-TalkTopics-PayEbMakeTheCall") {
+    return CBTalkVoiceVFile("pay_here", 1.3);   // Here you go.
+  }
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetPay-NobodyHearsAboutThisUnderstand") { return CBTalkVoiceVFile("hush_word", 2.8); }   // Eh-eh-eh! Not a word.
+  if CBTalkVoiceIs(w, n"Cyberbane-TalkTopics-PayCallOffTheCrewYou") { return CBTalkVoiceVFile("price_whats", 1.6); }   // What's your price?
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-AmbushTipWhereSLyingLow") { return CBTalkVoiceVFile("tip_info", 2.9); }   // I need this info. Name your price.
+  if CBTalkVoiceIs(w, n"Cyberbane-CrewJobs-SellBack")
+     || CBTalkVoiceIs(w, n"Cyberbane-CrewJobs-SellTo") {
+    return CBTalkVoiceVFile("sell_interest", 3.1);   // Got somethin'... might interest you.
+  }
+  if CBTalkVoiceIs(w, n"Cyberbane-War-LieArePlanningAHitOn") { return CBTalkVoiceVFile("lie_concrete", 2.4); }   // Got something concrete you'll wanna hear.
+  if CBTalkVoiceIs(w, n"Cyberbane-RivalLife-SetOnIsTheOneYou") { return CBTalkVoiceVFile("seton_find", 3.0); }   // Think I might know where to find what you're looking for.
+  if CBTalkVoiceIs(w, n"Cyberbane-Allies-WatchMyBackSomeOfYours") { return CBTalkVoiceVFile("need_help", 1.4); }   // Need your help.
+  if CBTalkVoiceIs(w, n"Cyberbane-TalkTopics-AskAnyoneLookingForMe") { return CBTalkVoiceVFile("ask_worried", 3.9); }   // OK. Should I be worried?
+  if CBTalkVoiceIs(w, n"Cyberbane-TalkMore-AskWhatAmIWorth") { return CBTalkVoiceVFile("ask_howbad", 2.7); }   // So how bad we talkin'?
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetStories-AskYouSawWhere") { return CBTalkVoiceVFile("ask_where", 1.4); }   // Where'd it happen?
+  if CBTalkVoiceIs(w, n"Cyberbane-Stronghold-AskHowIsThePlace") { return CBTalkVoiceVFile("home_how", 1.7); }   // How's it goin' over here?
+  // With a cop.
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-GreetEveningOfficer") { return CBTalkVoiceVFile("greet_officer", 1.2); }   // Hey there.
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-AskQuickQuestionOfficer") { return CBTalkVoiceVFile("ask_officer", 4.3); }   // Wanted to ask you something. It'll only take a sec.
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-AntagonizeShouldnTYouBeEating") { return CBTalkVoiceVFile("insult_pic", 4.3); }   // Takin' my pic, Officer? I get a print if it's cute?
+  if CBTalkVoiceIs(w, n"Cyberbane-StreetTalk-IntimidateBackOffBadge") { return CBTalkVoiceVFile("back_off", 2.5); }   // Back off me, OK?
   // Not a word, under Cyberbane's words: V's laugh at a Rival on the ground.
   if line.act == CBTalkActHumiliate() { return CBTalkVoiceVFile("laugh_heh", 1.2); }
   return null;

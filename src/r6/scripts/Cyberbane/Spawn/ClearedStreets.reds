@@ -32,6 +32,18 @@ public class CBClearBook extends ScriptableSystem {
     return this.m_until[i];
   }
 
+  // Is this one of the gang's cleared spots?
+  public func Covers(gang: CName, pos: Vector4) -> Bool {
+    let i = 0;
+    while i < this.Count() {
+      if Equals(this.m_gang[i], gang) && Vector4.Distance(pos, this.At(i)) <= CBConfig.ClearRadius() {
+        return true;
+      }
+      i += 1;
+    }
+    return false;
+  }
+
   // A spot of this gang's already near: its clock starts again rather than a second spot on top of it.
   public func Add(at: Vector4, gang: CName, until: Float) -> Void {
     let i = 0;
@@ -95,8 +107,8 @@ public func CBNoteWipedOut(sys: ref<CyberbaneSystem>, game: GameInstance, gang: 
   let reg = sys.GetRegistry();
   if IsDefined(reg) {
     for p in reg.GetAll() {
-      if CBNpcSafe(sys, p) && !p.IsDead() && CBStillStanding(p)
-         && Vector4.Distance(p.GetWorldPosition(), at) <= CBConfig.ClearRadius() && Equals(CBClassifyFaction(p), gang) {
+      if CBNpcSafe(sys, p) && Vector4.Distance(p.GetWorldPosition(), at) <= CBConfig.ClearRadius()
+         && Equals(CBClassifyFaction(p), gang) && CBStillStanding(p) {
         return;
       }
     }
@@ -135,21 +147,14 @@ public func CBClearedStreetsTick(sys: ref<CyberbaneSystem>, game: GameInstance) 
     return;
   }
   for p in reg.GetAll() {
-    if IsDefined(p) && !p.cbClearedOff && CBNpcSafe(sys, p) && !p.IsDead() && CBStillStanding(p) && !p.IsCrowd()
-       && !CBNpcInCombat(p) && !CBSentByUs(des, p) && !CBHeldOutOfIt(p) && CBSafetyGate.CanAffect(p) {
-      let gang = CBClassifyFaction(p);
-      let pos = p.GetWorldPosition();
-      let i = 0;
-      while i < book.Count() {
-        if Equals(book.Gang(i), gang) && Vector4.Distance(pos, book.At(i)) <= CBConfig.ClearRadius() {
-          p.cbClearedOff = true;
-          CBOrderFlee(game, p, true);   // walking, not running: they are keeping clear, not fleeing a fight
-          reactions.MarkDespawnCandidate(p.GetEntityID());
-          CBLog.Verbose(n"Street", s"One of \(NameToString(gang)) kept clear of a spot V cleared.");
-          break;
-        }
-        i += 1;
-      }
+    // At one of the spots at all, before anything is asked of the game about them.
+    if IsDefined(p) && !p.cbClearedOff && CBNpcSafe(sys, p) && book.Covers(CBClassifyFaction(p), p.GetWorldPosition())
+       && CBStillStanding(p) && !p.IsCrowd() && !CBNpcInCombat(p) && !CBSentByUs(des, p) && !CBHeldOutOfIt(p)
+       && CBSafetyGate.CanAffect(p) {
+      p.cbClearedOff = true;
+      CBOrderFlee(game, p, true);   // walking, not running: they are keeping clear, not fleeing a fight
+      reactions.MarkDespawnCandidate(p.GetEntityID());
+      CBLog.Verbose(n"Street", s"One of \(NameToString(CBClassifyFaction(p))) kept clear of a spot V cleared.");
     }
   }
 }

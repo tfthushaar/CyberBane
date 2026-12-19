@@ -38,6 +38,10 @@ public class CBRivalWaitBook extends ScriptableSystem {
   private persistent let m_seenY: array<Float>;
   private persistent let m_seenZ: array<Float>;
   private persistent let m_seen: array<Bool>;
+  // The body each of them walked off in, while this session still knows it, by the hour it is due: killed before then,
+  // nobody comes back (BodyDied).
+  private let m_bodyId: array<EntityID>;
+  private let m_bodyReady: array<Float>;
 
   public static func Get(game: GameInstance) -> ref<CBRivalWaitBook> {
     let container = GameInstance.GetScriptableSystemsContainer(game);
@@ -83,6 +87,34 @@ public class CBRivalWaitBook extends ScriptableSystem {
     ArrayPush(this.m_seenY, at.Y);
     ArrayPush(this.m_seenZ, at.Z);
     ArrayPush(this.m_seen, seen);
+    if IsDefined(b.escapee) && EntityID.IsDefined(b.escapee.entityId) {
+      ArrayPush(this.m_bodyId, b.escapee.entityId);
+      ArrayPush(this.m_bodyReady, ready);
+      while ArraySize(this.m_bodyId) > CBConfig.RivalBirthQueueCap() {
+        ArrayErase(this.m_bodyId, 0);
+        ArrayErase(this.m_bodyReady, 0);
+      }
+    }
+  }
+
+  // Somebody waiting on their grudge died: V went back for them, or somebody else did. A corpse does not come back.
+  public func BodyDied(id: EntityID) -> Void {
+    let i = ArrayFindFirst(this.m_bodyId, id);
+    if i < 0 || i >= ArraySize(this.m_bodyReady) {
+      return;
+    }
+    let ready = this.m_bodyReady[i];
+    ArrayErase(this.m_bodyId, i);
+    ArrayErase(this.m_bodyReady, i);
+    let k = this.Count() - 1;
+    while k >= 0 {
+      if this.m_ready[k] == ready {
+        CBLog.Info(n"Rivals", s"A Rival from \(NameToString(this.m_faction[k])) died before their grudge was up; nobody comes back.");
+        this.EraseAt(k);
+        return;
+      }
+      k -= 1;
+    }
   }
 
   // The first one whose hours are up, off the list; null for none.
@@ -141,6 +173,8 @@ public class CBRivalWaitBook extends ScriptableSystem {
     ArrayClear(this.m_seenY);
     ArrayClear(this.m_seenZ);
     ArrayClear(this.m_seen);
+    ArrayClear(this.m_bodyId);
+    ArrayClear(this.m_bodyReady);
   }
 }
 

@@ -689,9 +689,9 @@ func CBStrongholdPlace(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<
   let body: EntityID;
   let apart: array<Vector4>;   // CBPlaceOneAt keeps each of them off the spot the one before was given
   if !CBPlaceOneAt(sys, game, r.recordID, r.appearance, ground, n"CB_Hold", body, apart) {
-    // Every spot was in V's sight: the place is fine, so try again shortly rather than count it against the base.
+    // Every spot was in V's sight or too near V: the place is fine, so try again shortly rather than count it against it.
     book.nextTryTick = sys.GetTickCount() + 6;
-    CBLog.Info(n"Rivals", "A stronghold's Rival could not be placed out of V's sight yet.");
+    CBLog.Info(n"Rivals", "A stronghold's Rival could not be placed yet: every spot is in V's sight or too near V.");
     return;
   }
   r.spawnedEntityId = body;

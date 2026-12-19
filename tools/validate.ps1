@@ -11,12 +11,17 @@
 .PARAMETER GameDir
   Path to the Cyberpunk 2077 install (the folder containing bin, r6, engine).
 
+.PARAMETER Extra
+  Script folders to compile alongside Cyberbane, such as a translation folder made by tools/translate.py.
+
 .EXAMPLE
   ./tools/validate.ps1 -GameDir "D:\SteamLibrary\steamapps\common\Cyberpunk 2077"
 #>
 param(
   [Parameter(Mandatory = $true)]
-  [string]$GameDir
+  [string]$GameDir,
+  # Script folders compiled alongside, each as a folder of its own: a translation made with translate.py, another mod.
+  [string[]]$Extra = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -55,6 +60,10 @@ try {
   New-Item -ItemType Directory -Path (Join-Path $scripts 'mod_settings') -Force | Out-Null
   Copy-Item (Join-Path $msDir '*.reds') (Join-Path $scripts 'mod_settings')
   Copy-Item $src (Join-Path $scripts 'Cyberbane') -Recurse
+  foreach ($e in $Extra) {
+    if (-not (Test-Path $e)) { throw "Extra folder not found: $e" }
+    Copy-Item $e (Join-Path $scripts ('extra-' + (Split-Path -Leaf $e))) -Recurse
+  }
   $base = Join-Path $sandbox 'base.redscripts'
   Copy-Item $vanilla $base
   $out = Join-Path $sandbox 'out.redscripts'

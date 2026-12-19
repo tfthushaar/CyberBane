@@ -43,10 +43,18 @@ public abstract class CBSafetyGate {
     }
     // Nor anybody the story wrote. IsQuest is only set on some of them: a gig's contact such as Alan in Treating
     // Symptoms is not flagged, and was turned hostile mid-conversation.
+    // Another mod's story is a story too: its people are known by record (CBAnotherModsRecord).
     if puppet.cbAuthoredState == 0 {
-      puppet.cbAuthoredState = CBRecordIsUniqueCharacter(puppet.GetRecordID()) ? 1 : 2;
+      let rec = puppet.GetRecordID();
+      puppet.cbAuthoredState = CBRecordIsUniqueCharacter(rec) || CBAnotherModsRecord(rec) ? 1 : 2;
     }
     if puppet.cbAuthoredState == 1 {
+      return false;
+    }
+    // Playing a part in one of the game's scenes or conversations, whoever put them there (the game's own test,
+    // sceneSystem.script): a quest's scene, an ambient one, another mod's (Personal Mechanics runs its shop as a scene
+    // on the mechanic). Anything Cyberbane gave them would cut across it.
+    if CBInGameScene(puppet.GetGame(), puppet.GetEntityID()) {
       return false;
     }
     // Standing at the job V is tracking: part of somebody else's story, whoever they are. This
@@ -92,6 +100,24 @@ public abstract class CBSafetyGate {
   }
 }
 
-// Whether this NPC's record is one the story wrote: 0 not yet known, 1 yes, 2 no.
+// Is this somebody in one of the game's scenes or conversations right now? The question the game asks itself before a
+// conversation may be skipped or an expression played (sceneSystem.script, reactionComponent.script).
+public func CBInGameScene(game: GameInstance, id: EntityID) -> Bool {
+  let scenes = GameInstance.GetSceneSystem(game);
+  let si = IsDefined(scenes) ? scenes.GetScriptInterface() : null;
+  return IsDefined(si) && (si.IsEntityInDialogue(id) || si.IsEntityInScene(id));
+}
+
+// People another mod's story puts in the world from records of its own, known by record so they are left alone even
+// before their scene starts: Personal Mechanics' mechanics (its quest phases spawn them as ordinary civilians with no
+// vendor ID and no tags). A compare of ids, so nothing is read when the mod is not installed.
+public func CBAnotherModsRecord(rec: TweakDBID) -> Bool {
+  return rec == t"Character.miguel" || rec == t"Character.mec_cc" || rec == t"Character.mec_glen"
+      || rec == t"Character.mec_jig" || rec == t"Character.mec_norte" || rec == t"Character.mec_badland"
+      || rec == t"Character.mec_rr" || rec == t"Character.mec_sdm" || rec == t"Character.mec_wat"
+      || rec == t"Character.mec_pac";
+}
+
+// Whether this NPC's record is one the story wrote (or another mod's story did): 0 not yet known, 1 yes, 2 no.
 @addField(ScriptedPuppet)
 public let cbAuthoredState: Int32;

@@ -116,6 +116,7 @@ public func CBHubWarPastLines(sys: ref<CyberbaneSystem>, game: GameInstance, fb:
       if p.how == CBWarEndTerms() { how = CBT(n"Cyberbane-HubWar-PastTerms"); }
       if p.how == CBWarEndBroken() { how = CBT(n"Cyberbane-HubWar-PastBroken"); }
       if p.how == CBWarEndCalledOff() { how = CBT(n"Cyberbane-HubWar-PastCalledOff"); }
+      if p.how == CBWarEndAllegiance() { how = CBT(n"Cyberbane-HubWar-PastAllegiance"); }
       out += "\n" + CBTf(n"Cyberbane-HubWar-PastLine", [CBCapFirst(CBWarPastName(p)), CBFactionLabel(p.gang), how, s"\(Max(1, p.nights))", s"\(p.ourLost)"]);
       shown += 1;
     }
@@ -142,6 +143,7 @@ public func CBHubWarLogLine(e: ref<CBLogEntry>, gang: String) -> String {
     if v == CBWarEndTerms() { return CBTf(n"Cyberbane-HubWar-LogEndTerms", [gang]); }
     if v == CBWarEndBroken() { return CBTf(n"Cyberbane-HubWar-LogEndBroken", [gang]); }
     if v == CBWarEndCalledOff() { return CBTf(n"Cyberbane-HubWar-LogEndCalledOff", [gang]); }
+    if v == CBWarEndAllegiance() { return CBTf(n"Cyberbane-HubWar-LogEndAllegiance", [gang]); }
     return CBTf(n"Cyberbane-HubWar-LogEndLost", [gang]);
   }
   if Equals(e.kind, n"WarTaken") { return CBTf(n"Cyberbane-HubWar-LogTaken", [gang]); }
@@ -509,7 +511,7 @@ public func CBCrewMapLines(sys: ref<CyberbaneSystem>, game: GameInstance, d: CNa
       out += CBT(n"Cyberbane-Hud-MapCrewHome");
     }
   }
-  return out;
+  return out + CBPactMapLine(game, d);
 }
 
 // The Standing page's "right now": who is on V now or coming, and the crew's business waiting on V, in one line;
@@ -539,6 +541,11 @@ public func CBHudRightNow(sys: ref<CyberbaneSystem>, game: GameInstance) -> Stri
     if StrLen(ask) > 0 && IsDefined(asker) {
       ArrayPush(parts, CBTf(n"Cyberbane-Hud-NowAsk", [CBCrewFirst(sys, asker), ask]));
     }
+  }
+  // A friend the crew shares a district with, asking for help.
+  let help = CBPactNowLine(game);
+  if StrLen(help) > 0 {
+    ArrayPush(parts, help);
   }
   // The crew's wars: an order waiting on V with its deadline, a crew ready for one, their move when it is known, and
   // anybody of the crew held.

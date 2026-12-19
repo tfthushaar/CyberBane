@@ -3,6 +3,12 @@
 // Every line Cyberbane shows the player is in this one file: one class, one method per part of the mod. The code asks for
 // a line by its key (CBT and CBTf, in Localization/Text.reds). Log lines are not here: they are for bug reports.
 //
+// The easy way: tools/translate.py (github.com/tfthushaar/CyberBane), run from the game folder with Python 3.8+.
+//   python translate.py new de-de     makes your file, every line ready to translate, steps 1 to 3 below done
+//   python translate.py check <your file>   lists what the game would show wrong
+//   python translate.py update <your file>  after an update: keeps your work, marks the new and changed lines
+// When your translation loads, the game's log says how much of it is translated and what is still in English.
+//
 // To translate Cyberbane:
 //   1. Copy this file into a folder of your own beside Cyberbane's, for example r6/scripts/Cyberbane_de/English.reds,
 //      and rename the copy (German.reds). Your own folder, so updating Cyberbane never overwrites your work.
@@ -39,6 +45,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.DefineCrewHeart();
     this.DefineCrewJobs();
     this.DefineCrewWar();
+    this.DefinePacts();
     this.DefineGangWar();
     this.DefineGangWar2();
     this.DefineHubWar();
@@ -135,6 +142,11 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
 
   // ---- The Mod Settings page. ------------------------------------------------------------------------------
   protected func DefineSettings() -> Void {
+    // Keep this line in every language, translated or not: Cyberbane asks the game for it to learn whether mod texts
+    // load on this setup at all.
+    this.Text("Cyberbane-Probe", "ok");
+    // A notice, once a session, on a game whose mod texts do not load (Codeware's localization is not running).
+    this.Text("Cyberbane-Localization-NotLoading", "your game is not loading mods' texts the usual way, so Cyberbane looks up its own. Mod Settings will still show keys like Cyberbane-Settings-Enabled until that is fixed: update Codeware and RED4ext for your game version. The log says more.");
     // ---- Settings: categories -------------------------------------------
     this.Text("Cyberbane-Settings-Category-General", "General");
     this.Text("Cyberbane-Settings-Category-Pacing", "How often they come");
@@ -189,8 +201,6 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-ClearedStreets", "Cleared streets stay clear (experimental)");
     this.Text("Cyberbane-Settings-ClearedStreets-Desc", "Wipe a gang out of a spot (six or more of theirs dead in one fight, none of them left standing there) and for three in-game days their people keep away from it: anybody of theirs who turns up there walks off, and the game takes them away once you can't see them, the way it does with somebody who runs. Story characters, vendors and anybody already fighting are never touched. Off by default.");
     this.Text("Cyberbane-Settings-Surrender-Desc", "Some beaten gangers give up instead of running: they drop their gun and stand where they are with their hands up, and your scanner says so. A Rival may drop to their knees instead, with Mercy is your choice on. They count as giving up only while they stay out of the fight; one who fights again or goes down no longer does. The Mox and the Scavengers give up often, Barghest never. Let them go and their gang thinks better of you; grab them and they talk; kill one who gave up and the street hears about it, and their gang takes it hard.");
-    this.Text("Cyberbane-Settings-ClaimHelp", "Nobody kills you but me (experimental)");
-    this.Text("Cyberbane-Settings-ClaimHelp-Desc", "When one gang has you badly outnumbered, a Rival with a claim on you may turn up and fight at your side, then walk off with a promise of next time. Once a day at most.");
     this.Text("Cyberbane-Settings-Category-Gangs", "Gangs");
     this.Text("Cyberbane-Settings-Category-Rivals", "Rivals");
     this.Text("Cyberbane-Settings-Category-RivalsYou", "Rivals and you");
@@ -204,7 +214,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-Value-CrewPace-Standard", "Standard");
     this.Text("Cyberbane-Settings-Value-CrewPace-Hard", "Hard");
     this.Text("Cyberbane-Settings-CrewWeaponInHand", "Their own weapon in their hands (experimental)");
-    this.Text("Cyberbane-Settings-CrewWeaponInHand-Desc", "A weapon you give one of your crew is the weapon they carry into a fight, rather than the way they fight and the damage it brings. They may still switch to their usual gun now and then. If they die with it, it lies where they fell, and it is yours to pick up. Off by default.");
+    this.Text("Cyberbane-Settings-CrewWeaponInHand-Desc", "A weapon you give one of your crew is the weapon they carry into a fight, rather than the way they fight and the damage it brings. They may still switch to a sidearm now and then. Yours comes back to you as it was if they die or leave. Off by default.");
     this.Text("Cyberbane-Settings-Voices-Desc", "People speak in their own game voices at Cyberbane's moments: a Rival's people as they find you, somebody giving up, a crew's sergeant calling a halt. In a conversation they answer in their own voice whenever it has a line for the answer, and with AudioXL installed V says V's own recorded words wherever V has them. Only the game's own recordings. Off, and those moments are subtitles alone.");
     this.Text("Cyberbane-Settings-MorningBrief", "Morning brief");
     this.Text("Cyberbane-Settings-MorningBrief-Desc", "At dawn each in-game day a broker texts you: what happened overnight, who is after you, and what is coming. Quiet when messages are off.");
@@ -576,7 +586,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-HelplessConduct", "Shooting someone who gave up costs Conduct");
     this.Text("Cyberbane-Settings-HelplessConduct-Desc", "Whether killing somebody who gave up counts against your Conduct. Only your killing blow on somebody still out of the fight counts: never one who fought again or was already down, and never a burn, a poison or a shock you started before they gave up. Their gang and the street hear about it either way.");
     this.Text("Cyberbane-Settings-EncounterGap", "Minutes between encounters");
-    this.Text("Cyberbane-Settings-MessageHold", "How long words stay on screen");
+    this.Text("Cyberbane-Settings-MessageHold", "How long messages stay on screen");
     this.Text("Cyberbane-Settings-WordTravel", "Word travels (in-game minutes)");
     this.Text("Cyberbane-Settings-WordTravel-Desc", "How long news of what you did (a body, a dead Rival, a crew changing hands, a gang's answer to it) takes to get round where it happened, in in-game minutes. From further away it takes longer, a district at a time, and nothing reaches you in the middle of a fight. The same story is only told once while it gets around. 0 sends it as soon as the fight is over.");
     this.Text("Cyberbane-Settings-InboxGap", "Gap between messages (seconds)");
@@ -591,9 +601,6 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-ResetAll", "Reset all Cyberbane data");
     this.Text("Cyberbane-Settings-SeparateSave", "This save is another character");
     this.Text("Cyberbane-Settings-HudScale", "Interface size");
-
-    // ---- Core ------------------------------------------------------------
-    this.Text("Cyberbane-Name", "Cyberbane");
 
     // ---- Settings: what each dropdown can be set to ----------------------------------------------------
     this.Text("Cyberbane-Settings-Value-Preset-Subtle", "Subtle");
@@ -723,6 +730,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-SafeAreas-TheGameRefusedTheSpawn", "the game refused the spawn");
     this.Text("Cyberbane-SafeAreas-NoGangMemberOnFile", "no gang member on file");
     this.Text("Cyberbane-SafeAreas-NowhereOutOfYourSight", "nowhere out of your sight");
+    this.Text("Cyberbane-SafeAreas-OnlyRightBesideYou", "nowhere but right beside you");
     this.Text("Cyberbane-SafeAreas-YouAreTalking", "you are in a conversation");
     this.Text("Cyberbane-SafeAreas-NoWayToYou", "no way through to you");
     this.Text("Cyberbane-SafeAreas-YouAreInsideSomebodyElseS", "you are inside somebody else's turf");
@@ -1075,10 +1083,10 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} amount
     this.Text("Cyberbane-War-YouWorkJapantownYouPayThe", "You work Japantown, you pay the Claws. {0} eddies, to any of ours on the street, in the next two days. Don't make us come asking.");
     // {0} book.ProtectAmount
-    this.Text("Cyberbane-War-PayEbProtection", "[Pay] {0} eddies. Protection.");
+    this.Text("Cyberbane-War-PayEbProtection", "[Pay {0} eddies: protection] Here you go.");
     this.Text("Cyberbane-War-SideWithThemYourWarIs", "[Side with them] All right, I'm in.");
-    // {0} CBCapFirst(CBFactionLabel(enemy))
-    this.Text("Cyberbane-War-LieArePlanningAHitOn", "[Lie] {0} are planning a hit on you.");
+    // {0} CBFactionLabel(enemy)
+    this.Text("Cyberbane-War-LieArePlanningAHitOn", "[Lie about {0}] Got something concrete you'll wanna hear.");
     this.Text("Cyberbane-War-DealWhatWouldItTakeTo", "[Deal] Look, we can settle this without anyone gettin' hurt.");
     this.Text("Cyberbane-War-NotNow", "Not now.");
     this.Text("Cyberbane-War-YouRePaidUpDonT", "You're paid up. Don't worry about it.");
@@ -2131,7 +2139,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Allies-FateAnswer2", "Okay, okay! What do you want from me?");
     // {0} CBCapFirst(CBFactionLabel(buyer))
     this.Text("Cyberbane-Allies-HandOverWillWantAWord", "[Hand over] {0} will want a word with you.");
-    this.Text("Cyberbane-Allies-WatchMyBackSomeOfYours", "[Watch my back] Some of yours could ride with me for a while.");
+    this.Text("Cyberbane-Allies-WatchMyBackSomeOfYours", "[Watch my back for a while] Need your help.");
     this.Text("Cyberbane-Allies-QuitTheGangIMOut", "[Quit the gang] Right, I'm out.");
     this.Text("Cyberbane-Allies-JoinTellThemYesIM", "[Join] Hell yeah, I'm in!");
     // {0} CBFactionLabel(after), {1} CBLieDistrictLabel(sys)
@@ -2204,7 +2212,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Allies-EasyTalkFirstThenWeLl", "Easy. {0} talk first. Then we'll see.");
     this.Text("Cyberbane-Allies-HoldYourFireIWantTo", "Hold your fire! I want to hear this before we start.");
     // {0} price
-    this.Text("Cyberbane-Allies-PayEbAndYouTellThem", "[Pay] {0} eddies, and you tell them you never found me.");
+    this.Text("Cyberbane-Allies-PayEbAndYouTellThem", "[Pay {0} eddies: you never found me] I'll make it worth your while.");
     this.Text("Cyberbane-Allies-ThreatenWalkAwayWhileYouStill", "[Threaten] Walk away. Do it while you still can.");
     this.Text("Cyberbane-Allies-DrawTalkSOver", "[Draw] I'ma fucking destroy you.");
     this.Text("Cyberbane-Allies-PleasureWeNeverSawYou", "Pleasure. We never saw you.");
@@ -2308,7 +2316,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} CBCapFirst(CBFactionLabel(t.faction))
     this.Text("Cyberbane-Crew-WorkForYouBetterThanThe", "Work for you? Better than the other thing. Fine. {0} never paid me anyway.");
     this.Text("Cyberbane-Crew-WhateverYouSayILlKeep", "Whatever you say. I'll keep my phone on. Please.");
-    this.Text("Cyberbane-Crew-StreetRecruit", "[Recruit] I'm putting a crew together. Pay's better than this.");
+    this.Text("Cyberbane-Crew-StreetRecruit", "[Recruit: join my crew] I'll make it worth your while.");
     this.Text("Cyberbane-Crew-StreetRecruitNo1", "Ha. Nah. I'm good where I am.");
     this.Text("Cyberbane-Crew-StreetRecruitNo2", "You? Come back when people round here know your name.");
     this.Text("Cyberbane-Crew-StreetRecruitNo3", "Tempting. Not tempting enough.");
@@ -2538,6 +2546,17 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Crew-YouLetGo", "You let {0} go.");
     // {0} name
     this.Text("Cyberbane-Crew-YouAvenged", "You avenged {0}.");
+    // History: what V's crew did. {0} the one of the crew, {1} the gang
+    this.Text("Cyberbane-Crew-LogDuelWon", "{0} won a duel for your crew against one of {1}.");
+    this.Text("Cyberbane-Crew-LogDuelLost", "{0} lost a duel for your crew against one of {1}.");
+    // {0} the Rival
+    this.Text("Cyberbane-Crew-LogHit", "Your crew put down {0}.");
+    this.Text("Cyberbane-Crew-LogHitLost", "One of your crew died going after {0}.");
+    // {0} the gang, {1} eddies
+    this.Text("Cyberbane-Crew-LogBag", "Your crew lifted a bag of money from {0}: {1} eddies.");
+    // {0} eddies
+    this.Text("Cyberbane-Crew-LogTax", "The crew's street tax came in: {0} eddies.");
+    this.Text("Cyberbane-Crew-LogHarsh", "You were hard on one of your crew.");
     // {0} StrUpper(CBCrewRankWord(CBCrewRankOf(npc.GetGame, m))), {1} StrUpper(CBCrewSeatWord(m.seat))
     this.Text("Cyberbane-Crew-YOURCREW", "YOUR CREW  /  {0}  /  {1}");
     this.Text("Cyberbane-Crew-YOURCREWSPARRING", "YOUR CREW  /  SPARRING");
@@ -2884,11 +2903,11 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
   // ---- StreetPay -------------------------------------------------------------------------------------------
   protected func DefineStreetPay() -> Void {
     // {0} price
-    this.Text("Cyberbane-StreetPay-PayEbYouDidnTSee", "[Pay] {0} eddies. You didn't see anything.");
+    this.Text("Cyberbane-StreetPay-PayEbYouDidnTSee", "[Pay {0} eddies: you saw nothing] I'll make it worth your while.");
     this.Text("Cyberbane-StreetPay-Body", "[Body] ");
     this.Text("Cyberbane-StreetPay-Intimidate", "[Intimidate] ");
     // {0} (body ? "[Body] ": "[Intimidate] ")
-    this.Text("Cyberbane-StreetPay-NobodyHearsAboutThisUnderstand", "{0}Nobody hears about this. Understand?");
+    this.Text("Cyberbane-StreetPay-NobodyHearsAboutThisUnderstand", "{0}Eh-eh-eh! Not a word.");
     // {0} price
     this.Text("Cyberbane-StreetPay-PayEbKeepAnEyeOut", "[Pay {0} eddies] Just keep a lookout.");
     this.Text("Cyberbane-StreetPay-AlreadyToldYouISawNothing", "Already told you. I saw nothing.");
@@ -2925,7 +2944,6 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
 
   // ---- StreetTalk ------------------------------------------------------------------------------------------
   protected func DefineStreetTalk() -> Void {
-    this.Text("Cyberbane-StreetTalk-VReachedForAWeaponA", "V reached for a weapon a moment ago");
     this.Text("Cyberbane-StreetTalk-PutYourWeaponAwayToTalk", "put your weapon away to talk to people. Look at somebody up close with empty hands and the choices come up.");
     this.Text("Cyberbane-StreetTalk-Talk", "Talk");
     this.Text("Cyberbane-StreetTalk-YourLoss", "Your loss.");
@@ -2964,12 +2982,12 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-StreetTalk-CoolEasyNobodyNeedsToBleed", "[Cool] Calm down. Let's just talk.");
     this.Text("Cyberbane-StreetTalk-ParleyEasyIMNotHere", "[Parley] Calm the fuck down! I just wanna talk!");
     this.Text("Cyberbane-StreetTalk-GreetRelaxNotHereForTrouble", "[Greet] Look, I don't want any trouble.");
-    this.Text("Cyberbane-StreetTalk-GreetEveningOfficer", "[Greet] Evening, officer.");
+    this.Text("Cyberbane-StreetTalk-GreetEveningOfficer", "[Greet] Hey there.");
     this.Text("Cyberbane-StreetTalk-GreetHeyChoom", "[Greet] Hello.");
-    this.Text("Cyberbane-StreetTalk-AskQuickQuestionOfficer", "[Ask] Quick question, officer.");
+    this.Text("Cyberbane-StreetTalk-AskQuickQuestionOfficer", "[Ask] Wanted to ask you something. It'll only take a sec.");
     this.Text("Cyberbane-StreetTalk-AskGotAMinute", "[Ask] Can we talk?");
     // {0} CBRivalDisplayName(sys.GetContent, tipRival)
-    this.Text("Cyberbane-StreetTalk-AmbushTipWhereSLyingLow", "[Ambush tip] Where's {0} lying low? I'll pay.");
+    this.Text("Cyberbane-StreetTalk-AmbushTipWhereSLyingLow", "[Where's {0} lying low?] I need this info. Name your price.");
     this.Text("Cyberbane-StreetTalk-IntimidateYouWorkForMeNow", "[Intimidate] You work for me now.");
     this.Text("Cyberbane-StreetTalk-AskNeedAnythingDone", "[Ask] Need a hand?");
     this.Text("Cyberbane-StreetTalk-DealLetSTalkBusiness", "[Deal] All right, what're you offerin'?");
@@ -2977,13 +2995,13 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-StreetTalk-DismissGetLost", "[Dismiss] Get lost.");
     this.Text("Cyberbane-StreetTalk-DismissOutOfMyWay", "[Dismiss] Outta the way.");
     this.Text("Cyberbane-StreetTalk-DismissNotNow", "[Dismiss] Got somewhere else to be.");
-    this.Text("Cyberbane-StreetTalk-AntagonizeShouldnTYouBeEating", "[Antagonize] Shouldn't you be eating a donut somewhere?");
+    this.Text("Cyberbane-StreetTalk-AntagonizeShouldnTYouBeEating", "[Antagonize] Takin' my pic, Officer? I get a print if it's cute?");
     this.Text("Cyberbane-StreetTalk-AntagonizeWhatAreYouLookingAt", "[Antagonize] Eh, fuck you.");
     this.Text("Cyberbane-StreetTalk-AntagonizeYourBossKnowYouRe", "[Antagonize] Fuck off.");
     this.Text("Cyberbane-StreetTalk-AntagonizeBoo", "[Antagonize] Boo.");
     this.Text("Cyberbane-StreetTalk-AntagonizeYourCrewSAJoke", "[Antagonize] Kiss my ass.");
     this.Text("Cyberbane-StreetTalk-AntagonizeGotAProblem", "[Antagonize] Fuckin' gonked?");
-    this.Text("Cyberbane-StreetTalk-IntimidateBackOffBadge", "[Intimidate] Back off, badge.");
+    this.Text("Cyberbane-StreetTalk-IntimidateBackOffBadge", "[Intimidate] Back off me, OK?");
     // {0} t.leadName
     this.Text("Cyberbane-StreetTalk-IntimidateWhereSHidingTalk", "[Intimidate] Where's {0} hiding? Talk.");
     this.Text("Cyberbane-StreetTalk-LeaveNotWorthIt", "[Leave] Whatever. I'm out.");
@@ -3131,20 +3149,20 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
   protected func DefineTalkTopics() -> Void {
     this.Text("Cyberbane-TalkTopics-AskWhatSTheWordOn", "[Ask] How're things in the streets?");
     this.Text("Cyberbane-TalkTopics-AskWhoRunsTheseStreets", "[Ask] Who runs these streets?");
-    this.Text("Cyberbane-TalkTopics-AskAnyoneLookingForMe", "[Ask] Anyone looking for me?");
+    this.Text("Cyberbane-TalkTopics-AskAnyoneLookingForMe", "[Anyone looking for me?] OK. Should I be worried?");
     this.Text("Cyberbane-TalkTopics-BackSomethingElse", "[Back] Let's talk about something else.");
     // {0} price
     this.Text("Cyberbane-TalkTopics-PayEb", "[Pay {0} eddies] Here you go.");
     // {0} price
-    this.Text("Cyberbane-TalkTopics-PayEbForSafePassage", "[Pay] {0} eddies for safe passage.");
+    this.Text("Cyberbane-TalkTopics-PayEbForSafePassage", "[Pay {0} eddies: safe passage] Here you go.");
     // {0} price
-    this.Text("Cyberbane-TalkTopics-PayEbMakeTheCall", "[Pay] {0} eddies. Make the call.");
+    this.Text("Cyberbane-TalkTopics-PayEbMakeTheCall", "[Pay {0} eddies: make the call] Here you go.");
     this.Text("Cyberbane-TalkTopics-HaggleThatSTooMuch", "[Haggle] No. Askin' too much.");
     // {0} (body ? "[Body] ": "[Intimidate] ")
     this.Text("Cyberbane-TalkTopics-OrYouCouldJustTellMe", "{0}Start talkin'.");
     this.Text("Cyberbane-TalkTopics-ForgetItNeverMind", "[Forget it] Never mind.");
     this.Text("Cyberbane-TalkTopics-PayWhatDoesItCostTo", "[Safe passage] How much?");
-    this.Text("Cyberbane-TalkTopics-PayCallOffTheCrewYou", "[Pay] Call off the crew you sent after me.");
+    this.Text("Cyberbane-TalkTopics-PayCallOffTheCrewYou", "[Call off the crew you sent] What's your price?");
     this.Text("Cyberbane-TalkTopics-BusinessYeahBusinessIsGoodWhat", "Yeah. Sure. Whatever you need.");
     this.Text("Cyberbane-TalkTopics-AnythingNameIt", "Anything. Name it.");
     this.Text("Cyberbane-TalkTopics-MoneyTalksGoOn", "Money talks. Go on.");
@@ -3414,7 +3432,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-RivalLife-ExileLeaveNightCityTonightDon", "[Exile] Go on, get outta here.");
     this.Text("Cyberbane-RivalLife-HumiliateLookAtYouCrawlingEverybody", "[Humiliate] Look at you. Crawling. Everybody's going to hear about this.");
     // {0} CBRivalDisplayName(sys.GetContent, target)
-    this.Text("Cyberbane-RivalLife-SetOnIsTheOneYou", "[Set on] {0} is the one you want. I know where they sleep.");
+    this.Text("Cyberbane-RivalLife-SetOnIsTheOneYou", "[Set on {0}] Think I might know where to find what you're looking for.");
     this.Text("Cyberbane-RivalLife-NotYetStayDownIHaven", "[Not yet] Just stay put an' quiet.");
     this.Text("Cyberbane-RivalLife-OkayOkayIMGoneYou", "Okay. Okay. I'm gone. You'll never see me again.");
     this.Text("Cyberbane-RivalLife-FineNightCitySYoursI", "Fine. Night City's yours. I'm done.");
@@ -3804,7 +3822,6 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-FactionApex-TheirBest", "Their best");
     // {0} name
     this.Text("Cyberbane-FactionApex-IsComingForYouAndNot", "{0} is coming for you, and not alone. Four of ours.");
-    this.Text("Cyberbane-FactionApex-NoReasonRecorded", "no reason recorded");
   }
 
   // ---- Hangouts --------------------------------------------------------------------------------------------
@@ -3911,7 +3928,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hunted-WhoeverWasAfterYouLostYou", "Whoever was after you lost you when you changed. They're looking for somebody else now.");
     this.Text("Cyberbane-Hunted-WhoeverWasAfterYouLostYour", "Whoever was after you lost your trail when you crossed over.");
     // {0} price
-    this.Text("Cyberbane-Hunted-PayEbTellThemYouDidn", "[Pay] {0} eddies. Tell them you didn't find me.");
+    this.Text("Cyberbane-Hunted-PayEbTellThemYouDidn", "[Pay {0} eddies: you never found me] I'll make it worth your while.");
     this.Text("Cyberbane-Hunted-FindWhatIMJustWalking", "Find what? I'm just walking.");
     this.Text("Cyberbane-Hunted-ThatDoesnTBuyMySilence", "That doesn't buy my silence.");
     this.Text("Cyberbane-Hunted-NeverSawYouNobodyHereBut", "Never saw you. Nobody here but me.");
@@ -4103,17 +4120,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
 
   // ---- StreetEvents ----------------------------------------------------------------------------------------
   protected func DefineStreetEvents() -> Void {
-    // {0} NameToString(a)
-    this.Text("Cyberbane-StreetEvents-HaveNoStreetsHere", "{0} have no streets here");
-    // {0} NameToString(district)
-    this.Text("Cyberbane-StreetEvents-NoGangThatFieldsPeopleHolds", "no gang that fields people holds {0}");
-    // {0} NameToString(a)
-    this.Text("Cyberbane-StreetEvents-HaveNoRivalGangThatFields", "{0} have no rival gang that fields people");
-    // {0} NameToString(a), {1} NameToString(b)
-    this.Text("Cyberbane-StreetEvents-AndAreInATruce", "{0} and {1} are in a truce");
-    // {0} NameToString(a)
-    this.Text("Cyberbane-StreetEvents-NobodyToDealWith", "nobody to deal with {0}");
-    this.Text("Cyberbane-StreetEvents-NoPlaceForItInThis", "no place for it in this district, clear of jobs and safe places");
+    // A notice: an event already on the map is called off because its gang went to war with V's crew. {0}: the gang.
+    this.Text("Cyberbane-StreetEvents-OffForTheWar", "{0} called off their business: they are at war with your crew.");
     this.Text("Cyberbane-StreetEvents-Now", ", now");
     // {0} when
     this.Text("Cyberbane-StreetEvents-Around", ", around {0}");
@@ -4357,9 +4365,9 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} CBRivalDisplayName(sys.GetContent, r)
     this.Text("Cyberbane-StreetStories-WhoeverYouLeanedOnRanAhead", "Whoever you leaned on ran ahead. {0} moved, and not far. The pin's where they went.");
     // {0} name
-    this.Text("Cyberbane-StreetStories-AskYouSawWhere", "[Ask] You saw {0}. Where?");
+    this.Text("Cyberbane-StreetStories-AskYouSawWhere", "[You saw {0}?] Where'd it happen?");
     // {0} price
-    this.Text("Cyberbane-StreetStories-PayEbYouNeverSawMe", "[Pay {0} eddies] You never saw me.");
+    this.Text("Cyberbane-StreetStories-PayEbYouNeverSawMe", "[Pay {0} eddies: you never saw me] I'll make it worth your while.");
     this.Text("Cyberbane-StreetStories-ThenIRememberEverything", "Then I remember everything.");
     this.Text("Cyberbane-StreetStories-NeverSawYouNeverSawThem", "Never saw you. Never saw them either.");
     this.Text("Cyberbane-StreetStories-WhatFaceIMBadWith", "What face? I'm bad with faces.");
@@ -4499,6 +4507,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-LeavingPeopleAliveRaisesItKilling", "Sparing people raises it; killing bystanders, shooting the surrendered and gory kills in front of witnesses lower it.");
     // {0} postureText
     this.Text("Cyberbane-Hud-Set", "{0} (set)");
+    // {0} postureText: a gang chosen in the Street Allegiance mod.
+    this.Text("Cyberbane-Hud-SetByAllegiance", "{0} (Street Allegiance)");
     this.Text("Cyberbane-Hud-Off", "Off");
     this.Text("Cyberbane-Hud-OffHostile", "Off: hostile");
     // {0} CBRememberModShort
@@ -4519,6 +4529,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-SwitchedOffUnderFactionsInMod", "Switched off under Factions in Mod Settings: Cyberbane leaves them alone and keeps your standing for later.\n");
     // {0} CBPostureName(posture), {1} CBPostureName(CBPostureFromStanding(fs.standing))
     this.Text("Cyberbane-Hud-SetToUnderHowGangsSee", "Set to {0} under How gangs and corps see you in Mod Settings. What you have earned with them is {1}.\n");
+    // {0} CBPostureName(posture), {1} CBPostureName(CBPostureFromStanding(fs.standing))
+    this.Text("Cyberbane-Hud-SetToByAllegiance", "{0}, because you chose them in Street Allegiance: they send nobody after you, and your crew makes no war on them. What you have earned with them is {1}.\n");
     // {0} CBRememberModName
     this.Text("Cyberbane-Hud-DecidesWhetherTheyAreHostileAnd", "{0} decides whether they are hostile, and Cyberbane follows it.\n");
     // {0} CBRememberModName, {1} CBTwrHostilityWhy
@@ -4788,6 +4800,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-CREW", "CREW {0}");
     this.Text("Cyberbane-Hud-SwitchedOffUnderFactionsInMod-2", "Switched off under Factions in Mod Settings: there is nothing to pay them for.");
     this.Text("Cyberbane-Hud-HowTheyTreatYouIsSet", "How they treat you is set under How gangs and corps see you in Mod Settings, so money changes nothing.");
+    this.Text("Cyberbane-Hud-AllegianceDecides", "Street Allegiance decides how they treat you, so money changes nothing.");
     this.Text("Cyberbane-Hud-NobodyHereTakesMoneyToForget", "Nobody here takes money to forget you. Corporations and the law cannot be bought off.");
     this.Text("Cyberbane-Hud-TheyLikeYouFriendlyGangsCut", "They like you. Friendly gangs cut their prices on their own turf and warn you when their enemies come for you.");
     this.Text("Cyberbane-Hud-TheyAreNotHostileSoThere", "They are not hostile, so there is nothing to pay them for.");
@@ -5227,6 +5240,20 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} CBPossessive(gang)
     this.Text("Cyberbane-Hud-YouBeatApexSquadAllFour", "You beat {0} apex squad, all four.");
     this.Text("Cyberbane-Hud-YouBeatAnApexSquadAll", "You beat an apex squad, all four.");
+    // History, what V did. {0} the gang (the "Somebody" lines stand in when it's not known which)
+    this.Text("Cyberbane-Hud-LogFavourKilled", "You did {0} a favour the wrong way: the one who owed them is dead.");
+    this.Text("Cyberbane-Hud-LogFavourKilledSomebody", "You did a favour the wrong way: the one who owed is dead.");
+    this.Text("Cyberbane-Hud-LogRansomTrap", "You went to collect a ransom from {0}, and it was a trap.");
+    this.Text("Cyberbane-Hud-LogRansomTrapSomebody", "You went to collect a ransom, and it was a trap.");
+    this.Text("Cyberbane-Hud-LogSpokeFor", "You spoke for {0} at a sit-down.");
+    this.Text("Cyberbane-Hud-LogSpokeForSomebody", "You spoke for a gang at a sit-down.");
+    this.Text("Cyberbane-Hud-LogBetrayal", "You went to war on {0} while they called you a friend.");
+    this.Text("Cyberbane-Hud-LogBetrayalSomebody", "You went to war on a gang that called you a friend.");
+    // {0} the gang, {1} eddies ("Somebody": {0} eddies)
+    this.Text("Cyberbane-Hud-LogGoodsSold", "You sold {0} a load of goods for {1} eddies.");
+    this.Text("Cyberbane-Hud-LogGoodsSoldSomebody", "You sold a load of goods for {0} eddies.");
+    this.Text("Cyberbane-Hud-LogStronghold", "You cleared out a stronghold of {0}, for {1} eddies.");
+    this.Text("Cyberbane-Hud-LogStrongholdSomebody", "You cleared out a gang's stronghold, for {0} eddies.");
     // {0} who, {1} gang
     this.Text("Cyberbane-Hud-OfTookItPersonally", "{0} of {1} took it personally.");
     // {0} who
@@ -5411,8 +5438,6 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-PhoneMessages-Radiator", "Radiator");
     this.Text("Cyberbane-PhoneMessages-Dust", "Dust");
     this.Text("Cyberbane-PhoneMessages-SplitLip", "Split Lip");
-    this.Text("Cyberbane-PhoneMessages-Ripperdoc", "Ripperdoc");
-    this.Text("Cyberbane-PhoneMessages-NoCallerID", "No Caller ID");
     // {0} body
     this.Text("Cyberbane-PhoneMessages-Cyberbane", "Cyberbane: {0}");
   }
@@ -6979,6 +7004,126 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Name-Vance", "Vance");
   }
 
+  // ---- A district shared with a friendly gang (Model/Pacts.reds) ---------------------------------------------------------
+  protected func DefinePacts() -> Void {
+    // The gang's boss offers it, by text. {0} the district, {1} the crew's share in percent, {2} one of the two sentences
+    // under these
+    this.Text("Cyberbane-Pact-Offer1", "Your crew's big enough to talk business. Help us hold {0} and {1}% of it is yours. {2} In or out?");
+    this.Text("Cyberbane-Pact-Offer2", "Been thinking about {0}. Your people and mine, side by side, {1}% for your crew. {2} What do you say?");
+    // {0} who turns on V for it, a list
+    this.Text("Cyberbane-Pact-OfferWar", "It means war with {0}.");
+    this.Text("Cyberbane-Pact-OfferQuiet", "Nobody's left to argue about it.");
+    // V's two answers, and the boss to the second
+    this.Text("Cyberbane-Pact-SayYes", "Deal.");
+    this.Text("Cyberbane-Pact-SayNotNow", "Not now.");
+    this.Text("Cyberbane-Pact-NotNowReply", "No rush. The offer stands whenever you want it.");
+    // The boss once V has agreed. {0} who turns on V, a list
+    this.Text("Cyberbane-Pact-AgreedWar", "Good. That puts you against {0}, with us next to you. One at a time. Give the orders and we'll show up.");
+    // {0} the district
+    this.Text("Cyberbane-Pact-AgreedQuiet", "Good. From today we run {0} together.");
+    // The boss when it cannot be done. {0} one of the reasons under this
+    this.Text("Cyberbane-Pact-NotLikeThis", "Can't be done right now: {0}.");
+    // Why not, the end of a sentence: no capital, no full stop. {0} a gang
+    this.Text("Cyberbane-Pact-WhyTaken", "you already have a deal on it with {0}");
+    this.Text("Cyberbane-Pact-WhyFixed", "{0} hold all of it");
+    this.Text("Cyberbane-Pact-WhyYours", "your crew already holds it");
+    this.Text("Cyberbane-Pact-WhyPlacideFirst", "your business with Placide has to be settled first");
+    this.Text("Cyberbane-Pact-WhyNetWatch", "they haven't forgotten how it ended between you and Placide");
+    this.Text("Cyberbane-Pact-WhyFriend", "it would mean turning on {0}, and you have a deal with them");
+    this.Text("Cyberbane-Pact-WhyPeace", "{0} are set to leave you alone, so there is nobody to fight for it");
+    // {0} how much the crew has to count for, {1} how much it does now, both out of 100
+    this.Text("Cyberbane-Pact-WhySmall", "your crew has to count for more on the street, {0} of 100, and it is at {1}");
+    this.Text("Cyberbane-Pact-WhyCold", "you and us aren't that close any more");
+    // It is won. The boss: {0} the district, {1} the crew's share in percent
+    this.Text("Cyberbane-Pact-SharedBoss", "That was the last of them. We hold {0} together now, and {1}% of it is yours. Somebody comes for it, I'll text you.");
+    // The crew: {0} the district, {1} the gang, {2} the crew's share in percent
+    this.Text("Cyberbane-Pact-SharedCrew", "We share {0} with {1} from now on. Our cut's {2}%, and it goes into the crew fund every day.");
+    // The crew, once a day. {0} eddies, {1} the districts, a list
+    this.Text("Cyberbane-Pact-CutIsIn", "Our cut is in: {0} eddies from {1}. It's in the crew fund.");
+    // It is over, the boss each time. {0} the district
+    this.Text("Cyberbane-Pact-OverByV", "So that's what your word's worth. Keep your people out of {0}.");
+    this.Text("Cyberbane-Pact-OverTurned", "After what you did? There's no deal. Not on {0}, not on anything.");
+    this.Text("Cyberbane-Pact-OverLost", "You lost it for both of us. The deal on {0} is off.");
+    this.Text("Cyberbane-Pact-OverWalked", "You pull us into a war and walk off halfway? Forget about {0}.");
+    this.Text("Cyberbane-Pact-OverLetDown", "You let us bleed alone once too often. From now on we keep {0} for ourselves.");
+    // And when it is nobody's doing, the crew. {0} the district, {1} the gang
+    this.Text("Cyberbane-Pact-OverQuiet", "The deal on {0} with {1} is off. Nobody's fault, it just doesn't stand any more.");
+    // Somebody comes for it and the boss asks for help. {0} the gang that is coming, {1} the district, {2} the hour
+    this.Text("Cyberbane-Pact-Help1", "{0} are coming for {1} around {2}. We could use you there.");
+    this.Text("Cyberbane-Pact-Help2", "{0} want their piece of {1}. They'll be here around {2}. You coming?");
+    // V's three answers
+    this.Text("Cyberbane-Pact-HelpGo", "I'm coming.");
+    this.Text("Cyberbane-Pact-HelpSend", "I'll send my people.");
+    this.Text("Cyberbane-Pact-HelpNo", "You're on your own.");
+    // The boss to each of them. {0} the district, {1} the hour
+    this.Text("Cyberbane-Pact-HelpGoReply", "Good. In {0}, around {1}. Don't be late.");
+    this.Text("Cyberbane-Pact-HelpSendReply", "That'll do. We'll look after them.");
+    this.Text("Cyberbane-Pact-HelpNoReply", "Right. We'll remember that.");
+    // The crew, when V sends them. {0} who goes, names, {1} the district
+    this.Text("Cyberbane-Pact-HelpOnTheWay", "On the way to {1}: {0}. You'll hear from us when it's over.");
+    this.Text("Cyberbane-Pact-HelpNobodyFree", "There's nobody free to send. It's you or nobody.");
+    // The button that passes the time until then. {0} the gang that is coming, {1} the district
+    this.Text("Cyberbane-Pact-SkipHelp", "{0} come for {1}");
+    // On the map: {0} the gang that is coming, {1} the district
+    this.Text("Cyberbane-Pact-HelpPin", "{0} coming for {1}");
+    this.Text("Cyberbane-Pact-HelpPinDesc", "You share these streets. Be here to hold them.");
+    // Held. The crew, when they were sent: {0} the district, {1} the gang that came
+    this.Text("Cyberbane-Pact-HeldCrew", "We held {0}. {1} won't be back for a while.");
+    // The boss: {0} the district
+    this.Text("Cyberbane-Pact-Held1", "We held. Nobody takes {0} off us while you're around.");
+    this.Text("Cyberbane-Pact-Held2", "They ran. You did right by us in {0}, and people saw it.");
+    // Lost. The crew, when they were sent: {0} the district, {1} the gang that came
+    this.Text("Cyberbane-Pact-LostCrew", "They broke us in {0}. {1} are standing on some of it now. Everybody made it home.");
+    // The boss: when V or the crew was there, when V said they would come and never did, and when nobody came. {0} the
+    // district
+    this.Text("Cyberbane-Pact-LostTogether", "We lost ground in {0}, but you stood with us. We take it back next time.");
+    this.Text("Cyberbane-Pact-LostPromised", "You said you'd be there. We lost ground in {0} waiting for you.");
+    this.Text("Cyberbane-Pact-LostAlone", "We stood alone in {0} and lost ground. Next time, show up.");
+    // The gang's page on the Hub. {0} the district, {1} one of the reasons above
+    this.Text("Cyberbane-Pact-HubClosed", "Sharing {0} is off the table: {1}.");
+    // {0} the district, {1} the crew's share in percent
+    this.Text("Cyberbane-Pact-HubOpen", "They would share {0} with your crew, {1}% of it yours.");
+    // {0} another gang that keeps some of it, {1} how much in percent
+    this.Text("Cyberbane-Pact-HubThird", "{0} keep {1}% of it.");
+    // {0} who turns on V for it, a list
+    this.Text("Cyberbane-Pact-HubWar", "It means war with {0}.");
+    this.Text("Cyberbane-Pact-HubNoWar", "Nobody stands in the way.");
+    // {0} the district, {1} the crew's share in percent, {2} the gangs still to beat, a list
+    this.Text("Cyberbane-Pact-HubFighting", "You are taking {0} together, {1}% of it for your crew. Still in the way: {2}.");
+    // {0} the district, {1} the crew's share in percent
+    this.Text("Cyberbane-Pact-HubShared", "You share {0}: {1}% is your crew's, paid every day.");
+    // {0} percent
+    this.Text("Cyberbane-Pact-HubSlipping", "{0}% of the ground is lost until you hold it again.");
+    // {0} the gang that is coming, {1} the hour
+    this.Text("Cyberbane-Pact-HubHelp", "{0} come for it around {1}: be there, or send your crew.");
+    this.Text("Cyberbane-Pact-HubHelpSent", "Your crew went to hold it.");
+    // Its buttons, and what each does. {0} the district
+    this.Text("Cyberbane-Pact-HubClaim", "Share {0}");
+    this.Text("Cyberbane-Pact-HubClaimConfirm", "Click again to agree");
+    this.Text("Cyberbane-Pact-HubAsked", "Agreeing (click to take it back)");
+    this.Text("Cyberbane-Pact-HubHelpClaim", "Your crew and theirs take the district together and split it. Whoever stands in the way turns on you.");
+    this.Text("Cyberbane-Pact-HubEnd", "End the deal on {0}");
+    this.Text("Cyberbane-Pact-HubEndConfirm", "Click again to end it");
+    this.Text("Cyberbane-Pact-HubEnding", "Ending it (click to take it back)");
+    this.Text("Cyberbane-Pact-HubHelpEnd", "They keep the district for themselves and think a lot less of you.");
+    this.Text("Cyberbane-Pact-HubSend", "Send your crew to {0}");
+    this.Text("Cyberbane-Pact-HubSending", "Sending them (click to take it back)");
+    this.Text("Cyberbane-Pact-HubHelpSend", "Your best free people go and hold it. They can win, lose or come back hurt.");
+    // A district on the Hub's map. {0} the gang V's crew is with, {1} the gangs still to beat, a list
+    this.Text("Cyberbane-Pact-MapFighting", "Your crew and {0} are taking it together. Still in the way: {1}.");
+    // {0} the gang, {1} the crew's share in percent
+    this.Text("Cyberbane-Pact-MapShared", "Shared with {0}: {1}% is your crew's.");
+    // What is going on right now, on the first page. {0} the gang asking for help, {1} the district, {2} the hour
+    this.Text("Cyberbane-Pact-NowHelp", "{0} need you in {1} around {2}.");
+    // History, with the district and the time beside it. {0} the gang V's crew shares it with
+    this.Text("Cyberbane-Pact-LogAgreed", "{0} and your crew agreed to share the district");
+    this.Text("Cyberbane-Pact-LogShared", "{0} share the district with your crew now");
+    this.Text("Cyberbane-Pact-LogOver", "{0} and your crew no longer share the district");
+    // {0} the gang that came for it
+    this.Text("Cyberbane-Pact-LogHeld", "{0} came for the district your crew shares and were beaten back");
+    this.Text("Cyberbane-Pact-LogLost", "{0} took ground in the district your crew shares");
+  }
+
   // ---- The crew at war, and the crew's streets (Reactions/CrewWar.reds, Model/CrewTurf.reds) ---------------
   protected func DefineCrewWar() -> Void {
     // The crew's name in a sentence and on its own, when V has not named it
@@ -7220,8 +7365,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewJobs-BagWasGoods", "the bag isn't cash: it's {0} goods, worth about {1} eddies. Another gang will pay for them, or the owners will buy them back for less.");
     this.Text("Cyberbane-CrewJobs-GoodsWentStale", "goods you were holding went stale. Nobody will touch them now.");
     // Talk.
-    this.Text("Cyberbane-CrewJobs-SellBack", "[Deal] I've got something of yours. Want it back?");
-    this.Text("Cyberbane-CrewJobs-SellTo", "[Deal] I've got {0} goods. Interested?");
+    this.Text("Cyberbane-CrewJobs-SellBack", "[Deal: goods your people lost] Got somethin'... might interest you.");
+    this.Text("Cyberbane-CrewJobs-SellTo", "[Deal: {0} goods] Got somethin'... might interest you.");
     this.Text("Cyberbane-CrewJobs-NothingToSell", "You got nothing I want.");
     this.Text("Cyberbane-CrewJobs-BoughtBack", "That's ours. {0}, and be glad it's that much.");
     this.Text("Cyberbane-CrewJobs-BoughtGladly", "{0} stuff? With pleasure. {1}, and their faces when they hear.");
@@ -7398,7 +7543,6 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} a way of fighting, small; {1} a grade, small
     this.Text("Cyberbane-CrewKit-FightAsWithGrade", "Fighting as a {0} now, with {1}-grade damage.");
     // {0} a first name
-    this.Text("Cyberbane-CrewKit-WeaponWhereTheyFell", "{0} went down with your weapon in their hands. It's on the ground where they fell.");
     this.Text("Cyberbane-CrewKit-FightsWithBlades", "fights with blades");
     this.Text("Cyberbane-CrewKit-FightsWithGorillaArms", "fights with gorilla arms");
     this.Text("Cyberbane-CrewKit-FightsAsAHeavy", "fights as a heavy");
@@ -7555,7 +7699,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-RivalTimeline-TurnText", "{0} threw me out after what you did to me. I owe them nothing now. Maybe I owe you.");
     // {0} a Rival
     this.Text("Cyberbane-RivalTimeline-HuntsCrew", "{0} was waiting for me on the job. Same one who put me down last time. They're after me.");
-    this.Text("Cyberbane-TalkMore-AskWhatAmIWorth", "[Ask] What am I worth right now?");
+    this.Text("Cyberbane-TalkMore-AskWhatAmIWorth", "[The price on my head] So how bad we talkin'?");
     this.Text("Cyberbane-TalkMore-WorthNothing1", "Right now? Nobody's paying for you. Give it time.");
     this.Text("Cyberbane-TalkMore-WorthNothing2", "No price on you. Not yet, anyway.");
     // {0} eddies
@@ -7618,18 +7762,13 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} a loyalty word, in capitals
     this.Text("Cyberbane-Crew-ScanLoyalty", " / {0}");
     // {0} first names
-    this.Text("Cyberbane-Hud-MapCrewLives", "Your crew who live here: {0}.
-");
+    this.Text("Cyberbane-Hud-MapCrewLives", "Your crew who live here: {0}.\n");
     // {0} a gang
-    this.Text("Cyberbane-Hud-MapCrewWar", "Your crew is at war with {0}, who hold it.
-");
-    this.Text("Cyberbane-Hud-MapCounter", "{0} are coming back at your crew's corners here.
-");
+    this.Text("Cyberbane-Hud-MapCrewWar", "Your crew is at war with {0}, who hold it.\n");
+    this.Text("Cyberbane-Hud-MapCounter", "{0} are coming back at your crew's corners here.\n");
     // {0} eddies
-    this.Text("Cyberbane-Hud-MapTaxOwed", "The shops here owe your crew {0} eddies: go and collect.
-");
-    this.Text("Cyberbane-Hud-MapCrewHome", "Your crew's home is here.
-");
+    this.Text("Cyberbane-Hud-MapTaxOwed", "The shops here owe your crew {0} eddies: go and collect.\n");
+    this.Text("Cyberbane-Hud-MapCrewHome", "Your crew's home is here.\n");
     this.Text("Cyberbane-CrewLife-CounterPin", "{0} coming for your crew's corners");
     // {0} the items below, one after another
     this.Text("Cyberbane-Hud-RightNowBox", "RIGHT NOW: {0}");
@@ -7648,8 +7787,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-NowCard", "{0} left you something in {1}.");
     // {0} Hud-Log* below
     this.Text("Cyberbane-Hud-LogFilter", "Showing: {0}");
-    this.Text("Cyberbane-Hud-LogShowing", "Showing {0} only.
-");
+    this.Text("Cyberbane-Hud-LogShowing", "Showing {0} only.\n");
     this.Text("Cyberbane-Hud-LogAll", "everything");
     this.Text("Cyberbane-Hud-LogFights", "fights");
     this.Text("Cyberbane-Hud-LogCrew", "the crew");
@@ -7863,6 +8001,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-GangWar-EndLostTerms", "{0} is over. We gave {1} what they wanted. Not our best day.");
     this.Text("Cyberbane-GangWar-EndRouted", "{0} is over. {1} beat us.");
     this.Text("Cyberbane-GangWar-EndCalledOff", "We called off {0}. {1} won't forget it.");
+    // {0} the war's name, {1} the gang: the war ends because V sided with that gang in Street Allegiance.
+    this.Text("Cyberbane-GangWar-EndAllegiance", "{0} is over. You stand with {1} now, so we stand down.");
     // {0} the winner, {1} the loser, {2} the war's name
     this.Text("Cyberbane-GangWar-StreetSaysWon", "{0} beat {1}. {2} is over.");
     this.Text("Cyberbane-GangWar-StreetSaysLost", "{0} beat {1}. {2} is over.");
@@ -8261,6 +8401,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-HubWar-PastTerms", "they took terms");
     this.Text("Cyberbane-HubWar-PastBroken", "they were broken");
     this.Text("Cyberbane-HubWar-PastCalledOff", "called off");
+    this.Text("Cyberbane-HubWar-PastAllegiance", "ended by your allegiance");
     this.Text("Cyberbane-HubWar-PastLost", "lost");
     // {0} the order, {1} a gang, {2} the hour
     this.Text("Cyberbane-HubWar-NowOrder", "War: {0} on {1}, by {2}.");
@@ -8472,6 +8613,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-HubWar-LogEndTerms", "{0} took your crew's terms");
     this.Text("Cyberbane-HubWar-LogEndBroken", "Your crew broke {0}");
     this.Text("Cyberbane-HubWar-LogEndCalledOff", "Your crew called off its war on {0}");
+    // {0} a gang
+    this.Text("Cyberbane-HubWar-LogEndAllegiance", "Your crew ended its war on {0} when you sided with them");
     this.Text("Cyberbane-HubWar-LogEndLost", "Your crew lost its war with {0}");
     this.Text("Cyberbane-HubWar-LogTaken", "{0} took one of your crew alive");
     this.Text("Cyberbane-HubWar-LogTookRival", "Your crew took one of {0} alive");
@@ -8569,7 +8712,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Stronghold-GuestTextNoName", "Saw you've got company at home. We'll stay out of the way.");
     this.Text("Cyberbane-Stronghold-Crates1", "The armoury's crates came in. They're in the stash at home. Best we could get our hands on.");
     this.Text("Cyberbane-Stronghold-Crates2", "New guns and chrome in the stash at home. Top shelf, for once.");
-    this.Text("Cyberbane-Stronghold-AskHowIsThePlace", "How's the place treating you?");
+    this.Text("Cyberbane-Stronghold-AskHowIsThePlace", "How's it goin' over here?");
     // {0} days
     this.Text("Cyberbane-Stronghold-LifeHurt", "Better than a ripper's chair. Another {0} days, the doc says, and I'm back out there.");
     // {0} another crew member
