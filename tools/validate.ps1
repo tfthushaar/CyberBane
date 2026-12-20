@@ -51,6 +51,8 @@ foreach ($p in @($scc, $vanilla, $cwScripts, $msDir)) {
 & (Join-Path $PSScriptRoot 'check_saved_fields.ps1')
 # No function is declared twice (see check_duplicates.ps1).
 & (Join-Path $PSScriptRoot 'check_duplicates.ps1')
+# Mod Settings is called only from its bridge, and asked about a mod only behind the guard (see check_mod_settings.ps1).
+& (Join-Path $PSScriptRoot 'check_mod_settings.ps1')
 
 $sandbox = Join-Path ([System.IO.Path]::GetTempPath()) ("cyberbane-validate-" + [Guid]::NewGuid().ToString('N'))
 $scripts = Join-Path $sandbox 'scripts'

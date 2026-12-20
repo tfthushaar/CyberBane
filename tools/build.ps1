@@ -59,6 +59,8 @@ if ($offenders) {
 & (Join-Path $PSScriptRoot 'check_saved_fields.ps1')
 # No function is declared twice (see check_duplicates.ps1).
 & (Join-Path $PSScriptRoot 'check_duplicates.ps1')
+# Mod Settings is called only from its bridge, and asked about a mod only behind the guard (see check_mod_settings.ps1).
+& (Join-Path $PSScriptRoot 'check_mod_settings.ps1')
 
 # --- stamp the version -----------------------------------------------------
 # Read/write as UTF-8 without BOM via .NET so the file's encoding is preserved

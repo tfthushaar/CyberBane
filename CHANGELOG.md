@@ -8,6 +8,11 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 3.0
 
+### 3.0.7 (21 December 2026)
+**Fixed**
+- **No more crash a few seconds after loading** on game 2.31, or on any game version with Mod Settings 0.2.24 or
+  older, when Street Allegiance isn't installed. Nothing else changes, and your progress carries over.
+
 ### 3.0.6 (19 December 2026)
 **New**
 - **Share a district (experimental):** A gang that is friendly or allied with you may text you an offer: your crew and

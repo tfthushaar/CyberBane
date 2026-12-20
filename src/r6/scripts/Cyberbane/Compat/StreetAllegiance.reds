@@ -50,11 +50,19 @@ public func CBStreetAllegianceTick(sys: ref<CyberbaneSystem>, game: GameInstance
   if !IsDefined(rt) {
     return;
   }
-  // Not installed: one look at an empty list of its categories, every few seconds.
+  // Not installed: nothing asked at all once that is known. Mod Settings builds its list of mods as scripts load, so a mod
+  // missing from it once the list is up stays missing until the game is started again.
+  if rt.saAbsent {
+    return;
+  }
   let labels: array<CName>;
   let values: array<Int32>;
   if !CBModSettingsReadMod(CBSaMod(), labels, values) {
     ArrayClear(rt.saGangs);
+    let mods = CBModSettingsMods();
+    if !CBModSettingsPresent() || (ArraySize(mods) > 0 && !ArrayContains(mods, CBSaMod())) {
+      rt.saAbsent = true;
+    }
     return;
   }
   if !rt.saFound {

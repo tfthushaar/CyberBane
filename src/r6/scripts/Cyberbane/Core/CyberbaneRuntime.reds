@@ -24,6 +24,8 @@ public class CyberbaneRuntime extends ScriptableService {
   public let saGangs: array<CName>;
   public let saView: Int32;
   public let saFound: Bool;
+  // Street Allegiance is not on Mod Settings' list this launch: nothing is asked of it again until the game restarts.
+  public let saAbsent: Bool;
   // People put down away from a place they belong at, who walk to it once they are standing (CBPlacedWalkIns): who,
   // where to, and when they were put down (sim seconds).
   public let walkInIds: array<EntityID>;

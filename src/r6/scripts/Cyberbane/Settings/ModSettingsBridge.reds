@@ -41,11 +41,25 @@ public func CBModSettingsPresent() -> Bool = true
 @if(!ModuleExists("ModSettingsModule"))
 public func CBModSettingsPresent() -> Bool = false
 
+// The categories of one mod's page, asked only of a mod on Mod Settings' own list. Mod Settings 0.2.24 and older take the
+// game down when asked about a mod they have no page for (ModSettings.cpp, GetCategories: mods[modName]->classes on the
+// null it inserts), and 0.2.21 is the last build for game 2.31: asking about Street Allegiance on a game without it
+// crashed every 2.31 player in 3.0.6. The only call that names a mod goes through here.
+@if(ModuleExists("ModSettingsModule"))
+func CBModSettingsCategories(mod: CName) -> array<CName> {
+  let mods = ModSettings.GetMods();
+  if !ArrayContains(mods, mod) {
+    let none: array<CName>;
+    return none;
+  }
+  return ModSettings.GetCategories(mod);
+}
+
 // The stored value of an enum setting another mod keeps in Mod Settings, found by its mod and label keys. -1 when there
 // is no such setting.
 @if(ModuleExists("ModSettingsModule"))
 public func CBModSettingsEnumByLabel(mod: CName, label: CName) -> Int32 {
-  let cats = ModSettings.GetCategories(mod);
+  let cats = CBModSettingsCategories(mod);
   let c = 0;
   while c < ArraySize(cats) {
     let vars = ModSettings.GetVars(mod, cats[c]);
@@ -71,7 +85,7 @@ public func CBModSettingsEnumByLabel(mod: CName, label: CName) -> Int32 = -1
 public func CBModSettingsReadMod(mod: CName, out labels: array<CName>, out values: array<Int32>) -> Bool {
   ArrayClear(labels);
   ArrayClear(values);
-  let cats = ModSettings.GetCategories(mod);
+  let cats = CBModSettingsCategories(mod);
   let c = 0;
   while c < ArraySize(cats) {
     let vars = ModSettings.GetVars(mod, cats[c]);
