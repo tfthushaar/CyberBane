@@ -4,7 +4,7 @@
 
 ### Reputation, Gangs, Rivals and Your Own Crew for Cyberpunk 2077
 
-[![Version](https://img.shields.io/badge/version-3.0.7-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.0.8-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Phantom Liberty](https://img.shields.io/badge/Phantom%20Liberty-supported-FF003C?style=for-the-badge&labelColor=0a0a0a)](#-gangs)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -189,7 +189,7 @@ Two optional downloads, on [Cyberbane's Nexus page](https://www.nexusmods.com/cy
 
 #### Extras
 
-- With NCSE (Night City Stock Exchange), the stock you hold changes how a corporation treats you: a slower-growing file at 1%, a partner code and no price on your head at 5%, a seat on the board at 20%, control at 50%.
+- With NCSE (Night City Stock Exchange), the stock you hold changes how a corporation treats you: a slower-growing file at 1%, a partner code and no price on your head at 5%, a seat on the board at 20%, control at 50%. Night City Exchange works too, going by what your holding is worth.
 - With the Browser Extension Framework, Partner Net (the corporations' extranet) is on every in-game computer: your file at each corporation, every service as a button, Careers, Investor Relations, and your contracts as an Asset.
 - Twelve titles of its own, from Company Rat to The Quiet Professional, each with its own effect.
 
@@ -580,8 +580,8 @@ No daily limit. Each gang that hates you has its own clock:
   you back up from a killing blow. Call or send home one member at a time, rename them, and read each one's own thread
   beside the crew's group chat.
 - **Fenix Rebirth, and fairer fights.** With Fenix Rebirth, being brought back counts as dying: your killer
-  becomes a Rival and the fight ends where you fell. Nobody appears out of thin air: enemies turn up at least 25 m away and
-  walk in, and your own people at least 8 m away. People you put down stay
+  becomes a Rival and the fight ends where you fell. Nobody appears out of thin air: enemies turn up at least 25 m away (more if
+  you set it) and walk in, and your own people at least 8 m away. People you put down stay
   until you're done with them, and your crew take a seat each in your car and get out when sent home.
 - **Much Better Contracts, side by side.** Detected on its own. Its contracts are jobs to Cyberbane, it sends
   nobody into a fight while one is running, and each contract you are paid for counts as a finished job. A car you took
@@ -839,7 +839,8 @@ at the top of the screen, and map markers. The pages after it go deeper, one sub
   **Everybody rests after a fight** on, that breather holds back Rivals, crews and apex squads alike. **Quiet after a
   night at home** keeps them away for a few game hours after you sleep in your own bed, and **Home ground** keeps the
   building around your apartments quiet. **Before you're known**, on the same page, keeps the early game gentler until
-  your Street Cred reaches 20; switch it off to be known from day one.
+  your Street Cred reaches 20; switch it off to be known from day one. **Nearest an enemy appears** sets how close
+  anybody sent after you may turn up, from 25 to 100 m.
 - **Hiding from a crew:** a mask makes every gang slower to find you, and their colours make their people slower to pick
   you out. With **Lie low** on (under **Being hunted**), changing how you look, masking up, leaving the district, riding
   the metro or going home after a gang has sent people can make them lose you before they arrive.

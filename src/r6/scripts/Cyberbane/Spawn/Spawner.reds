@@ -447,7 +447,35 @@ public func CBSpawnTooNear(game: GameInstance, at: Vector4, side: Bool) -> Bool 
 
 // The same floor, for a caller that already has V's position.
 public func CBTooNearFrom(ppos: Vector4, at: Vector4, side: Bool) -> Bool {
-  return Vector4.Distance(ppos, at) < (side ? CBConfig.SpawnNeverNearerSide() : CBConfig.SpawnNeverNearer());
+  return Vector4.Distance(ppos, at) < (side ? CBConfig.SpawnNeverNearerSide() : CBSpawnFloor());
+}
+
+// The floor for anybody not of V's side: the player's slider ("Nearest an enemy appears"), never under SpawnNeverNearer.
+public func CBSpawnFloor() -> Float {
+  let floor = CBConfig.SpawnNeverNearer();
+  let rt = CyberbaneRuntime.Get();
+  if IsDefined(rt) && rt.HasSettings() {
+    floor = ClampF(Cast<Float>(rt.GetSettings().spawnFloor), floor, CBConfig.SpawnFloorMost());
+  }
+  return floor;
+}
+
+// How far the floor is raised past its lowest. Every search that looks for spots further out than the place adds it, so
+// a higher floor moves the search out with it instead of leaving all of it inside the floor, where the door refuses
+// everything it finds and nobody comes (the walk-in rings, a street event's outer rings, a lair, an ambush car).
+public func CBSpawnFloorLift() -> Float {
+  return CBSpawnFloor() - CBConfig.SpawnNeverNearer();
+}
+
+// V at the place: how far out the rest are put down to walk in (PlaceWalkInRings), moved out with a raised floor.
+public func CBWalkInRings() -> array<Float> {
+  let lift = CBSpawnFloorLift();
+  let base = CBConfig.PlaceWalkInRings();
+  let rings: array<Float>;
+  for r in base {
+    ArrayPush(rings, r + lift);
+  }
+  return rings;
 }
 
 // One of a group sent to V or called by V (CBSpawnGroup): the same door, and a refusal is written down as what held the
@@ -610,6 +638,11 @@ public func CBSpawnRingWords(ring: Int32) -> String {
 public func CBSpawnGroup(game: GameInstance, record: TweakDBID, appearance: CName, wanted: Int32, squadTag: CName, baseDist: Float, out lastSpawned: EntityID, opt extraTag: CName, opt inSightOk: Bool) -> Int32 {
   // Further out on harder difficulties, so there is more time between a warning and a fight.
   let dist = baseDist + CBConfig.DifficultySpawnExtra() * Cast<Float>(CBDifficultyLevel());
+  // A raised floor (CBSpawnFloor) moves the search out with it, only as far as it needs to reach 30 m past the floor
+  // (it looks from 0.6 to 1.6 of this): at the lowest nothing changes, and a Rival sent from 80 m stays at 80 m.
+  if !CBSpawnSideTag(squadTag) {
+    dist = MaxF(dist, MinF(dist + CBSpawnFloorLift(), (CBSpawnFloor() + 30.0) / 1.6));
+  }
   // Never more of ours alive at once than the ceiling.
   let room = CBSpawnRoom(game) - (Equals(squadTag, n"CB_Own") ? 0 : CBCrewRoomKept(game));
   let count = wanted < room ? wanted : room;
@@ -693,7 +726,7 @@ public func CBSpawnGroup(game: GameInstance, record: TweakDBID, appearance: CNam
     let lead = CBConfig.SpawnAheadNear() + (CBConfig.SpawnAheadFar() - CBConfig.SpawnAheadNear()) * ClampF(speed / 30.0, 0.0, 1.0);
     // The car is closing on the spot while the engine builds them, so the circle starts past the nearest they may be put.
     if !side {
-      lead = MaxF(lead, minAway + 15.0);
+      lead = MaxF(lead, MaxF(minAway, CBSpawnFloor()) + 15.0);
     }
     let ahead = new Vector4(ppos.X + cf.X * lead, ppos.Y + cf.Y * lead, ppos.Z, 1.0);
     foundPts = CBPursuitPointsAround(game, ppos, ahead, count, 4.0, 30.0, navPts);

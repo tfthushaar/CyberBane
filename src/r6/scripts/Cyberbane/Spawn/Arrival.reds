@@ -905,7 +905,7 @@ public class CBAmbushWatchCallback extends DelayCallback {
     let spring = true;
     if IsDefined(car) && car.IsAttached() {
       let dist = Vector4.Distance(car.GetWorldPosition(), player.GetWorldPosition());
-      spring = dist <= CBConfig.AmbushSpringDistance() || dist >= CBConfig.AmbushGiveUpDistance()
+      spring = dist <= CBConfig.AmbushSpringDistance() + CBSpawnFloorLift() || dist >= CBConfig.AmbushGiveUpDistance()
                || this.polls >= CBConfig.AmbushMaxPolls();
     }
     if spring {

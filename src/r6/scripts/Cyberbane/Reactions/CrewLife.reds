@@ -1582,6 +1582,43 @@ public func CBPlaceInDistrict(game: GameInstance, d: CName, out at: Vector4) -> 
   return false;
 }
 
+// Where a pin for a whole district goes: a place the street knows there, else the fast travel point V has found there
+// nearest the middle of them all, so the pin stays put while V drives in. A counterattack or a friend's call in a
+// district with neither had no pin at all.
+func CBDistrictPinPlace(sys: ref<CyberbaneSystem>, game: GameInstance, d: CName, out at: Vector4) -> Bool {
+  if CBPlaceInDistrict(game, d, at) {
+    return true;
+  }
+  let player = GetPlayer(game);
+  if !IsDefined(player) {
+    return false;
+  }
+  let picks: array<Vector4>;
+  let names: array<String>;
+  let from = player.GetWorldPosition();
+  if CBFastTravelPlaces(sys, game, d, from, 0.0, 100000.0, picks, names) == 0 || ArraySize(picks) == 0 {
+    return false;
+  }
+  let x = 0.0;
+  let y = 0.0;
+  let z = 0.0;
+  for p in picks {
+    x += p.X;
+    y += p.Y;
+    z += p.Z;
+  }
+  let n = Cast<Float>(ArraySize(picks));
+  let mid = new Vector4(x / n, y / n, z / n, 1.0);
+  let best = picks[0];
+  for p in picks {
+    if Vector4.Distance(mid, p) < Vector4.Distance(mid, best) {
+      best = p;
+    }
+  }
+  at = best;
+  return true;
+}
+
 // A pin for each of the crew's wars, on the gang's own streets, and one for a counterattack coming; each taken down when it
 // is over. Session pins, put back after a load.
 func CBCrewFrontPinsTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CBCrewLifeBook>) -> Void {
@@ -1630,7 +1667,7 @@ func CBCrewFrontPinsTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<
   }
   if lb.CaState() == 1 || lb.CaState() == 2 {
     let ca: Vector4;
-    if CBPlaceInDistrict(game, lb.CaDistrict(), ca) {
+    if CBDistrictPinPlace(sys, game, lb.CaDistrict(), ca) {
       ArrayPush(wantKey, n"CB_Counter");
       ArrayPush(wantAt, ca);
       ArrayPush(wantText, CBTf(n"Cyberbane-CrewLife-CounterPin", [CBCapFirst(CBFactionLabel(lb.CaGang()))]));
@@ -1642,7 +1679,7 @@ func CBCrewFrontPinsTick(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<
   if IsDefined(pb) && pb.HelpWantsV() {
     let help: Vector4;
     let helpIn = CBPactDistrict(pb.HelpRule());
-    if CBPlaceInDistrict(game, helpIn, help) {
+    if CBDistrictPinPlace(sys, game, helpIn, help) {
       ArrayPush(wantKey, n"CB_PactHelp");
       ArrayPush(wantAt, help);
       ArrayPush(wantText, CBTf(n"Cyberbane-Pact-HelpPin", [CBCapFirst(CBFactionLabel(pb.HelpGang())), CBDistrictLabel(helpIn)]));

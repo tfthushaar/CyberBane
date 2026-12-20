@@ -97,6 +97,8 @@ public class CBWarFront {
   // Each place looked at for police and a crowd once (CBQuietSpotNear). Session only.
   public let orderQuiet: Bool;
   public let moveQuiet: Bool;
+  // When a fight still without a place is next looked for one (CBWarPlaceDue). Session only: after a load, at once.
+  public let placeTryAt: Float;
 }
 
 // A war that is over.
@@ -131,6 +133,8 @@ public class CBWarCaptive {
   public persistent let y: Float;
   public persistent let z: Float;
   public persistent let rescue: Bool;          // V said they are coming for them
+  // When a place is next looked for, while none is known (CBWarCaptivesTick). Session only.
+  public let tryAt: Float;
 
   public func Place() -> Vector4 { return new Vector4(this.x, this.y, this.z, 1.0); }
 }
@@ -706,14 +710,20 @@ public func CBWarTargetDistrict(sys: ref<CyberbaneSystem>, game: GameInstance, g
 }
 
 // A place in this district close to V, far enough off for their people to come in unseen: one of the nearer fast travel
-// points, at random so a war is not fought on one corner, else a place the street knows there.
+// points, at random so a war is not fought on one corner, else a place the street knows there. A point nearer than
+// WarPlaceMinAway only when the district has no other: their people walk in from past the spawn floor all the same, and
+// a fight next to V beats a fight with no place.
 public func CBWarPlaceNear(sys: ref<CyberbaneSystem>, game: GameInstance, district: CName, out at: Vector4) -> Bool {
   let player = GetPlayer(game);
   if IsDefined(player) && CBWorldStable(game) {
     let picks: array<Vector4>;
     let names: array<String>;
     let from = player.GetWorldPosition();
-    if CBFastTravelPlaces(sys, game, district, from, CBConfig.WarPlaceMinAway(), 100000.0, picks, names) > 0 && ArraySize(picks) > 0 {
+    let found = CBFastTravelPlaces(sys, game, district, from, CBConfig.WarPlaceMinAway(), 100000.0, picks, names);
+    if found == 0 {
+      found = CBFastTravelPlaces(sys, game, district, from, 0.0, 100000.0, picks, names);
+    }
+    if found > 0 && ArraySize(picks) > 0 {
       let nearest = -1.0;
       for p in picks {
         let d = Vector4.Distance(from, p);
@@ -762,7 +772,7 @@ func CBWarOrderSpot(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarF
       return true;
     }
   }
-  return CBWarPlaceNear(sys, game, district, at);
+  return CBWarPlaceOnTheirGround(sys, game, f.gang, district, at);
 }
 
 // One of the gig places cleared in this district (Rivals/Strongholds.reds), at random, of those on the street.
@@ -811,6 +821,48 @@ public func CBWarPlaceOnStreet(sys: ref<CyberbaneSystem>, game: GameInstance, di
     }
   }
   return AbsF(nearest.Z - ground.Z) <= CBConfig.GroundMaxDrop();
+}
+
+// A place for a war fight on a gang's ground: their side of the war first (`first`), then every other district they hold
+// a share of, strongest first. A war in a district where V has found no fast travel point, with none of the places the
+// street knows there loaded, had no place, no pin and no fight V could join ("no map marker for the war").
+public func CBWarPlaceOnTheirGround(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName, first: CName, out at: Vector4) -> Bool {
+  return (IsNameValid(first) && CBWarPlaceNear(sys, game, first, at)) || CBWarPlaceOnOtherGround(sys, game, gang, first, at);
+}
+
+// The same in each district of theirs other than `except`, strongest first.
+public func CBWarPlaceOnOtherGround(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName, except: CName, out at: Vector4) -> Bool {
+  let ground = CBGangGroundByShare(sys, game, gang);
+  for d in ground {
+    if NotEquals(d, except) && CBWarPlaceNear(sys, game, d, at) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// The districts a gang holds a share of, strongest first.
+public func CBGangGroundByShare(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CName) -> array<CName> {
+  let names: array<CName>;
+  let values: array<Float>;
+  let i = 0;
+  while i < CBDistrictCount() {
+    let d = CBDistrictAt(i);
+    i += 1;
+    let ids: array<CName>;
+    let shares: array<Float>;
+    CBTurfShares(sys, game, d, ids, shares);
+    let share = CBTurfShareOf(ids, shares, gang);
+    if share > 0.0 {
+      let k = 0;
+      while k < ArraySize(values) && values[k] >= share {
+        k += 1;
+      }
+      ArrayInsert(names, k, d);
+      ArrayInsert(values, k, share);
+    }
+  }
+  return names;
 }
 
 // A fast travel point, or a place the street knows, in this district.
@@ -914,17 +966,7 @@ func CBWarOrderPlaced(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWa
   let now = CBGameSeconds(game);
   let order = f.order;
   let gang = f.gang;
-  // Their boss, when the gang has a Rival at the top: waiting at the place being stormed.
-  if order == CBWarOrderStorm() && CBWarSpotKnown(f.OrderPlace()) {
-    let boss = CBGangBossRival(sys, gang);
-    if IsDefined(boss) && CBTipEligible(sys, game, boss) {
-      CBNoteRivalSeenAt(sys, game, boss, f.OrderPlace());
-      let bs = CBSightingFor(sys, boss);
-      if IsDefined(bs) {
-        CBMarkLeadTold(sys, bs, n"", now);
-      }
-    }
-  }
+  CBWarBossAtStorm(sys, game, f, now);
   // A lieutenant is found where V can follow: the lead is theirs to see, as a tip is.
   if order == CBWarOrderLieutenant() && f.orderTarget > 0 {
     let r = sys.FindRivalById(f.orderTarget);
@@ -1166,6 +1208,7 @@ func CBWarFrontTick(sys: ref<CyberbaneSystem>, game: GameInstance, fb: ref<CBWar
       CBWarOrderPlaced(sys, game, f, lead);
     }
   }
+  CBWarPlaceDue(sys, game, fb, f, now);
   // A friend on either side that cannot fight a gang's war (a corporation, a gang with no streets): let go.
   if IsNameValid(f.ally) && (CBIsCorpFaction(f.ally) || !CBGangHoldsTurf(sys, f.ally)) {
     f.ally = n"";
@@ -1219,6 +1262,66 @@ func CBWarFrontTick(sys: ref<CyberbaneSystem>, game: GameInstance, fb: ref<CBWar
   // get past V (CBWarVHolds), the way an order settles (CBWarResolveOrder).
   if now >= f.moveAt {
     CBWarResolveMove(sys, game, f, CBWarVHolds(game, f, false));
+  }
+}
+
+// Their boss, when the gang has a Rival at the top: waiting at the place being stormed, once it has one.
+func CBWarBossAtStorm(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWarFront>, now: Float) -> Void {
+  if f.order != CBWarOrderStorm() || !CBWarSpotKnown(f.OrderPlace()) {
+    return;
+  }
+  let boss = CBGangBossRival(sys, f.gang);
+  if IsDefined(boss) && CBTipEligible(sys, game, boss) {
+    CBNoteRivalSeenAt(sys, game, boss, f.OrderPlace());
+    let bs = CBSightingFor(sys, boss);
+    if IsDefined(bs) {
+      CBMarkLeadTold(sys, bs, n"", now);
+    }
+  }
+}
+
+// An order or a move that found no place when it was given: looked for again each minute, as a captive's is
+// (CBWarCaptivesTick), until one is found. Its pin follows on the next pins tick, and the crew says so.
+func CBWarPlaceDue(sys: ref<CyberbaneSystem>, game: GameInstance, fb: ref<CBWarFrontBook>, f: ref<CBWarFront>, now: Float) -> Void {
+  let orderDue = CBWarOrderFights(f.order) && !f.orderDone && !CBWarSpotKnown(f.OrderPlace()) && !fb.PlaceIsDue(f.gang);
+  let moveDue = !f.moveDone && (f.move == CBWarMoveCorner() || f.move == CBWarMoveRaid()) && !CBWarSpotKnown(f.MovePlace());
+  if (!orderDue && !moveDue) || now < f.placeTryAt || !CBWorldStable(game) {
+    return;
+  }
+  // Said in the log on the first look of a session only, not every minute.
+  let firstLook = f.placeTryAt <= 0.0;
+  f.placeTryAt = now + CBConfig.WarPlaceRetrySeconds();
+  let at: Vector4;
+  if orderDue {
+    if CBWarOrderSpot(sys, game, f, f.order, f.orderTarget, at) {
+      f.SetOrderPlace(at);
+      CBWarBossAtStorm(sys, game, f, now);
+      CBLog.Info(n"War", s"The order on \(NameToString(f.gang)) found its place on a later look: \(RoundF(CBWarDistToV(game, at))) m from V.");
+      if CBMessagesOn() {
+        CBCrewText(sys, game, f.orderBySecond ? CBCrewSecond(game) : null,
+                   CBTf(n"Cyberbane-GangWar-PlaceFound", [CBWarOrderWord(f.order), CBWarWhere(sys, game, f), CBClockWord(f.orderAt)]), true);
+      }
+    } else {
+      if firstLook {
+        CBLog.Info(n"War", s"The order on \(NameToString(f.gang)) still has no place: no fast travel point V has found and no place on the street in \(NameToString(CBWarTargetDistrict(sys, game, f.gang))) or their other districts.");
+      }
+    }
+  }
+  if moveDue {
+    let placed = false;
+    if f.move == CBWarMoveCorner() {
+      placed = CBWarPlaceNear(sys, game, CBDistrictAt(f.moveTarget), at);
+    } else {
+      placed = CBWarRaidSpot(game, at);
+    }
+    if placed {
+      f.SetMovePlace(at);
+      CBLog.Info(n"War", s"\(NameToString(f.gang))'s move \(f.move) found its place on a later look.");
+      if !f.moveTold {
+        f.moveTold = true;
+        CBWarTellMove(sys, game, f, false);
+      }
+    }
   }
 }
 
@@ -2490,7 +2593,7 @@ func CBWarTakeCaptive(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<CBWa
   c.price = CBReward(CBConfig.WarRansomBase() + CBConfig.WarRansomPerRank() * CBCrewRankOf(game, m));
   let at: Vector4;
   let theirs = CBWarTargetDistrict(sys, game, f.gang);
-  if CBWarBaseIn(sys, game, theirs, at) || CBWarPlaceIn(sys, game, theirs, at) {
+  if CBWarBaseIn(sys, game, theirs, at) || CBWarPlaceIn(sys, game, theirs, at) || CBWarPlaceOnOtherGround(sys, game, f.gang, theirs, at) {
     c.x = at.X;
     c.y = at.Y;
     c.z = at.Z;
@@ -2582,10 +2685,12 @@ func CBWarCaptivesTick(sys: ref<CyberbaneSystem>, game: GameInstance, fb: ref<CB
   while k < fb.CaptiveCount() {
     let lost = fb.CaptiveAt(k);
     k += 1;
-    if IsDefined(lost) && !CBWarSpotKnown(lost.Place()) && CBWorldStable(game) {
+    if IsDefined(lost) && !CBWarSpotKnown(lost.Place()) && now >= lost.tryAt && CBWorldStable(game) {
+      lost.tryAt = now + CBConfig.WarPlaceRetrySeconds();
       let found: Vector4;
       let theirs = CBWarTargetDistrict(sys, game, lost.gang);
-      if CBWarBaseIn(sys, game, theirs, found) || CBWarPlaceIn(sys, game, theirs, found) {
+      if CBWarBaseIn(sys, game, theirs, found) || CBWarPlaceIn(sys, game, theirs, found)
+         || CBWarPlaceOnOtherGround(sys, game, lost.gang, theirs, found) {
         lost.x = found.X;
         lost.y = found.Y;
         lost.z = found.Z;

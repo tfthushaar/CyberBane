@@ -518,7 +518,7 @@ func CBWarLieutenantWatch(sys: ref<CyberbaneSystem>, game: GameInstance, f: ref<
   if late {
     return CBRivalBodyPresent(game, r);
   }
-  return dist <= CBConfig.LairLeaveDistance();
+  return dist <= CBLairLeaveDistance();
 }
 
 // A friend gang in the war sends a few of its people to the fight (W5), the way an allied gang lends a crew.

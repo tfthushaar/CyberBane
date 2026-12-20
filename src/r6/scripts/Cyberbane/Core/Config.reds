@@ -935,6 +935,10 @@ public abstract class CBConfig {
   public static func HQWalkKeepFromV() -> Float = 1.5
   public static func HQWalkClearance() -> Float = 1.5
   public static func HQWalkAfterTalk() -> Float = 4.0
+  // A home too small to put anybody down inside with V in it: how far out they are put down to walk in, and how long
+  // before the outside is looked at again after finding nowhere (seconds).
+  public static func HQComeInRings() -> array<Float> = [10.0, 14.0, 20.0, 28.0]
+  public static func HQComeInRetry() -> Float = 10.0
   public static func HQBanterReach() -> Float = 9.0
   public static func HQBanterHear() -> Float = 18.0
   public static func HQBanterGapMin() -> Float = 70.0
@@ -1427,6 +1431,8 @@ public abstract class CBConfig {
   // metres off behind a pillar became somebody standing right behind V the moment V turned. V's own side, nearer.
   public static func SpawnNeverNearer() -> Float = 25.0
   public static func SpawnNeverNearerSide() -> Float = 8.0
+  // The most the slider may raise SpawnNeverNearer to (CBSpawnFloor): past it a Rival at a lair is put there 160 m out.
+  public static func SpawnFloorMost() -> Float = 100.0
   // Nobody sent from a distance is put down nearer than this share of it (the innermost ring the spawner tries).
   public static func SpawnNearestShare() -> Float = 0.4
   // Bearings tried around V before giving up, starting directly behind and widening.
@@ -2350,6 +2356,9 @@ public abstract class CBConfig {
   public static func TruceRadius() -> Float = 40.0
   public static func TalkRange() -> Float = 3.5
   public static func TalkKeepRange() -> Float = 5.5
+  // How long after V's eyes leave a device within reach nobody beside it is offered talk (seconds): the look sliding off
+  // a terminal for a moment is not V turning to somebody.
+  public static func TalkDeviceGrace() -> Float = 1.0
   public static func TalkDwell() -> Float = 0.4
   public static func TalkLookGrace() -> Float = 2.0
   public static func TalkCooldownTicks() -> Int32 = 1
@@ -2913,6 +2922,8 @@ public abstract class CBConfig {
   public static func WarRescueSize() -> Int32 = 5
   public static func WarWaveShare() -> Float = 0.8
   public static func WarPlaceMinAway() -> Float = 80.0
+  // A war fight with no place is looked for one again this often (game seconds: one real minute at the game's clock).
+  public static func WarPlaceRetrySeconds() -> Float = 480.0
   // A war's place counts as on the street when it is level with the nearest fast travel point within this of it.
   public static func WarStreetCheckReach() -> Float = 400.0
   // The squads' own people in V's fight: two from a squad on the order's own work, one from any other, this many in all,

@@ -476,6 +476,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-TributeMult", "Tribute amount");
     this.Text("Cyberbane-Settings-HitSquads", "Hit squads");
     this.Text("Cyberbane-Settings-HitSquadFreq", "How eager gangs are");
+    this.Text("Cyberbane-Settings-SpawnFloor", "Nearest an enemy appears (metres)");
+    this.Text("Cyberbane-Settings-SpawnFloor-Desc", "Nobody sent against you appears closer than this; they walk in from further out. Higher keeps them further off, and a fight at a place you're already standing at starts a little later while they walk up. Your own crew still come closer.");
     this.Text("Cyberbane-Settings-EarlyGrace", "Before you're known");
     this.Text("Cyberbane-Settings-EarlyGrace-Desc", "Until your Street Cred reaches 20, around the time of the Heist, the street has barely heard of you. Your name grows more slowly, gangs and Rivals take longer to come for you, fewer people swear to get even, and no gang sends its best before Street Cred 15. It all eases off as your Street Cred climbs. Off, the street treats you as known from your first day.");
     this.Text("Cyberbane-Settings-ApexOn", "Apex squads");
@@ -7910,6 +7912,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-GangWar-PlanLead", "{0}, {1}. We're waiting there for you until {2}, then we go in without you. {3} with us.");
     this.Text("Cyberbane-GangWar-PlanSend", "{0}, {1}. We go in at {2}. {3} going. Get there first if you want in.");
     // {0} the order, {1} where, {2} the hour
+    this.Text("Cyberbane-GangWar-PlaceFound", "Found where it goes down. {0}, {1}, by {2}.");
     this.Text("Cyberbane-GangWar-PlanLeadCall", "{0}, {1}. It's yours to lead: be there by {2}, and whoever's free comes when you call.");
     // {0} a gang, {1} the hour
     this.Text("Cyberbane-GangWar-PlanScout", "We're watching {0}. We'll know what they've got by {1}.");

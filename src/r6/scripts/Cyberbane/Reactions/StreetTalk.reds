@@ -682,6 +682,11 @@ public class CBStreetTalk {
 
   // When the targeting query may next be asked (LookedAt).
   private let m_queryIn: Float;
+  // The device V last looked at within its reach (CBDeviceInReach), when, and whether V's eyes are on it this tick. While
+  // V looks at one, F is the device's, as in the game: a terminal, a door, a vending machine.
+  private let m_device: wref<Device>;
+  private let m_deviceAt: Float;
+  private let m_deviceLook: Bool;
   // The street's other ways of talking (Reactions/StreetIntel.reds), on this tick.
   private let m_intel: ref<CBStreetIntel>;
   // The street's own events (Spawn/LivingStreet.reds), ticked with the fast tick.
@@ -906,6 +911,12 @@ public class CBStreetTalk {
     let why = CBTalkWhyNot(sys, game, player, t.npc, CBConfig.TalkKeepRange(), true);
     if StrLen(why) > 0 {
       this.End(game, why);
+      return;
+    }
+    // "Talk" only offered and V turns to a device within reach: F is the device's at once, without waiting for its
+    // prompt to come up and be waited out.
+    if this.m_stage == CBTalkStageOffered() && this.m_deviceLook {
+      this.End(game, "V turned to a device");
       return;
     }
     // A dialogue or a loot list of the game's ends it.
@@ -2016,18 +2027,36 @@ public class CBStreetTalk {
     CBSystemNote(game, line, 5.0);
   }
 
-  // Who V is facing, up close.
+  // Who V is facing, up close. Nobody while V looks at a device within reach, nor for a moment after with nobody under
+  // the crosshair while V is still at it: the device's prompt flickering off as V's eyes move over it is not V turning to
+  // the person beside it ("my fast travel terminal opens the talk menu").
   private func LookedAt(game: GameInstance, player: ref<PlayerPuppet>, opt query: Bool) -> ref<ScriptedPuppet> {
     let ppos = player.GetWorldPosition();
+    this.m_deviceLook = false;
     let targeting = GameInstance.GetTargetingSystem(game);
     if IsDefined(targeting) {
-      let hit = targeting.GetLookAtObject(player, true, true) as ScriptedPuppet;
-      if !IsDefined(hit) {
-        hit = targeting.GetLookAtObject(player, false, false) as ScriptedPuppet;
+      let look = targeting.GetLookAtObject(player, true, true);
+      let device = CBDeviceInReach(look);
+      let hit = look as ScriptedPuppet;
+      // Without line of sight only when the first look found neither: it reaches through the terminal to whoever
+      // stands behind it.
+      if !IsDefined(device) && !IsDefined(hit) {
+        look = targeting.GetLookAtObject(player, false, false);
+        device = CBDeviceInReach(look);
+        hit = look as ScriptedPuppet;
+      }
+      if IsDefined(device) {
+        this.m_device = device;
+        this.m_deviceAt = CBTalkNow(game);
+        this.m_deviceLook = true;
+        return null;
       }
       if IsDefined(hit) && !hit.IsPlayer() && Vector4.Distance(ppos, hit.GetWorldPosition()) <= CBConfig.TalkKeepRange() {
         return hit;
       }
+    }
+    if this.StillAtDevice(game, ppos) {
+      return null;
     }
     let sys = CyberbaneSystem.Get(game);
     let reg = IsDefined(sys) ? sys.GetRegistry() : null;
@@ -2061,6 +2090,19 @@ public class CBStreetTalk {
       }
     }
     return best;
+  }
+
+  // V's eyes left the device V was looking at only a moment ago, and V is still within its reach by the device's own
+  // say. Only a moment: standing by a stash at home, the crew beside it are talked to as ever once V turns to them.
+  private func StillAtDevice(game: GameInstance, ppos: Vector4) -> Bool {
+    let device = this.m_device;
+    let now = CBTalkNow(game);
+    if IsDefined(device) && now >= this.m_deviceAt && now - this.m_deviceAt <= CBConfig.TalkDeviceGrace()
+       && IsDefined(CBDeviceInReach(device)) && Vector4.Distance(ppos, device.GetWorldPosition()) <= CBConfig.TalkKeepRange() {
+      return true;
+    }
+    this.m_device = null;
+    return false;
   }
 
   // The person in talking range nearest V's line of sight who can be talked to now, other than `skip`.
@@ -2191,8 +2233,9 @@ public class CBStreetTalk {
     }
     if confirm {
       // Only a list V can see can be answered. F pressed at somebody whose list the game had wiped said a line V never
-      // saw.
-      if push && (this.Shown(this.m_game) || this.ShownJustNow(this.m_game)) {
+      // saw. The grace for a frame's wipe never while a prompt of the game's is up: that press is the game's.
+      if push && (this.Shown(this.m_game)
+                  || (this.ShownJustNow(this.m_game) && CBNativePromptKind(this.m_game) == CBPromptNone())) {
         if this.m_stage == CBTalkStageOffered() {
           this.m_wantOpen = true;
         } else {
@@ -2782,6 +2825,19 @@ public func CBTalkLeadFor(sys: ref<CyberbaneSystem>, game: GameInstance, faction
 public func CBPromptNone() -> Int32 = 0
 public func CBPromptInteraction() -> Int32 = 1
 public func CBPromptDialogue() -> Int32 = 2
+
+// The device `obj` if V is within its reach now, by the game's own test: true from the moment the device offers its
+// choices on F until V steps out of its reach (interactiveDevice.script, the 'direct' layer;
+// scriptableDeviceBasePS.script IsInDirectInteractionRange).
+public func CBDeviceInReach(obj: ref<GameObject>) -> ref<Device> {
+  let device = obj as Device;
+  if !IsDefined(device) || !device.IsAttached() {
+    return null;
+  }
+  let controller = device.GetController();
+  let ps = IsDefined(controller) ? controller.GetPS() : null;
+  return IsDefined(ps) && ps.HasActiveContext(gamedeviceRequestType.Direct) ? device : null;
+}
 
 public func CBNativePromptKind(game: GameInstance) -> Int32 {
   let bbs = GameInstance.GetBlackboardSystem(game);

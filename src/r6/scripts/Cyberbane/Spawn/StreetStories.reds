@@ -240,8 +240,9 @@ public func CBHiddenSpotsNear(game: GameInstance, player: ref<PlayerPuppet>, cen
   }
   let near = ArraySize(rings);
   let widest = rings[near - 1];
-  if Vector4.Distance(ppos, center) < CBConfig.SpawnNeverNearer() + widest {
-    for r in CBConfig.PlaceWalkInRings() {
+  if Vector4.Distance(ppos, center) < CBSpawnFloor() + widest {
+    let outRings = CBWalkInRings();
+    for r in outRings {
       if r > widest {
         ArrayPush(rings, r);
         ArrayPush(turns, 0.3927);
@@ -337,11 +338,11 @@ public func CBLeadWitnessTick(sys: ref<CyberbaneSystem>, game: GameInstance, pla
   let ppos = player.GetWorldPosition();
   let d = Vector4.Distance(ppos, center);
   // On the way there: between V and the place, before V is close enough for the Rival to be put there.
-  if !book.witnessPlaced && !sys.IsLairActive() && d <= CBConfig.WitnessRange() && d > CBConfig.LairPlaceDistance() + 15.0
+  if !book.witnessPlaced && !sys.IsLairActive() && d <= CBWitnessRange() && d > CBLairPlaceDistance() + 15.0
      && tick % 3 == 0 && !player.IsInCombat() && !IsDefined(player.GetMountedVehicle()) && CBWorldStable(game)
      && !CBStoryHoldNow(game) && CBSpawnRoom(game) > 0 {
     let dir = Vector4.Normalize2D(new Vector4(ppos.X - center.X, ppos.Y - center.Y, 0.0, 0.0));
-    let mid = new Vector4(center.X + dir.X * (CBConfig.LairPlaceDistance() + 25.0), center.Y + dir.Y * (CBConfig.LairPlaceDistance() + 25.0),
+    let mid = new Vector4(center.X + dir.X * (CBLairPlaceDistance() + 25.0), center.Y + dir.Y * (CBLairPlaceDistance() + 25.0),
                           center.Z, 1.0);
     // One of the gang that passed the word on, or somebody of the street who fights with fists.
     let record = IsNameValid(lead.tipFaction) ? CBGangTemplate(sys, lead.tipFaction) : TDBID.None();

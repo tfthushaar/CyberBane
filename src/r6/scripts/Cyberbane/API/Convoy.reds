@@ -247,10 +247,11 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
   // V standing at the marker sees the corner round it: once V has waited a while, its cars are looked for further down
   // the street too, still out of V's sight, and it drives up to V from there.
   // Standing right at it, at once: nothing may be put down round V there (CBSpawnTooNear), so the near search is spent.
-  let waited = Vector4.Distance(ppos, at) < CBConfig.SpawnNeverNearer()
+  let waited = Vector4.Distance(ppos, at) < CBSpawnFloor()
             || (run.heldSince > 0.0 && CBGameSeconds(game) - run.heldSince >= CBConfig.ConvoyWideAfter());
+  let lift = CBSpawnFloorLift();
   if !CBPursuitPointsAround(game, ppos, at, Max(CBConfig.CarPointCandidates(), ArraySize(records) * 3), 4.0,
-                            waited ? CBConfig.ConvoyWideReach() : 60.0, spots) {
+                            waited ? CBConfig.ConvoyWideReach() + lift : 60.0 + lift, spots) {
     CBStreetWhyNot(game, "convoy", "no road near its start to put its cars on yet");
     return false;
   }

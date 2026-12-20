@@ -298,6 +298,18 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.step", "0.05")
   public let hitSquadFrequencyMult: Float = 1.0;
 
+  // The nearest anybody not of V's side is put down (CBSpawnFloor, Spawn/Spawner.reds), in metres. The lowest is the
+  // floor every placement has met since 3.0.6; every search that looks for spots further out moves out with it.
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Pacing")
+  @runtimeProperty("ModSettings.category.order", "2")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-SpawnFloor")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-SpawnFloor-Desc")
+  @runtimeProperty("ModSettings.min", "25")
+  @runtimeProperty("ModSettings.max", "100")
+  @runtimeProperty("ModSettings.step", "5")
+  public let spawnFloor: Int32 = 25;
+
 
   // ---- Rivals ------------------------------------------------------------------------------------
   @runtimeProperty("ModSettings.mod", "Cyberbane")

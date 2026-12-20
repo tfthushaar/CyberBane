@@ -20,6 +20,20 @@ public func CBHideoutsOn() -> Bool {
 
 // ---- Where they were seen -------------------------------------------------------------------
 
+// A lair's distances, moved out with a raised spawn floor (CBSpawnFloorLift): V this near puts the Rival there, this far
+// takes a Rival who never noticed V back out, and a witness on the way there is met inside this.
+public func CBLairPlaceDistance() -> Float {
+  return CBConfig.LairPlaceDistance() + CBSpawnFloorLift();
+}
+
+public func CBLairLeaveDistance() -> Float {
+  return CBConfig.LairLeaveDistance() + CBSpawnFloorLift();
+}
+
+public func CBWitnessRange() -> Float {
+  return CBConfig.WitnessRange() + CBSpawnFloorLift();
+}
+
 // Could anybody be waiting here later? Point tests only. CBSafeAreaBlocksSpawn asks the same questions but also writes
 // down why it refused, for the Hub's "why has nobody come" line, and noting a sighting is not an arrival.
 func CBLairPointUsable(sys: ref<CyberbaneSystem>, game: GameInstance, at: Vector4) -> Bool {
@@ -574,7 +588,7 @@ func CBLairTryPlace(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<P
   let center = CBSightingPos(lead);
   let ppos = player.GetWorldPosition();
   // Anywhere within reach of the place, the place itself included.
-  if Vector4.Distance(ppos, center) > CBConfig.LairPlaceDistance() {
+  if Vector4.Distance(ppos, center) > CBLairPlaceDistance() {
     return CBLairMissNone();
   }
   let r = CBSightingRival(sys, lead);
@@ -690,11 +704,11 @@ func CBLairWatch(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<Play
   let ppos = player.GetWorldPosition();
   let far = true;
   if IsDefined(body) {
-    far = Vector4.Distance(body.GetWorldPosition(), ppos) > CBConfig.LairLeaveDistance();
+    far = Vector4.Distance(body.GetWorldPosition(), ppos) > CBLairLeaveDistance();
   } else {
     let s = CBSightingFor(sys, r);
     if IsDefined(s) {
-      far = Vector4.Distance(CBSightingPos(s), ppos) > CBConfig.LairLeaveDistance();
+      far = Vector4.Distance(CBSightingPos(s), ppos) > CBLairLeaveDistance();
     }
   }
   let noShow = !IsDefined(body) && (sys.GetTickCount() - sys.GetLairPlacedTick()) > 60;
@@ -823,7 +837,7 @@ func CBSweepStrayLairBodies(sys: ref<CyberbaneSystem>, game: GameInstance, ppos:
     let id = ids[i];
     i += 1;
     let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-    if CBEntityReadable(p) && !p.IsDead() && Vector4.Distance(p.GetWorldPosition(), ppos) > CBConfig.LairLeaveDistance() {
+    if CBEntityReadable(p) && !p.IsDead() && Vector4.Distance(p.GetWorldPosition(), ppos) > CBLairLeaveDistance() {
       CBRemoveOne(game, des, id, false, true);
     }
   }

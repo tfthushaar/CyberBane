@@ -8,6 +8,28 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 3.0
 
+### 3.0.8 (21 December 2026)
+**New**
+- **Choose how close enemies appear:** "Nearest an enemy appears", under How often they come, goes from 25 to 100
+  metres. 25 is the default and how it has been. Higher keeps everyone sent after you further off and they walk in from
+  there, so a fight at a place you're already standing at starts a little later. Your own crew can still turn up closer.
+
+**Fixed**
+- **Fast travel terminals work again:** Looking at a terminal, a door, a vending machine or anything else you can use,
+  F is the device's, not "Talk" for whoever stands beside it. Turn to the person and talk comes back.
+- **Every gang war fight has a marker:** A fight you can join no longer goes without a place when you haven't found a
+  fast travel point in that district. It's set elsewhere on the gang's ground, and if nowhere is known yet your crew
+  keeps looking and texts you when they find it. A counterattack on your streets and a friend's call for help get their
+  marker the same way.
+- **Your crew comes home to small places (experimental):** In a stronghold as small as a motel room, nobody ever showed
+  up while you were inside. Now they walk in from outside. The second one home also gets a spot of their own when
+  there's no room beside the first.
+
+*Experimental: new, and not yet tested much in play. If it misbehaves, please report it.*
+
+**For translators:** new lines `Cyberbane-Settings-SpawnFloor`, `Cyberbane-Settings-SpawnFloor-Desc` and
+`Cyberbane-GangWar-PlaceFound`.
+
 ### 3.0.7 (21 December 2026)
 **Fixed**
 - **No more crash a few seconds after loading** on game 2.31, or on any game version with Mod Settings 0.2.24 or

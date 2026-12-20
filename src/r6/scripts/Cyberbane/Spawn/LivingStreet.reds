@@ -1060,7 +1060,7 @@ public class CBStreetLife {
                             player: ref<PlayerPuppet>, now: Int32) -> Void {
     let ppos = player.GetWorldPosition();
     let center = this.m_favAt;
-    if this.m_favPlaced || now % 3 != 0 || Vector4.Distance(ppos, center) > CBConfig.LairPlaceDistance()
+    if this.m_favPlaced || now % 3 != 0 || Vector4.Distance(ppos, center) > CBLairPlaceDistance()
        || player.IsInCombat() || IsDefined(player.GetMountedVehicle()) || CBStoryHoldNow(game) || CBSpawnRoom(game) <= 0 {
       return;
     }
@@ -1422,7 +1422,7 @@ public class CBStreetLife {
     let ppos = player.GetWorldPosition();
     let center = this.m_favAt;
     let want = 1 + CBConfig.CorpContractGuards();
-    if this.m_favPlaced || now % 3 != 0 || Vector4.Distance(ppos, center) > CBConfig.LairPlaceDistance()
+    if this.m_favPlaced || now % 3 != 0 || Vector4.Distance(ppos, center) > CBLairPlaceDistance()
        || player.IsInCombat() || IsDefined(player.GetMountedVehicle()) || CBStoryHoldNow(game) || CBSpawnRoom(game) < want {
       return;
     }

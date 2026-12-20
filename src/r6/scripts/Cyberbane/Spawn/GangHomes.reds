@@ -251,8 +251,8 @@ public func CBPlaceAround(sys: ref<CyberbaneSystem>, game: GameInstance, record:
   // V at the place, so nobody may be put down round it (CBSpawnTooNear): the rest come from further out, out of V's
   // sight, and walk to a spot by it once they are standing, as a street event's people do. Without this, a group an
   // add-on asks for at the place V waits at never came.
-  if placed < want && Vector4.Distance(ppos, at) < CBConfig.SpawnNeverNearer() + CBConfig.PlaceAroundPursuitMax() {
-    let rings = CBConfig.PlaceWalkInRings();
+  if placed < want && Vector4.Distance(ppos, at) < CBSpawnFloor() + CBConfig.PlaceAroundPursuitMax() {
+    let rings = CBWalkInRings();
     let r = 0;
     while r < ArraySize(rings) && placed < want {
       let far = rings[r];

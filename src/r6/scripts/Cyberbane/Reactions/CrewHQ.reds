@@ -30,6 +30,11 @@ public class CBCrewHQBook extends ScriptableSystem {
   public let walkWhyTold: Bool;    // no free spot to walk to, said once a visit
   public let walkTold: Bool;       // and that they are walking about
   public let emptyAsked: Bool;     // moved on the Hub: whoever is home goes (CBHQTick)
+  // Somebody put down outside a home too small to put them down in with V there, and the spot inside they walk to once
+  // standing (CBHQComeIn, CBHQWalkIn); when the outside is next looked at after finding nowhere (sim time).
+  public let comingIds: array<EntityID>;
+  public let comingTo: array<Vector4>;
+  public let comeInNextAt: Float;
 
   public static func Get(game: GameInstance) -> ref<CBCrewHQBook> {
     let c = GameInstance.GetScriptableSystemsContainer(game);
@@ -50,6 +55,9 @@ public class CBCrewHQBook extends ScriptableSystem {
   public func Forget() -> Void {
     ArrayClear(this.bodies);
     ArrayClear(this.members);
+    ArrayClear(this.comingIds);
+    ArrayClear(this.comingTo);
+    this.comeInNextAt = 0.0;
     this.greeted = false;
     this.guestTold = false;
     this.wasHome = false;
@@ -412,9 +420,10 @@ public func CBHQTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
       // The second one home keeps the first company, the two of them facing each other as if mid-conversation; anybody
       // else has a spot of their own.
       let first = ArraySize(sb.bodies) == 1 ? GameInstance.FindEntityByID(game, sb.bodies[0]) as ScriptedPuppet : null;
-      let placed = IsDefined(first) && CBNpcSafe(sys, first) && CBStillStanding(first)
-        ? CBHQPlaceBeside(sys, game, sb, m, first)
-        : CBHQPlaceOne(sys, game, sb, m);
+      // Beside the first or, where there is no room by them past the floor round V, a spot of their own: the second
+      // one home was otherwise never placed in a small home, and nobody after them either.
+      let placed = (IsDefined(first) && CBNpcSafe(sys, first) && CBStillStanding(first) && CBHQPlaceBeside(sys, game, sb, m, first))
+        || CBHQPlaceOne(sys, game, sb, m);
       if placed {
         CBLog.Info(n"Crew", s"One of the crew is home at the stronghold (\(ArraySize(sb.bodies)) there, V \(inFlat ? "inside" : "on the way in")).");
       }
@@ -504,7 +513,93 @@ func CBHQPlaceOne(sys: ref<CyberbaneSystem>, game: GameInstance, sb: ref<CBCrewH
       }
     }
   }
+  return CBHQComeIn(sys, game, sb, m, des, record, candidates, standing, ppos, fwd);
+}
+
+// A home too small for anybody to be put down inside with V in it: the floor round V (CBSpawnTooNear, 8 m for V's own
+// side) covers every spot of a motel room, and nobody ever came home there. They are put down outside instead, out of
+// V's sight and past the floor, and walk in to a free spot inside (CBHQWalkIn): on its level first, else by any real
+// walk. Looked for again only after a while when there is nowhere.
+func CBHQComeIn(sys: ref<CyberbaneSystem>, game: GameInstance, sb: ref<CBCrewHQBook>, m: ref<CBCrewMember>,
+                des: ref<DynamicEntitySystem>, record: TweakDBID, candidates: array<Vector4>, standing: array<Vector4>,
+                ppos: Vector4, fwd: Vector4) -> Bool {
+  let now = CBSimNow(game);
+  if now < sb.comeInNextAt {
+    return false;
+  }
+  let dest: Vector4;
+  let found = false;
+  for c in candidates {
+    let under: Vector4;
+    if !found && CBNavPointUnder(game, c, under) && CBHQSpotFree(under, standing) {
+      dest = under;
+      found = true;
+    }
+  }
+  if !found {
+    sb.comeInNextAt = now + CBConfig.HQComeInRetry();
+    return false;
+  }
+  let rings = CBConfig.HQComeInRings();
+  let pass = 0;
+  while pass < 2 {
+    let r = 0;
+    while r < ArraySize(rings) {
+      let far = rings[r];
+      let slots = 10 + r * 2;
+      r += 1;
+      let o = 0;
+      while o < slots {
+        let ang = Cast<Float>(o) * 6.28318 / Cast<Float>(slots);
+        o += 1;
+        let snapped: Vector4;
+        let outside: Vector4;
+        if CBNavSnap(game, dest.X + CosF(ang) * far, dest.Y + SinF(ang) * far, dest.Z, snapped)
+           && !CBTooNearFrom(ppos, snapped, true) && CBSettleOnGround(game, snapped, outside)
+           && !CBTooNearFrom(ppos, outside, true) && CBPointHiddenFrom(game, ppos, fwd, outside)
+           && (pass == 0 ? CBStandsWith(game, outside, dest, CBConfig.GroundMaxDrop()) : CBPointReachable(game, outside, dest)) {
+          let made: EntityID;
+          let faceIn = Quaternion.BuildFromDirectionVector(new Vector4(-CosF(ang), -SinF(ang), 0.0, 0.0));
+          if CBCreateSpawn(des, record, m.look, outside, faceIn, n"CB_Home", made) {
+            sb.Placed(made, m.id);
+            ArrayPush(sb.comingIds, made);
+            ArrayPush(sb.comingTo, dest);
+            CBLog.Info(n"Crew", s"No spot inside the stronghold is far enough from V to put anybody down: one of the crew walks in from \(RoundF(Vector4.Distance(outside, dest))) m out.");
+            return true;
+          }
+        }
+      }
+    }
+    pass += 1;
+  }
+  sb.comeInNextAt = now + CBConfig.HQComeInRetry();
   return false;
+}
+
+// Whoever was put down outside walks in to their spot once standing: the walkers' own walk, so it is the one order
+// they get, and the walkers take them on from there (CBHQWalkers).
+func CBHQWalkIn(sys: ref<CyberbaneSystem>, game: GameInstance, sb: ref<CBCrewHQBook>) -> Void {
+  let now = CBSoundNow(game);
+  let i = Min(ArraySize(sb.comingIds), ArraySize(sb.comingTo)) - 1;
+  while i >= 0 {
+    let id = sb.comingIds[i];
+    let done = !ArrayContains(sb.bodies, id);   // gone again before they were standing
+    if !done {
+      let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
+      if CBNpcSafe(sys, p) && CBStillStanding(p) {
+        CBStreetWalkNear(p, sb.comingTo[i], 0.4);
+        p.cbHomeWalking = true;
+        p.cbHomeDest = sb.comingTo[i];
+        p.cbHomeWalkSince = now;
+        done = true;
+      }
+    }
+    if done {
+      ArrayErase(sb.comingIds, i);
+      ArrayErase(sb.comingTo, i);
+    }
+    i -= 1;
+  }
 }
 
 // The second one home, a step in front of the first and facing them, as two people talking stand.
@@ -631,6 +726,9 @@ func CBHQLife(sys: ref<CyberbaneSystem>, game: GameInstance, sb: ref<CBCrewHQBoo
 func CBHQWalkers(sys: ref<CyberbaneSystem>, game: GameInstance, sb: ref<CBCrewHQBook>) -> Void {
   let player = GetPlayer(game);
   let talk = sys.GetStreetTalk();
+  if ArraySize(sb.comingIds) > 0 {
+    CBHQWalkIn(sys, game, sb);
+  }
   let n = Min(ArraySize(sb.bodies), ArraySize(sb.members));
   if !IsDefined(player) || n == 0 || sb.SpotCount() < 2 {
     return;

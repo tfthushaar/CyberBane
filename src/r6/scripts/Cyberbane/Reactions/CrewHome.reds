@@ -254,7 +254,7 @@ func CBPlaceOneAt(sys: ref<CyberbaneSystem>, game: GameInstance, record: TweakDB
       }
     }
   }
-  if !side && Vector4.Distance(ppos, post) < CBConfig.SpawnNeverNearer() + CBConfig.PlaceAroundPursuitMax() {
+  if !side && Vector4.Distance(ppos, post) < CBSpawnFloor() + CBConfig.PlaceAroundPursuitMax() {
     let spots: array<Vector4>;
     let walks: array<Bool>;
     if CBHiddenSpotsNear(game, player, post, 1, false, spots, walks) > 0 && CBPlaceKeepsApart(spots[0], avoid) {

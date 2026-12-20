@@ -736,9 +736,11 @@ public class CBEventEngine {
     // V at the place, or looking at it: the rest come from further out, out of sight, and walk to their spot. Points
     // that far out are behind something, and the people placed there walk in while V watches.
     let rings: array<Float> = [12.0, 18.0, 24.0, 30.0, 42.0, 56.0, 70.0];
+    let lift = CBSpawnFloorLift();
+    let reach = CBConfig.MeetWalkInReach() + lift;
     let outer = 0;
     while outer < ArraySize(rings) && ArraySize(ev.ids) < want {
-      let far = rings[outer];
+      let far = rings[outer] + lift;
       let slotsOut = Min(10 + outer * 2, 18);
       outer += 1;
       let o = 0;
@@ -748,7 +750,7 @@ public class CBEventEngine {
         let snappedOut: Vector4;
         let atOut: Vector4;
         if CBNavSnap(game, ev.at.X + CosF(angOut) * far, ev.at.Y + SinF(angOut) * far, ev.at.Z, snappedOut)
-           && Vector4.Distance(ppos, snappedOut) <= CBConfig.MeetWalkInReach() && !CBSpawnTooNear(game, snappedOut, false)
+           && Vector4.Distance(ppos, snappedOut) <= reach && !CBSpawnTooNear(game, snappedOut, false)
            && CBSettleOnGround(game, snappedOut, atOut) && CBPointHiddenFrom(game, ppos, fwd, atOut)
            && CBStandsWith(game, atOut, ev.at, CBConfig.GroundMaxDrop()) && CBLairPointUsable(sys, game, atOut) {
           let n2 = ArraySize(ev.ids);
@@ -777,9 +779,9 @@ public class CBEventEngine {
     // found too few out of V's sight (tight streets, a place below a walkway). One query, only when needed.
     if ArraySize(ev.ids) < want {
       let pts: array<Vector4>;
-      if CBPursuitPointsAround(game, ppos, ev.at, want - ArraySize(ev.ids), CBConfig.EventPursuitMin(), CBConfig.EventPursuitMax(), pts) {
+      if CBPursuitPointsAround(game, ppos, ev.at, want - ArraySize(ev.ids), CBConfig.EventPursuitMin() + lift, CBConfig.EventPursuitMax() + lift, pts) {
         for p in pts {
-          if ArraySize(ev.ids) < want && Vector4.Distance(ppos, p) <= CBConfig.MeetWalkInReach()
+          if ArraySize(ev.ids) < want && Vector4.Distance(ppos, p) <= reach
              && !CBSpawnTooNear(game, p, false) && CBPointHiddenFrom(game, ppos, fwd, p) && CBStandsWith(game, p, ev.at, CBConfig.GroundMaxDrop())
              && CBLairPointUsable(sys, game, p) {
             this.PutOne(des, ev, p, tag, gangA, gangB, recA, recB, lone, sides, apexPerSide);
