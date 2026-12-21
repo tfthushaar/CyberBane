@@ -2,8 +2,9 @@
 //
 // In a district V's crew holds, a member or two who are free hang out on a corner near V when the crew is not out with
 // V: on V's side, there to talk to the way the watch at home is (Reactions/CrewHome.reds). Once they stand there and V is
-// on foot nearby, they come over and walk with V, the same as if V had called them. Until then they go when V leaves
-// the district, calls the crew, a fight starts, or the story needs the street.
+// on foot nearby, they come over and walk with V, the same as if V had called them; with that setting off they stay on
+// their corner until V asks one of them along. Until then they go when V leaves the district, calls the crew, a fight
+// starts, or the story needs the street.
 
 public class CBLoiterBook extends ScriptableSystem {
   public let bodies: array<EntityID>;
@@ -18,6 +19,8 @@ public class CBLoiterBook extends ScriptableSystem {
   public let nextRemarkAt: Float;
   // One of them on the way over from a corner, who says hello on reaching V.
   public let greetBody: EntityID;
+  // V asked them along, to their face (sim seconds): they come whatever the setting says.
+  public let askedAt: Float;
 
   public static func Get(game: GameInstance) -> ref<CBLoiterBook> {
     let c = GameInstance.GetScriptableSystemsContainer(game);
@@ -34,6 +37,7 @@ public class CBLoiterBook extends ScriptableSystem {
     ArrayClear(this.members);
     this.district = n"";
     this.told = false;
+    this.askedAt = 0.0;
   }
 
   public func MemberOfBody(body: EntityID) -> Int32 {
@@ -50,6 +54,16 @@ public class CBLoiterBook extends ScriptableSystem {
   public func HasMember(id: Int32) -> Bool {
     return ArrayContains(this.members, id);
   }
+
+  public func Asked(game: GameInstance) -> Bool {
+    return this.askedAt > 0.0 && CBSimNow(game) - this.askedAt < CBConfig.CrewLoiterAskedFor();
+  }
+}
+
+// The "Crew joins you on its streets" setting: they come over without being asked.
+public func CBCrewWalksWithYou() -> Bool {
+  let rt = CyberbaneRuntime.Get();
+  return !IsDefined(rt) || !rt.HasSettings() || rt.GetSettings().crewWalksWithYou;
 }
 
 public func CBCrewLoitersOn() -> Bool {
@@ -146,6 +160,10 @@ public func CBCrewLoiterTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> V
 // home.
 func CBLoiterJoin(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CBLoiterBook>, book: ref<CBCrewBook>,
                   player: ref<PlayerPuppet>, des: ref<DynamicEntitySystem>) -> Bool {
+  let asked = lb.Asked(game);
+  if !asked && !CBCrewWalksWithYou() {
+    return false;
+  }
   if IsDefined(player.GetMountedVehicle()) || book.OutCount() > 0 || StrLen(CBCrewHeldWhy(sys, game)) > 0 {
     return false;
   }
@@ -199,8 +217,11 @@ func CBLoiterJoin(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CBLoite
   book.driving = 0;
   book.escort = true;
   book.fought = false;
-  lb.greetBody = speaker.GetEntityID();
-  if CBMessagesOn() {
+  // Asked along to their face, they have said their piece already: no text, no hello.
+  if !asked {
+    lb.greetBody = speaker.GetEntityID();
+  }
+  if !asked && CBMessagesOn() {
     CBCrewText(sys, game, speakerM, CBLineOf([CBT(n"Cyberbane-CrewLoiter-Coming1"), CBT(n"Cyberbane-CrewLoiter-Coming2"),
                                               CBT(n"Cyberbane-CrewLoiter-Coming3")]));
   }
@@ -302,7 +323,7 @@ func CBLoiterTell(sys: ref<CyberbaneSystem>, game: GameInstance, lb: ref<CBLoite
       lb.told = true;
       let where = CBSubDistrictLabel(game);
       lb.pinned = CBPinPlace(game, p.GetWorldPosition(), CBTf(n"Cyberbane-CrewLoiter-PinCaption", [CBCrewFirst(sys, m)]), lb.pin,
-                             CBT(n"Cyberbane-MapPins-CornerDesc"));
+                             CBCrewWalksWithYou() ? CBT(n"Cyberbane-MapPins-CornerDesc") : CBT(n"Cyberbane-MapPins-CornerDescAsk"));
       if CBMessagesOn() {
         let line = CBLineOf([CBT(n"Cyberbane-CrewLoiter-OnTheCorner1"), CBT(n"Cyberbane-CrewLoiter-OnTheCorner2")]);
         if StrLen(where) > 0 {

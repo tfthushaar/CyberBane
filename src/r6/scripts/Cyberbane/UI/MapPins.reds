@@ -48,6 +48,34 @@ public func CreateMappinUIProfile(mappin: wref<IMappin>, mappinVariant: gamedata
   return wrappedMethod(mappin, mappinVariant, customData);
 }
 
+// On the map every pin of the game's is drawn at the same height, so which of two on one spot is seen is luck, and on the
+// minimap a fast travel point is drawn above ours. Work V is sent to is often at a fast travel point, so the pins that
+// mean something to do are drawn above the rest (map.yaml has the height). What the map only remembers stays with the rest.
+public func CBPinOnTop(mappin: wref<IMappin>) -> Bool {
+  if !CBIsRivalPin(mappin) {
+    return false;
+  }
+  if !CBIsMemoryPin(mappin) {
+    return true;
+  }
+  let book = CBMapBook.Get(GetGameInstance());
+  let m = IsDefined(book) ? book.Find(CBMemoryPinId(mappin)) : null;
+  return IsDefined(m) && CBMemoryStays(m.kind);
+}
+
+// Not on the map a fast travel terminal opens: there the point under one of ours is what V is picking.
+@wrapMethod(WorldMapMenuGameController)
+public func CreateMappinUIProfile(mappin: wref<IMappin>, mappinVariant: gamedataMappinVariant,
+                                  customData: ref<MappinControllerCustomData>) -> MappinUIProfile {
+  let profile = wrappedMethod(mappin, mappinVariant, customData);
+  if CBPinOnTop(mappin) && !this.IsFastTravelEnabled()
+     && IsDefined(TweakDBInterface.GetMappinUIRuntimeProfileRecord(t"MapMappinUIProfile.CBPlace")) {
+    return MappinUIProfile.Create(r"base\\gameplay\\gui\\fullscreen\\world_map\\mappins\\default_mappin.inkwidget",
+                                  t"MappinUISpawnProfile.Always", t"MapMappinUIProfile.CBPlace");
+  }
+  return profile;
+}
+
 // The box ticked once, the first time this playthrough's map is opened, so the pins are there without the player
 // having to find the box first. Never on the fast travel map, which keeps its own filters.
 @wrapMethod(WorldMapMenuGameController)

@@ -1109,6 +1109,7 @@ public func CBCrewStreetRecruitLine(sys: ref<CyberbaneSystem>, game: GameInstanc
   let score = sys.GetScore();
   if !CBMyCrewOn() || !IsDefined(book) || !IsDefined(score) || !book.HasRoom() || !IsDefined(t) || !IsDefined(t.npc) || t.cop
      || Equals(t.faction, n"") || CBCrewStreetAsked(book, t.npc) || t.npc.cbSurrendered || t.mood == CBTalkAfraid()
+     || CBApiSpokenFor(game, t.npc.GetEntityID())   // an add-on's people are its own to hire out (API/Level8.reds)
      || EnumInt(score.GetPosture(t.faction)) > EnumInt(ECBPosture.Neutral) {
     return null;
   }
@@ -1137,23 +1138,10 @@ public func CBCrewStreetRecruitAnswer(sys: ref<CyberbaneSystem>, game: GameInsta
     return CBTalkSay(CBLineOf([CBT(n"Cyberbane-Crew-StreetRecruitNo1"), CBT(n"Cyberbane-Crew-StreetRecruitNo2"),
                                CBT(n"Cyberbane-Crew-StreetRecruitNo3")]), n"");
   }
-  // Their own body when it can be sent into a fight, else one of their gang's own fighters (as a frightened recruit).
-  let record = t.npc.GetRecordID();
-  let look = t.npc.GetCurrentAppearanceName();
-  if t.npc.IsCrowd() || !CBHunterRecordFit(record) {
-    record = CBApexRosterRecord(t.faction, RandRange(0, 4));
-    look = n"";
-  }
-  if !CBHunterRecordFit(record) {
+  let m = CBCrewTakeBody(sys, game, t.npc, t.faction, CBConfig.MyCrewLoyaltyPaid());
+  if !IsDefined(m) {
     return CBTalkSay(CBT(n"Cyberbane-Crew-StreetRecruitNo3"), n"");
   }
-  let now = CBGameSeconds(game);
-  let m = book.Add(CBCrewPaid(), record, look, t.faction, 0, CBConfig.MyCrewLoyaltyPaid(), CBEventDistrict(sys, game), now,
-                   CBCrewKillsOf(sys, t.faction));
-  if !IsDefined(m) {
-    return CBTalkSay(CBT(n"Cyberbane-Crew-NobodyToSpareRightNow"), n"");
-  }
-  m.calledAt = now;
   CBStandDownFromV(game, t.npc);
   // Poached off their corner: their gang minds a little, unless it likes V.
   let score = sys.GetScore();
@@ -1164,6 +1152,30 @@ public func CBCrewStreetRecruitAnswer(sys: ref<CyberbaneSystem>, game: GameInsta
   CBCrewJoined(sys, game, m, CBTf(n"Cyberbane-Crew-StreetRecruitJoined", [s"\(CBHere(sys))"]));
   CBLog.Info(n"Crew", s"One of \(NameToString(t.faction)) was recruited off the street.");
   return CBTalkSay(CBLineOf([CBT(n"Cyberbane-Crew-StreetRecruitYes1"), CBTf(n"Cyberbane-Crew-StreetRecruitYes2", [s"\(CBYou(sys, game))"])]), n"");
+}
+
+// Somebody standing in front of V onto the roster as they are: their own body when it can be sent into a fight, else one of
+// their gang's own fighters (as a frightened recruit). Null when there is nobody to send, or no room.
+public func CBCrewTakeBody(sys: ref<CyberbaneSystem>, game: GameInstance, npc: ref<ScriptedPuppet>, faction: CName, loyalty: Int32) -> ref<CBCrewMember> {
+  let book = CBCrewBook.Get(game);
+  if !IsDefined(book) || !IsDefined(npc) {
+    return null;
+  }
+  let record = npc.GetRecordID();
+  let look = npc.GetCurrentAppearanceName();
+  if npc.IsCrowd() || !CBHunterRecordFit(record) {
+    record = CBApexRosterRecord(faction, RandRange(0, 4));
+    look = n"";
+  }
+  if !CBHunterRecordFit(record) {
+    return null;
+  }
+  let now = CBGameSeconds(game);
+  let m = book.Add(CBCrewPaid(), record, look, faction, 0, loyalty, CBEventDistrict(sys, game), now, CBCrewKillsOf(sys, faction));
+  if IsDefined(m) {
+    m.calledAt = now;
+  }
+  return m;
 }
 
 // Asked once: a no is a no from this one, kept on the crew's book for the session, since a field on them is gone the moment

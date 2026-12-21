@@ -15,7 +15,7 @@ public func CBCrewNickNone() -> Int32 = 2
 public class CBCrewNick {
   public persistent let member: Int32;
   public persistent let mode: Int32;
-  public persistent let letters: array<Int32>;   // places in CBCrewNameAlphabet, one up; only for CBCrewNickOwn
+  public persistent let letters: array<Int32>;   // CBNameToLetters; only for CBCrewNickOwn
 }
 
 public class CBCrewBonus {
@@ -141,18 +141,11 @@ public class CBCrewBondBook extends ScriptableSystem {
     if !IsDefined(n) || n.mode != CBCrewNickOwn() {
       return "";
     }
-    let a = CBCrewNameAlphabet();
-    let out = "";
-    for c in n.letters {
-      if c > 0 && c <= StrLen(a) {
-        out += StrMid(a, c - 1, 1);
-      }
-    }
-    return out;
+    return CBNameFromLetters(n.letters);
   }
 
   // What V typed for their nickname: nothing takes it away, the street's own (`earned`) gives that back, anything else
-  // is V's own, letters from the name set only. Nothing kept from what was typed changes nothing.
+  // is V's own. Nothing kept from what was typed changes nothing.
   public func SetNick(member: Int32, text: String, earned: String) -> Bool {
     if member <= 0 {
       return false;
@@ -167,15 +160,7 @@ public class CBCrewBondBook extends ScriptableSystem {
         entry.mode = CBCrewNickEarned();
       } else {
         entry.mode = CBCrewNickOwn();
-        let a = CBCrewNameAlphabet();
-        let i = 0;
-        while i < StrLen(trimmed) && ArraySize(entry.letters) < CBConfig.CrewNickMaxLength() {
-          let at = StrFindFirst(a, StrMid(trimmed, i, 1));
-          if at >= 0 {
-            ArrayPush(entry.letters, at + 1);
-          }
-          i += 1;
-        }
+        entry.letters = CBNameToLetters(trimmed, CBConfig.CrewNickMaxLength());
         if ArraySize(entry.letters) == 0 {
           return false;
         }

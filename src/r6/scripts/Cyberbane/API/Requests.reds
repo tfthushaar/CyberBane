@@ -265,8 +265,22 @@ public func CBApiGroupTag(handle: Int32) -> CName {
   return StringToName("CB_ApiGroup" + IntToString(handle));
 }
 
-// The request itself: gates, room, placement, and the new bodies tagged with their group.
-public func CBApiRequestGroup(game: GameInstance, spec: ref<CBSpawnSpec>) -> Int32 {
+// V at the place an add-on's people cannot come to yet is told what holds them, once an hour for each reason: V stood at
+// the marker with nobody there and nothing to say why.
+public func CBApiTellHeld(sys: ref<CyberbaneSystem>, game: GameInstance, at: Vector4, why: String) -> Void {
+  let player = GetPlayer(game);
+  let rt = CyberbaneRuntime.Get();
+  if StrLen(why) == 0 || !IsDefined(player) || !IsDefined(rt) || !CBMessagesOn() || CBWordsHeld(sys, game)
+     || Vector4.Distance(player.GetWorldPosition(), at) > CBConfig.ApiHeldTellReach()
+     || !rt.ShouldNoteWhy("held-here|" + why, CBGameSeconds(game), CBConfig.SecondsPerHour()) {
+    return;
+  }
+  CBSystemNote(game, CBTf(n"Cyberbane-Api-HeldHere", [why]), 7.0);
+}
+
+// The request itself: gates, room, placement, and the new bodies tagged with their group. `ambient`: people who belong to
+// the street (a post), whom V was not told to expect.
+public func CBApiRequestGroup(game: GameInstance, spec: ref<CBSpawnSpec>, opt ambient: Bool) -> Int32 {
   let reg = CBApiRequests.Get(game);
   let sys = CyberbaneSystem.Get(game);
   let des = GameInstance.GetDynamicEntitySystem();
@@ -294,13 +308,24 @@ public func CBApiRequestGroup(game: GameInstance, spec: ref<CBSpawnSpec>) -> Int
     reg.SetWhy("the world has not settled");
     return 0;
   }
-  let held = spec.onVsSide ? CBArrivalsHeldBase(sys, game) : CBArrivalsHeld(sys, game);
+  let atPlace = spec.place == CBApiPlaceAt();
+  if atPlace {
+    let placeHeld = CBPlaceHeldWhy(sys, game, spec.at);
+    if StrLen(placeHeld) > 0 {
+      reg.SetWhy(placeHeld);
+      if !ambient {
+        CBApiTellHeld(sys, game, spec.at, placeHeld);
+      }
+      return 0;
+    }
+  }
+  let held = !atPlace && (spec.onVsSide ? CBArrivalsHeldBase(sys, game) : CBArrivalsHeld(sys, game));
   if held {
     let why = CBArrivalsHeldWhy(sys, game);
     reg.SetWhy(StrLen(why) > 0 ? why : "arrivals are held here");
     return 0;
   }
-  let room = CBSpawnRoom(game);
+  let room = atPlace && !ambient ? CBRoomForPlan(game, Max(1, (spec.count + 1) / 2), "add-on's group") : CBSpawnRoom(game);
   let want = Min(Max(spec.count, 0), room);
   if want <= 0 {
     reg.SetWhy("no room: Cyberbane already has as many people out as it allows");

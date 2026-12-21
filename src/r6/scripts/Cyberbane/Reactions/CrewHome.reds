@@ -8,6 +8,7 @@ public func CBTalkActCrewHeard() -> Int32 = 64
 public func CBTalkActCrewAskYes() -> Int32 = 70
 public func CBTalkActCrewAskNo() -> Int32 = 71
 public func CBTalkActCrewNext() -> Int32 = 72
+public func CBTalkActCrewAlong() -> Int32 = 85
 
 public func CBCrewWorkGuard() -> Int32 = 3
 
@@ -726,6 +727,10 @@ public func CBCrewTalkLines(sys: ref<CyberbaneSystem>, game: GameInstance, t: re
   if !IsDefined(m) {
     return out;
   }
+  // Hanging out on a corner (Reactions/CrewLoiter.reds): V can have them along whether or not they come by themselves.
+  if CBLoiterMemberOfBody(game, t.npc.GetEntityID()) > 0 {
+    ArrayPush(out, CBTalkMakeLine(CBT(n"Cyberbane-CrewHome-AskWalkWithMe"), CBTalkActCrewAlong(), t"ChoiceCaptionParts.HandshakeIcon"));
+  }
   let h = CBTalkMakeLine(CBT(n"Cyberbane-CrewHome-AskHowAreYouHoldingUp"), CBTalkActCrewHolding(), t"ChoiceCaptionParts.TalkIcon");
   h.said = CBTalkDid(t.npc, CBTalkActCrewHolding());
   ArrayPush(out, h);
@@ -769,6 +774,15 @@ public func CBCrewTalkAnswer(sys: ref<CyberbaneSystem>, game: GameInstance, t: r
   let m = CBCrewOfTalk(game, t.npc);
   if !IsDefined(m) {
     return null;
+  }
+  if choice == CBTalkActCrewAlong() {
+    let held = CBCrewHeldWhy(sys, game);
+    let corner = CBLoiterBook.Get(game);
+    if StrLen(held) > 0 || !IsDefined(corner) {
+      return CBTalkSay(held, n"");
+    }
+    corner.askedAt = CBSimNow(game);   // they fall in at the next look around (CBLoiterJoin)
+    return CBTalkSay(CBLineOf([CBT(n"Cyberbane-CrewLoiter-Join2"), CBT(n"Cyberbane-CrewLoiter-Join5")]), n"");
   }
   if choice == CBTalkActCrewHolding() {
     return CBTalkSay(CBCrewHoldingLine(game, m), n"");

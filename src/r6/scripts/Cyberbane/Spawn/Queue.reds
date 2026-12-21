@@ -98,6 +98,16 @@ public func CBSpawnRoom(game: GameInstance) -> Int32 {
   return Max(0, CBMaxLiveSpawns(game) - CBCountLiveOrSpawning(game, n"Cyberbane"));
 }
 
+// Room for people V was told would be somewhere: a hangout gives way to them. A street full of Cyberbane's loiterers left
+// none, and a meeting, a courier or an add-on's target never came. They go out of V's sight, the way every sweep does.
+public func CBRoomForPlan(game: GameInstance, need: Int32, what: String) -> Int32 {
+  if CBSpawnRoom(game) < need {
+    CBDeleteTaggedSafe(game, n"CB_Hangout", true, true);
+    CBStreetWhyNot(game, what, "no room for its people yet", CBSpawnRoomNote(game));
+  }
+  return CBSpawnRoom(game);
+}
+
 // The ceiling on Cyberbane's people in the world right now: lower while the police are spawning theirs too.
 public func CBMaxLiveSpawns(game: GameInstance) -> Int32 {
   return CBPoliceOnV(CyberbaneSystem.Get(game)) ? CBConfig.MaxLiveSpawnsPolice() : CBConfig.MaxLiveSpawns();

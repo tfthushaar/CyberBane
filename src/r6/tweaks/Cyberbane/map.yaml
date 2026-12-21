@@ -35,6 +35,16 @@ Mappins.CBMemoryDefinition:
   possibleVariants:
     - Mappins.CPO_PingLootVariant
 
+# How high a pin of ours is drawn, above the rest: every pin on the map has the same height, 0, and on the minimap a fast
+# travel point has 2. A job at a fast travel point was hidden under the point's own pin (UI/MapPins.reds, CBPinOnTop).
+MapMappinUIProfile.CBPlace:
+  $base: MapMappinUIProfile.Default
+  priority: 5
+
+MinimapMappinUIProfile.CBPlace:
+  $base: MinimapMappinUIProfile.Default
+  priority: 3
+
 WorldMap.CBFilterGroup:
   $type: MappinUIFilterGroup_Record
   filterName: Cyberbane-MapFilter

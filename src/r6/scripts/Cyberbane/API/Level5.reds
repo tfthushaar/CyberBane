@@ -390,7 +390,7 @@ public func CBApiRequestPost(game: GameInstance, faction: CName, at: Vector4, co
   spec.at = at;
   spec.neutralToV = true;
   spec.grade = CBApiGradeCrew();
-  let handle = CBApiRequestGroup(game, spec);
+  let handle = CBApiRequestGroup(game, spec, true);
   if handle > 0 {
     book.AddPost(handle);
   }

@@ -893,6 +893,9 @@ public abstract class CBConfig {
   public static func TalkNewsHours() -> Float = 48.0
   // A meeting or gang business that runs late while V waits at the place, at most this many times.
   public static func EventLateMax() -> Int32 = 2
+  // Once its people are there, a meeting or gang business lasts at least this long (game seconds): V coming up on it in
+  // the last minutes of its hour saw it end at once.
+  public static func EventStayLeast() -> Float = 2400.0
   // A friendly gang's people stay out of fights V did not start with them (CBSidesWithV), unless V hurt one of theirs
   // this close.
   public static func AllyHurtNearRange() -> Float = 30.0
@@ -904,6 +907,7 @@ public abstract class CBConfig {
   // V on foot within this of them, and they come over and walk with V; they say hello within this.
   public static func CrewLoiterJoinRange() -> Float = 80.0
   public static func CrewLoiterGreetRange() -> Float = 5.0
+  public static func CrewLoiterAskedFor() -> Float = 30.0   // real seconds V's "come along" stands, should something hold it
   // The crew walking with V say something every so often (real seconds), the one saying it within this of V.
   public static func CrewWalkRemarkMin() -> Float = 150.0
   public static func CrewWalkRemarkMax() -> Float = 300.0
@@ -1897,9 +1901,15 @@ public abstract class CBConfig {
   // its crews have to board before it drives anyway.
   public static func ConvoyReach() -> Float = 300.0
   public static func ConvoyStartWaitReach() -> Float = 150.0    // V this near a convoy's start when it is due: it waits
-  public static func ConvoyStartHoldSeconds() -> Float = 1800.0 // for this long at most (game seconds)
-  public static func ConvoyWideAfter() -> Float = 300.0         // V waited this long at its start: its cars looked for
+  // For this long at most. Real seconds, as the two after it: on the game clock, a time skip was the whole wait at once.
+  public static func ConvoyStartHoldSeconds() -> Float = 300.0
+  public static func ConvoyWideAfter() -> Float = 40.0          // V waited this long at its start: its cars looked for
   public static func ConvoyWideReach() -> Float = 120.0         // this far down the street too
+  public static func ConvoyLeanAfter() -> Float = 80.0          // and this long: it comes with as many cars as there is room for
+  public static func ConvoyWidePoints() -> Int32 = 24           // points looked at for its cars once V has waited
+  // V this near its start before its hour, for this long (real seconds): it sets off now.
+  public static func ConvoyEarlyReach() -> Float = 60.0
+  public static func ConvoyEarlyAfter() -> Float = 20.0
   public static func ConvoyPointReach() -> Float = 25.0
   public static func ConvoyGapMin() -> Float = 6.0
   public static func ConvoyGapMax() -> Float = 18.0
@@ -1907,6 +1917,9 @@ public abstract class CBConfig {
   // A convoy's car stands within this many metres of the height of the road it is on (a footbridge, an overpass or a
   // raised walkway is higher), and this far from the convoy's other cars.
   public static func ConvoyRoadRise() -> Float = 2.0
+  // On a hill the street climbs: this much more allowed for each metre away along the ground, up to this much in all.
+  public static func ConvoyRoadSlope() -> Float = 0.03
+  public static func ConvoyRoadRiseMost() -> Float = 3.5
   public static func ConvoyCarSpacing() -> Float = 7.0
   // A convoy in a fight that V has been out of reach of for this many ticks got away.
   public static func ConvoyGotAwayTicks() -> Int32 = 60
@@ -2041,6 +2054,8 @@ public abstract class CBConfig {
   // An add-on event's own window, in game seconds, kept between these.
   public static func ApiEventWindowMin() -> Float = 600.0
   public static func ApiEventWindowMax() -> Float = 21600.0
+  // V this near a place an add-on's people cannot come to yet is told why, once an hour for each reason.
+  public static func ApiHeldTellReach() -> Float = 60.0
   // The longest a standing layer or a price factor may last, in game days.
   public static func ApiLayerMaxDays() -> Float = 30.0
   // The ring closing on the last known position: wide at first, tight after HuntNarrowTicks.

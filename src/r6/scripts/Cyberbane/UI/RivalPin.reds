@@ -208,8 +208,14 @@ public func CreateMappinUIProfile(mappin: wref<IMappin>, mappinVariant: gamedata
   if !CBIsRivalPin(mappin) || CBIsHunterPin(mappin) || CBIsMarkedPin(mappin) {
     return profile;
   }
+  // Above a fast travel point on the same spot; without TweakXL, level with one, which is as high as the game's own go.
+  let height = t"MinimapMappinUIProfile.Default";
+  if CBPinOnTop(mappin) {
+    height = IsDefined(TweakDBInterface.GetMappinUIRuntimeProfileRecord(t"MinimapMappinUIProfile.CBPlace"))
+           ? t"MinimapMappinUIProfile.CBPlace" : t"MinimapMappinUIProfile.FastTravel";
+  }
   return MappinUIProfile.Create(r"base\\gameplay\\gui\\widgets\\minimap\\minimap_poi_mappin.inkwidget",
-                                t"MappinUISpawnProfile.Always", t"MinimapMappinUIProfile.Default");
+                                t"MappinUISpawnProfile.Always", height);
 }
 
 @wrapMethod(MinimapPOIMappinController)

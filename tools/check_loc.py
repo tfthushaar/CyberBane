@@ -12,6 +12,9 @@ Checks, over src/r6/scripts/Cyberbane:
   - every name in the Rival name pools (Data/Names.reds, the compound handles made from them, and the fallback handles in
     Rivals/RivalSystem.reds) has its Cyberbane-Name- key, with the name itself as its English (CBNameText);
   - every kind of entry filed in the History (CBFileLog) has its words there. One without showed its own internal name.
+  - every page of the Hub's guide fits its place in English with room to spare for longer languages: twenty lines of
+    seventy letters with all its parts, put together the way the guide does (UI/Guide.reds, CBGuideText) and counted the
+    way the Hub counts them (UI/Hud.reds, CBHudWrapCount); and every part belongs to a page.
 
   python -I tools/check_loc.py --name-lines         print a this.Text line for every pool name, for DefineNames
 """
@@ -180,6 +183,37 @@ def filed_kinds(srcs):
     return filed, worded
 
 
+GUIDE_LINES, GUIDE_WIDTH = 20, 70
+GUIDE_PARTS = ('How', 'Do', 'Tips', 'Settings')
+
+
+def guide_page(defs, base):
+    """A guide page's whole text as the Hub draws it (UI/Guide.reds, CBGuideText): its opening text, then each part it
+    has under its heading, a point to a line."""
+    text = defs[base + '-Text'].split('\x00')[0]
+    for part in GUIDE_PARTS:
+        body = defs.get(base + '-' + part, '').split('\x00')[0]
+        if body:
+            text += '\\n\\n' + defs.get('Cyberbane-Guide-Head-' + part, part).split('\x00')[0]
+            text += ''.join('\\n- ' + point for point in body.split('\\n') if point)
+    return text
+
+
+def guide_lines(text):
+    """How many lines a guide page takes on the Hub, wrapped at words."""
+    lines = 0
+    for para in text.replace('\\n', '\n').replace('\\"', '"').split('\n'):
+        lines += 1
+        run = 0
+        for word in para.split(' '):
+            need = len(word) if run == 0 else run + 1 + len(word)
+            if need > GUIDE_WIDTH:
+                lines += 1
+                need = len(word)
+            run = need
+    return lines
+
+
 def main():
     if '--name-lines' in sys.argv:
         for n in pool_names():
@@ -193,6 +227,14 @@ def main():
         faults.append('English method never called from DefineTexts: %s' % m)
     for m in sorted(called - methods):
         faults.append('DefineTexts calls a method that does not exist: %s' % m)
+    for k in defs:
+        if k.startswith('Cyberbane-Guide-') and k.endswith('-Text'):
+            n = guide_lines(guide_page(defs, k[:-5]))
+            if n > GUIDE_LINES:
+                faults.append('%s takes %d lines on the Hub with its parts, over %d: shorten it' % (k[:-5], n, GUIDE_LINES))
+        part = re.match(r'(Cyberbane-Guide-.+)-(?:How|Do|Tips|Settings)$', k)
+        if part and not k.startswith('Cyberbane-Guide-Head-') and part.group(1) + '-Text' not in defs:
+            faults.append('%s belongs to no page: %s-Text is not defined' % (k, part.group(1)))
     used = 0
     srcs = {}
     for d, _, fs in os.walk(ROOT):

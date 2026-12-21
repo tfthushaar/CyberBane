@@ -312,6 +312,39 @@ public func CBArrivalsHeldBase(sys: ref<CyberbaneSystem>, game: GameInstance) ->
       || CBFenixCaptured(game);   // Fenix Rebirth's capture (Compat/FenixRebirth.reds)
 }
 
+// A place V was sent to and went to: one of Cyberbane's events, an add-on's event, target, post or convoy. What holds it is
+// what has the place itself: the story, a scene, the job V is on, a job right there. Not what keeps trouble from finding V
+// (CBArrivalsHeld: home ground, the quiet a night at home buys, every open job within a street or two of V): an add-on's
+// people asked that, so with a full journal, or after V slept to let the hour come round, nobody was ever there.
+public func CBChosenPlaceHeld(sys: ref<CyberbaneSystem>, game: GameInstance, at: Vector4) -> Bool {
+  if !IsDefined(sys) {
+    return true;
+  }
+  return sys.GetStoryHold() != CBStoryNone() || CBPlayerInScene(game) || CBAtTrackedJob(sys, game)
+      || sys.NearQuestPins(at, CBConfig.QuestSpawnClearance());
+}
+
+// Why an add-on's people cannot come to a place now, "" when they can. The holds above, and what no add-on's fight is put
+// on top of: the police after V, another mod's own event.
+public func CBPlaceHeldWhy(sys: ref<CyberbaneSystem>, game: GameInstance, at: Vector4) -> String {
+  if !IsDefined(sys) || sys.GetStoryHold() != CBStoryNone() {
+    return CBT(n"Cyberbane-SafeAreas-TheStoryHasTheStage");
+  }
+  if CBChosenPlaceHeld(sys, game, at) {
+    return CBPlayerInScene(game) ? CBT(n"Cyberbane-SafeAreas-YouAreInAScene") : CBT(n"Cyberbane-SafeAreas-AJobIsRightHere");
+  }
+  if CBPoliceOnV(sys) {
+    return CBT(n"Cyberbane-SafeAreas-TheNCPDAreAfterYou");
+  }
+  if CBSmasherEventOn(game) {
+    return CBSmasherHeldWhy();
+  }
+  if CBMbcContractFight(game) {
+    return CBT(n"Cyberbane-Compat-AContractSFight");
+  }
+  return CBFenixCaptured(game) ? CBT(n"Cyberbane-Compat-FenixCaptured") : "";
+}
+
 // The NCPD after V: any wanted level. The gangs lie low while the cops swarm.
 public func CBPoliceOnV(sys: ref<CyberbaneSystem>) -> Bool {
   let score = IsDefined(sys) ? sys.GetScore() : null;

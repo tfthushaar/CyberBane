@@ -8,6 +8,44 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 3.0
 
+### 3.0.9 (22 December 2026)
+**New**
+- **A guide in the Hub:** Press "Guide" at the top right of any Hub screen. Short pages explain everything Cyberbane does,
+  how to get it started and what to do when it isn't working for you. Every page says how it works, what to do, what's
+  good to know and which settings change it. It opens on the page about the screen you're on, and each page has a button
+  that takes you to what it's about. The Nomad and Corpo expansions have their own chapters in it.
+- **Your crew can stay on its corner:** On streets your crew holds, the ones hanging out there come over and walk with you.
+  Turn off "Crew joins you on its streets", under Your crew, and they leave you be. Tell one "Come walk with me." when you
+  want them along.
+- **Names in any language (experimental):** Your crew, its members, their nicknames and your squads can be named in
+  Chinese, Japanese, Korean, Cyrillic or with accents, typed or pasted.
+
+**Fixed**
+- **Job pins no longer hide under fast travel pins:** With TweakXL installed, a pin for something you can do is always
+  drawn on top, on the map and the minimap.
+- **Jobs start when you get there (experimental):** You could stand at a pin with nobody coming, and skipping time didn't
+  help. People you've come to meet no longer stay away because of another job's marker down the road, a street full of
+  gangers makes room for them, and if you skipped past the hour they still come. When something really is in the way, a
+  message tells you what.
+- **Letting somebody go is easier to find:** The help beside "Orders for" now says that's where you let a crew member go.
+- **Translated text fits:** Lines in Chinese, Japanese, Korean and Cyrillic were cut to a half or a third of their room on
+  the Hub, sometimes in the middle of a letter.
+- "Call off the war" always asks twice. It could stay armed after you looked at another screen.
+- The Hub keeps the blank lines its text was written with. On the Gangs, Rivals, History and war screens every paragraph
+  ran into the next.
+
+*Experimental: new, and not yet tested much in play. If it misbehaves, please report it.*
+
+**For mod authors:** extension API level 8: pages of your own in the guide, hiring somebody from a group you asked for, why
+the crew has no room, and four buttons on a Hub card instead of three. See "For mod authors" in the README.
+
+**For translators:** new lines: everything starting `Cyberbane-Guide-` (the guide: 161 lines. The ones ending `-How`, `-Do`,
+`-Tips` and `-Settings` are lists with one point a line, so keep every `\n`, and words in quotes have to match your buttons
+and settings), `Cyberbane-Settings-CrewWalksWithYou`, `Cyberbane-Settings-CrewWalksWithYou-Desc`,
+`Cyberbane-CrewHome-AskWalkWithMe`, `Cyberbane-MapPins-CornerDescAsk`, `Cyberbane-SafeAreas-AJobIsRightHere`,
+`Cyberbane-Api-HeldHere`, `Cyberbane-Api-ConvoyEarly` and `Cyberbane-Hud-HelpOrdersFor`, which replaces
+`Cyberbane-Hud-HelpOrders`.
+
 ### 3.0.8 (21 December 2026)
 **New**
 - **Choose how close enemies appear:** "Nearest an enemy appears", under How often they come, goes from 25 to 100

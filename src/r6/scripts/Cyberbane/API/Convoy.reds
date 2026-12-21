@@ -47,7 +47,16 @@ public class CBConvoyRun {
   public let outcome: Int32;
   // Ticks V has been out of reach of it while it was in a fight.
   public let awayTicks: Int32;
-  public let heldSince: Float;             // game seconds V has been waiting at its start since it was due (0: not yet)
+  // Sim seconds, which a time skip does not touch: since V has been waiting at its start, once it was due and before its
+  // hour (0: not yet). And its start brought down onto the street there.
+  public let heldSince: Float;
+  public let earlySince: Float;
+  public let settled: Bool;
+
+  // How long V has waited at its start since it was due.
+  public func Waited(game: GameInstance) -> Float {
+    return this.heldSince > 0.0 ? CBSimNow(game) - this.heldSince : 0.0;
+  }
 
   public func Tag() -> CName {
     return StringToName("CB_Convoy" + IntToString(this.handle));
@@ -225,17 +234,19 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
   }
   let seatsWanted = 0;
   for r in records {
-    let names = CBVehicleSeatNames(r);
-    seatsWanted += Min(ArraySize(names), CBConfig.CarMaxSeats());
+    seatsWanted += CBConvoySeats(r);
   }
   if ArraySize(crewRecs) == 0 {
     return false;
   }
-  // A convoy V is waiting for comes before a hangout, the way a street event does (Spawn/StreetEvents.reds, Place): a
-  // street full of Cyberbane's loiterers left no room for its crew, and a courier never came while V stood at the marker.
-  if CBSpawnRoom(game) < seatsWanted {
-    CBDeleteTaggedSafe(game, n"CB_Hangout", true, true);
-    CBStreetWhyNot(game, "convoy", "no room for its crew yet", CBSpawnRoomNote(game));
+  // V has waited long enough that fewer cars are better than none: the lead always, its escorts as they fit.
+  let lean = run.Waited(game) >= CBConfig.ConvoyLeanAfter();
+  let room = CBRoomForPlan(game, seatsWanted, "convoy");
+  while lean && ArraySize(records) > 1 && seatsWanted > room {
+    seatsWanted -= CBConvoySeats(records[ArraySize(records) - 1]);
+    ArrayErase(records, ArraySize(records) - 1);
+  }
+  if room < seatsWanted {
     return false;
   }
   let ppos = player.GetWorldPosition();
@@ -247,10 +258,10 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
   // V standing at the marker sees the corner round it: once V has waited a while, its cars are looked for further down
   // the street too, still out of V's sight, and it drives up to V from there.
   // Standing right at it, at once: nothing may be put down round V there (CBSpawnTooNear), so the near search is spent.
-  let waited = Vector4.Distance(ppos, at) < CBSpawnFloor()
-            || (run.heldSince > 0.0 && CBGameSeconds(game) - run.heldSince >= CBConfig.ConvoyWideAfter());
+  let waited = Vector4.Distance(ppos, at) < CBSpawnFloor() || run.Waited(game) >= CBConfig.ConvoyWideAfter();
   let lift = CBSpawnFloorLift();
-  if !CBPursuitPointsAround(game, ppos, at, Max(CBConfig.CarPointCandidates(), ArraySize(records) * 3), 4.0,
+  let points = waited ? CBConfig.ConvoyWidePoints() : CBConfig.CarPointCandidates();
+  if !CBPursuitPointsAround(game, ppos, at, Max(points, ArraySize(records) * 3), 4.0,
                             waited ? CBConfig.ConvoyWideReach() + lift : 60.0 + lift, spots) {
     CBStreetWhyNot(game, "convoy", "no road near its start to put its cars on yet");
     return false;
@@ -261,7 +272,8 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
   let taken: array<Bool>;
   ArrayResize(taken, ArraySize(spots));
   // Nearest the route first, so the cars stand where the convoy is rather than anywhere round it.
-  while ArraySize(usable) < ArraySize(records) {
+  let looking = true;
+  while looking && ArraySize(usable) < ArraySize(records) {
     let best = -1;
     let k = 0;
     while k < ArraySize(spots) {
@@ -271,24 +283,30 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
       k += 1;
     }
     if best < 0 {
-      CBStreetWhyNot(game, "convoy", "nowhere near its start out of V's sight to put its cars yet");
-      return false;
-    }
-    taken[best] = true;
-    let ground: Vector4;
-    let pos: Vector4;
-    let ori: Quaternion;
-    if CBCarSpotOn(game, spots[best], at, CBConfig.ConvoyRoadRise(), toward, openAir, ground, pos, ori)
-       && CBPointHiddenFrom(game, ppos, fwd, ground) && !CBSafeAreaBlocksSpawn(game, ground)
-       && !CBSpawnTooNear(game, ground, false) && CBConvoySpotClear(usable, pos) {
-      ArrayPush(usable, pos);
-      ArrayPush(facings, ori);
+      if !lean || ArraySize(usable) == 0 {
+        CBStreetWhyNot(game, "convoy", "nowhere near its start out of V's sight to put its cars yet");
+        return false;
+      }
+      looking = false;
+    } else {
+      taken[best] = true;
+      let ground: Vector4;
+      let pos: Vector4;
+      let ori: Quaternion;
+      let rise = MinF(CBConfig.ConvoyRoadRise() + Vector4.Distance2D(spots[best], at) * CBConfig.ConvoyRoadSlope(),
+                      CBConfig.ConvoyRoadRiseMost());
+      if CBCarSpotOn(game, spots[best], at, rise, toward, openAir, ground, pos, ori)
+         && CBPointHiddenFrom(game, ppos, fwd, ground) && !CBSafeAreaBlocksSpawn(game, ground)
+         && !CBSpawnTooNear(game, ground, false) && CBConvoySpotClear(usable, pos) {
+        ArrayPush(usable, pos);
+        ArrayPush(facings, ori);
+      }
     }
   }
   let tag = run.Tag();
   let ci = 0;
   let i = 0;
-  while i < ArraySize(records) {
+  while i < ArraySize(usable) {
     let spec = new DynamicEntitySpec();
     spec.recordID = records[i];
     spec.position = usable[i];
@@ -321,6 +339,11 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
     i += 1;
   }
   return ArraySize(run.cars) > 0 && ArraySize(run.crewIds) > 0;
+}
+
+func CBConvoySeats(record: TweakDBID) -> Int32 {
+  let names = CBVehicleSeatNames(record);
+  return Min(ArraySize(names), CBConfig.CarMaxSeats());
 }
 
 // The cars go in together, before any of them is in the world to be seen by the room test, so they keep their distance.
@@ -506,14 +529,41 @@ func CBConvoyStep(sys: ref<CyberbaneSystem>, game: GameInstance, reg: ref<CBApiC
     // for a while. Its paper clock ran on regardless, so it was soon somewhere along the route instead, and an add-on that
     // lets a convoy go once it is not met at its start (the Corpo Expansion, the Nomad Expansion) let it go with V
     // standing at the marker.
-    if now >= run.setOff && ArraySize(run.spec.route) > 0
-       && Vector4.Distance(ppos, run.spec.route[0]) <= CBConfig.ConvoyStartWaitReach() {
-      if run.heldSince <= 0.0 {
-        run.heldSince = now;
+    let startsAt = run.spec.route[0];   // two points or more: a request without a route is refused (CBApiRequestConvoy)
+    let toStart = Vector4.Distance(ppos, startsAt);
+    let sim = CBSimNow(game);
+    let heldWhy = toStart <= CBConfig.ConvoyReach() ? CBPlaceHeldWhy(sys, game, startsAt) : "";
+    // Its start onto the street there, once V is near enough for the ground to be in the world: it is a fast travel
+    // point, up on a kerb or a plaza, and the cars were asked to stand level with that.
+    if !run.settled && toStart <= CBConfig.ConvoyReach() && CBNavmeshReady(game, startsAt) {
+      run.settled = true;
+      let snapped: Vector4;
+      let ground: Vector4;
+      if CBNavSnap(game, startsAt.X, startsAt.Y, startsAt.Z, snapped) && CBSettleOnGround(game, snapped, ground) {
+        startsAt = ground;
+        run.spec.route[0] = ground;
       }
-      if now - run.heldSince < CBConfig.ConvoyStartHoldSeconds() {
+    }
+    // V there before its hour: it does not keep V waiting for it.
+    if now < run.setOff && toStart <= CBConfig.ConvoyEarlyReach() && StrLen(heldWhy) == 0 {
+      if run.earlySince <= 0.0 {
+        run.earlySince = sim;
+        CBSystemNote(game, CBT(n"Cyberbane-Api-ConvoyEarly"), 6.0);
+      }
+      if sim - run.earlySince >= CBConfig.ConvoyEarlyAfter() {
+        run.setOff = now;
+        CBLog.Info(n"Spawn", s"V is at a convoy's start early, so it sets off now (handle \(run.handle)).");
+      }
+    }
+    if now >= run.setOff && toStart <= CBConfig.ConvoyStartWaitReach() {
+      // What holds the place is not V's wait running out.
+      if run.heldSince <= 0.0 || StrLen(heldWhy) > 0 {
+        run.heldSince = sim;
+      }
+      if sim - run.heldSince < CBConfig.ConvoyStartHoldSeconds() {
         run.setOff = now;
       }
+      CBApiTellHeld(sys, game, startsAt, heldWhy);
     }
     let pos: Vector4;
     let leg = 1;
@@ -524,7 +574,7 @@ func CBConvoyStep(sys: ref<CyberbaneSystem>, game: GameInstance, reg: ref<CBApiC
       return;
     }
     if now >= run.setOff && Vector4.Distance(ppos, pos) <= CBConfig.ConvoyReach() && CBWorldStable(game)
-       && !CBArrivalsHeld(sys, game) && sys.GetTickCount() % 3 == 0 {
+       && sys.GetTickCount() % 3 == 0 && StrLen(CBPlaceHeldWhy(sys, game, pos)) == 0 {
       if CBConvoyPlace(sys, game, run, pos, run.spec.route[Min(leg, ArraySize(run.spec.route) - 1)]) {
         run.state = CBConvoyBoarding();
         run.leg = leg;

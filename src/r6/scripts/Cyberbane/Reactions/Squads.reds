@@ -27,7 +27,7 @@ public class CBSquad {
   public persistent let leaderlessUntil: Float; // its leader gone: it holds under its own second until then
   public persistent let unpaidWeeks: Int32;
   public persistent let paidAt: Float;
-  public persistent let letters: array<Int32>;  // a name of V's choosing, as places in CBCrewNameAlphabet, one up
+  public persistent let letters: array<Int32>;  // a name of V's choosing, as CBNameToLetters keeps it
 }
 
 public class CBSquadBook extends ScriptableSystem {
@@ -175,13 +175,7 @@ public func CBSquadName(sys: ref<CyberbaneSystem>, game: GameInstance, s: ref<CB
   if !IsDefined(s) {
     return "";
   }
-  let a = CBCrewNameAlphabet();
-  let given = "";
-  for c in s.letters {
-    if c > 0 && c <= StrLen(a) {
-      given += StrMid(a, c - 1, 1);
-    }
-  }
+  let given = CBNameFromLetters(s.letters);
   if StrLen(given) > 0 {
     return given;
   }
@@ -192,19 +186,8 @@ public func CBSquadName(sys: ref<CyberbaneSystem>, game: GameInstance, s: ref<CB
 }
 
 public func CBSquadSetName(s: ref<CBSquad>, text: String) -> Void {
-  if !IsDefined(s) {
-    return;
-  }
-  ArrayClear(s.letters);
-  let a = CBCrewNameAlphabet();
-  let trimmed = CBCrewNameTrim(text);
-  let i = 0;
-  while i < StrLen(trimmed) && ArraySize(s.letters) < CBConfig.CrewNameMaxLength() {
-    let at = StrFindFirst(a, StrMid(trimmed, i, 1));
-    if at >= 0 {
-      ArrayPush(s.letters, at + 1);
-    }
-    i += 1;
+  if IsDefined(s) {
+    s.letters = CBNameToLetters(text, CBConfig.CrewNameMaxLength());
   }
 }
 

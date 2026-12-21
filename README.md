@@ -4,7 +4,7 @@
 
 ### Reputation, Gangs, Rivals and Your Own Crew for Cyberpunk 2077
 
-[![Version](https://img.shields.io/badge/version-3.0.8-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.0.9-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Phantom Liberty](https://img.shields.io/badge/Phantom%20Liberty-supported-FF003C?style=for-the-badge&labelColor=0a0a0a)](#-gangs)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -79,7 +79,7 @@ Declare war on a gang and lead the fights yourself, or send the crew without you
 
 ## ◢ Phone and Menu
 
-Gangs, Rivals and your crew text you, and you can reply. A Cyberbane tab in the game menu shows your standing, the gangs, who holds which streets, your Rivals, your crew and your history. All of the mod's text can be translated.
+Gangs, Rivals and your crew text you, and you can reply. A Cyberbane tab in the game menu shows your standing, the gangs, who holds which streets, your Rivals, your crew and your history. The **Guide** button on every screen of it explains how each part works, a page at a time, and takes you to the screen it's about. All of the mod's text can be translated.
 
 ---
 
@@ -223,7 +223,7 @@ Every bit of support genuinely means a lot. **Thank you, choom!**
 
 ## ◢ Getting Started
 
-Open the **Cyberbane** tab in the game menu. Everything can be changed in **Mod Settings > Cyberbane**, and there are presets for fewer or more fights.
+Open the **Cyberbane** tab in the game menu and press **Guide** at the top right. Everything can be changed in **Mod Settings > Cyberbane**, and there are presets for fewer or more fights.
 
 ---
 
@@ -400,7 +400,7 @@ No daily limit. Each gang that hates you has its own clock:
 - **Challenges** from the Tyger Claws or the Valentinos: 25% a day, at least 3 days apart. Your fighter starts at 35% (15-85%).
 - **Asks:** 30% a day, 2 days to answer.
 - **Funerals:** the evening after a member dies, from 20:00 for 4 hours.
-- **On your corners:** up to 2 members every 3 game hours, in a district your crew holds. Be on foot nearby and they come over and walk with you.
+- **On your corners:** up to 2 members every 3 game hours, in a district your crew holds. Be on foot nearby and they come over and walk with you ("Crew joins you on its streets" turns that off: then they stay where they are until you ask).
 - **Chippin' In:** 25%* in each apex squad fight, once, when a hit would kill you (off with Fenix Rebirth).
 - **Difficulty:** Easy needs 0.6 times the wins for a rank and wars are 15% easier. Hard needs 1.5 times the wins and wars are 20% harder.
 
@@ -631,7 +631,7 @@ No daily limit. Each gang that hates you has its own clock:
   the first time you are inside it or sleep there, Phantom Liberty's Dogtown hideout included. An apartment from
   another mod is learned the same way when the mod puts the game's apartment icon on the map for it (Vault 404 does):
   walk up to its door once. Any other house you mark yourself (see Settings). **Home
-  ground** under **How often they come** sets it, and can let a gang at Vendetta through.
+  ground** under **Home** sets it, and can let a gang at Vendetta through.
 - **A moment of peace.** After any fight, everybody rests: no Rival, crew or apex squad is lined up until the
   breather is over, and **Minutes between encounters** now goes up to 120. A night in your own bed buys a few quiet
   hours as well.
@@ -743,6 +743,9 @@ most for brutal ones (finishers, blades, fists, mantis blades, monowire). **Ghos
 out of a fight. **Operator**: putting people down alive in an open fight. **Brawler**: fists, clubs and Gorilla Arms,
 knockouts too. **Netrunner**: quickhacks. **Chromed**: fighting with a Sandevistan, Kerenzikov or Berserk running.
 
+- **The guide:** on any screen of the Hub, press **Guide** at the top right. It opens on the page about that screen, with
+  every other page in the list on the left and a button that takes you to the screen a page is about. The expansions add
+  chapters of their own. Pick any screen, or press the button again, to close it.
 - **The Hub:** open the game menu (Inventory, Map, Character...) and pick the **Cyberbane** tab, after
   Journal. With the game's radial menu, open Character and it is beside it. Can't find it? Turn on
   **Hub in the pause menu** (Mod Settings > Cyberbane > Messages and HUD) and it is under Escape instead.
@@ -792,8 +795,8 @@ knockouts too. **Netrunner**: quickhacks. **Chromed**: fighting with a Sandevist
   talking to somebody of another gang.
 - **Finding a gang:** ask one of theirs **Where do your people hang out?**, or just go. A gang's home goes on the map
   the first time you are there, hidden while that gang is hostile to you.
-- **Recruiting on the street:** talk to a ganger of a gang that isn't against you and pick **[Recruit] I'm putting a
-  crew together.** Each one answers once; the bigger your name in that district and the warmer their gang, the likelier
+- **Recruiting on the street:** talk to a ganger of a gang that isn't against you and pick **[Recruit: join my
+  crew]**. Each one answers once; the bigger your name in that district and the warmer their gang, the likelier
   a yes (a gang only neutral to you minds a little). Until your crew has two people, brokers also text you solos far
   more often, before anyone knows your name.
 - **Recruiting a Rival:** beat a Rival without killing them, look at them where they lie and press F, and spare them.
@@ -856,8 +859,8 @@ at the top of the screen, and map markers. The pages after it go deeper, one sub
   turns up without a text or a count down. One health bar at the top of the screen follows the Rival, apex fighter or
   bounty hunter you're fighting: whoever you hit last, or whoever is hurting you. **Use the game's boss bar** (Messages
   and HUD) puts it on the game's own boss bar; off, Cyberbane draws its own. **Health bar in fights** turns it off.
-- **A house from another mod:** stand inside it and turn on **Make where I stand a home** under **How often they
-  come**. It becomes home ground like your apartments. **Forget the home I stand in** undoes it. Turn the switch off
+- **A house from another mod:** stand inside it and turn on **Make where I stand a home** under
+  **Home**. It becomes home ground like your apartments. **Forget the home I stand in** undoes it. Turn the switch off
   again before you use it somewhere else.
 - **Playing with an economy mod:** **How much Cyberbane pays**, under **Reputation and money**, scales every eddie
   Cyberbane gives you: bounties, contracts, jobs, tribute and the cash its people carry.
@@ -867,6 +870,12 @@ at the top of the screen, and map markers. The pages after it go deeper, one sub
 - **The street's opinion of you:** each district comes to think well or badly of you by how you treat its people (see
   What it does). **The street makes up its own mind**, under **Reputation and money**, turns it off; then the street
   only ever fears you. Where you stand in the district you're in is on the Hub's Standing page, under the crowd's line.
+- **Walking alone on your crew's streets:** turn off **Crew joins you on its streets**, under **Your crew**. They stay on
+  their corner until you go and ask one to walk with you, or call them.
+- **Names in your own language:** a crew, a squad and each of its people can have a name in any alphabet the game can
+  draw. Type it or paste it.
+- **A job pin under a fast travel point:** with TweakXL, Cyberbane's job pins are drawn on top. Without it, zoom in or
+  untick **Fast Travel** in the map's filters.
 - **Your crew in cars:** when you drive off, the ones your car has no seat for get a car of their own. **Your crew drive
   after you**, under **Your crew**, turns that off; they walk instead.
 - **Losing to a gang:** **At their mercy**, under **Being hunted**, turns it off; any cars a gang is holding come back
@@ -987,6 +996,19 @@ on an older Cyberbane instead of breaking every script mod on the install.
   - Names and records: `FactionName`, `FactionLabel` (a registered faction's `nameKey` and `labelKey`), `RivalIds`,
     `RivalFaction`, `RivalRank`, `RivalName`, `RivalAlive`, `FileHistory` (a History line that moves no standing; keys
     carry a dash), `StartEventFrom` (an event announced by your own contact).
+- **API level 8 (`Cyberbane.Api8`, 3.0.9):** people of yours for hire, and pages of yours in the guide.
+  - `HireFromGroup(game, group, body, loyalty, wins)`: somebody of a group you asked for with `RequestGroup` joins V's crew
+    as they stand there, with their own look and a name of their own, paid like a hired solo. Take the money first
+    (`ChargeV`). The body leaves your group and walks off. The member's id, or 0.
+  - `CrewNoRoomWhy(game)`: why nobody can join the crew now, "" when there is room.
+  - A group's people are never offered Cyberbane's own "come work for me" in street talk. A post's (`RequestPost`) still are.
+  - `AddGuidePage(game, chapterKey, nameKey, textKey, card)`: a page of yours in the Hub's guide, after Cyberbane's own.
+    Localization keys all three, `textKey` a short opening text; pages of one chapter stay together in the order you add
+    them. Under the opening the page shows up to four parts, found by `nameKey` with `-How`, `-Do`, `-Tips` or `-Settings`
+    after it: points split by `\n`, drawn under Cyberbane's headings with a dash before each. `card`, if given, is the id
+    of a Hub card of yours, and the page gets a button that opens it while the card is on the Hub. Once a session, at your
+    start. Twenty lines of seventy letters in all leave room for longer languages, which are drawn a little smaller.
+  - A Hub card shows four actions (three before).
 - **API level 7 (`Cyberbane.Api7`, 2.9.6):** what V earned, apart from a stance the player set by hand.
   - `EarnedStanding(game, faction)`: what V earned with a faction, with no stance set by hand under **How gangs and
     corps see you** and no posture layers. Read it for anything you keep for good (a title, kinship, a code) or work out

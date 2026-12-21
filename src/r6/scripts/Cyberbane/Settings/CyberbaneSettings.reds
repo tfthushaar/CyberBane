@@ -605,6 +605,14 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.mod", "Cyberbane")
   @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-MyCrew")
   @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-CrewWalksWithYou")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-CrewWalksWithYou-Desc")
+  @runtimeProperty("ModSettings.dependency", "crewTurf")
+  public let crewWalksWithYou: Bool = true;
+
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-MyCrew")
+  @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-CrewOnJobs")
   @runtimeProperty("ModSettings.description", "Cyberbane-Settings-CrewOnJobs-Desc")
   @runtimeProperty("ModSettings.dependency", "myCrew")

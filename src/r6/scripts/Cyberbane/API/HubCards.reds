@@ -2,7 +2,7 @@
 //
 // Data only, drawn by Cyberbane's own row and body code (crash rule: UI goes in as data, never as injected widgets). A
 // card is a row in the Gangs page's list (Show as a list): its title, a subtitle, a colour and a bar of pips; picked,
-// its lines fill the page and its actions (three at most) are the page's buttons.
+// its lines fill the page and its actions (four at most, three before level 8) are the page's buttons.
 
 public func CBHubCardCyan() -> Int32 = 0
 public func CBHubCardGreen() -> Int32 = 1
@@ -18,7 +18,7 @@ public class CBHubCardSpec {
   public let colour: Int32;        // CBHubCardCyan .. CBHubCardDim
   public let pips: Int32;          // 0 to 5, drawn as a bar
   public let lines: array<String>;
-  public let actions: array<String>;   // labels, three at most
+  public let actions: array<String>;   // labels, four at most (three before level 8)
   public let order: Int32;             // level 3: lower comes first, whichever add-on registered first (0 by default)
 }
 

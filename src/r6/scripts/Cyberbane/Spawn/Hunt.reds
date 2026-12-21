@@ -885,12 +885,12 @@ func CBTrackedBy(sys: ref<CyberbaneSystem>) -> String {
   return "";
 }
 
-// At most `n` characters, with an ellipsis of three dots when cut.
+// At most `n` columns wide (UI/TextWidth.reds), with an ellipsis of three dots when cut.
 public func CBClip(s: String, n: Int32) -> String {
-  if n <= 3 || StrLen(s) <= n {
+  if n <= 3 || StrLen(s) <= n || CBTextWidth(s) <= n {
     return s;
   }
-  return StrLeft(s, n - 3) + "...";
+  return CBTextCut(s, n - 3) + "...";
 }
 
 // ---- Provocation -----------------------------------------------------------

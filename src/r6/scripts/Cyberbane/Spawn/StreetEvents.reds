@@ -477,8 +477,7 @@ public class CBEventEngine {
       CBSkipTimeWithdraw(game, n"Event");
     }
     // Their time has come and V is on the way in, not yet looking: put them there.
-    let storyBusy = sys.GetStoryHold() != CBStoryNone() || CBPlayerInScene(game) || CBAtTrackedJob(sys, game)
-                 || sys.NearQuestPins(ev.at, CBConfig.QuestSpawnClearance());
+    let storyBusy = CBChosenPlaceHeld(sys, game, ev.at);
     if storyBusy && !ev.placed && now >= ev.from && dist <= CBConfig.MeetSpawnDistance() && !ev.heldSaid {
       ev.heldSaid = true;
       CBStreetWhyNot(game, NameToString(ev.kind), sys.GetStoryHold() != CBStoryNone() || CBPlayerInScene(game)
@@ -494,15 +493,9 @@ public class CBEventEngine {
     if !ev.anchored && dist <= CBConfig.MeetSpawnDistance() {
       ev.anchored = CBEventSettlePlace(game, ev);
     }
-    // V already at the place counts too: it asked for V to be 25 m off at least, so a V waiting on the spot for the
-    // time on the pin was never given anybody ("I went there and there's nothing").
-    let api = CBApiEventHandler(game, ev.kind);
-    if IsDefined(api) {
-      this.RunApi(sys, game, ev, api, storyBusy, dist, now);
-      return;
-    }
-    // The ground there has to be loaded before anybody can stand on it (the game's NavigationSystem asks it before a
-    // path): until it is, wait, and say so once, rather than fail to place and count it.
+    // Everything from here to the add-on's branch is every event's, Cyberbane's own and an add-on's alike: off a busy
+    // corner, late rather than over while V waits, and nobody tried before the ground there has loaded. An add-on's left
+    // for its own branch before these, and a job V stood waiting for ended with nobody there.
     // Off a busy corner before its people come, once, with its street loaded (CBQuietSpotNear). After the place has
     // settled onto its street, which happens on the first tick V is in range.
     if !ev.placed && !ev.quietChecked && dist <= CBConfig.MeetSpawnDistance() && CBWorldStable(game) && CBNavmeshReady(game, ev.at) {
@@ -518,6 +511,33 @@ public class CBEventEngine {
         CBLog.Info(n"Street", s"\(NameToString(ev.kind)) moved off a busy corner, away from the police or the crowd.");
       }
     }
+    // V waiting at the place and its people not there yet: it runs late rather than ending. A window skipped past while
+    // V waited (the game's time skip) is the same: the people still come, now. Twice at most.
+    let api = CBApiEventHandler(game, ev.kind);
+    let kindOn = IsDefined(api) ? CBApiEventOn(game, ev.kind) : CBEventKindOn(ev.kind);
+    if now >= ev.until && kindOn && !ev.placed && dist <= CBConfig.MeetSpawnDistance()
+       && ev.lateCount < CBConfig.EventLateMax() && !Equals(ev.kind, CBEvAmbush()) {
+      ev.lateCount += 1;
+      ev.until = now + (Equals(ev.kind, CBEvSitDown()) ? CBConfig.MeetWindowSeconds() : CBConfig.EventWindowSeconds());
+      ev.nextTry = 0;
+      CBLog.Info(n"Street", s"The \(NameToString(ev.kind)) runs late: V is waiting at the place and nobody is there yet (\(ev.lateCount)).");
+    }
+    // The ground there has to be loaded before anybody can stand on it (the game's NavigationSystem asks it before a
+    // path): until it is, wait, and say so once, rather than fail to place and count it. V already at the place counts
+    // too: it asked for V to be 25 m off at least, so a V waiting on the spot was never given anybody.
+    let due = !ev.placed && !storyBusy && now >= ev.from && dist <= CBConfig.MeetSpawnDistance();
+    let groundReady = !due || ev.anchored || ev.groundWait >= CBConfig.EventGroundWaitTicks() || CBNavmeshReady(game, ev.at);
+    if due && !groundReady {
+      ev.groundWait += 1;
+      CBStreetWhyNot(game, NameToString(ev.kind), "the ground at the place has not loaded yet");
+    }
+    // A try that found nowhere hidden is tried again a few ticks later, not every tick: each try asks the navmesh and
+    // casts rays for a hundred and more spots, and V a few steps on sees the place differently.
+    let tryNow = due && groundReady && sys.GetTickCount() >= ev.nextTry;
+    if IsDefined(api) {
+      this.RunApi(sys, game, ev, api, tryNow, kindOn, dist <= CBConfig.MeetSpawnDistance() && player.IsInCombat(), now);
+      return;
+    }
     // A war with V's crew that began after it was set calls it off before anybody is put there (CBEventWarBars).
     let warOn = ev.placed ? n"" : CBEventWarBars(game, ev.kind, ev.a, ev.b);
     if IsNameValid(warOn) {
@@ -528,21 +548,14 @@ public class CBEventEngine {
       this.End(game);
       return;
     }
-    let due = !ev.placed && !storyBusy && now >= ev.from && dist <= CBConfig.MeetSpawnDistance();
-    let groundReady = !due || ev.anchored || ev.groundWait >= CBConfig.EventGroundWaitTicks() || CBNavmeshReady(game, ev.at);
-    if due && !groundReady {
-      ev.groundWait += 1;
-      CBStreetWhyNot(game, NameToString(ev.kind), "the ground at the place has not loaded yet");
-    }
-    // A try that found nowhere hidden is tried again a few ticks later, not every tick: each try asks the navmesh and
-    // casts rays for a hundred and more spots, and V a few steps on sees the place differently.
-    if !ev.placed && !storyBusy && groundReady && now >= ev.from && dist <= CBConfig.MeetSpawnDistance()
-       && sys.GetTickCount() >= ev.nextTry {
+    if tryNow {
       ev.watched = true;
       ev.placed = this.Place(sys, game, des, player, ev);
       ev.placedTick = sys.GetTickCount();
       ev.nextTry = sys.GetTickCount() + CBConfig.EventRetryTicks();
-      if !ev.placed {
+      if ev.placed {
+        ev.until = MaxF(ev.until, now + CBConfig.EventStayLeast());
+      } else {
         CBStreetWhyNot(game, NameToString(ev.kind), "nowhere near the place out of V's sight to put its people yet");
       }
     }
@@ -605,23 +618,14 @@ public class CBEventEngine {
         return;
       }
     }
-    // V waiting at the place and its people not there yet: it runs late rather than ending. A window skipped past while
-    // V waited (the game's time skip) is the same: the people still come, now. Twice at most.
-    if now >= ev.until && CBEventKindOn(ev.kind) && !ev.placed && dist <= CBConfig.MeetSpawnDistance()
-       && ev.lateCount < CBConfig.EventLateMax() && !Equals(ev.kind, CBEvAmbush()) {
-      ev.lateCount += 1;
-      ev.until = now + (Equals(ev.kind, CBEvSitDown()) ? CBConfig.MeetWindowSeconds() : CBConfig.EventWindowSeconds());
-      ev.nextTry = 0;
-      CBLog.Info(n"Street", s"The \(NameToString(ev.kind)) runs late: V is waiting at the place and nobody is there yet (\(ev.lateCount)).");
-    }
     // A fight V took a side in ends when one side is down, not on the clock, while V is there: V's new friends were
     // never left mid-fight because the hour on the pin had passed. Not once nobody of it has landed a hit in a while.
-    if now >= ev.until && ev.vSide > 0 && CBEventKindOn(ev.kind) && dist <= CBConfig.MeetSpawnDistance()
+    if now >= ev.until && ev.vSide > 0 && kindOn && dist <= CBConfig.MeetSpawnDistance()
        && !CBFightStalled(game, ev) {
       return;
     }
-    if now >= ev.until || !CBEventKindOn(ev.kind) {
-      if CBEventKindOn(ev.kind) {
+    if now >= ev.until || !kindOn {
+      if kindOn {
         if !ev.placed {
           CBLog.Info(n"Street", s"The \(NameToString(ev.kind)) ended without its people placed: the closest V came was \(RoundF(ev.nearest)) m (they come within \(RoundF(CBConfig.MeetSpawnDistance())) m, from \(CBClockWord(ev.from))).");
         }
@@ -678,13 +682,7 @@ public class CBEventEngine {
     let sized = Equals(ev.kind, CBEvAmbush());
     let perSide = sized ? Max(ev.size, 2) : CBEventPerSide(ev.kind);
     let full = lone > 0 ? lone + perSide : sides * perSide;
-    // Gang business V was told of comes before a hangout: a street full of loiterers left no room, and the meeting
-    // never came. The hangout goes out of V's sight, the way every sweep does, and the next try has the room.
-    if CBSpawnRoom(game) < Max(2, full / 2) {
-      CBDeleteTaggedSafe(game, n"CB_Hangout", true, true);
-      CBStreetWhyNot(game, NameToString(ev.kind), "no room for its people yet", CBSpawnRoomNote(game));
-    }
-    let want = Min(full, CBSpawnRoom(game));
+    let want = Min(full, CBRoomForPlan(game, Max(2, full / 2), NameToString(ev.kind)));
     if lone == 0 {
       want -= want % sides;
     }
@@ -827,20 +825,21 @@ public class CBEventEngine {
     return true;
   }
 
-  // An add-on's kind, once the engine's part of the tick is done: placed when due and V is near (retried a few ticks
-  // apart), watched while it lasts, and ended when its handler says so, when its window closes or when its kind is
-  // switched off.
+  // An add-on's kind, once the engine's part of the tick is done: placed when Run says it is time (`tryNow`), watched
+  // while it lasts, and ended when its handler says so, when its window closes or when its kind is switched off. Its hour
+  // never ends it under V in the middle of the fight.
   private func RunApi(sys: ref<CyberbaneSystem>, game: GameInstance, ev: ref<CBStreetEvent>, api: ref<CBEventKindHandler>,
-                      storyBusy: Bool, dist: Float, now: Float) -> Void {
-    let over = now >= ev.until || !CBApiEventOn(game, ev.kind);
-    if !over && !ev.placed && !storyBusy && now >= ev.from && dist <= CBConfig.MeetSpawnDistance()
-       && sys.GetTickCount() >= ev.nextTry && CBWorldStable(game) {
+                      tryNow: Bool, kindOn: Bool, vFighting: Bool, now: Float) -> Void {
+    let inIt = ev.placed && vFighting && now < ev.until + CBConfig.EventWindowSeconds();
+    let over = !kindOn || (now >= ev.until && !inIt);
+    if !over && tryNow && CBWorldStable(game) {
       ev.nextTry = sys.GetTickCount() + CBConfig.EventRetryTicks();
       ev.watched = true;
       ev.apiHandle = api.Place(game, ev);
       ev.placed = ev.apiHandle > 0;
       if ev.placed {
         ev.placedTick = sys.GetTickCount();
+        ev.until = MaxF(ev.until, now + CBConfig.EventStayLeast());
         CBLog.Info(n"Street", s"An add-on's \(NameToString(ev.kind)) is in place (group \(ev.apiHandle)).");
       }
     }

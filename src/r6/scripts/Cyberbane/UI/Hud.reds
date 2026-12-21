@@ -145,6 +145,12 @@ public func CBHudListRows() -> Int32 = 10
 public func CBHudRowHeight() -> Float = 44.0
 public func CBHudTitleRowHeight() -> Float = 32.0
 public func CBHudTitleListW() -> Float = 760.0
+public func CBHudGuideListW() -> Float = 420.0
+// The guide's one button, under its text, where the last of its rows ends.
+public func CBHudGuideActionY() -> Float = 872.0
+public func CBHudGuideButtonW() -> Float = 180.0
+// The smallest its text is drawn, when a language needs the room.
+public func CBHudGuideMinFont() -> Int32 = 17
 
 // The panel under a list, where the selected row is described, and the one button beside it.
 public func CBHudDetailTop() -> Float = 664.0
@@ -171,6 +177,7 @@ public func CBHudLayoutTitles() -> Int32 = 2
 public func CBHudLayoutCrew() -> Int32 = 3    // the crew
 public func CBHudLayoutLanes() -> Int32 = 4   // what is on its way, on Standing
 public func CBHudLayoutMember() -> Int32 = 5  // one member's numbers and slots, in the right-hand column
+public func CBHudLayoutGuide() -> Int32 = 6   // the guide's pages, in a column on the left (UI/Guide.reds)
 // The Member view's column of rows: right of the story, clear of the buttons below it.
 public func CBHudMemberColX() -> Float = 690.0
 public func CBHudMemberColW() -> Float = 630.0
@@ -233,19 +240,19 @@ public func CBHudClear() -> HDRColor = new HDRColor(0.0, 0.0, 0.0, 0.0)
 
 // Cut a column's text to what its box can actually show.
 public func CBHudTrim(text: String, maxChars: Int32) -> String {
-  if StrLen(text) <= maxChars {
+  if StrLen(text) <= maxChars || CBTextWidth(text) <= maxChars {
     return text;
   }
   if maxChars <= 1 {
     return "";
   }
-  return StrLeft(text, maxChars - 1) + ".";
+  return CBTextCut(text, maxChars - 1) + ".";
 }
 
 // The same, but at a word: what is left ends on a whole word and says there was more. Only a single word longer than
 // the whole column is ever cut inside itself.
 public func CBHudTrimWords(text: String, maxChars: Int32) -> String {
-  if StrLen(text) <= maxChars {
+  if StrLen(text) <= maxChars || CBTextWidth(text) <= maxChars {
     return text;
   }
   if maxChars <= 4 {
@@ -256,7 +263,7 @@ public func CBHudTrimWords(text: String, maxChars: Int32) -> String {
   let i = 0;
   while i < ArraySize(words) {
     let next = StrLen(out) == 0 ? words[i] : out + " " + words[i];
-    if StrLen(next) + 3 > maxChars {
+    if CBTextWidth(next) + 3 > maxChars {
       return StrLen(out) > 0 ? out + "..." : CBHudTrim(text, maxChars);
     }
     out = next;
@@ -315,6 +322,11 @@ public func CBHudRowColX(col: Int32, layout: Int32) -> Float {
       if col == 2 { return 470.0; }
       return 0.0;
     }
+    if layout == CBHudLayoutGuide() {
+      if col == 0 { return 21.0; }
+      if col == 1 { return 41.0; }
+      return 0.0;
+    }
     if col == 0 { return 21.0; }
     if col == 1 { return 411.0; }
     if col == 2 { return 626.0; }
@@ -360,6 +372,11 @@ public func CBHudRowColChars(col: Int32, layout: Int32) -> Int32 {
     if col == 1 { return 30; }
     if col == 2 { return 0; }
     if col == 5 { return 12; }
+    return 0;
+  }
+  if layout == CBHudLayoutGuide() {
+    if col == 0 { return 24; }    // a chapter
+    if col == 1 { return 29; }    // a page
     return 0;
   }
   if col == 0 { return 28; }
@@ -463,6 +480,7 @@ public func CBHudExtraActionName(k: Int32) -> CName {
   return CBHudWidgetName("cbHubAction", k);
 }
 public func CBHudSettingsName() -> CName = n"cbHubModSettings"
+public func CBHudGuideName() -> CName = n"cbHubGuide"
 // The previous and next screen keys drawn at the two ends of the tab bar.
 public func CBHudPrevName() -> CName = n"cbHubPrevTab"
 public func CBHudNextName() -> CName = n"cbHubNextTab"
@@ -680,6 +698,17 @@ public class CBHud {
   private let m_pickDistrict: CName;
   private let m_boxDistrict: array<CName>;   // the district each box stands for on the map
   private let m_boxCrew: array<Int32>;       // the crew member each box stands for (-1 the solo on offer)
+  // The guide (UI/Guide.reds), over whichever screen it was opened on: its pages, the list as rows, the page being read,
+  // the screen it was opened from, and its button.
+  private let m_guide: Bool;
+  private let m_guidePages: array<ref<CBGuidePage>>;
+  private let m_guideRows: array<Int32>;
+  private let m_guidePick: Int32;
+  private let m_guideFrom: Int32;
+  private let m_guideSeen: Bool;             // opened before in this playthrough; until then its button stands out
+  private let m_guideBox: wref<inkCanvas>;
+  private let m_guideBg: wref<inkWidget>;
+  private let m_guideText: wref<inkText>;
 
   public func IsOpen() -> Bool {
     return this.m_open && this.m_built;
@@ -702,14 +731,11 @@ public class CBHud {
       this.m_tab = CBHudClampTab(sys.GetHubTab());
     }
     this.m_open = true;
-    this.m_purgeArmed = false;
-    this.m_resetArmed = false;
-    this.m_undoArmed = false;
-    this.m_bountyArmed = false;
-    this.DisarmGang();
-    this.m_findArmed = 0;
-    this.m_forgetArmed = 0;
-    this.m_letGoArmed = 0;
+    let guide = CBGuideBook.Get(game);
+    this.m_guide = false;
+    this.m_guideFrom = 0;
+    this.m_guideSeen = !IsDefined(guide) || guide.Opened();
+    this.DisarmAll();
     this.m_listTop = 0;
     this.m_listScrolled = false;
     this.m_hover = n"";
@@ -721,13 +747,8 @@ public class CBHud {
   // Out of sight.
   public func Hide() -> Void {
     this.m_open = false;
-    this.m_purgeArmed = false;
-    this.m_resetArmed = false;
-    this.m_undoArmed = false;
-    this.m_bountyArmed = false;
-    this.DisarmGang();
-    this.m_findArmed = 0;
-    this.m_forgetArmed = 0;
+    this.m_guide = false;
+    this.DisarmAll();
     this.m_hover = n"";
     if IsDefined(this.m_root) {
       this.m_root.SetVisible(false);
@@ -782,6 +803,7 @@ public class CBHud {
       i += 1;
     }
     this.Unhook(this.m_settingsBox);
+    this.Unhook(this.m_guideBox);
     this.Unhook(this.m_prevBox);
     this.Unhook(this.m_nextBox);
     this.Unhook(this.m_listUpBox);
@@ -1113,6 +1135,9 @@ public class CBHud {
     if Equals(name, CBHudActionName()) {
       return this.m_actionOn;
     }
+    if Equals(name, CBHudGuideName()) {
+      return true;
+    }
     if Equals(name, CBHudWebToggleName()) {
       return CBHudHasPicture(this.m_tab) || this.m_tab == CBHudHistoryTab();
     }
@@ -1341,6 +1366,15 @@ public class CBHud {
     tabline.SetSize(this.PxSize(w, 28.0));
     tabline.SetMargin(this.PxAt(x, 136.0));
     this.m_tabline = tabline;
+
+    // The guide, on every screen: level with V's name, over its right end.
+    let guideBtn = this.NewBox(panel, CBHudGuideName(), x + w - CBHudGuideButtonW(), 104.0, CBHudGuideButtonW(), 30.0);
+    this.m_guideBg = this.NewListButtonBack(guideBtn);
+    let guideText = this.NewListButtonText(guideBtn, CBT(n"Cyberbane-Guide-Button"));
+    guideText.SetSize(this.PxSize(CBHudGuideButtonW(), 24.0));
+    guideText.SetMargin(this.PxAt(0.0, 4.0));
+    this.m_guideText = guideText;
+    this.m_guideBox = guideBtn;
 
     // Over the right end of a list that runs past the page: where in it you are, and that it scrolls.
     let more = this.NewText(panel, 19, n"Medium", CBHudGrey(), n"MainColors.Grey");
@@ -1628,6 +1662,7 @@ public class CBHud {
       i += 1;
     }
     this.Hook(this.m_settingsBox);
+    this.Hook(this.m_guideBox);
     this.Hook(this.m_prevBox);
     this.Hook(this.m_nextBox);
     this.Hook(this.m_listUpBox);
@@ -1688,7 +1723,7 @@ public class CBHud {
     while i < ArraySize(this.m_tabNames) {
       if Equals(this.m_tabNames[i], name) {
         e.Handle();
-        if this.m_tab != i + 1 {
+        if this.m_tab != i + 1 || this.m_guide {
           this.ClickTab();
           this.SelectTab(sys, game, i + 1);
         }
@@ -1791,6 +1826,12 @@ public class CBHud {
         dir = -1;
       }
       this.StepTab(sys, game, dir);
+      return true;
+    }
+    if Equals(name, CBHudGuideName()) {
+      e.Handle();
+      this.Click();
+      this.ToggleGuide(sys, game);
       return true;
     }
     if Equals(name, CBHudSettingsName()) {
@@ -1971,6 +2012,23 @@ public class CBHud {
     return this.m_listTop;
   }
 
+  // The line saying where in a long list V is, and its two buttons, over the list's right end: `listW` wide from the margin.
+  private func PlaceListKeys(listW: Float) -> Void {
+    let x = CBHudMarginX();
+    let y = CBHudContentTop() - 36.0;
+    let btnW = CBHudListButtonW();
+    if IsDefined(this.m_listMore) {
+      this.m_listMore.SetSize(this.PxSize(listW - 2.0 * btnW - 24.0, 26.0));
+      this.m_listMore.SetMargin(this.PxAt(x, y + 6.0));
+    }
+    if IsDefined(this.m_listUpBox) {
+      this.m_listUpBox.SetMargin(this.PxAt(x + listW - 2.0 * btnW - 8.0, y));
+    }
+    if IsDefined(this.m_listDownBox) {
+      this.m_listDownBox.SetMargin(this.PxAt(x + listW - btnW, y));
+    }
+  }
+
   // One screen back or forward, wrapping round. The keys and the key boxes on the tab bar both
   // come here, so the two can never disagree about where they go.
   private func StepTab(sys: ref<CyberbaneSystem>, game: GameInstance, step: Int32) -> Void {
@@ -1989,21 +2047,124 @@ public class CBHud {
     this.m_tab = CBHudClampTab(tab);
     sys.SetHubTab(this.m_tab);
     CBHudResampleWorn(sys, game);
-    this.m_purgeArmed = false;
-    this.m_resetArmed = false;
-    this.m_undoArmed = false;
-    this.m_bountyArmed = false;
-    this.DisarmGang();
-    this.m_findArmed = 0;
-    this.m_forgetArmed = 0;
-    this.m_letGoArmed = 0;
+    this.m_guide = false;
+    this.DisarmAll();
     this.m_listTop = 0;
     this.m_listScrolled = false;
     this.m_hover = n"";
     this.Render(sys, game);
   }
 
+  // The guide opens over the screen it was asked for on, at the page about that screen, or where it was left if it was
+  // opened there last; the first time, at its first page. The same button closes it, and so does going to a screen.
+  private func ToggleGuide(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
+    this.DisarmAll();
+    this.m_listTop = 0;
+    this.m_guide = !this.m_guide;
+    if this.m_guide {
+      this.m_guidePages = CBGuidePages(game);
+      this.m_guideRows = CBGuideRows(this.m_guidePages);
+      if !this.m_guideSeen {
+        this.m_guidePick = 0;
+        this.m_guideSeen = true;
+        let book = CBGuideBook.Get(game);
+        if IsDefined(book) {
+          book.MarkOpened();
+        }
+      } else {
+        if this.m_guideFrom != this.m_tab {
+          this.m_guidePick = CBGuideAbout(this.m_guidePages, this.m_tab, this.CrewView());
+        }
+      }
+      this.m_guideFrom = this.m_tab;
+      this.m_guidePick = Max(0, Min(this.m_guidePick, ArraySize(this.m_guidePages) - 1));
+      // Its row in sight, with the ones before it.
+      this.m_listTop = Max(0, ArrayFindFirst(this.m_guideRows, this.m_guidePick) - CBHudRowPool() / 2);
+    }
+    this.Render(sys, game);
+  }
+
+  // The page's own button: the screen it is about, on the Crew screen the view, or an add-on's card.
+  private func GuideGo(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
+    if this.m_guidePick < 0 || this.m_guidePick >= ArraySize(this.m_guidePages) {
+      return;
+    }
+    let page = this.m_guidePages[this.m_guidePick];
+    let card = CBGuideCard(game, page);
+    if IsDefined(card) {
+      this.m_pickFaction = CBApiCardRowId(card);
+      this.SelectTab(sys, game, CBHudFactionsTab());
+      return;
+    }
+    if page.tab <= 0 {
+      return;
+    }
+    if page.tab == CBHudCrewTab() {
+      this.m_crewMode = CBHudCrewViewMode(page.view);
+    }
+    this.SelectTab(sys, game, page.tab);
+  }
+
+  // The pages down the left, a chapter's name over each lot, and the one picked beside them.
+  private func RenderGuide(game: GameInstance) -> Void {
+    let layout = CBHudLayoutGuide();
+    this.PlaceRows(layout);
+    this.PlaceListKeys(CBHudGuideListW());
+    let total = ArraySize(this.m_guideRows);
+    let i = this.ListWindow(total, CBHudRowPool());
+    let row = 0;
+    while row < CBHudRowPool() && i < total {
+      let at = this.m_guideRows[i];
+      if at < 0 {
+        this.SetRow(row, layout, CBHudLabel(), false, false, CBT(this.m_guidePages[-at - 1].chapter), "", "", "", "", "");
+      } else {
+        this.SetRow(row, layout, CBHudClear(), true, at == this.m_guidePick, "", CBT(this.m_guidePages[at].name), "", "", "", "");
+        this.m_rowCrew[row] = at + 1;
+      }
+      row += 1;
+      i += 1;
+    }
+    if this.m_guidePick < 0 || this.m_guidePick >= ArraySize(this.m_guidePages) {
+      this.SetBody(CBHudMarginX(), CBHudContentTop(), CBHudContentW(), "", 1);
+      return;
+    }
+    let page = this.m_guidePages[this.m_guidePick];
+    let x = CBHudMarginX() + CBHudGuideListW() + 40.0;
+    let w = CBHudContentW() - CBHudGuideListW() - 40.0;
+    // Its name over it, in the first score tile's heading (HideBars hides it, SetBar places it again).
+    if ArraySize(this.m_barLabel) > 0 && IsDefined(this.m_barLabel[0]) {
+      this.m_barLabel[0].SetMargin(this.PxAt(x, CBHudContentTop()));
+      this.m_barLabel[0].SetText(CBT(page.name));
+      this.m_barLabel[0].SetVisible(true);
+    }
+    // A text too long for the room is drawn smaller, as the rows and the buttons are.
+    let text = CBGuideText(page);
+    let top = CBHudContentTop() + 44.0;
+    let bottom = CBHudGuideActionY() - CBHudFooterGap();
+    let font = CBHudBodyFont();
+    while font > CBHudGuideMinFont() && Cast<Float>(CBHudTextLines(text, w, font)) * CBHudLineHeight(font) > bottom - top {
+      font -= 1;
+    }
+    this.SetBody(x, top, w, text, 99, bottom, font);
+    let card = CBGuideCard(game, page);
+    let go = "";
+    if IsDefined(card) {
+      go = CBTf(n"Cyberbane-Guide-GoToCard", [CBApiCardTitle(card)]);
+    } else {
+      if page.tab > 0 {
+        go = CBTf(n"Cyberbane-Guide-GoTo", [CBHudTabName(page.tab)]);
+      }
+    }
+    this.PlaceActions(CBHudGuideActionY());
+    this.SetAction(go, StrLen(go) > 0, CBT(n"Cyberbane-Guide-GoHelp"));
+  }
+
   private func RowClicked(sys: ref<CyberbaneSystem>, game: GameInstance, row: Int32) -> Void {
+    if this.m_guide {
+      this.m_guidePick = Max(this.m_rowCrew[row] - 1, 0);
+      this.Render(sys, game);
+      return;
+    }
     if this.m_tab == CBHudCrewTab() && this.m_crewMode >= 1 && this.m_crewMode <= 2 {
       // A pick from the list: carried out here and now (CBCrewKitDoNow: it moves only V's bag and the crew's books),
       // its text sent once back in the game; back to their orders, where it shows.
@@ -2475,6 +2636,10 @@ public class CBHud {
   // The button beside the detail panel. Neither action is carried out from here: the game is paused, and both touch the
   // world. They are recorded, and done on the first settled tick after the menu closes.
   private func ActionClicked(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
+    if this.m_guide {
+      this.GuideGo(sys, game);
+      return;
+    }
     // The war, squad and crew-place screens (only words and books, so at once).
     if this.m_tab == CBHudCrewTab() && (this.m_crewMode == 11 || this.m_crewMode == 12 || (this.m_crewMode >= 20 && this.m_crewMode <= 29)) {
       this.WarActionClicked(sys, game);
@@ -2669,7 +2834,20 @@ public class CBHud {
     }
   }
 
-  // Nothing on a gang's page asks for a second click any more.
+  // Every button that asks twice, back to its first click: another screen, the guide, or the page opened or closed.
+  private func DisarmAll() -> Void {
+    this.m_purgeArmed = false;
+    this.m_resetArmed = false;
+    this.m_undoArmed = false;
+    this.m_bountyArmed = false;
+    this.m_callOffArmed = false;
+    this.m_findArmed = 0;
+    this.m_forgetArmed = 0;
+    this.m_letGoArmed = 0;
+    this.DisarmGang();
+  }
+
+  // The ones on a gang's page.
   private func DisarmGang() -> Void {
     this.m_payArmed = n"";
     this.m_protectArmed = n"";
@@ -3022,7 +3200,7 @@ public class CBHud {
     this.PackActions();
     let i = 0;
     while i < ArraySize(this.m_tabBox) {
-      let on = (i + 1) == this.m_tab;
+      let on = (i + 1) == this.m_tab && !this.m_guide;
       let hot = Equals(this.m_tabNames[i], this.m_hover);
       if IsDefined(this.m_tabBg[i]) {
         this.m_tabBg[i].SetTintColor(on ? CBHudBandPicked() : (hot ? CBHudBandHover() : CBHudClear()));
@@ -3043,7 +3221,7 @@ public class CBHud {
         if Equals(this.m_tabNames[i], this.m_hover) {
           state = n"Hover";
         }
-        if (i + 1) == this.m_tab {
+        if (i + 1) == this.m_tab && !this.m_guide {
           state = n"Selected";
         }
         this.m_gameTabLabel[i].SetTextState(state);
@@ -3124,6 +3302,16 @@ public class CBHud {
     if IsDefined(this.m_nextBg) {
       this.m_nextBg.SetTintColor(Equals(this.m_hover, CBHudNextName()) ? CBHudButtonHover() : CBHudButtonIdle());
     }
+    // The guide's stands out until it has been opened once.
+    let hotGuide = Equals(this.m_hover, CBHudGuideName());
+    if IsDefined(this.m_guideBg) {
+      let idle = this.m_inTab ? CBHudGameButtonBack() : CBHudButtonIdle();
+      let lit = this.m_inTab ? CBHudGameButtonHot() : CBHudButtonHover();
+      this.m_guideBg.SetTintColor(hotGuide ? lit : (this.m_guideSeen ? idle : CBHudGameButtonHot()));
+    }
+    if IsDefined(this.m_guideText) {
+      this.m_guideText.SetTintColor(this.m_inTab || !this.m_guideSeen ? CBHudCyan() : CBHudHead());
+    }
     this.PaintListButton(this.m_listUpBg, this.m_listUpText, CBHudListUpName());
     this.PaintListButton(this.m_listDownBg, this.m_listDownText, CBHudListDownName());
     let view = this.CrewView();
@@ -3151,6 +3339,9 @@ public class CBHud {
     let help = "";
     if Equals(this.m_hover, CBHudActionName()) {
       help = this.m_actionHelp;
+    }
+    if Equals(this.m_hover, CBHudGuideName()) {
+      help = CBT(n"Cyberbane-Guide-Help");
     }
     let k = this.ExtraIndex(this.m_hover);
     if k >= 0 && k < ArraySize(this.m_extraHelp) {
@@ -3183,7 +3374,8 @@ public class CBHud {
     if this.m_tab == CBHudStandingTab() && slot == 0 {
       return CBT(n"Cyberbane-Hud-HelpPayBounty");
     }
-    if this.m_tab == CBHudFactionsTab() && slot == 0 {
+    // A gang's own page: an add-on's card puts its own buttons there.
+    if this.m_tab == CBHudFactionsTab() && slot == 0 && !IsDefined(CBApiCardOfRowId(GetGameInstance(), this.m_pickFaction)) {
       return CBT(n"Cyberbane-Hud-HelpPayOffGang");
     }
     if this.m_tab == CBHudRivalsTab() {
@@ -3420,10 +3612,11 @@ public class CBHud {
       return;
     }
     this.m_rowTop = top;
-    let titles = layout == CBHudLayoutTitles();
+    let guide = layout == CBHudLayoutGuide();
+    let titles = guide || layout == CBHudLayoutTitles();    // the narrow rows
     let member = layout == CBHudLayoutMember();
     let stride = titles ? CBHudTitleRowHeight() : CBHudRowHeight();
-    let rowW = titles ? CBHudTitleListW() : (member ? CBHudMemberColW() : CBHudContentW());
+    let rowW = guide ? CBHudGuideListW() : (titles ? CBHudTitleListW() : (member ? CBHudMemberColW() : CBHudContentW()));
     let rowX = member ? CBHudMarginX() + CBHudMemberColX() : CBHudMarginX();
     let rowH = stride - 4.0;
     let textY = titles ? 0.0 : 5.0;
@@ -3607,14 +3800,14 @@ public class CBHud {
           // at a word, so nothing is ever cut through the middle of one.
           let base = col == 0 ? 23 : 22;
           let size = base;
-          let len = StrLen(text);
+          let len = CBTextWidth(text);
           if len > budget {
             size = Max(CBHudMinCellFont(), (base * budget) / len);
           }
           let room = (budget * base) / size;
           this.m_rowCell[cellIdx].SetFontSize(Max(1, RoundF(Cast<Float>(size) * this.Scale())));
           // Drawn smaller, it is moved down by half the difference, so it stays level with its row.
-          let rowTextY = layout == CBHudLayoutTitles() ? 0.0 : 5.0;
+          let rowTextY = layout == CBHudLayoutTitles() || layout == CBHudLayoutGuide() ? 0.0 : 5.0;
           let cellX = col == CBHudRowCols() - 1 ? 0.0 : CBHudRowColX(col, layout);
           this.m_rowCell[cellIdx].SetMargin(this.PxAt(cellX, rowTextY + (col == 0 ? 0.0 : 2.0) + Cast<Float>(base - size) * 0.5));
           this.m_rowCell[cellIdx].SetText(len > room ? CBHudTrimWords(text, room) : text);
@@ -3629,17 +3822,19 @@ public class CBHud {
   // `bottom`, when given, is where the prose must stop instead of the footer: something else is
   // drawn below it across the same width.
   private func SetBody(x: Float, y: Float, width: Float, text: String, maxLines: Int32,
-                       opt bottom: Float) -> Void {
+                       opt bottom: Float, opt font: Int32) -> Void {
     if !IsDefined(this.m_body) {
       return;
     }
+    let size = font > 0 ? font : CBHudBodyFont();
+    this.m_body.SetFontSize(Max(1, RoundF(Cast<Float>(size) * this.Scale())));
     this.m_body.SetMargin(this.PxAt(x, y));
     this.m_body.SetWrapping(true, this.Px(width));
     // As many lines as there is room for above the footer, never more than the screen asked for.
     let room = (bottom > 0.0 ? bottom : CBHudFooterY() - CBHudFooterGap()) - y;
-    let fits = Cast<Int32>(room / CBHudLineHeight(CBHudBodyFont()));
+    let fits = Cast<Int32>(room / CBHudLineHeight(size));
     this.m_body.SetSize(this.PxSize(width, MaxF(room, 0.0)));
-    this.m_body.SetText(CBHudFit(text, width, CBHudBodyFont(), Min(maxLines, fits)));
+    this.m_body.SetText(CBHudFit(text, width, size, Min(maxLines, fits)));
   }
 
   // ---- Screens ---------------------------------------------------------------------------------
@@ -3860,8 +4055,11 @@ public class CBHud {
       }
       let acts = ArraySize(apiCard.actions);
       this.SetAction(acts > 0 ? apiCard.actions[0] : "", acts > 0);
-      this.SetExtra(1, acts > 1 ? apiCard.actions[1] : "", acts > 1);
-      this.SetExtra(2, acts > 2 ? apiCard.actions[2] : "", acts > 2);
+      let slot = 1;
+      while slot <= CBHudExtraActions() {
+        this.SetExtra(slot, acts > slot ? apiCard.actions[slot] : "", acts > slot);
+        slot += 1;
+      }
       this.SetBody(CBHudMarginX(), top, width, text, CBHudMaxLinesFor(this.m_tab));
       return;
     }
@@ -4890,7 +5088,7 @@ public class CBHud {
     word.SetText(text);
     // Centred on (x, y) for its size: half a capital's width a letter, and six tenths of its height up.
     let size = Cast<Float>(CBPicWord());
-    word.SetMargin(this.PxAt(x - Cast<Float>(StrLen(text)) * size * CBHudCapsEm() * 0.5, y - size * 0.6));
+    word.SetMargin(this.PxAt(x - Cast<Float>(CBTextWidth(text)) * size * CBHudCapsEm() * 0.5, y - size * 0.6));
     word.SetTintColor(tint);
     word.SetOpacity(alpha);
     word.SetVisible(true);
@@ -5065,7 +5263,7 @@ public class CBHud {
 
   // A word that starts at `x` rather than centred on it.
   private func PlaceLabel(k: Int32, x: Float, y: Float, text: String, tint: HDRColor) -> Void {
-    this.PlaceWord(k, x + Cast<Float>(StrLen(text)) * Cast<Float>(CBPicWord()) * CBHudCapsEm() * 0.5, y, text, tint, 1.0);
+    this.PlaceWord(k, x + Cast<Float>(CBTextWidth(text)) * Cast<Float>(CBPicWord()) * CBHudCapsEm() * 0.5, y, text, tint, 1.0);
   }
 
   // The boxes' bands: picked, under the cursor, or at rest.
@@ -5204,7 +5402,7 @@ public class CBHud {
       text = CBHudBoxName(text, width, base, least);
     }
     let em = caps ? CBHudCapsEm() : CBHudCharEm();
-    let len = Max(StrLen(text), 1);
+    let len = Max(CBTextWidth(text), 1);
     let size = base;
     let fitAt = Cast<Int32>(width / (Cast<Float>(len) * em));
     if fitAt < size {
@@ -5212,7 +5410,7 @@ public class CBHud {
     }
     let room = Max(4, Cast<Int32>(width / (Cast<Float>(size) * em)));
     t.SetFontSize(Max(1, RoundF(Cast<Float>(size) * this.Scale())));
-    t.SetText(StrLen(text) > room ? CBHudTrimWords(text, room) : text);
+    t.SetText(len > room ? CBHudTrimWords(text, room) : text);
   }
 
   // A box's two bars, at its foot: `a` across the whole width, or with `b` given (0..1), the two side by side.
@@ -5541,7 +5739,7 @@ public class CBHud {
           this.SetAction(CBTf(n"Cyberbane-Hud-OneNeedYouNow", [first]), StrLen(oneWhy) == 0, CBTf(n"Cyberbane-Hud-HelpCallOne", [first]));
         }
       }
-      this.SetExtra(1, CBTf(n"Cyberbane-Hud-OrdersFor", [first]), true, CBTf(n"Cyberbane-Hud-HelpOrders", [first]));
+      this.SetExtra(1, CBTf(n"Cyberbane-Hud-OrdersFor", [first]), true, CBTf(n"Cyberbane-Hud-HelpOrdersFor", [first]));
     }
     if offer && this.m_pickCrew == -1 {
       if book.reqHire {
@@ -5886,7 +6084,7 @@ public class CBHud {
         this.SetAction(CBTf(n"Cyberbane-Hud-OneNeedYouNow", [first]), StrLen(oneWhy) == 0, CBTf(n"Cyberbane-Hud-HelpCallOne", [first]));
       }
     }
-    this.SetExtra(1, CBTf(n"Cyberbane-Hud-OrdersFor", [first]), true, CBTf(n"Cyberbane-Hud-HelpOrders", [first]));
+    this.SetExtra(1, CBTf(n"Cyberbane-Hud-OrdersFor", [first]), true, CBTf(n"Cyberbane-Hud-HelpOrdersFor", [first]));
     this.SetExtra(2, CBTf(n"Cyberbane-CrewBonds-BonusFor", [first]), true, CBTf(n"Cyberbane-CrewBonds-HelpBonusFor", [first]));
   }
 
@@ -6002,9 +6200,6 @@ public class CBHud {
       let goLabel = retires ? (this.m_letGoArmed == m.id ? CBT(n"Cyberbane-HubWar-ClickAgainRetire") : CBT(n"Cyberbane-HubWar-LetThemRetire"))
                             : (this.m_letGoArmed == m.id ? CBT(n"Cyberbane-Hud-ClickAgainToLetGo") : CBT(n"Cyberbane-Hud-LetThemGo"));
       this.CrewOrderRow(7, CBHudCrewOrderLetGo(), goLabel, !out, false, out ? CBT(n"Cyberbane-Hud-WithYouWait") : "", "");
-      if retires {
-        this.SetRowHelp(7, CBT(n"Cyberbane-HubWar-HelpRetire"));
-      }
     }
     // Called or sent home on their own: the crew page's first button with them picked, so not a row here as well. A
     // name of V's choosing.
@@ -6040,7 +6235,8 @@ public class CBHud {
     this.SetRowHelp(4, CBT(n"Cyberbane-Hud-HelpSpar"));
     this.SetRowHelp(5, CBT(n"Cyberbane-Hud-HelpWork"));
     this.SetRowHelp(6, CBT(n"Cyberbane-Hud-HelpJob"));
-    this.SetRowHelp(7, CBT(n"Cyberbane-Hud-HelpLetGo"));
+    // A veteran retires, anybody newer is let go: which of the two the button does.
+    this.SetRowHelp(7, CBCrewRankOf(game, m) >= CBConfig.CrewRetireMinRank() ? CBT(n"Cyberbane-HubWar-HelpRetire") : CBT(n"Cyberbane-Hud-HelpLetGo"));
     this.SetRowHelp(8, CBT(n"Cyberbane-Hud-HelpRename"));
     let text = CBT(n"Cyberbane-Hud-OrdersShort");
     if out {
@@ -6929,7 +7125,7 @@ public class CBHud {
   // The name box, built the first time it is wanted (Codeware's HubTextInput), in the page's own panel.
   // The name box is on screen: the crew's name (4) or one of them (10).
   private func CrewNaming() -> Bool {
-    return this.m_crewMode == 4 || this.m_crewMode == 10 || this.m_crewMode == 24 || this.m_crewMode == 30;
+    return !this.m_guide && (this.m_crewMode == 4 || this.m_crewMode == 10 || this.m_crewMode == 24 || this.m_crewMode == 30);
   }
 
   // What the name box holds when it opens, and says when empty: one box serves the crew's name and theirs, so it is
@@ -7136,10 +7332,12 @@ public class CBHud {
     let titleName = CBHudActiveTitle(sys);
     let tier = IsDefined(score) ? CBTierName(EnumInt(score.GetTier())) : CBT(n"Cyberbane-Hud-Nobody");
     if IsDefined(this.m_subhead) {
-      this.m_subhead.SetText(CBHudFit(titleName + "   |   " + tier, CBHudContentW(), 24, 1));
+      this.m_subhead.SetText(CBHudFit(titleName + "   |   " + tier, CBHudContentW() - 2.0 * CBHudGuideButtonW(), 24, 1));
     }
+    this.BoxText(this.m_guideText, this.m_guide ? CBT(n"Cyberbane-Guide-Close") : CBT(n"Cyberbane-Guide-Button"),
+                 CBHudGuideButtonW() - 16.0, 19, 12, true);
     if IsDefined(this.m_tabline) {
-      this.m_tabline.SetText(CBHudFit(CBHudTabBlurb(this.m_tab), CBHudContentW(), 20, 1));
+      this.m_tabline.SetText(CBHudFit(this.m_guide ? CBT(n"Cyberbane-Guide-Blurb") : CBHudTabBlurb(this.m_tab), CBHudContentW(), 20, 1));
     }
 
     this.HideBars();
@@ -7148,7 +7346,7 @@ public class CBHud {
     this.ShowCrewViews(false);
     this.m_treeShown = false;
     // Every page that has a picture can be read as a list instead: the web, the map, the tree, the crew.
-    let pictured = CBHudHasPicture(this.m_tab);
+    let pictured = CBHudHasPicture(this.m_tab) && !this.m_guide;
     if IsDefined(this.m_webToggle) {
       this.m_webToggle.SetVisible(pictured);
     }
@@ -7156,7 +7354,7 @@ public class CBHud {
       this.m_webToggleText.SetText(sys.HubVisual(this.m_tab) ? CBT(n"Cyberbane-Hud-ShowAsAList") : CBHudPictureWord(this.m_tab));
     }
     // The History page's filter, in the same box.
-    if this.m_tab == CBHudHistoryTab() && !this.m_legendShown {
+    if this.m_tab == CBHudHistoryTab() && !this.m_legendShown && !this.m_guide {
       if IsDefined(this.m_webToggle) {
         this.m_webToggle.SetVisible(true);
       }
@@ -7178,6 +7376,16 @@ public class CBHud {
     if IsDefined(this.m_listDownBox) {
       this.m_listDownBox.SetVisible(false);
     }
+
+    // The guide over the screen it was opened on.
+    if this.m_guide {
+      this.RenderGuide(game);
+      this.Paint();
+      this.m_root.SetVisible(true);
+      this.ForeignOverlaysOff();
+      return;
+    }
+    this.PlaceListKeys(CBHudContentW());
 
     // Each screen decides what it is: meters, a list, or prose. The prose sits under or beside
     // whatever the screen drew, rather than being the whole screen.
@@ -7429,7 +7637,7 @@ func CBHudActiveTitle(sys: ref<CyberbaneSystem>) -> String {
 // wider, so text drawn upper case gets its own figure.
 public func CBHudBoxName(text: String, width: Float, base: Int32, least: Int32) -> String {
   let comfy = Cast<Int32>(width / (Cast<Float>(Max(least, base - 4)) * CBHudCapsEm()));
-  if StrLen(text) <= comfy {
+  if StrLen(text) <= comfy || CBTextWidth(text) <= comfy {
     return text;
   }
   let a = StrFindFirst(text, "\"");
@@ -7443,11 +7651,11 @@ public func CBHudBoxName(text: String, width: Float, base: Int32, least: Int32) 
   let nickLast = StrLen(last) > 0 ? nick + " " + last : nick;
   let firstLast = StrLen(first) > 0 && StrLen(last) > 0 ? first + " " + last : (StrLen(first) > 0 ? first : last);
   let tight = Cast<Int32>(width / (Cast<Float>(least) * CBHudCapsEm()));
-  if StrLen(nickLast) <= comfy { return nickLast; }
-  if StrLen(firstLast) <= comfy { return firstLast; }
-  if StrLen(nickLast) <= tight { return nickLast; }
-  if StrLen(firstLast) <= tight { return firstLast; }
-  if StrLen(nick) <= tight { return nick; }
+  if CBTextWidth(nickLast) <= comfy { return nickLast; }
+  if CBTextWidth(firstLast) <= comfy { return firstLast; }
+  if CBTextWidth(nickLast) <= tight { return nickLast; }
+  if CBTextWidth(firstLast) <= tight { return firstLast; }
+  if CBTextWidth(nick) <= tight { return nick; }
   return firstLast;
 }
 
@@ -7480,7 +7688,7 @@ public func CBHudCharsPerLine(width: Float, fontSize: Int32, opt caps: Bool) -> 
 
 // How many lines one paragraph (no line breaks in it) takes once wrapped at `cpl` characters.
 public func CBHudWrapCount(line: String, cpl: Int32) -> Int32 {
-  if StrLen(line) <= cpl {
+  if StrLen(line) <= cpl || CBTextWidth(line) <= cpl {
     return 1;
   }
   let words = StrSplit(line, " ");
@@ -7488,7 +7696,7 @@ public func CBHudWrapCount(line: String, cpl: Int32) -> Int32 {
   let run = 0;
   let i = 0;
   while i < ArraySize(words) {
-    let n = StrLen(words[i]);
+    let n = CBTextWidth(words[i]);
     if n > cpl {
       // A word longer than the line is broken by the box; count every line it fills.
       if run > 0 {
@@ -7510,6 +7718,36 @@ public func CBHudWrapCount(line: String, cpl: Int32) -> Int32 {
   return lines;
 }
 
+// How many lines a text takes in a box `width` wide at this size, its line breaks counted.
+// A text's lines as the box draws them: a blank line takes a line of its own, but none comes first or last and never two
+// together. StrSplit alone drops every blank line, and the paragraphs a text set apart ran into each other. What the Hub
+// counts (CBHudTextLines) and what it draws (CBHudFit) both come from here, so they agree.
+public func CBHudLinesOf(text: String) -> array<String> {
+  let all = StrSplit(text, "\n", true);
+  let lines: array<String>;
+  for line in all {
+    let n = ArraySize(lines);
+    if StrLen(line) > 0 || (n > 0 && StrLen(lines[n - 1]) > 0) {
+      ArrayPush(lines, line);
+    }
+  }
+  let last = ArraySize(lines) - 1;
+  if last >= 0 && StrLen(lines[last]) == 0 {
+    ArrayErase(lines, last);
+  }
+  return lines;
+}
+
+public func CBHudTextLines(text: String, width: Float, fontSize: Int32) -> Int32 {
+  let cpl = CBHudCharsPerLine(width, fontSize);
+  let lines = 0;
+  let paras = CBHudLinesOf(text);
+  for para in paras {
+    lines += CBHudWrapCount(para, cpl);
+  }
+  return lines;
+}
+
 // The words of one paragraph that fit in `room` lines, with "..." on the end to say there was more. Empty if there is
 // no room at all.
 public func CBHudCutToLines(line: String, cpl: Int32, room: Int32) -> String {
@@ -7523,17 +7761,34 @@ public func CBHudCutToLines(line: String, cpl: Int32, room: Int32) -> String {
   let i = 0;
   while i < ArraySize(words) {
     let w = words[i];
-    let n = StrLen(w);
+    let n = CBTextWidth(w);
     // The last line keeps four characters back for the marker.
     let limit = lines == room ? cpl - 4 : cpl;
     let need = run == 0 ? n : run + 1 + n;
     if need > limit {
-      if lines == room || n > cpl {
-        return out + " ...";
+      // Longer than a line on its own: a Chinese or Japanese paragraph is one word from end to end, and the box breaks
+      // it where it likes. As much of it as the lines left can hold.
+      if n > cpl {
+        let left = (room - lines + 1) * cpl - 4 - (run == 0 ? 0 : run + 1);
+        if left <= 0 {
+          return out + " ...";
+        }
+        out += run == 0 ? "" : " ";
+        if n > left {
+          return out + CBTextCut(w, left) + "...";
+        }
+        out += w;
+        let end = (run == 0 ? 0 : run + 1) + n;
+        lines += (end - 1) / cpl;
+        run = (end - 1) % cpl + 1;
+      } else {
+        if lines == room {
+          return out + " ...";
+        }
+        lines += 1;
+        run = n;
+        out += " " + w;
       }
-      lines += 1;
-      run = n;
-      out += " " + w;
     } else {
       out += run == 0 ? w : " " + w;
       run = need;
@@ -7550,7 +7805,7 @@ public func CBHudFit(text: String, width: Float, fontSize: Int32, maxLines: Int3
     return "";
   }
   let cpl = CBHudCharsPerLine(width, fontSize, caps);
-  let paras = StrSplit(text, "\n");
+  let paras = CBHudLinesOf(text);
   let out = "";
   let used = 0;
   let i = 0;

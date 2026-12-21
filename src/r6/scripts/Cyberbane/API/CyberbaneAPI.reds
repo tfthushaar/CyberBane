@@ -1082,5 +1082,37 @@ public abstract class CyberbaneAPI {
   public static func RewardFor(amount: Int32) -> Int32 {
     return CBReward(amount);
   }
-}
 
+  // ======== API level 8: guard each call with @if(ModuleExists("Cyberbane.Api8")) ========
+
+  // ---- People of yours for hire. Why nobody can join V's crew now, "" when there is room.
+  public static func CrewNoRoomWhy(game: GameInstance) -> String {
+    return CBCrewNoRoomWhy(game);
+  }
+
+  // One of a group you asked for (RequestGroup, not RequestPost) joins V's crew as they stand there: their record and look,
+  // a name of their own, on the crew's payroll as a hired solo is. `loyalty` 0..100, `wins` the fights they have behind
+  // them (3 a Soldier, 7 a Veteran). The body leaves your group and walks off (GroupAlive counts one fewer), and Cyberbane
+  // sends its own when V calls them. The member's id, or 0. The money is yours to take first (ChargeV). A group's people are never offered
+  // Cyberbane's own "come work for me" in street talk; a post's are.
+  public static func HireFromGroup(game: GameInstance, group: Int32, body: EntityID, loyalty: Int32, wins: Int32) -> Int32 {
+    return CBApiHireFromGroup(game, group, body, loyalty, wins);
+  }
+
+  // ---- A page of yours in the Hub's guide, after Cyberbane's own. All localization keys: the chapter it goes under (its
+  // pages stay together, in the order you add them), its name on the list (about 29 letters) and a short opening text.
+  // Under that the page shows up to four parts, each a key of yours named after `nameKey` with -How, -Do, -Tips or
+  // -Settings after it, holding points split by \n; Cyberbane draws each part's heading and a dash before each point, and
+  // leaves out a part you have no text for. Twenty lines of 70 letters in all leave room for longer languages. `card`,
+  // when given, is the id of a Hub card of yours, and the page has a button that opens it while the card is there. Once a
+  // session, at your start. False when the page is there already.
+  public static func AddGuidePage(game: GameInstance, chapterKey: CName, nameKey: CName, textKey: CName, opt card: CName) -> Bool {
+    let book = CBGuideBook.Get(game);
+    let page = new CBGuidePage();
+    page.chapter = chapterKey;
+    page.name = nameKey;
+    page.text = textKey;
+    page.card = card;
+    return IsDefined(book) && book.Add(page);
+  }
+}

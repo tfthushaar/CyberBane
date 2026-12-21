@@ -7,20 +7,26 @@
 
 // Why this one cannot come over now; "" when they can.
 public func CBCrewJoinBlocked(game: GameInstance, record: TweakDBID) -> String {
-  let book = CBCrewBook.Get(game);
-  if !CBMyCrewOn() || !IsDefined(book) {
-    return CBT(n"Cyberbane-CrewDoor-YourCrewIsSwitchedOff");
+  let noRoom = CBCrewNoRoomWhy(game);
+  if StrLen(noRoom) > 0 {
+    return noRoom;
   }
   if !TDBID.IsValid(record) || !IsDefined(TweakDBInterface.GetCharacterRecord(record)) {
     return CBT(n"Cyberbane-CrewDoor-NobodyToBring");
   }
-  if !book.HasRoom() {
-    return CBT(n"Cyberbane-Crew-YourCrewSFull");
-  }
-  if CBCrewHasRecord(book, record) {
+  if CBCrewHasRecord(CBCrewBook.Get(game), record) {
     return CBT(n"Cyberbane-CrewDoor-AlreadyOneOfYours");
   }
   return "";
+}
+
+// Why the crew can take nobody at all now, "" when it can.
+public func CBCrewNoRoomWhy(game: GameInstance) -> String {
+  let book = CBCrewBook.Get(game);
+  if !CBMyCrewOn() || !IsDefined(book) {
+    return CBT(n"Cyberbane-CrewDoor-YourCrewIsSwitchedOff");
+  }
+  return book.HasRoom() ? "" : CBT(n"Cyberbane-Crew-YourCrewSFull");
 }
 
 // Somebody of this record already on the roster: the same person twice would be two of them at one call.

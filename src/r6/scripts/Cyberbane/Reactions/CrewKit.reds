@@ -92,7 +92,7 @@ public func CBCrewAskChromeOut() -> Int32 = 11   // 9 and 10 are the jobs' (Reac
 
 public class CBCrewKitBook extends ScriptableSystem {
   private persistent let m_kits: array<ref<CBCrewKit>>;
-  private persistent let m_name: array<Int32>;    // the crew's name, as places in CBCrewNameAlphabet, one up
+  private persistent let m_name: array<Int32>;    // the crew's name, as CBNameToLetters keeps it
   private persistent let m_warsWon: Int32;
   private persistent let m_earnDay: Int32;   // the last game day the earners were paid, stored one up
   // A spar under way (session only: a load ends it).
@@ -301,29 +301,12 @@ public class CBCrewKitBook extends ScriptableSystem {
   }
 
   public func Name() -> String {
-    let a = CBCrewNameAlphabet();
-    let out = "";
-    for c in this.m_name {
-      if c > 0 && c <= StrLen(a) {
-        out += StrMid(a, c - 1, 1);
-      }
-    }
-    return out;
+    return CBNameFromLetters(this.m_name);
   }
 
-  // Letters from the set only, at most CrewNameMaxLength, spaces at the ends trimmed. "" clears it.
+  // At most CrewNameMaxLength letters, spaces at the ends trimmed. "" clears it.
   public func SetName(text: String) -> Void {
-    ArrayClear(this.m_name);
-    let a = CBCrewNameAlphabet();
-    let trimmed = CBCrewNameTrim(text);
-    let i = 0;
-    while i < StrLen(trimmed) && ArraySize(this.m_name) < CBConfig.CrewNameMaxLength() {
-      let at = StrFindFirst(a, StrMid(trimmed, i, 1));
-      if at >= 0 {
-        ArrayPush(this.m_name, at + 1);
-      }
-      i += 1;
-    }
+    this.m_name = CBNameToLetters(text, CBConfig.CrewNameMaxLength());
   }
 }
 
@@ -428,19 +411,6 @@ func CBCrewGunRestore(game: GameInstance, player: ref<GameObject>, k: ref<CBCrew
   }
 }
 
-// What a crew's name may be made of.
-public func CBCrewNameAlphabet() -> String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 -'.&!"
-
-func CBCrewNameTrim(text: String) -> String {
-  let s = text;
-  while StrLen(s) > 0 && Equals(StrLeft(s, 1), " ") {
-    s = StrRight(s, StrLen(s) - 1);
-  }
-  while StrLen(s) > 0 && Equals(StrRight(s, 1), " ") {
-    s = StrLeft(s, StrLen(s) - 1);
-  }
-  return s;
-}
 
 // The crew's name, or "" when V has not given it one.
 public func CBCrewNameOf(game: GameInstance) -> String {

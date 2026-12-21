@@ -138,6 +138,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.DefineCrewLife();
     this.DefineMercy();
     this.DefineCrewBars();
+    this.DefineGuide();
   }
 
   // ---- The Mod Settings page. ------------------------------------------------------------------------------
@@ -726,6 +727,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-SafeAreas-WorldStillLoading", "world still loading");
     this.Text("Cyberbane-SafeAreas-YouCannotDrawHere", "you cannot draw here");
     this.Text("Cyberbane-SafeAreas-YouAreOnAJob", "you are on a job");
+    this.Text("Cyberbane-SafeAreas-AJobIsRightHere", "there's a job going on right here");
     this.Text("Cyberbane-SafeAreas-ProtectedArea", "protected area");
     this.Text("Cyberbane-SafeAreas-SafeArea", "safe area");
     this.Text("Cyberbane-SafeAreas-NoGroundToStandOn", "no ground to stand on");
@@ -5395,6 +5397,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-MapPins-HeldDesc", "One of yours, held by the gang. Go and get them out.");
     this.Text("Cyberbane-MapPins-CounterDesc", "They want these streets back. Be here to hold them.");
     this.Text("Cyberbane-MapPins-CornerDesc", "Keeping an eye on your crew's streets. Get out and walk, and they'll come along with you.");
+    this.Text("Cyberbane-MapPins-CornerDescAsk", "Keeping an eye on your crew's streets. Talk to them if you want them along.");
     this.Text("Cyberbane-MapPins-CardDesc", "Left here for you to find. It won't stay long.");
     this.Text("Cyberbane-MapPins-HangoutDesc", "A few of them passing the time on their own streets. Stop for a word, or keep walking.");
     this.Text("Cyberbane-MapPins-BagDropDesc", "Where their bagman is taking the money. Catch him before he gets here.");
@@ -7253,6 +7256,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // The setting
     this.Text("Cyberbane-Settings-CrewTurf", "Your crew takes streets");
     this.Text("Cyberbane-Settings-CrewTurf-Desc", "Your crew counts for something on the street, and the more it counts for the more seriously people take you. Wars it wins give it a hold on that gang's streets; with enough of one it takes the district on the turf map, the beaten gang runs sooner there, people tell you your crew runs it, and the crew fund takes a street tax every day. The gang that lost it comes back at it. Off, and the crew never takes a district (wars still pay).");
+    this.Text("Cyberbane-Settings-CrewWalksWithYou", "Crew joins you on its streets");
+    this.Text("Cyberbane-Settings-CrewWalksWithYou-Desc", "In a district your crew holds, the ones hanging out on a corner come over and walk with you when you pass on foot. Off, they stay on their corner and leave you be: walk up and talk to one if you want them along, or call your crew as usual.");
   }
 
   protected func DefineCrewJobs() -> Void {
@@ -7289,6 +7294,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewHome-AskShrug1", "Your call. Doesn't mean I like it.");
     this.Text("Cyberbane-CrewHome-AskShrug2", "Fine. I'll live.");
     this.Text("Cyberbane-CrewHome-AskWhatNext", "So what now?");
+    this.Text("Cyberbane-CrewHome-AskWalkWithMe", "Come walk with me.");
     this.Text("Cyberbane-CrewHome-NextPayUs", "Honestly? Pay us what we're owed. Then we talk about what's next.");
     // {0} the gang
     this.Text("Cyberbane-CrewHome-NextHitThem", "{0} have been leaning on us. We hit them before they hit us. Start a war from the crew page and we're ready.");
@@ -7460,6 +7466,9 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-CrewLife-StoryKillCount", "Has put {0} enemies down.");
     this.Text("Cyberbane-CrewLife-GainsLegend", "They break guards and dodge like nobody else.");
     this.Text("Cyberbane-CrewDoor-JoinMyCrew", "Join my crew");
+    // {0} what holds them, in the words of the Cyberbane-SafeAreas- lines ("the NCPD are after you")
+    this.Text("Cyberbane-Api-HeldHere", "Nobody will show up here yet: {0}.");
+    this.Text("Cyberbane-Api-ConvoyEarly", "you're early. Keep out of sight, they'll be along in a moment.");
     this.Text("Cyberbane-Api-TopicShrug", "...");
     this.Text("Cyberbane-Settings-EsteemCounts", "The street makes up its own mind");
     this.Text("Cyberbane-Settings-EsteemCounts-Desc", "Each district keeps its own opinion of you. Never hurt the people there, put down the ones who prey on them and leave the beaten alive, and they stop backing away from you and start greeting you. Hurt them and they remember. Off, the street only ever fears you.");
@@ -7571,7 +7580,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-HelpSendOneHome", "{0} heads home. The rest stay with you.");
     this.Text("Cyberbane-Hud-HelpTakeBack", "Click again to take it back before you are back in the game.");
     this.Text("Cyberbane-Hud-HelpCallOne", "Calls just {0}. They join whoever's already out.");
-    this.Text("Cyberbane-Hud-HelpOrders", "Give {0} a weapon or chrome, train them, send them to war or on a job, and more.");
+    this.Text("Cyberbane-Hud-HelpOrdersFor", "Give {0} a weapon or chrome, train them, send them on a job, or let them go.");
     this.Text("Cyberbane-Hud-HelpSendCrewHome", "Everybody out with you heads home.");
     this.Text("Cyberbane-Hud-HelpCallCrew", "Calls everybody who's free, the same as the crew key.");
     // {0} eddies
@@ -9054,5 +9063,179 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Mercy-NameRanCrude0", "{0}'s Chickenshit");
     this.Text("Cyberbane-Mercy-NameRanCrude1", "Shat-and-Ran-from-{0}");
     this.Text("Cyberbane-Mercy-NameRanCrude2", "{0}'s Yellow Ass");
+  }
+
+  // The guide (UI/Guide.reds): the button on every Hub screen, and a page for each part of the mod. A page has a name for
+  // the list, a short opening text (-Text), and up to four parts (-How, -Do, -Tips, -Settings), shown under the headings
+  // below in that order. A part is a list of points, one to a line: keep every \n between them. The game puts the heading
+  // over each part and the Point line around each point. Words in quotes are a button, screen or setting, so give them
+  // the words you gave those. A page longer than the English is drawn a little smaller to fit.
+  protected func DefineGuide() -> Void {
+    this.Text("Cyberbane-Guide-Button", "Guide");
+    this.Text("Cyberbane-Guide-Close", "Close the guide");
+    this.Text("Cyberbane-Guide-Help", "How everything here works, a page at a time.");
+    this.Text("Cyberbane-Guide-Blurb", "How it all works. Pick a page on the left, or a screen above to go back.");
+    // {0} the name of a Hub screen, as on its tab
+    this.Text("Cyberbane-Guide-GoTo", "Go to the {0} screen");
+    // {0} the title of an expansion's card, e.g. The Nations
+    this.Text("Cyberbane-Guide-GoToCard", "Open {0}");
+    this.Text("Cyberbane-Guide-GoHelp", "Closes the guide and takes you there.");
+    // The headings over a page's parts.
+    this.Text("Cyberbane-Guide-Head-How", "HOW IT WORKS");
+    this.Text("Cyberbane-Guide-Head-Do", "WHAT TO DO");
+    this.Text("Cyberbane-Guide-Head-Tips", "GOOD TO KNOW");
+    this.Text("Cyberbane-Guide-Head-Settings", "IN MOD SETTINGS");
+    // {0} one point of a part, as it is written in the page's text
+    this.Text("Cyberbane-Guide-Point", "- {0}");
+    // A chapter, as a heading in the list, and its pages.
+    this.Text("Cyberbane-Guide-ChapterBasics", "The basics");
+    this.Text("Cyberbane-Guide-Start", "Start here");
+    this.Text("Cyberbane-Guide-Start-Text", "Cyberbane makes Night City remember you. The gangs, the street and the people you beat all react to what you do.");
+    this.Text("Cyberbane-Guide-Start-How", "There's nothing to switch on. Do your gigs, walk around and get into fights, and it finds you.\nHurt a gang and it sends people after you. Help one and it starts to help you.\nSomebody who gets away from you may come back later as a Rival, with a scar and a grudge.\nOnce people know your name, you can hire a crew and take streets from the gangs.\nIt starts slow. Below Street Cred 20 gangs and Rivals come less often, and apex squads and bounty hunters wait until 15.");
+    this.Text("Cyberbane-Guide-Start-Do", "Talk to people. Put your gun away, look at somebody and press F.\nOpen the Hub to see where you stand, and press \"Guide\" when you want to know how something works.");
+    this.Text("Cyberbane-Guide-Hub", "Reading the Hub");
+    this.Text("Cyberbane-Guide-Hub-Text", "The Hub is Cyberbane's tab in the game menu, after the Journal. Its seven screens run along the top.");
+    this.Text("Cyberbane-Guide-Hub-How", "Standing shows your four scores, who is on their way and any price on your head.\nGangs lists every gang and corporation and how each one sees you.\nStreets shows who holds each district, or how far your name carries there.\nRivals are the people with a personal reason to find you.\nCrew has your own people, your wars and your squads.\nTitles lists what the street calls you, and History everything you've done.");
+    this.Text("Cyberbane-Guide-Hub-Do", "Click a row to pick it. The buttons at the bottom right act on what you picked, and pointing at one tells you what it does.\nAnything you can't take back asks you to click twice.\nPress \"Show as a list\" at the top left to swap a picture for a list.\nTurn on \"Hub in the pause menu\" to open it from Escape as well.");
+    this.Text("Cyberbane-Guide-Name", "Your name and your scores");
+    this.Text("Cyberbane-Guide-Name-Text", "Four scores on the Standing screen say what the city thinks of you. Every district keeps its own opinion as well.");
+    this.Text("Cyberbane-Guide-Name-How", "Renown is how far your name has travelled. Your Street Cred gives you a start.\nDread is how frightening you are. It makes people step back, run or give up.\nVisible chrome is what people see when you walk past.\nConduct goes up when you spare people and down when you kill bystanders or somebody who gave up.");
+    this.Text("Cyberbane-Guide-Name-Do", "Win a district over by putting gangers down where people can see it, sparing people and bringing cyberpsychos in alive.\nKill a civilian and that district turns its back on you for a week.\nWear a mask and people can't be sure it's you.");
+    this.Text("Cyberbane-Guide-Talk", "Talking to people");
+    this.Text("Cyberbane-Guide-Talk-Text", "You can talk to almost anybody on the street. People answer in their own voice, and V talks back.");
+    this.Text("Cyberbane-Guide-Talk-Do", "Put your gun away, walk up and look at them, then press F, or A on a controller.\nAsk what's going on, or who runs these streets.\nBuy a Rival's hiding place or safe passage from a ganger, or pay them to call off a crew.\nGreet them, lean on them, or talk one down before anybody draws.\nTo make somebody talk, grab a ganger from behind, crouch over one you've put down, or scan one.");
+    this.Text("Cyberbane-Guide-Talk-Tips", "While you talk to one of a gang, the others hold their fire. Reach for a weapon and the talk is over.\nWhen somebody won't talk, the prompt goes grey and says why.\nFixers, vendors, ripperdocs and joytoys keep the game's own conversations.");
+    this.Text("Cyberbane-Guide-Phone", "Texts and map pins");
+    this.Text("Cyberbane-Guide-Phone-Text", "Gangs, Rivals, brokers and your crew text you. Anything with a place and a time goes on your map.");
+    this.Text("Cyberbane-Guide-Phone-How", "Some texts ask you something. Answer in the thread with the replies it offers.\nAt dawn a broker texts you what happened overnight and what is coming.\nAfter something big a pin marks the spot for a day. Point at a pin to see what it is.\nA pin under a fast travel point shows when you zoom in, or when you hide Fast Travel in the map's filters.");
+    this.Text("Cyberbane-Guide-Phone-Settings", "\"Where messages go\" sends them to the phone, to cards on screen, or nowhere.\n\"How much you hear\" spaces out the chatter. Warnings, offers and your crew always come through.\n\"How long messages stay on screen\" gives you longer to read.");
+    this.Text("Cyberbane-Guide-Peace", "Staying out of trouble");
+    this.Text("Cyberbane-Guide-Peace-Text", "Some places are always quiet, and a gang that has sent people after you can still lose you.");
+    this.Text("Cyberbane-Guide-Peace-How", "Nobody comes for you at home, which takes in your apartment's lobby and car park.\nSafe areas, jobs and story scenes are quiet too, and nobody new is sent while the police are after you.\nAfter a fight everybody backs off for a while, and a night in your own bed buys a few hours more.");
+    this.Text("Cyberbane-Guide-Peace-Do", "Change how you look, wear a mask, leave the district, ride the metro or go home. One sends them the wrong way, two may lose them.\nIf you live in a house from another mod, stand inside it and turn on \"Make where I stand a home\".");
+    this.Text("Cyberbane-Guide-Peace-Tips", "None of that shakes a gang in a vendetta with you, one with a tracker on you, or one whose streets you're on.");
+    this.Text("Cyberbane-Guide-ChapterGangs", "Gangs and Rivals");
+    this.Text("Cyberbane-Guide-Gangs", "Friends and enemies");
+    this.Text("Cyberbane-Guide-Gangs-Text", "Every gang and corporation sees you as Allied, Friendly, Neutral, Hostile or Vendetta.");
+    this.Text("Cyberbane-Guide-Gangs-How", "Kill their people and you slide down. Do them favours, fight beside them or hurt their enemies and you climb.\nHostile gangs send crews after you, and in a vendetta their people shoot on sight.\nFriendly gangs help you and charge you less, and now and then they ask for something back.");
+    this.Text("Cyberbane-Guide-Gangs-Do", "Pick a gang on the Gangs screen to see where you stand with them and why.\nPay an enemy off for real peace, or pay less every few days to be left alone, which makes them richer and you look weaker.");
+    this.Text("Cyberbane-Guide-Gangs-Settings", "\"How gangs and corps see you\" puts any of them where you want them, and \"Factions\" switches one off.");
+    this.Text("Cyberbane-Guide-Hunted", "When they come for you");
+    this.Text("Cyberbane-Guide-Hunted-Text", "A gang that hates you sends people after you in its own time. The Standing screen shows whose turn is next.");
+    this.Text("Cyberbane-Guide-Hunted-How", "They come sooner if you've just hurt them, if you're on their streets, and at night.\nA scout often comes first. Stop the scout or pay them off and the crew never finds you.\nSometimes a crew waits for you on a road you're driving.\nWhen most of a crew is down the rest run, and they may come back with more.\nKill enough of one gang and it sends its apex squad, its best fighters, ready for your level and your chrome.");
+    this.Text("Cyberbane-Guide-Hunted-Settings", "\"How eager gangs are\" and \"Apex squads\" turn it down or off.\nNobody appears within 25 metres of you. \"Nearest an enemy appears (metres)\" moves that out to 100.");
+    this.Text("Cyberbane-Guide-Price", "A price on your head");
+    this.Text("Cyberbane-Guide-Price-Text", "Make somebody angry enough and they put money on you. Hunters come, one or two at a time, for as long as the price stands.");
+    this.Text("Cyberbane-Guide-Price-How", "It can be a gang that wants blood, a corporation that hates you, or a top Rival.\nA corporation that wants you dead sends its own kill teams as well.\nSome hunters leave a tracker on you, and for half a day the people after you know where you are.\nA gang that has buried a lot of people because of you can call open season, with a fresh crew every hour for a day.");
+    this.Text("Cyberbane-Guide-Price-Do", "The Standing screen shows who is paying and how much, and you can pay it off there.\nSpend a minute somewhere safe and you find a tracker and dig it out.");
+    this.Text("Cyberbane-Guide-Price-Settings", "\"A price on your head\", \"Trackers\", \"Open season\" and \"The corporations hire killers\" each switch one off.");
+    this.Text("Cyberbane-Guide-Losing", "Losing a fight");
+    this.Text("Cyberbane-Guide-Losing-Text", "Going down to a gang doesn't have to be the end.");
+    this.Text("Cyberbane-Guide-Losing-How", "A gang that hates you most finishes it.\nThe rest name a price: eddies, one of your cars, or a few days out of the district. Answer fast or they take your cash.\nA gang whose people you've spared may just gloat and leave.\nLose to one gang again, or keep running from its Rivals, and it gives you a name. Its people are harder to scare while the name sticks.");
+    this.Text("Cyberbane-Guide-Losing-Do", "Set \"Give up (key)\" to give up in the middle of a fight.\nIf you promised to stay out of a district, stay out. You get one warning.\nBeat one of the gang's crews or kill one of its Rivals and the name goes, the promise is off and your cars come home.");
+    this.Text("Cyberbane-Guide-Losing-Settings", "\"At their mercy\" turns all of this off.");
+    this.Text("Cyberbane-Guide-Rivals", "Rivals");
+    this.Text("Cyberbane-Guide-Rivals-Text", "A Rival is somebody who walked away from you. They have a name, a face and a memory, and they come back tougher.");
+    this.Text("Cyberbane-Guide-Rivals-How", "You make one when somebody escapes a fight, when you let somebody live, or when somebody kills you.\nThey climb in their gang while you're busy. At the top they carry chrome worth taking, bring bodyguards and fight like a boss.\nSome have a weak spot, and somebody on the street knows it.\nKilling one usually ends it, though family may take their place and some people don't stay dead.");
+    this.Text("Cyberbane-Guide-Rivals-Do", "Put one down without killing them, look at them and talk. Let them go, make them give up another Rival, run them out of the city, shame them, or ask them to work for you.");
+    this.Text("Cyberbane-Guide-Rivals-Settings", "\"Max active Rivals\" and \"Rival strength\" set how many there are and how hard they hit.");
+    this.Text("Cyberbane-Guide-RivalDeal", "Dealing with a Rival");
+    this.Text("Cyberbane-Guide-RivalDeal-Text", "You don't have to wait for a Rival to find you.");
+    this.Text("Cyberbane-Guide-RivalDeal-How", "A strong Rival may move into a place you cleared on an old gig. It goes on your map, with their crew and everything they own inside.\nWhen one gets close and nobody has fired yet, you can talk. Stare them down, draw first, walk away, or make it just the two of you.");
+    this.Text("Cyberbane-Guide-RivalDeal-Do", "Pick one on the Rivals screen and read their file: what you did to them, what they did to you and how high they've climbed.\nPay to learn where they're lying low and catch them on your terms.\nPress \"Call them out\" and they come to a place you name, with their people.\nAsk a ganger where a Rival is hiding, and pay for it or frighten it out of them.\nPress \"Forget this rival\" to take one off the board for good.");
+    this.Text("Cyberbane-Guide-ChapterStreets", "The streets");
+    this.Text("Cyberbane-Guide-Events", "Gang events near you");
+    this.Text("Cyberbane-Guide-Events-Text", "Gangs hold funerals, parties, arms deals, shakedowns and sit-downs. You hear about them, and they go on your map with a time.");
+    this.Text("Cyberbane-Guide-Events-Do", "Be there when it starts. If you're early, wait out of sight or skip to the hour from the Standing screen.\nWalk up to one side before the shooting starts and say you're with them, and they fight beside you.\nA gang that likes you may invite you to its sit-down. Stand close when it's settled and you speak for them.\nBreak one up with a gun and you take what was on the table, and maybe make a Rival.");
+    this.Text("Cyberbane-Guide-Events-Tips", "They wait a while if you're late, and if something holds them up a message tells you.");
+    this.Text("Cyberbane-Guide-Events-Settings", "\"Skip time (key)\" skips to the hour without opening the Hub.\n\"How often gangs get together\" sets the pace.");
+    this.Text("Cyberbane-Guide-Money", "Bagmen, favours and debts");
+    this.Text("Cyberbane-Guide-Money-Text", "There's money moving on every street, and some of it can end up yours.");
+    this.Text("Cyberbane-Guide-Money-How", "Bagmen carry a gang's money across the district, and one who sees trouble coming runs.\nA bag holds eddies or goods. Sell the goods to the owners' enemies for a good price, or back to the owners for half.\nFriendly gangers sometimes need a hand, often with a debt. Some debtors pay because they've heard of you and others would rather fight.");
+    this.Text("Cyberbane-Guide-Money-Do", "Walk up to a bagman with your gun put away.\nAsk a friendly ganger if they need a hand.\nAsk where a gang's people hang out, and its home goes on your map.");
+    this.Text("Cyberbane-Guide-Money-Tips", "A gang that fears you may start paying you, and shops on friendly streets charge you less.");
+    this.Text("Cyberbane-Guide-Bianca", "Bianca V's contracts");
+    this.Text("Cyberbane-Guide-Bianca-Text", "Bianca V is the corporations' middleman. Now and then she texts you work from one that doesn't hate you.");
+    this.Text("Cyberbane-Guide-Bianca-How", "The job is one of a competitor's people, at a place on your map, with two bodyguards.\nYou have about an hour. Put the target down and you're paid well, and the client thinks better of you.\nThe corporation that lost somebody thinks worse of you.\nShe also passes on what the corporations have to say, and warns you when one of them turns on you.");
+    this.Text("Cyberbane-Guide-Bianca-Tips", "With the Corpo Expansion she has a lot more work, and it has its own pages in this guide.");
+    this.Text("Cyberbane-Guide-Bianca-Settings", "\"Work for the corporations\" turns her contracts off.");
+    this.Text("Cyberbane-Guide-ChapterCrew", "Your crew");
+    this.Text("Cyberbane-Guide-CrewFind", "Finding your people");
+    this.Text("Cyberbane-Guide-CrewFind-Text", "Your crew is up to five people who fight for you. Most start as Rookies, and every one has a temper, a past and your number.");
+    this.Text("Cyberbane-Guide-CrewFind-Do", "Talk to a ganger whose gang isn't against you and ask them to join. The bigger your name there, the likelier a yes.\nSpare a Rival, then ask them the next time you put them down or when they text you.\nFrighten a ganger badly enough and they join on the spot.\nBrokers text you about solos for hire, more often while your crew is small. Hire one on the Crew screen.\nA gang that likes you may put forward one of its own.");
+    this.Text("Cyberbane-Guide-CrewFind-Tips", "Each ganger answers you once.");
+    this.Text("Cyberbane-Guide-CrewFind-Settings", "\"Your crew\" turns the whole crew off, and \"Frightened into joining\" sets how often a scared ganger joins.");
+    this.Text("Cyberbane-Guide-CrewCall", "Calling them");
+    this.Text("Cyberbane-Guide-CrewCall-Text", "Your crew stays out of the way until you call.");
+    this.Text("Cyberbane-Guide-CrewCall-How", "Three come to a fight and go home when it's over. With nothing to fight, two walk with you.\nThey come to gigs and side jobs and ride in your car, and whoever has no seat follows in their own.\nThey stay out of the main story and safe places, and say why when they can't come.");
+    this.Text("Cyberbane-Guide-CrewCall-Do", "On the phone, open My crew and send \"Need you. Now.\"\nIn the Hub, press \"Call your crew\" on the Crew screen, or set \"Call your crew (key)\".\nFor just one of them, pick them on the Crew screen and use the first button, or write to them in their own thread.");
+    this.Text("Cyberbane-Guide-CrewCall-Settings", "\"Your crew on jobs\" sets where they may come, and \"Crew joins you on its streets\" whether they walk over to you.");
+    this.Text("Cyberbane-Guide-CrewLoyalty", "Keeping them loyal");
+    this.Text("Cyberbane-Guide-CrewLoyalty-Text", "Loyalty decides whether your people stand by you. The Hub warns you when somebody's is running low.");
+    this.Text("Cyberbane-Guide-CrewLoyalty-How", "Be hard on them and they remember it. Let loyalty run low and somebody sells you out or turns on you.\nThey can be hurt and be out for a few hours, or die. The crew buries its own the next evening and remembers whether you came.\nNow and then, when a hit would have killed you, one of them gets you back on your feet.");
+    this.Text("Cyberbane-Guide-CrewLoyalty-Do", "Sit with them, share a drink at home, thank them or write to ask how they are. Each counts once a day.\nWhen they ask for a day off, their cut, a better gun or a ripperdoc, give them an answer.\nWhen their cut is owed, pay it on the Crew view.");
+    this.Text("Cyberbane-Guide-CrewLoyalty-Settings", "\"Your crew can die\" and \"Betrayal\" are under Your crew.");
+    this.Text("Cyberbane-Guide-CrewWork", "Gear and ranks");
+    this.Text("Cyberbane-Guide-CrewWork-Text", "Your people get better by winning fights, and by what you give them.");
+    this.Text("Cyberbane-Guide-CrewWork-How", "They climb from Rookie to Legend by winning fights, and a Legend fights close to your own level.\nA Soldier can go after a gang's bag, a Veteran after one of your Rivals, and a Lieutenant brings a squad.");
+    this.Text("Cyberbane-Guide-CrewWork-Do", "Pick somebody on the Crew screen and press \"Orders for\" and their name.\nGive them a weapon from your bag, and they fight the way it does.\nPut your spare chrome in them. The list shows what a piece changes before you choose.\nSend them to train, or spar with them yourself.");
+    this.Text("Cyberbane-Guide-CrewWork-Settings", "\"How hard your crew has it\" sets how fast they climb and how hard their wars are.");
+    this.Text("Cyberbane-Guide-CrewJobs", "Jobs and the crew fund");
+    this.Text("Cyberbane-Guide-CrewJobs-Text", "When you don't need them beside you, your people can work.");
+    this.Text("Cyberbane-Guide-CrewJobs-How", "What they bring in goes to the crew fund, which pays their cut every week.\nThe fund buys a training room, an armoury, a second car and a stronghold.\nWhoever runs the money drops it at your place every couple of days, and can get jumped on the way.");
+    this.Text("Cyberbane-Guide-CrewJobs-Do", "In their orders, set them to earn, look for people, watch your house or run the crew's money.\nPress \"Send them on a job\" to send one after a gang's bag or one of your Rivals. You see the odds first.\nPut money of your own into the crew fund on the Crew view.");
+    this.Text("Cyberbane-Guide-CrewJobs-Settings", "\"Crew jobs and the crew fund\" turns this off, and \"The weekly cut\" sets their pay.");
+    this.Text("Cyberbane-Guide-CrewHome", "Home and stronghold");
+    this.Text("Cyberbane-Guide-CrewHome-Text", "Give your crew a home and they're there when you walk in.");
+    this.Text("Cyberbane-Guide-CrewHome-How", "A few of them are there when you walk in, talking or arguing about the coffee, and the first one to see you says hello.\nBring somebody home for the night and they clear out.\nA gang at war with your crew knows where you live. If they come for the house you hear about it, and you meet them outside.");
+    this.Text("Cyberbane-Guide-CrewHome-Do", "Stand in one of your apartments, open the Crew view and make it the crew's home. The hurt heal faster there.\nBuy the stronghold from the crew fund and pick which home it is, and they move in. With the armoury too, crates of guns and chrome land in its stash every week.\nSet somebody to watch the house and they stand at your door and in the car park while you're in.");
+    this.Text("Cyberbane-Guide-CrewHome-Settings", "\"Guards at home\" sets how many stand guard, from 0 to 3.");
+    this.Text("Cyberbane-Guide-CrewSquads", "Squads");
+    this.Text("Cyberbane-Guide-CrewSquads-Text", "Once somebody makes Lieutenant they start bringing people of their own, a squad.");
+    this.Text("Cyberbane-Guide-CrewSquads-How", "A squad starts at four and grows to twelve at Legend. Its people come from the streets your crew holds and from your name, so it takes time.\nEach squad does one thing. There are fighters, lookouts, hitters, hustlers, guards and medics.\nAll of them count in a war, a few stand beside you when you lead an attack, and between wars they have quieter work.\nSquads are paid from the crew fund, except hustlers, who pay their own way.");
+    this.Text("Cyberbane-Guide-CrewSquads-Do", "Click a squad on the Squads view to pick it.\nRename it, change what it does while it's still small, or hand it to somebody else when its leader is gone.");
+    this.Text("Cyberbane-Guide-CrewLeave", "Sending home, letting go");
+    this.Text("Cyberbane-Guide-CrewLeave-Text", "Your people can go home for now, or leave the crew for good.");
+    this.Text("Cyberbane-Guide-CrewLeave-How", "Whoever leaves gives back anything of yours they carried.\nA Veteran or better retires instead, with \"Let them retire\", and stays a friend on the street who still sends word.\nPeople also leave on their own if you give them enough reasons.");
+    this.Text("Cyberbane-Guide-CrewLeave-Do", "Press \"Send your crew home\" on the Crew screen, tell them on the phone, or use your key. They're still yours.\nTo let somebody go, pick them in the Roster on the Crew screen and press \"Orders for\" and their name, then \"Let them go\" twice.\nIf they're out with you, send them home first.");
+    this.Text("Cyberbane-Guide-ChapterWar", "War and territory");
+    this.Text("Cyberbane-Guide-WarStart", "Starting a war");
+    this.Text("Cyberbane-Guide-WarStart-Text", "With a crew behind you, you can go to war with a gang and take its streets.");
+    this.Text("Cyberbane-Guide-WarStart-How", "Lead it and the crew waits at the pin up to three hours. Being there counts for a lot, and walking away loses it.\nSent alone, they go in within the hour.\nScout first. A fight you go into blind may be an ambush.\nWar on a friend is a betrayal that your other friends remember.");
+    this.Text("Cyberbane-Guide-WarStart-Do", "On the Crew screen, open the War view, press \"Go to war\" and pick a gang.\nOrder them to hit the gang's corners, raid a stash, go after a lieutenant, scout, or hold what you have.\nChoose who goes, then press \"Lead it yourself\" or \"Send them\".");
+    this.Text("Cyberbane-Guide-WarStart-Settings", "Give no order for a few hours and your second gives one. \"Your second runs the wars\" off makes the crew wait for you.");
+    this.Text("Cyberbane-Guide-WarEnd", "Winning and losing a war");
+    this.Text("Cyberbane-Guide-WarEnd-Text", "A war ends with terms, a broken gang, or you calling it off.");
+    this.Text("Cyberbane-Guide-WarEnd-How", "They hit back every few hours at your corners, your people out on jobs, or your home. Lookouts warn you, and if you get there in time you fight beside your people.\nA worn-out gang asks for terms: money, its streets, a lieutenant, or working for you. When you're the one losing, they name the terms.\nA gang you break stays broken for weeks.");
+    this.Text("Cyberbane-Guide-WarEnd-Do", "Answer terms on the War view. Refuse them and the last move is their boss, with you at the door.\nIf one of yours is taken, pay for them, trade one of theirs, or go and get them within three days.\nSell back somebody of theirs you're holding, or turn them.\nYou can call a war off at any time, and they remember it.");
+    this.Text("Cyberbane-Guide-WarEnd-Tips", "Every war gets a name and a page in History.");
+    this.Text("Cyberbane-Guide-Territory", "Streets you hold");
+    this.Text("Cyberbane-Guide-Territory-Text", "Win fights in a district and your crew gets a foothold there. Get enough and the district is yours.");
+    this.Text("Cyberbane-Guide-Territory-How", "Your people stand on its corners. Half of what it makes goes to the crew fund and the shops keep the other half for you.\nWhoever lost it wants it back. You get a few hours' warning and a place on your map, and staying away loses you ground.\nGangs take streets from each other too, with or without you.");
+    this.Text("Cyberbane-Guide-Territory-Do", "Walk up to a shopkeeper there to collect.\nPut a Lieutenant in charge of each district on the Crew view. A district with nobody in charge brings in half.\nSee who holds what on the Streets screen.");
+    this.Text("Cyberbane-Guide-Territory-Settings", "\"Turf wars\" off keeps every gang on its own streets.");
+    this.Text("Cyberbane-Guide-Share", "Sharing a district");
+    this.Text("Cyberbane-Guide-Share-Text", "A gang that counts you as a friend may offer to run a district together with your crew.");
+    this.Text("Cyberbane-Guide-Share-How", "They text you once your crew means something on the streets, and after that the offer waits on their page on the Gangs screen.\nSay yes and the gangs in the way turn on you. You fight them one at a time, about a day apart, with your friends beside you.\nThen the streets are split, and your share goes to the crew fund every day.");
+    this.Text("Cyberbane-Guide-Share-Do", "Every few days somebody tries to take it back. Go yourself, send some of your people, or say no.\nLose and you lose ground. Let your friends down three times in a row and the deal is off.");
+    this.Text("Cyberbane-Guide-Share-Tips", "Nobody shares Dogtown or City Center.");
+    this.Text("Cyberbane-Guide-ChapterYou", "You");
+    this.Text("Cyberbane-Guide-Titles", "Titles and fighting styles");
+    this.Text("Cyberbane-Guide-Titles-Text", "Do enough of one thing and the street finds a word for you. How you fight gets a name as well.");
+    this.Text("Cyberbane-Guide-Titles-How", "Each title does something while you go by it. The Titles screen shows what earns each one and what it does.\nYour fighting style comes from what you do most. You can be a Butcher, a Ghost, an Operator, a Brawler, a Netrunner or Chromed.\nPeople talk about how you fight and gangs prepare for it. Fight another way for a while and it changes.");
+    this.Text("Cyberbane-Guide-Titles-Do", "Click a title you've earned to wear it, or leave it on \"Automatic\".\nThe History screen shows how strong each style is.");
+    this.Text("Cyberbane-Guide-Titles-Settings", "\"Title effects\" and \"Gangs adapt to how you fight\" turn those off.");
+    this.Text("Cyberbane-Guide-Story", "Your story so far");
+    this.Text("Cyberbane-Guide-Story-Text", "History is the street's ledger of what you did, where, and who it was done to.");
+    this.Text("Cyberbane-Guide-Story-Do", "The button at the top left shows one kind of thing at a time.\nPress \"Tell my story\" and it's told the way somebody in a bar would tell it.\n\"Start over\" wipes everything Cyberbane knows about this playthrough. Your gigs, gear and the rest of your save stay.\nIf you change your mind, press \"Undo the last Start over\" and load a save from before it.");
+    this.Text("Cyberbane-Guide-Story-Tips", "Each playthrough keeps its own record. If two of your characters got theirs mixed up, turn on \"This save is another character\" in one of them.");
+    this.Text("Cyberbane-Guide-Settings", "Making it yours");
+    this.Text("Cyberbane-Guide-Settings-Text", "Everything can be turned up, down or off in Mod Settings, under Cyberbane. The first page has what most people change.");
+    this.Text("Cyberbane-Guide-Settings-How", "\"Preset\" sets the mood in one go. Subtle, Default and Dramatic go from quiet to loud, Blood feud puts Rivals first, Turf war the gangs, and Quiet life leaves hardly anybody after you.\nHow often they come has how eager gangs and Rivals are, and the break after each fight.\nYour crew has how hard your crew has it and what they may do.\nReputation and money has how fast your name grows and how much Cyberbane pays.\nMessages and HUD has what you see on screen and for how long.");
+    this.Text("Cyberbane-Guide-Settings-Tips", "Point at a setting to read what it does.\n\"Factions\" switches off any gang you'd rather not deal with.");
+    this.Text("Cyberbane-Guide-Trouble", "If something seems wrong");
+    this.Text("Cyberbane-Guide-Trouble-Text", "Cyberbane usually tells you why something isn't happening, and these are the places to look.");
+    this.Text("Cyberbane-Guide-Trouble-Do", "If nobody ever comes, the Standing screen says why. You may be at home, on a job or in a safe area, or the police are after you, or everybody is resting.\nIf nobody is at a pin, check its time. A message says what is holding them up.\nIf somebody won't talk, put your weapon away. The grey prompt says why.\nIf your crew won't come, point at the button and it says why.\nIf Mod Settings shows codes like Cyberbane-Settings-Enabled, update Codeware and RED4ext for your game version.");
+    this.Text("Cyberbane-Guide-Trouble-Tips", "Early on it's slow on purpose.\nReport a bug on the mod's Nexus page, with your game version.");
   }
 }
