@@ -5,6 +5,23 @@
 
 public func CBRivalPinTag() -> String = "CB_RIVAL|"
 
+// The variants Cyberbane's pins are put down with (UI/MapPins.reds, CBPlacePinData; UI/Tracking.reds): its own with
+// TweakXL, the apartment's without. Told from the variant alone, which the map hands over with the pin.
+public func CBOurPinVariant(v: gamedataMappinVariant) -> Bool {
+  return Equals(v, gamedataMappinVariant.CPO_PingLootVariant) || Equals(v, gamedataMappinVariant.ApartmentVariant);
+}
+
+// A pin's caption: the one place Cyberbane reads a pin's name (crash rule 19). Never the name of a pin of another
+// variant, the game's or another mod's: some of those have no name behind them, and asking for it ended the game
+// (3.0.9, CustomMapMarkers' pins among them). "" for those. The map's own pin making (CreateMappinUIProfile on the world
+// map, run in parallel jobs) never comes here at all: it goes by the variant it is handed (UI/MapPins.reds).
+public func CBPinCaption(mappin: wref<IMappin>) -> String {
+  if !IsDefined(mappin) || !CBOurPinVariant(mappin.GetVariant()) {
+    return "";
+  }
+  return mappin.GetDisplayName();
+}
+
 public func CBRivalPinCaption(name: String) -> String {
   return CBRivalPinTag() + name;
 }
@@ -26,7 +43,7 @@ public func CBMarkedPinCaption(name: String, note: String) -> String {
 }
 
 public func CBIsMarkedPin(mappin: wref<IMappin>) -> Bool {
-  return IsDefined(mappin) && StrBeginsWith(mappin.GetDisplayName(), CBRivalPinTag() + CBMarkedPinMark());
+  return IsDefined(mappin) && StrBeginsWith(CBPinCaption(mappin), CBRivalPinTag() + CBMarkedPinMark());
 }
 
 // The name or the line of a marked pin's caption.
@@ -36,7 +53,7 @@ func CBMarkedPinPart(mappin: wref<IMappin>, note: Bool) -> String {
 
 // The title or the line of a caption that carries both, after its mark.
 func CBPinCaptionPart(mappin: wref<IMappin>, mark: String, note: Bool) -> String {
-  let caption = mappin.GetDisplayName();
+  let caption = CBPinCaption(mappin);
   let skip = StrLen(CBRivalPinTag()) + StrLen(mark);
   let body = StrMid(caption, skip, StrLen(caption) - skip);
   let name: String;
@@ -57,15 +74,15 @@ public func CBEventPinCaption(text: String, opt desc: String) -> String {
 }
 
 public func CBIsEventPin(mappin: wref<IMappin>) -> Bool {
-  return IsDefined(mappin) && StrBeginsWith(mappin.GetDisplayName(), CBRivalPinTag() + CBEventPinMark());
+  return IsDefined(mappin) && StrBeginsWith(CBPinCaption(mappin), CBRivalPinTag() + CBEventPinMark());
 }
 
 public func CBIsMemoryPin(mappin: wref<IMappin>) -> Bool {
-  return IsDefined(mappin) && StrBeginsWith(mappin.GetDisplayName(), CBRivalPinTag() + CBMemoryPinMark());
+  return IsDefined(mappin) && StrBeginsWith(CBPinCaption(mappin), CBRivalPinTag() + CBMemoryPinMark());
 }
 
 public func CBMemoryPinId(mappin: wref<IMappin>) -> Int32 {
-  let caption = mappin.GetDisplayName();
+  let caption = CBPinCaption(mappin);
   let skip = StrLen(CBRivalPinTag()) + StrLen(CBMemoryPinMark());
   return StringToInt(StrMid(caption, skip, StrLen(caption) - skip));
 }
@@ -74,7 +91,7 @@ public func CBIsHunterPin(mappin: wref<IMappin>) -> Bool {
   if !IsDefined(mappin) {
     return false;
   }
-  return StrBeginsWith(mappin.GetDisplayName(), CBRivalPinTag() + CBHunterPinMark());
+  return StrBeginsWith(CBPinCaption(mappin), CBRivalPinTag() + CBHunterPinMark());
 }
 
 // One of ours? Runs for every pin the game draws, so it stays this small.
@@ -82,7 +99,7 @@ public func CBIsRivalPin(mappin: wref<IMappin>) -> Bool {
   if !IsDefined(mappin) {
     return false;
   }
-  return StrBeginsWith(mappin.GetDisplayName(), CBRivalPinTag());
+  return StrBeginsWith(CBPinCaption(mappin), CBRivalPinTag());
 }
 
 // The Rival's name, out of the caption; or a remembered place's title, worked out now.
@@ -96,7 +113,7 @@ public func CBRivalPinName(mappin: wref<IMappin>) -> String {
   if CBIsEventPin(mappin) {
     return CBPinCaptionPart(mappin, CBEventPinMark(), false);
   }
-  let caption = mappin.GetDisplayName();
+  let caption = CBPinCaption(mappin);
   let skip = StrLen(CBRivalPinTag());
   if CBIsHunterPin(mappin) {
     skip += StrLen(CBHunterPinMark());
@@ -205,7 +222,8 @@ public func SetData(const data: script_ref<WorldMapTooltipData>, menu: ref<World
 public func CreateMappinUIProfile(mappin: wref<IMappin>, mappinVariant: gamedataMappinVariant,
                                   customData: ref<MappinControllerCustomData>) -> MappinUIProfile {
   let profile = wrappedMethod(mappin, mappinVariant, customData);
-  if !CBIsRivalPin(mappin) || CBIsHunterPin(mappin) || CBIsMarkedPin(mappin) {
+  // The variant handed over first: no other pin is ever read here (crash rule 19).
+  if !CBOurPinVariant(mappinVariant) || !CBIsRivalPin(mappin) || CBIsHunterPin(mappin) || CBIsMarkedPin(mappin) {
     return profile;
   }
   // Above a fast travel point on the same spot; without TweakXL, level with one, which is as high as the game's own go.

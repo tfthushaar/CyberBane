@@ -47,6 +47,8 @@ foreach ($p in @($scc, $vanilla, $cwScripts, $msDir)) {
 & (Join-Path $PSScriptRoot 'check_wraps.ps1')
 # No array search or size is handed an array straight from a call (crash rule 14, see check_array_temps.ps1).
 & (Join-Path $PSScriptRoot 'check_array_temps.ps1')
+# No map pin is read unless it is one of ours, and none while the world map makes it (crash rule 19, see check_pins.ps1).
+& (Join-Path $PSScriptRoot 'check_pins.ps1')
 # No class a save already holds has its saved fields changed (see check_saved_fields.ps1).
 & (Join-Path $PSScriptRoot 'check_saved_fields.ps1')
 # No function is declared twice (see check_duplicates.ps1).

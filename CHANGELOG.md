@@ -4,7 +4,18 @@ The major changes in each version, newest first. Your progress always carries ov
 
 The expansions keep their own: [Nomad Expansion changelog](https://github.com/tfthushaar/CyberBane-MADMAX/blob/main/CHANGELOG.md) · [Corpo Expansion changelog](https://github.com/tfthushaar/CyberBane-CORPOCUNT/blob/main/CHANGELOG.md)
 
-**Jump to:** [3.0](#30) · [2.9](#29) · [2.8](#28) · [2.7](#27) · [2.6](#26) · [2.5](#25) · [2.4](#24) · [2.0 to 2.3](#20-to-23) · [1.x](#1x) · [0.1](#01)
+**Jump to:** [3.10](#310) · [3.0](#30) · [2.9](#29) · [2.8](#28) · [2.7](#27) · [2.6](#26) · [2.5](#25) · [2.4](#24) · [2.0 to 2.3](#20-to-23) · [1.x](#1x) · [0.1](#01)
+
+## 3.10
+
+### 3.10.0 (22 December 2026)
+**Fixed**
+- **No more crash opening the map:** Pressing M could end the game, most often near one of Cyberbane's pins or with
+  another mod's markers on the map (CustomMapMarkers among them). Cyberbane now leaves every pin that isn't its own
+  alone, and never looks at a pin while the map is still putting it down.
+- Cyberbane's pins still sit above fast travel points on the map. Places the map only remembers now sit there too.
+
+**Updating:** extract over 3.0.9. Progress carries over. Corpo 1.0.12 and Nomad 1.0.9 are unchanged and work with it.
 
 ## 3.0
 

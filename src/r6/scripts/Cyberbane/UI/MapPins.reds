@@ -38,19 +38,20 @@ public func CBPlacePinData(caption: String, opt mapOnly: Bool) -> MappinData {
 }
 
 // Our variant has no profile of its own for the pin in the world: it borrows the one the game gives an apartment,
-// which is what our pins wore before.
+// which is what our pins wore before. Decided by the variant handed over, never by reading the pin (crash rule 19):
+// nothing in the game puts a pin down with this one, and with TweakXL every pin of ours wears it.
 @wrapMethod(WorldMappinsContainerController)
 public func CreateMappinUIProfile(mappin: wref<IMappin>, mappinVariant: gamedataMappinVariant,
                                   customData: ref<MappinControllerCustomData>) -> MappinUIProfile {
-  if Equals(mappinVariant, gamedataMappinVariant.CPO_PingLootVariant) && CBIsRivalPin(mappin) {
+  if Equals(mappinVariant, gamedataMappinVariant.CPO_PingLootVariant) {
     return wrappedMethod(mappin, gamedataMappinVariant.ApartmentVariant, customData);
   }
   return wrappedMethod(mappin, mappinVariant, customData);
 }
 
-// On the map every pin of the game's is drawn at the same height, so which of two on one spot is seen is luck, and on the
-// minimap a fast travel point is drawn above ours. Work V is sent to is often at a fast travel point, so the pins that
-// mean something to do are drawn above the rest (map.yaml has the height). What the map only remembers stays with the rest.
+// On the minimap a fast travel point is drawn above ours. Work V is sent to is often at a fast travel point, so the pins
+// that mean something to do are drawn above the rest (map.yaml has the height). What the map only remembers stays with the
+// rest. On the world map every pin of ours goes on top (below), since that one may not read the pin.
 public func CBPinOnTop(mappin: wref<IMappin>) -> Bool {
   if !CBIsRivalPin(mappin) {
     return false;
@@ -64,11 +65,14 @@ public func CBPinOnTop(mappin: wref<IMappin>) -> Bool {
 }
 
 // Not on the map a fast travel terminal opens: there the point under one of ours is what V is picking.
+// The world map makes its pins in parallel jobs while the game goes on adding and taking pins away, so nothing here
+// reads the pin (crash rule 19): reading every pin's name here ended the game in 3.0.9. It goes by the variant it is
+// handed, which with TweakXL (the only way this profile exists) every pin of ours wears and nothing of the game's does.
 @wrapMethod(WorldMapMenuGameController)
 public func CreateMappinUIProfile(mappin: wref<IMappin>, mappinVariant: gamedataMappinVariant,
                                   customData: ref<MappinControllerCustomData>) -> MappinUIProfile {
   let profile = wrappedMethod(mappin, mappinVariant, customData);
-  if CBPinOnTop(mappin) && !this.IsFastTravelEnabled()
+  if Equals(mappinVariant, gamedataMappinVariant.CPO_PingLootVariant) && !this.IsFastTravelEnabled()
      && IsDefined(TweakDBInterface.GetMappinUIRuntimeProfileRecord(t"MapMappinUIProfile.CBPlace")) {
     return MappinUIProfile.Create(r"base\\gameplay\\gui\\fullscreen\\world_map\\mappins\\default_mappin.inkwidget",
                                   t"MappinUISpawnProfile.Always", t"MapMappinUIProfile.CBPlace");
