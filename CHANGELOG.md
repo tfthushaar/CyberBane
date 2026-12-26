@@ -4,11 +4,11 @@ The major changes in each version, newest first. Your progress always carries ov
 
 The expansions keep their own: [Nomad Expansion changelog](https://github.com/tfthushaar/CyberBane-MADMAX/blob/main/CHANGELOG.md) · [Corpo Expansion changelog](https://github.com/tfthushaar/CyberBane-CORPOCUNT/blob/main/CHANGELOG.md)
 
-**Jump to:** [3.10](#310) · [3.0](#30) · [2.9](#29) · [2.8](#28) · [2.7](#27) · [2.6](#26) · [2.5](#25) · [2.4](#24) · [2.0 to 2.3](#20-to-23) · [1.x](#1x) · [0.1](#01)
+**Jump to:** [3.1](#31) · [3.10](#310) · [3.0](#30) · [2.9](#29) · [2.8](#28) · [2.7](#27) · [2.6](#26) · [2.5](#25) · [2.4](#24) · [2.0 to 2.3](#20-to-23) · [1.x](#1x) · [0.1](#01)
 
-## 3.10
+## 3.1
 
-### 3.10.1 (26 December 2026)
+### 3.1.0 (26 December 2026)
 **New**
 - **Pay a gang to call off its Rival (experimental):** Talk to someone from a gang that's friendly with you or allied,
   pick "Let's talk business" and ask them to make one of their Rivals stop. Pay their price and that Rival is square
@@ -48,6 +48,8 @@ and `Cyberbane-StreetTalk-NeedAHandNotYet`. Replaced: `Cyberbane-CrewJobs-IllRun
 `Cyberbane-Guide-Rivals-Settings` and `Cyberbane-Guide-CrewWork-Do`.
 
 **Updating:** extract over 3.10.0. Progress carries over. Corpo 1.0.12 and Nomad 1.0.9 are unchanged and work with it.
+
+## 3.10
 
 ### 3.10.0 (22 December 2026)
 **Fixed**
