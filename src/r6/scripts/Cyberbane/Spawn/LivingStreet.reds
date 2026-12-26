@@ -883,13 +883,31 @@ public class CBStreetLife {
   // Has this one got work for V? "Three Tyger Claws on one corner and all of them had a favour for me": any friendly
   // ganger had one, every time, while none was open.
   public func HasWorkFor(game: GameInstance, npc: ref<ScriptedPuppet>, faction: CName) -> Bool {
-    if this.FavourOpen() || !IsDefined(npc) || Equals(faction, n"") || this.GangResting(game, faction) {
+    return this.GivesWork(npc, faction) && StrLen(this.FavourHeldWhy(game, faction)) == 0;
+  }
+
+  // One of the few with something to hand out, whether or not it can be handed out now.
+  public func GivesWork(npc: ref<ScriptedPuppet>, faction: CName) -> Bool {
+    if !IsDefined(npc) || Equals(faction, n"") {
       return false;
     }
     if npc.cbFavourRoll == 0 {
       npc.cbFavourRoll = RandF() < CBConfig.FavourGiverChance() ? 1 : 2;
     }
     return npc.cbFavourRoll == 1;
+  }
+
+  // Why their work waits, as the greyed line says it, or "". One job at a time, a corporation's included, and a gang
+  // that has just given V one has nothing more for a few hours. The line used to vanish then without a word, and
+  // players took the favours for removed.
+  public func FavourHeldWhy(game: GameInstance, faction: CName) -> String {
+    if this.FavourOpen() {
+      return CBTf(n"Cyberbane-StreetTalk-NeedAHandAfterYourJob", [CBFactionLabel(this.m_favFaction)]);
+    }
+    if this.GangResting(game, faction) {
+      return CBT(n"Cyberbane-StreetTalk-NeedAHandNotYet");
+    }
+    return "";
   }
 
   private func GangResting(game: GameInstance, faction: CName) -> Bool {
@@ -972,7 +990,7 @@ public class CBStreetLife {
 
   // Asked in a conversation (Reactions/StreetTalk.reds). Starts one and says what it is, or says no.
   public func OfferFavour(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>, t: ref<CBTalkTarget>) -> ref<CBTalkAnswer> {
-    if this.FavourOpen() || !CBStreetLifeOn(n"favours") {
+    if StrLen(this.FavourHeldWhy(game, t.faction)) > 0 || !CBStreetLifeOn(n"favours") {
       return CBTalkSay(CBT(n"Cyberbane-LivingStreet-NotRightNowComeBackAnother"), n"urge");
     }
     let now = sys.GetTickCount();

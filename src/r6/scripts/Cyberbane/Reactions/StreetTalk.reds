@@ -1671,6 +1671,9 @@ public class CBStreetTalk {
     if choice == CBTalkActDealCallOff() {
       return this.Offer(CBTalkAskCallOff(sys, game, t), CBTalkDealCallOff());
     }
+    if choice == CBTalkActDealPeace() {
+      return this.Offer(CBTalkAskPeace(sys, game, t), CBTalkDealPeace());
+    }
     if choice == CBTalkActLifepath() {
       return CBTalkAnswerLifepath(sys, game, t);
     }
@@ -1683,7 +1686,11 @@ public class CBStreetTalk {
         if this.m_dealKind == CBTalkDealCallOff() {
           pay = CBTalkDealPayCallOff(sys, game, player, t, this.m_dealPrice);
         } else {
-          pay = CBTalkDealPay(sys, game, player, t, this.m_dealRival, this.m_dealPrice);
+          if this.m_dealKind == CBTalkDealPeace() {
+            pay = CBTalkDealPayPeace(sys, game, player, t, this.m_dealRival, this.m_dealPrice);
+          } else {
+            pay = CBTalkDealPay(sys, game, player, t, this.m_dealRival, this.m_dealPrice);
+          }
         }
       }
       if paid {
@@ -3344,8 +3351,13 @@ public func CBTalkChoices(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<
   // A favour (Spawn/LivingStreet.reds): a gang that does not hate V may have a small job.
   let lifeC = CBStreetLifeFor(game);
   if gang && (m == CBTalkFriendly() || m == CBTalkWary()) && CBStreetLifeOn(n"favours") && IsDefined(lifeC)
-     && lifeC.HasWorkFor(game, t.npc, t.faction) && !CBMaskHas(done, CBTalkActFavour()) {
-    ArrayPush(out, CBTalkMakeLine(CBT(n"Cyberbane-StreetTalk-AskNeedAnythingDone"), CBTalkActFavour(), t"ChoiceCaptionParts.GangWatchIcon"));
+     && lifeC.GivesWork(t.npc, t.faction) && !CBMaskHas(done, CBTalkActFavour()) {
+    // Held, it stays on the list greyed, saying why (FavourHeldWhy).
+    let why = lifeC.FavourHeldWhy(game, t.faction);
+    let fl = CBTalkMakeLine(StrLen(why) > 0 ? why : CBT(n"Cyberbane-StreetTalk-AskNeedAnythingDone"), CBTalkActFavour(),
+                            t"ChoiceCaptionParts.GangWatchIcon");
+    fl.inactive = StrLen(why) > 0;
+    ArrayPush(out, fl);
   }
   // A scout's price (Spawn/Hunted.reds, [68]).
   for sl in CBScoutTalkLines(sys, game, t) {
@@ -3377,7 +3389,8 @@ public func CBTalkChoices(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<
   for pl in CBStreetPayLines(sys, game, t) {
     ArrayPush(out, pl);
   }
-  // Business: what a gang at war with V will sell. Only when there is something to sell.
+  // Business: what a gang will sell: safe passage and calling off a crew from one at war with V, a Rival talked out of
+  // it from one that likes V. Only when there is something to sell.
   if gang && CBTalkHasBusiness(sys, game, t) {
     ArrayPush(out, CBTalkMakeLine(CBT(n"Cyberbane-StreetTalk-DealLetSTalkBusiness"), CBTalkActBusiness(), t"ChoiceCaptionParts.PayIcon"));
   }

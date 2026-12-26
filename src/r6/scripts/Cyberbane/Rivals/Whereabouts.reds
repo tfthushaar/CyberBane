@@ -623,9 +623,7 @@ func CBLairTryPlace(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<P
       // V found them before their turn came round: the lane lets them go rather than send the
       // same person after V from somewhere else as well. The lane is busy while they wait, and
       // picks again once this encounter is over.
-      if sys.GetLaneRivalId(CBLaneRival()) == r.id {
-        sys.ClearLane(CBLaneRival());
-      }
+      CBLaneLetGoRival(sys, r.id);
       // Nothing else may think it sent them: a leftover arrival check from an earlier walk-in
       // would otherwise have the Rival tick re-examine this body as if it had.
       r.arrivalCheckTicks = 0;

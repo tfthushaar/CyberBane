@@ -791,6 +791,17 @@ public func CBCrewReady(book: ref<CBCrewBook>, m: ref<CBCrewMember>, now: Float)
       && (m.calledAt <= 0.0 || now - m.calledAt >= CBConfig.MyCrewCallSeconds());
 }
 
+// Free to be sent on a job: not out with V, not hurt, not already away, not on house watch, not squaring up to V.
+// Somebody at home or on a corner can go, and leaves there out of V's sight (CrewHQ, CBLoiterMemberGone). One test for
+// the Hub's jobs and every add-on's (CBApiCrewFree): the add-ons asked CBCrewReady, "can come to V now", which also
+// leaves out anyone at home, on a corner or called a moment ago, so with the crew at home and on corners nobody was
+// ever free and Corpo's "Give it to my crew" never showed. With crew jobs switched off nobody goes on any job, so nobody
+// is free for one: Corpo offered the line and then said nobody could go.
+public func CBCrewCanTakeJob(game: GameInstance, book: ref<CBCrewBook>, m: ref<CBCrewMember>, now: Float) -> Bool {
+  return CBCrewJobsOn() && IsDefined(book) && IsDefined(m) && !book.IsOut(m.id) && !CBCrewHurt(m, now) && !CBCrewAway(game, m.id, now)
+      && !CBGuardPosted(game, m.id) && !CBCrewSparring(game, m.id);
+}
+
 // The roster, most loyal first, of the ones who can come now (and at least `minLoyalty` loyal).
 func CBCrewReadyOrder(book: ref<CBCrewBook>, now: Float, minLoyalty: Int32) -> array<ref<CBCrewMember>> {
   let out: array<ref<CBCrewMember>>;
@@ -2117,9 +2128,9 @@ public func CBCrewSendOneHome(sys: ref<CyberbaneSystem>, game: GameInstance, boo
     }
     return;
   }
-  CBEndFollower(p);
+  // Walking off V's side the way everybody of ours does (CBOffVsSide): in V's group until they are out of sight.
+  CBOffVsSide(sys, game, p, true, true);
   CBCrewFriendlyToV(game, p);
-  CBOrderFlee(game, p, true);
   let des = GameInstance.GetDynamicEntitySystem();
   if IsDefined(des) {
     des.UnassignTag(body, n"CB_Own");
@@ -2191,9 +2202,10 @@ func CBCrewEndCall(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBCr
       }
     }
     if CBNpcSafe(sys, p) && CBStillStanding(p) {
-      CBEndFollower(p);   // out of V's car first, their seat given back
+      // Out of V's car first, their seat given back, and walking home in V's group (CBOffVsSide); a sprint read as
+      // running away.
+      CBOffVsSide(sys, game, p, true, true);
       CBCrewFriendlyToV(game, p);
-      CBOrderFlee(game, p, true);   // walking home, as the comment above says; a sprint read as running away
     } else {
       // Down on the follower role: off it too, or the game stands them back up as a companion who follows V, in sight,
       // so the sweep that takes them home never can and the crew reads "on their way home" for good.

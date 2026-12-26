@@ -18,6 +18,35 @@ public func CBEndingFinisher() -> Int32 = 2
 public func CBEndingFlaw() -> Int32 = 3
 public func CBEndingNotByV() -> Int32 = 4
 public func CBEndingRetired() -> Int32 = 5
+public func CBEndingAtPeace() -> Int32 = 6   // square with V, still in Night City (CBRivalMakePeace)
+
+// A Rival who has let it go for good: called even at a facedown, or talked out of it by their own gang for V's money.
+// Out of the life as far as V goes (Retired, so nothing sends them, counts them or wakes them), still in Night City, and
+// shown as square with V, never as gone from the city, and never one who comes back from where they ended up
+// (CBRivalEndedUpTick). "Call it even" used to make them Dormant only: "resting" on the roster for good, never done.
+public func CBRivalMakePeace(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>, why: CName) -> Void {
+  if !IsDefined(sys) || !IsDefined(r) {
+    return;
+  }
+  let now = CBGameSeconds(game);
+  r.state = EnumInt(ECBRivalState.Retired);
+  let book = CBRivalBook.Get(game);
+  if IsDefined(book) {
+    book.SetEnding(r.id, CBEndingAtPeace(), now);
+  }
+  // On their way already: they turn round. A place they named is off, and their chair in the gang is somebody else's,
+  // as for any Rival who is out of it.
+  CBLaneLetGoRival(sys, r.id);
+  CBWithdrawWord(game, r.id);
+  CBHierarchyFill(sys, r.faction);
+  CBFileLog(sys, why, now, CBEventDistrict(sys, game), r.faction, Cast<Float>(r.id));
+  CBLog.Info(n"Rivals", s"A Rival is square with V for good (\(NameToString(why))).");
+}
+
+public func CBRivalAtPeace(game: GameInstance, r: ref<CBRival>) -> Bool {
+  let book = CBRivalBook.Get(game);
+  return IsDefined(r) && r.state == EnumInt(ECBRivalState.Retired) && IsDefined(book) && book.Ending(r.id) == CBEndingAtPeace();
+}
 
 public func CBRivalFlagTrophy() -> Int32 = 0
 public func CBRivalFlagReturned() -> Int32 = 1

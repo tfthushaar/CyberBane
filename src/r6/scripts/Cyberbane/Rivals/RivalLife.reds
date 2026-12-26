@@ -67,6 +67,9 @@ public func CBRivalStreetStatus(sys: ref<CyberbaneSystem>, game: GameInstance, r
   if r.state == EnumInt(ECBRivalState.Retired) && CBWarHoldsRival(game, r.id) {
     return CBT(n"Cyberbane-HubWar-HeldByYourCrew");
   }
+  if CBRivalAtPeace(game, r) {
+    return CBT(n"Cyberbane-RivalLife-SquareWithYou");
+  }
   if r.state == EnumInt(ECBRivalState.Retired) {
     return CBT(n"Cyberbane-RivalLife-LeftNightCityNobodyExpectsThem");
   }
@@ -186,9 +189,7 @@ public func CBSendWord(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBR
   let now = CBGameSeconds(game);
   CBMarkLeadTold(sys, s, n"", now);
   book.SendWord(r.id);
-  if sys.GetLaneRivalId(CBLaneRival()) == r.id {
-    sys.ClearLane(CBLaneRival());
-  }
+  CBLaneLetGoRival(sys, r.id);
   let name = CBRivalDisplayName(sys.GetContent(), r);
   let place = CBPlacePhrase(s.district, CBSightingPos(s));
   let pin = CBMapMarkersOn() ? CBT(n"Cyberbane-StreetIntel-ItSOnYourMap") : "";

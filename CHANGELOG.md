@@ -8,6 +8,47 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 3.10
 
+### 3.10.1 (26 December 2026)
+**New**
+- **Pay a gang to call off its Rival (experimental):** Talk to someone from a gang that's friendly with you or allied,
+  pick "Let's talk business" and ask them to make one of their Rivals stop. Pay their price and that Rival is square
+  with you for good.
+
+**Fixed**
+- **Translations load on Codeware 1.23.0:** With the new Codeware every line showed in English. They load again, on
+  1.23.0 and on older versions.
+- **Texts show what was sent (experimental):** Cyberbane's texts could all read "This is long message, from someone
+  important". Every line now shows its own words.
+- **Calling it even ends it:** A Rival you call it even with stays in Night City, square with you, and never comes
+  looking again. Rivals still "resting" from an earlier call become square with you within a day.
+- **Your squads stay on your side (experimental):** After a war fight or a turf defence, your squads could wear the
+  colours of a gang that hates you and turn on you as they walked off. They now come in the colours of a gang that
+  doesn't, or as Afterlife solos with Phantom Liberty, and stay friendly until they're gone. Your crew walking home
+  stays friendly the same way.
+- **Corp and Nomad crew jobs are back:** "Give it to my crew" on a Corp contract, and the Nomad crew job, show again
+  whenever one of your crew is free. Anyone at home or on a corner counts, and the corner breaks up when they leave.
+  With "Crew jobs" off they no longer show only to say nobody can go.
+- **Gang favours don't vanish:** While you have a job open, or a gang has just given you one, "Need a hand?" stays on
+  the list, greyed, and says why.
+- **The crew's money runner** now says the money is in your account, which is where it always went.
+- **Tips about a Rival come again:** After you found a Rival at their hideout, or they named a place to meet, tips
+  about them could stop for good.
+- The Hub's help and the guide now say that "Name, nickname and look" also changes a crew member's look.
+
+*Experimental: new, and not yet tested much in play. If it misbehaves, please report it.*
+
+**For translators:** new lines: `Cyberbane-TalkTopics-GetRivalOffMyBack`, `Cyberbane-TalkTopics-RivalAnswersToUsEb`,
+`Cyberbane-TalkTopics-PayEbTellThemToLetItGo`, `Cyberbane-TalkTopics-DoneRivalLetsItGo`,
+`Cyberbane-TalkTopics-NobodyOfOursIsAfterYou`, `Cyberbane-RivalLife-SquareWithYou`, `Cyberbane-Hud-SQUAREWITHYOU`,
+`Cyberbane-Hud-TheyAreSquareWithYou`, `Cyberbane-Hud-TheirGangTalkedOutOfIt`, `Cyberbane-StreetTalk-NeedAHandAfterYourJob`
+and `Cyberbane-StreetTalk-NeedAHandNotYet`. Replaced: `Cyberbane-CrewJobs-IllRunTheMoney`, `-RunJumped` and
+`-RunDelivered` by `Cyberbane-CrewJobs-IllBringYouTheMoney`, `-RunJumpedOnTheWay` and `-RunPaidYou`, and
+`Cyberbane-Hud-HelpRename` by `Cyberbane-Hud-HelpRenameAndLook`. Changed in English, same key:
+`Cyberbane-Settings-CrewJobs-Desc`, `Cyberbane-Guide-CrewJobs-How`, `Cyberbane-Guide-Rivals-Do`,
+`Cyberbane-Guide-Rivals-Settings` and `Cyberbane-Guide-CrewWork-Do`.
+
+**Updating:** extract over 3.10.0. Progress carries over. Corpo 1.0.12 and Nomad 1.0.9 are unchanged and work with it.
+
 ### 3.10.0 (22 December 2026)
 **Fixed**
 - **No more crash opening the map:** Pressing M could end the game, most often near one of Cyberbane's pins or with

@@ -2564,6 +2564,10 @@ public abstract class CBConfig {
   public static func TalkTollHours() -> Float = 4.0
   public static func TalkCallOffShare() -> Float = 0.4
   public static func TalkCallOffMin() -> Float = 250.0
+  // What a gang asks to talk one of its Rivals out of coming after V for good (Reactions/TalkTopics.reds), before the
+  // one asking haggles or is greedy: about four leads on where they hide.
+  public static func RivalPeaceBase() -> Float = 2500.0
+  public static func RivalPeacePerRank() -> Float = 1500.0
   // How long after a liar's story the street says so (real seconds).
   public static func TalkLiarRevealSeconds() -> Float = 150.0
   // The odds a seller texting a lead comes down when V says it is too much, before their standing and V's Cool.

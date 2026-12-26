@@ -2994,6 +2994,10 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-StreetTalk-AmbushTipWhereSLyingLow", "[Where's {0} lying low?] I need this info. Name your price.");
     this.Text("Cyberbane-StreetTalk-IntimidateYouWorkForMeNow", "[Intimidate] You work for me now.");
     this.Text("Cyberbane-StreetTalk-AskNeedAnythingDone", "[Ask] Need a hand?");
+    // Greyed: {0} the gang or corporation whose job V has open
+    this.Text("Cyberbane-StreetTalk-NeedAHandAfterYourJob", "[Ask] Need a hand? (Finish your job for {0} first)");
+    // Greyed: their gang gave V a job a short while ago
+    this.Text("Cyberbane-StreetTalk-NeedAHandNotYet", "[Ask] Need a hand? (Nothing yet. Ask again in a few hours)");
     this.Text("Cyberbane-StreetTalk-DealLetSTalkBusiness", "[Deal] All right, what're you offerin'?");
     this.Text("Cyberbane-StreetTalk-DismissCatchYouLater", "[Dismiss] Nice talkin' to ya.");
     this.Text("Cyberbane-StreetTalk-DismissGetLost", "[Dismiss] Get lost.");
@@ -3167,6 +3171,15 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-TalkTopics-ForgetItNeverMind", "[Forget it] Never mind.");
     this.Text("Cyberbane-TalkTopics-PayWhatDoesItCostTo", "[Safe passage] How much?");
     this.Text("Cyberbane-TalkTopics-PayCallOffTheCrewYou", "[Call off the crew you sent] What's your price?");
+    // {0} a Rival of this ganger's own gang
+    this.Text("Cyberbane-TalkTopics-GetRivalOffMyBack", "[{0} keeps coming for me] Can your people make it stop?");
+    // {0} the Rival, {1} the price in eddies
+    this.Text("Cyberbane-TalkTopics-RivalAnswersToUsEb", "{0} answers to us. {1} eddies and they let it go, for good.");
+    // {0} the price in eddies
+    this.Text("Cyberbane-TalkTopics-PayEbTellThemToLetItGo", "[Pay {0} eddies] Tell them to let it go.");
+    // {0} the Rival
+    this.Text("Cyberbane-TalkTopics-DoneRivalLetsItGo", "Done. {0} won't come looking for you again.");
+    this.Text("Cyberbane-TalkTopics-NobodyOfOursIsAfterYou", "Nobody of ours has a problem with you now.");
     this.Text("Cyberbane-TalkTopics-BusinessYeahBusinessIsGoodWhat", "Yeah. Sure. Whatever you need.");
     this.Text("Cyberbane-TalkTopics-AnythingNameIt", "Anything. Name it.");
     this.Text("Cyberbane-TalkTopics-MoneyTalksGoOn", "Money talks. Go on.");
@@ -3409,6 +3422,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-RivalLife-WaitingForYouAtTheirPlace", "Waiting for you at their place, ready. The street knows you called them out.");
     this.Text("Cyberbane-RivalLife-OwesYouTheirLifeAndKnows", "Owes you their life, and knows it. Keeps their head down.");
     this.Text("Cyberbane-RivalLife-LeftNightCityNobodyExpectsThem", "Left Night City. Nobody expects them back.");
+    this.Text("Cyberbane-RivalLife-SquareWithYou", "Square with you now. Word is they've let it go.");
     this.Text("Cyberbane-RivalLife-DeadPeopleStillTalkAboutHow", "Dead. People still talk about how.");
     this.Text("Cyberbane-RivalLife-GoneQuietNobodySSeenThem", "Gone quiet. Nobody's seen them in a while.");
     this.Text("Cyberbane-RivalLife-OutLookingForYouAskingEverybody", "Out looking for you. Asking everybody where you sleep.");
@@ -4616,6 +4630,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-NEXT", "NEXT: {0}");
     this.Text("Cyberbane-Hud-NOBODYYET", "NOBODY YET");
     this.Text("Cyberbane-Hud-LEFTNIGHTCITY", "LEFT NIGHT CITY");
+    this.Text("Cyberbane-Hud-SQUAREWITHYOU", "SQUARE WITH YOU");
     this.Text("Cyberbane-Hud-KILLEDNOTBYYOU", "KILLED, NOT BY YOU");
     this.Text("Cyberbane-Hud-DEADBYYOURHAND", "DEAD BY YOUR HAND");
     this.Text("Cyberbane-Hud-HuntingYou", "hunting you");
@@ -4907,6 +4922,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-TheyRememberYou", "They remember you.");
     this.Text("Cyberbane-Hud-TheyAreDead", "They are dead.");
     this.Text("Cyberbane-Hud-TheyHaveLeftNightCity", "They have left Night City.");
+    this.Text("Cyberbane-Hud-TheyAreSquareWithYou", "They're square with you and won't come looking again.");
     this.Text("Cyberbane-Hud-TheyAreHuntingYou", "They are hunting you.");
     this.Text("Cyberbane-Hud-TheyOweYouTheirLife", "They owe you their life.");
     this.Text("Cyberbane-Hud-TheyHaveGoneQuiet", "They have gone quiet.");
@@ -5131,6 +5147,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-YouBeatOneOnOneWhile", "You beat {0} one on one while their people watched.");
     // {0} rn
     this.Text("Cyberbane-Hud-YouAndCalledItEven", "You and {0} called it even.");
+    // {0} the Rival
+    this.Text("Cyberbane-Hud-TheirGangTalkedOutOfIt", "{0}'s own people talked them out of coming after you.");
     // {0} rn
     this.Text("Cyberbane-Hud-YouHumiliatedWhereTheyLay", "You humiliated {0} where they lay.");
     // {0} rn
@@ -7262,7 +7280,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
 
   protected func DefineCrewJobs() -> Void {
     this.Text("Cyberbane-Settings-CrewJobs", "Crew jobs and the crew fund");
-    this.Text("Cyberbane-Settings-CrewJobs-Desc", "Send one of your crew on a job from their Orders: a hit on one of your Rivals (from Veteran up) or a gang's bag (from Soldier up). They are away a few hours and the odds decide how it goes, shown before you pick. What the crew brings in, from work and jobs, goes into the crew fund: it pays their weekly cut by itself, you can take it from the Hub when you are home, and a member running the money drops it at your place every couple of days. Off: no jobs, and earnings come straight to you as before.");
+    this.Text("Cyberbane-Settings-CrewJobs-Desc", "Send one of your crew on a job from their Orders: a hit on one of your Rivals (from Veteran up) or a gang's bag (from Soldier up). They are away a few hours and the odds decide how it goes, shown before you pick. What the crew brings in, from work and jobs, goes into the crew fund: it pays their weekly cut by itself, you can take it from the Hub when you are home, and a member running the money brings it to you every couple of days. Off: no jobs, and earnings come straight to you as before.");
     this.Text("Cyberbane-Settings-CrewDuels", "Challenges to your crew");
     this.Text("Cyberbane-Settings-CrewDuels-Desc", "Now and then the Tyger Claws or the Valentinos send a challenge: one of theirs against one of yours. Pick somebody on the Hub's Crew view to win respect and fear, or turn it down and lose face with them.");
     this.Text("Cyberbane-Settings-BagGoods", "Goods in stolen bags");
@@ -7365,10 +7383,12 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} is eddies.
     this.Text("Cyberbane-CrewJobs-KittyPaidTheCut", "Paid the crew's cut out of the crew fund: {0}. Everybody's square.");
     this.Text("Cyberbane-CrewJobs-WorkIntoTheKitty", "The crew's work brought in {0} eddies today. It's in the crew fund.");
-    this.Text("Cyberbane-CrewJobs-IllRunTheMoney", "I'll run the money to your place every couple of days.");
+    this.Text("Cyberbane-CrewJobs-IllBringYouTheMoney", "I'll bring you the crew's money every couple of days.");
     // {0} is the gang, {1} eddies.
-    this.Text("Cyberbane-CrewJobs-RunJumped", "{0} jumped me on the way to your place. Lost {1}. The rest is still in the crew fund.");
-    this.Text("Cyberbane-CrewJobs-RunDelivered", "Dropped {0} at your place. Count it if you like.");
+    // {0} the gang that jumped them, {1} the money lost
+    this.Text("Cyberbane-CrewJobs-RunJumpedOnTheWay", "{0} jumped me on the way to you. Lost {1}. The rest is still in the crew fund.");
+    // {0} the money, already in V's account
+    this.Text("Cyberbane-CrewJobs-RunPaidYou", "Brought you {0} from the crew fund. It's in your account, count it if you like.");
     // A note. {0} is the gang's, possessive; {1} eddies.
     this.Text("Cyberbane-CrewJobs-BagWasGoods", "the bag isn't cash: it's {0} goods, worth about {1} eddies. Another gang will pay for them, or the owners will buy them back for less.");
     this.Text("Cyberbane-CrewJobs-GoodsWentStale", "goods you were holding went stale. Nobody will touch them now.");
@@ -7604,7 +7624,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-HelpWork", "Put them to work earning, recruiting, watching your place or running money.");
     this.Text("Cyberbane-Hud-HelpJob", "A hit on a Rival or a gang's bag, done without you.");
     this.Text("Cyberbane-Hud-HelpLetGo", "They leave the crew, and whatever of yours they carried comes back.");
-    this.Text("Cyberbane-Hud-HelpRename", "Call them by a name of your own.");
+    this.Text("Cyberbane-Hud-HelpRenameAndLook", "Give them a name and nickname of your own, then keep the look they have or get a new one.");
     this.Text("Cyberbane-Hud-OrdersShort", "Orders happen as you pick them; their texts come once you are back in the game.");
     this.Text("Cyberbane-Hud-CrewHomeMove", "Move the crew's home here");
     this.Text("Cyberbane-Hud-CrewHomeSet", "Make this the crew's home");
@@ -9137,8 +9157,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Guide-Rivals", "Rivals");
     this.Text("Cyberbane-Guide-Rivals-Text", "A Rival is somebody who walked away from you. They have a name, a face and a memory, and they come back tougher.");
     this.Text("Cyberbane-Guide-Rivals-How", "You make one when somebody escapes a fight, when you let somebody live, or when somebody kills you.\nThey climb in their gang while you're busy. At the top they carry chrome worth taking, bring bodyguards and fight like a boss.\nSome have a weak spot, and somebody on the street knows it.\nKilling one usually ends it, though family may take their place and some people don't stay dead.");
-    this.Text("Cyberbane-Guide-Rivals-Do", "Put one down without killing them, look at them and talk. Let them go, make them give up another Rival, run them out of the city, shame them, or ask them to work for you.");
-    this.Text("Cyberbane-Guide-Rivals-Settings", "\"Max active Rivals\" and \"Rival strength\" set how many there are and how hard they hit.");
+    this.Text("Cyberbane-Guide-Rivals-Do", "Put one down alive and talk. Let them go, make them name another Rival, run them out of town, shame them or hire them.\nCall it even, or pay their gang in [Deal] if it likes you, to end it.");
+    this.Text("Cyberbane-Guide-Rivals-Settings", "\"Max active Rivals\" and \"Rival strength\" set how many and how hard.");
     this.Text("Cyberbane-Guide-RivalDeal", "Dealing with a Rival");
     this.Text("Cyberbane-Guide-RivalDeal-Text", "You don't have to wait for a Rival to find you.");
     this.Text("Cyberbane-Guide-RivalDeal-How", "A strong Rival may move into a place you cleared on an old gig. It goes on your map, with their crew and everything they own inside.\nWhen one gets close and nobody has fired yet, you can talk. Stare them down, draw first, walk away, or make it just the two of you.");
@@ -9178,11 +9198,11 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Guide-CrewWork", "Gear and ranks");
     this.Text("Cyberbane-Guide-CrewWork-Text", "Your people get better by winning fights, and by what you give them.");
     this.Text("Cyberbane-Guide-CrewWork-How", "They climb from Rookie to Legend by winning fights, and a Legend fights close to your own level.\nA Soldier can go after a gang's bag, a Veteran after one of your Rivals, and a Lieutenant brings a squad.");
-    this.Text("Cyberbane-Guide-CrewWork-Do", "Pick somebody on the Crew screen and press \"Orders for\" and their name.\nGive them a weapon from your bag, and they fight the way it does.\nPut your spare chrome in them. The list shows what a piece changes before you choose.\nSend them to train, or spar with them yourself.");
+    this.Text("Cyberbane-Guide-CrewWork-Do", "Pick somebody on the Crew screen and press \"Orders for\" and their name.\nGive them a weapon from your bag, and they fight the way it does.\nPut your spare chrome in them. The list shows what a piece changes before you choose.\nSend them to train, or spar with them yourself.\n\"Name, nickname and look\" renames them or changes their look.");
     this.Text("Cyberbane-Guide-CrewWork-Settings", "\"How hard your crew has it\" sets how fast they climb and how hard their wars are.");
     this.Text("Cyberbane-Guide-CrewJobs", "Jobs and the crew fund");
     this.Text("Cyberbane-Guide-CrewJobs-Text", "When you don't need them beside you, your people can work.");
-    this.Text("Cyberbane-Guide-CrewJobs-How", "What they bring in goes to the crew fund, which pays their cut every week.\nThe fund buys a training room, an armoury, a second car and a stronghold.\nWhoever runs the money drops it at your place every couple of days, and can get jumped on the way.");
+    this.Text("Cyberbane-Guide-CrewJobs-How", "What they bring in goes to the crew fund, which pays their cut every week.\nThe fund buys a training room, an armoury, a second car and a stronghold.\nWhoever runs the money brings it to you every couple of days, and can get jumped on the way.");
     this.Text("Cyberbane-Guide-CrewJobs-Do", "In their orders, set them to earn, look for people, watch your house or run the crew's money.\nPress \"Send them on a job\" to send one after a gang's bag or one of your Rivals. You see the odds first.\nPut money of your own into the crew fund on the Crew view.");
     this.Text("Cyberbane-Guide-CrewJobs-Settings", "\"Crew jobs and the crew fund\" turns this off, and \"The weekly cut\" sets their pay.");
     this.Text("Cyberbane-Guide-CrewHome", "Home and stronghold");

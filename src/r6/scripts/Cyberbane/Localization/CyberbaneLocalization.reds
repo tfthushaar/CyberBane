@@ -175,8 +175,10 @@ func CBFindTranslation(language: CName, opt quiet: Bool) -> ref<ModLocalizationP
     classes = Reflection.GetDerivedClasses(n"ModLocalizationPackage");
   }
   for cls in classes {
-    if IsDefined(cls) && !cls.IsAbstract() && !cls.IsNative() && StrEndsWith(NameToString(cls.GetName()), want)
-       && (cls.IsA(n"Codeware.Localization.ModLocalizationPackage") || cls.IsA(n"ModLocalizationPackage")) {
+    // GetDerivedClasses already hands back only packages, and the `as` below checks the made object's class. Never ask
+    // a ReflectionClass IsA: Codeware 1.23.0 renamed that test IsSame, and the old name then compiled against every
+    // object's own IsA, asked of the reflection object itself, so it was false for every translation (tools/check_reflection.py).
+    if IsDefined(cls) && !cls.IsAbstract() && !cls.IsNative() && StrEndsWith(NameToString(cls.GetName()), want) {
       // The compiler warns this cast "cannot succeed": MakeHandle is declared to return an ISerializable, which 2.5's
       // script declarations don't relate to IScriptable (2.31's call the same cast redundant), so no cast is quiet on
       // both. `as` checks the object's real class at run time; CBTranslationCheck proves it once a launch.

@@ -133,6 +133,29 @@ public func OnRoleSet(owner: wref<GameObject>) -> Void {
 @addField(AIFollowerRole)
 public let cbCleared: Bool;
 
+// When this role comes off, the game gives them back the group it noted when the role went on, and only if it noted
+// one (aiRole.script, OnRoleCleared). Forgotten, they stay in V's group (CBLeaveInVsGroup).
+@addMethod(AIFollowerRole)
+public func CBKeepVsGroup() -> Void {
+  this.attitudeGroupName = n"";
+}
+
+// One of Cyberbane's own, walking off V's side to be taken out of the world once V can't see them, stays in V's group
+// until then. Back in their gang's group after a war fight, anything hostile to that gang (V's crew in a war with it,
+// another mod, the game's own gang hostility) turned them on V while they were still in sight: "they turn hostile
+// because I'm enemies with the Claws". Never somebody of the world's: they go back to their own as the game means.
+func CBLeaveInVsGroup(game: GameInstance, p: ref<ScriptedPuppet>) -> Void {
+  let des = GameInstance.GetDynamicEntitySystem();
+  if !IsDefined(p) || !p.IsAttached() || !CBSentByUs(des, p) {
+    return;
+  }
+  let ai = p.GetAIControllerComponent();
+  let role = IsDefined(ai) ? ai.GetCurrentRole() as AIFollowerRole : null;
+  if IsDefined(role) {
+    role.CBKeepVsGroup();
+  }
+}
+
 public func CBOnFollowerRole(npc: ref<ScriptedPuppet>) -> Bool {
   let ai = IsDefined(npc) && npc.IsAttached() ? npc.GetAIControllerComponent() : null;
   let role = IsDefined(ai) ? ai.GetCurrentRole() : null;
@@ -164,6 +187,9 @@ public func CBOffVsSide(sys: ref<CyberbaneSystem>, game: GameInstance, p: ref<Sc
     return;
   }
   let standing = CBStillStanding(p);
+  if go && standing {
+    CBLeaveInVsGroup(game, p);   // before the role comes off, which is when the group is given back
+  }
   CBEndFollower(p);
   if go && standing {
     CBOrderFlee(game, p, walk);

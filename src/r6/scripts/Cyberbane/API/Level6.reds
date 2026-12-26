@@ -372,8 +372,7 @@ public func CBApiCrewFree(game: GameInstance, id: Int32) -> Bool {
   let book = CBCrewBook.Get(game);
   let m = CBApiMember(game, id);
   let now = CBGameSeconds(game);
-  return IsDefined(book) && IsDefined(m) && CBCrewReady(book, m, now) && !CBCrewAway(game, id, now) && !CBGuardPosted(game, id)
-      && !CBCrewLoitering(game, id) && !CBCrewAtHQ(game, id);
+  return CBCrewCanTakeJob(game, book, m, now);
 }
 
 public func CBApiAdjustCrewLoyalty(game: GameInstance, id: Int32, delta: Int32) -> Bool {

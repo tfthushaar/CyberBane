@@ -802,9 +802,8 @@ public func CBRivalFacedownAnswer(sys: ref<CyberbaneSystem>, game: GameInstance,
     let chance = CBConfig.CallEvenBase() + 0.25 * Cast<Float>(r.sparedByV) + (CBRivalHasTrait(r, n"Shaken") ? 0.15 : 0.0)
                - 0.08 * Cast<Float>(r.rank - 1);
     if RandF() < chance {
-      r.state = EnumInt(ECBRivalState.Dormant);
       CBFacedownLetGo(sys, game, book, r, body);
-      CBFileLog(sys, n"CalledEven", now, district, r.faction, Cast<Float>(r.id));
+      CBRivalMakePeace(sys, game, r, n"CalledEven");   // as they say: done, not resting
       return CBTalkSay(CBPick2(CBT(n"Cyberbane-RivalMoments-EvenFineDonTComeLooking"), CBT(n"Cyberbane-RivalMoments-WeReSquareIMDone")), n"");
     }
     CBFacedownFight(sys, game, book, r, body, false);
@@ -1118,6 +1117,7 @@ public func CBRivalLivesDaily(sys: ref<CyberbaneSystem>, game: GameInstance, day
     return;
   }
   let now = CBGameSeconds(game);
+  CBRivalRestToPeaceTick(sys, game, book, now);
   CBRivalBondsTick(sys, game, book);
   CBRivalFeudTick(sys, game, book, now, days);
   CBRivalReturnTick(sys, game, book, now, days);
@@ -1273,11 +1273,25 @@ public func CBReturnedEpithet(r: ref<CBRival>) -> String {
 }
 
 // [61] One who left Night City is heard from again, once, weeks later.
+// Up to 3.10.0 calling it even only put a Rival to rest (Dormant), and nothing ever woke them: "resting" on the
+// roster for good, never coming and never done. Nothing else rests a Rival, so whoever is resting was called even, and
+// is square with V now, as calling it even means (CBRivalMakePeace), without a second line in V's history.
+func CBRivalRestToPeaceTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBRivalBook>, now: Float) -> Void {
+  for r in sys.GetRivals() {
+    if IsDefined(r) && r.state == EnumInt(ECBRivalState.Dormant) && !sys.RivalKeptByCrew(r.id) {
+      r.state = EnumInt(ECBRivalState.Retired);
+      book.SetEnding(r.id, CBEndingAtPeace(), now);
+      CBLaneLetGoRival(sys, r.id);
+    }
+  }
+}
+
 func CBRivalEndedUpTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBRivalBook>, now: Float, days: Float) -> Void {
   for r in sys.GetRivals() {
     // Never one the crew keeps (on the roster, in its past, held) or one V turned: they are not out of the life.
+    // Nor one square with V: they never left.
     if IsDefined(r) && r.state == EnumInt(ECBRivalState.Retired) && !book.HasFlag(r.id, CBRivalFlagEndedUp())
-       && !sys.RivalKeptByCrew(r.id) && !book.HasFlag(r.id, CBRivalFlagTurned()) {
+       && !sys.RivalKeptByCrew(r.id) && !book.HasFlag(r.id, CBRivalFlagTurned()) && book.Ending(r.id) != CBEndingAtPeace() {
       // Retired before the book knew: from now.
       if book.EndedAt(r.id) <= 0.0 {
         book.SetEnding(r.id, CBEndingRetired(), now);

@@ -277,6 +277,21 @@ func CBSeedRivalFromFactions(sys: ref<CyberbaneSystem>, game: GameInstance) -> r
   return r;
 }
 
+// This Rival is no longer coming: the lane lets go of them and of the warning V was given, together. Left behind, the
+// warning kept them out of every tip (CBTipEligible) and let a later pick skip it and walk straight in. Every path that
+// takes a Rival off the lane comes through here.
+public func CBLaneLetGoRival(sys: ref<CyberbaneSystem>, rivalId: Int32) -> Void {
+  if !IsDefined(sys) || rivalId <= 0 {
+    return;
+  }
+  if sys.GetRivalWarned() == rivalId {
+    sys.SetRivalWarned(0);
+  }
+  if sys.GetLaneRivalId(CBLaneRival()) == rivalId {
+    sys.ClearLane(CBLaneRival());
+  }
+}
+
 // Can this Rival still be sent? The one test, used by the picker and by the lane's re-check,
 // so the two can never disagree about who is eligible.
 public func CBRivalQueueable(sys: ref<CyberbaneSystem>, rivalId: Int32) -> Bool {
@@ -392,12 +407,8 @@ func CBLaneTick(sys: ref<CyberbaneSystem>, game: GameInstance, lane: Int32) -> V
   }
   // Is the person this lane is holding still somebody who can turn up?
   if sys.GetLaneRivalId(lane) > 0 && !CBRivalQueueable(sys, sys.GetLaneRivalId(lane)) {
-    // And the warning they were given with it: left standing, a Rival warned and then spared, switched off or waiting
-    // at a place they named would, picked again some day, skip the warning and walk straight in.
-    if sys.GetRivalWarned() == sys.GetLaneRivalId(lane) {
-      sys.SetRivalWarned(0);
-    }
-    sys.ClearLane(lane);
+    // And the warning they were given with it (CBLaneLetGoRival).
+    CBLaneLetGoRival(sys, sys.GetLaneRivalId(lane));
     return;
   }
   // And the gang a crew or apex lane is holding, the same way: switched off, crews switched off, or no longer hostile

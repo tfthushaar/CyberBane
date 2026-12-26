@@ -332,8 +332,7 @@ public func CBCrewSendOnJob(sys: ref<CyberbaneSystem>, game: GameInstance, m: re
   let jb = CBCrewJobBook.Get(game);
   let now = CBGameSeconds(game);
   let book = CBCrewBook.Get(game);
-  if !IsDefined(jb) || !IsDefined(m) || !IsDefined(book) || !CBCrewJobsOn() || book.IsOut(m.id) || CBCrewHurt(m, now)
-     || CBCrewAway(game, m.id, now) || CBGuardPosted(game, m.id) {
+  if !IsDefined(jb) || !CBCrewCanTakeJob(game, book, m, now) {
     return false;
   }
   let rank = CBCrewRankOf(game, m);
@@ -769,13 +768,13 @@ func CBKittyRun(sys: ref<CyberbaneSystem>, game: GameInstance, jb: ref<CBCrewJob
     let lost = RoundF(Cast<Float>(money) * RandRangeF(0.3, 0.6));
     jb.AddKitty(-lost);
     runner.hurtUntil = now + CBConfig.CrewJobHurtHours() * CBConfig.SecondsPerHour() * 0.5;
-    CBCrewText(sys, game, runner, CBTf(n"Cyberbane-CrewJobs-RunJumped", [CBCapFirst(CBFactionLabel(enemy)), s"\(lost)"]));
+    CBCrewText(sys, game, runner, CBTf(n"Cyberbane-CrewJobs-RunJumpedOnTheWay", [CBCapFirst(CBFactionLabel(enemy)), s"\(lost)"]));
     CBLog.Info(n"Crew", s"The money run was jumped by \(NameToString(enemy)): \(lost)eb lost.");
     return;
   }
   jb.TakeKitty();
   CBStreetGiveMoney(game, money);
-  CBCrewText(sys, game, runner, CBTf(n"Cyberbane-CrewJobs-RunDelivered", [s"\(money)"]));
+  CBCrewText(sys, game, runner, CBTf(n"Cyberbane-CrewJobs-RunPaidYou", [s"\(money)"]));
   CBLog.Info(n"Crew", s"The money run brought V \(money)eb.");
 }
 

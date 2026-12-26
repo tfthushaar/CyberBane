@@ -18,6 +18,7 @@ public func CBTalkActDealForget() -> Int32 = 22
 public func CBTalkActBusiness() -> Int32 = 23
 public func CBTalkActDealToll() -> Int32 = 24
 public func CBTalkActDealCallOff() -> Int32 = 25
+public func CBTalkActDealPeace() -> Int32 = 88   // a Rival of theirs talked out of it (CBTalkPeaceRival)
 public func CBTalkActTurn() -> Int32 = 26
 
 // Which list is up.
@@ -31,6 +32,7 @@ public func CBTalkMenuFate() -> Int32 = 4   // what happens to somebody who gave
 public func CBTalkDealLead() -> Int32 = 0
 public func CBTalkDealToll() -> Int32 = 1
 public func CBTalkDealCallOff() -> Int32 = 2
+public func CBTalkDealPeace() -> Int32 = 3
 
 public func CBTalkHaggleOn() -> Bool {
   let rt = CyberbaneRuntime.Get();
@@ -127,6 +129,9 @@ public func CBTalkDealLines(game: GameInstance, t: ref<CBTalkTarget>, price: Int
     if kind == CBTalkDealCallOff() {
       what = CBTf(n"Cyberbane-TalkTopics-PayEbMakeTheCall", [s"\(price)"]);
     }
+    if kind == CBTalkDealPeace() {
+      what = CBTf(n"Cyberbane-TalkTopics-PayEbTellThemToLetItGo", [s"\(price)"]);
+    }
   }
   let pay = CBTalkMakeLine(what, CBTalkActDealPay(), t"ChoiceCaptionParts.PayIcon");
   pay.inactive = CBTalkMoney(game) < price;
@@ -190,7 +195,70 @@ public func CBTalkCallOffPrice(sys: ref<CyberbaneSystem>, game: GameInstance, t:
 }
 
 public func CBTalkHasBusiness(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<CBTalkTarget>) -> Bool {
-  return CBTalkTollPrice(sys, game, t) > 0 || CBTalkCallOffPrice(sys, game, t) > 0;
+  return CBTalkTollPrice(sys, game, t) > 0 || CBTalkCallOffPrice(sys, game, t) > 0 || IsDefined(CBTalkPeaceRival(sys, game, t));
+}
+
+// ---- Peace with a Rival, through their own gang -----------------------------------------------------------------
+//
+// A gang that thinks well of V (Friendly or better) can tell one of its own to let it go: the one highest up first, who
+// is the one most after V. Asked of a player who kept a gang friendly and still had every new Rival of theirs hunting
+// them, with "We're even" only ever buying a few days.
+public func CBTalkPeaceRival(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<CBTalkTarget>) -> ref<CBRival> {
+  let score = IsDefined(sys) ? sys.GetScore() : null;
+  if !IsDefined(score) || t.cop || !IsNameValid(t.faction) || !CBRivalsOn() {
+    return null;
+  }
+  let posture = score.GetPosture(t.faction);
+  if !Equals(posture, ECBPosture.Friendly) && !Equals(posture, ECBPosture.Allied) {
+    return null;
+  }
+  let best: ref<CBRival>;
+  for r in sys.GetRivals() {
+    if IsDefined(r) && Equals(r.faction, t.faction) && CBRivalPeaceable(sys, game, r) && (!IsDefined(best) || r.rank > best.rank) {
+      best = r;
+    }
+  }
+  return best;
+}
+
+// Still after V and free to let it go: not dead or gone, not owing V their life, not one of V's crew or held by it, and
+// not out in the world or driving in right now (their encounter is theirs to finish first). One on the way still can:
+// they turn round (CBLaneLetGoRival).
+public func CBRivalPeaceable(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>) -> Bool {
+  return IsDefined(r) && CBRivalStillAround(r) && r.state != EnumInt(ECBRivalState.Debtor) && r.id != sys.GetActiveRivalId()
+      && r.id != sys.GetRivalCarPending() && !CBRivalBodyPresent(game, r)
+      && !sys.RivalKeptByCrew(r.id) && !CBWarHoldsRival(game, r.id);
+}
+
+public func CBTalkPeacePrice(t: ref<CBTalkTarget>, r: ref<CBRival>) -> Int32 {
+  return CBTalkPriceFor(t, CBConfig.RivalPeaceBase() + CBConfig.RivalPeacePerRank() * Cast<Float>(Max(r.rank, 1)));
+}
+
+public func CBTalkAskPeace(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<CBTalkTarget>) -> ref<CBTalkOffer> {
+  let o = new CBTalkOffer();
+  let r = CBTalkPeaceRival(sys, game, t);
+  if !IsDefined(r) {
+    o.answer = CBTalkSay(CBT(n"Cyberbane-TalkTopics-NobodyOfOursIsAfterYou"), n"");
+    return o;
+  }
+  o.rivalId = r.id;
+  o.price = CBTalkPeacePrice(t, r);
+  o.answer = CBTalkSay(CBTf(n"Cyberbane-TalkTopics-RivalAnswersToUsEb", [CBRivalDisplayName(sys.GetContent(), r), s"\(o.price)"]), n"");
+  return o;
+}
+
+public func CBTalkDealPayPeace(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>, t: ref<CBTalkTarget>,
+                               rivalId: Int32, price: Int32) -> ref<CBTalkAnswer> {
+  let r = sys.FindRivalById(rivalId);
+  if !CBRivalPeaceable(sys, game, r) {
+    return CBTalkSay(CBT(n"Cyberbane-TalkTopics-NobodyOfOursIsAfterYou"), n"");
+  }
+  if !CBTalkTakeMoney(game, player, price) {
+    return CBTalkSay(CBPick2(CBT(n"Cyberbane-TalkTopics-ComeBackWhenYouVeGot"), CBT(n"Cyberbane-TalkTopics-ThatSNotTheNumberChoom")), n"");
+  }
+  CBRivalMakePeace(sys, game, r, n"RivalPeaceBought");
+  CBCalmTowardsV(game, t.npc, 1);
+  return CBTalkSay(CBTf(n"Cyberbane-TalkTopics-DoneRivalLetsItGo", [CBRivalDisplayName(sys.GetContent(), r)]), n"");
 }
 
 public func CBTalkBusinessLines(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<CBTalkTarget>) -> array<ref<CBTalkLine>> {
@@ -206,6 +274,13 @@ public func CBTalkBusinessLines(sys: ref<CyberbaneSystem>, game: GameInstance, t
     off.said = CBMaskHas(done, CBTalkActDealCallOff());
     off.important = !off.said;
     ArrayPush(out, off);
+  }
+  let peace = CBTalkPeaceRival(sys, game, t);
+  if IsDefined(peace) {
+    let pl = CBTalkMakeLine(CBTf(n"Cyberbane-TalkTopics-GetRivalOffMyBack", [CBRivalDisplayName(sys.GetContent(), peace)]),
+                            CBTalkActDealPeace(), t"ChoiceCaptionParts.HandshakeIcon");
+    pl.important = true;
+    ArrayPush(out, pl);
   }
   ArrayPush(out, CBTalkMakeLine(CBT(n"Cyberbane-TalkTopics-BackSomethingElse"), CBTalkActMenuBack(), TDBID.None()));
   return out;

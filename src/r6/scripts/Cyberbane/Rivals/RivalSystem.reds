@@ -1250,9 +1250,7 @@ public func CBForgetRival(sys: ref<CyberbaneSystem>, game: GameInstance, id: Int
       sys.TakeFormerRivalBody(body.GetEntityID());
     }
   }
-  if sys.GetRivalWarned() == id {
-    sys.SetRivalWarned(0);
-  }
+  CBLaneLetGoRival(sys, id);
   let faction = r.faction;
   sys.RemoveRivalById(id);
   CBHierarchyFill(sys, faction);

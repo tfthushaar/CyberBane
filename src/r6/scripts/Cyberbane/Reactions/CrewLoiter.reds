@@ -93,7 +93,8 @@ public func CBCrewLoiterTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> V
   }
   let here = sys.GetCurrentDistrict();
   let leave = !CBCrewLoitersOn() || book.OutCount() > 0 || player.IsInCombat() || sys.GetStoryHold() != CBStoryNone()
-           || CBPlayerInScene(game) || !Equals(here, lb.district) || !CBCrewHoldsHere(sys, game);
+           || CBPlayerInScene(game) || !Equals(here, lb.district) || !CBCrewHoldsHere(sys, game)
+           || CBLoiterMemberGone(game, lb, book, now);
   if ArraySize(lb.bodies) > 0 {
     if leave {
       CBDeleteTaggedSafe(game, n"CB_Loiter", false, true);   // out of V's sight, as every going home
@@ -388,6 +389,18 @@ public func CBLoiterMemberOfBody(game: GameInstance, body: EntityID) -> Int32 {
 }
 
 // Hanging out, so not to be called on their own until they have gone (CBCrewReady asks this through CBGuardPosted's way).
+// One of them sent on a job, hurt or let go since they came: the corner breaks up out of V's sight, as a home does for a
+// member who leaves it (Reactions/CrewHQ.reds), so nobody is on the corner and on a job at once.
+func CBLoiterMemberGone(game: GameInstance, lb: ref<CBLoiterBook>, book: ref<CBCrewBook>, now: Float) -> Bool {
+  for id in lb.members {
+    let m = book.Find(id);
+    if !IsDefined(m) || CBCrewAway(game, id, now) || CBCrewHurt(m, now) {
+      return true;
+    }
+  }
+  return false;
+}
+
 public func CBCrewLoitering(game: GameInstance, id: Int32) -> Bool {
   let lb = CBLoiterBook.Get(game);
   return IsDefined(lb) && lb.HasMember(id);

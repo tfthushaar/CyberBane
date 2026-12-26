@@ -917,6 +917,10 @@ public class CBPhone {
 
   // Put one line into a thread and stamp the thread with the time.
   private func File(game: GameInstance, thread: Int32, body: String, mine: Bool) -> Void {
+    // An empty line has nothing to show, and the phone's bubble shows its design text in its place.
+    if StrLen(body) == 0 {
+      return;
+    }
     ArrayPush(this.m_msgThread, thread);
     ArrayPush(this.m_msgBody, body);
     ArrayPush(this.m_msgMine, mine);

@@ -594,9 +594,20 @@ public func CBWarSquadsJoin(sys: ref<CyberbaneSystem>, game: GameInstance, wf: r
 // What a squad's people look like: their leader's old gang's people, else another crew member's old gang's; never the
 // gang being fought, so nobody on V's side wears the enemy's colours, and never a crew member's own body (a solo
 // leader's squad came out as copies of that member, and read as V's crew turning on V once the fight was over).
+// Nor a gang hostile to V: in its colours V's own side read as the enemy, and other mods and the game's own gang
+// hostility took them for it. With none to go by, the Afterlife's solos when Phantom Liberty is there.
+func CBSquadLookFits(sys: ref<CyberbaneSystem>, faction: CName, enemy: CName) -> Bool {
+  if !IsNameValid(faction) || Equals(faction, enemy) {
+    return false;
+  }
+  let score = sys.GetScore();
+  let p = IsDefined(score) ? score.GetPosture(faction) : ECBPosture.Neutral;
+  return !Equals(p, ECBPosture.Hostile) && !Equals(p, ECBPosture.Vendetta);
+}
+
 func CBSquadFighterRecord(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBCrewBook>, s: ref<CBSquad>, enemy: CName) -> TweakDBID {
   let m = book.Find(s.leader);
-  if IsDefined(m) && IsNameValid(m.faction) && NotEquals(m.faction, enemy) {
+  if IsDefined(m) && CBSquadLookFits(sys, m.faction, enemy) {
     let t = CBGangTemplate(sys, m.faction);
     if TDBID.IsValid(t) {
       return t;
@@ -607,11 +618,17 @@ func CBSquadFighterRecord(sys: ref<CyberbaneSystem>, game: GameInstance, book: r
   while j < book.Count() {
     let o = book.At(j);
     j += 1;
-    if IsDefined(o) && IsNameValid(o.faction) && NotEquals(o.faction, enemy) {
+    if IsDefined(o) && CBSquadLookFits(sys, o.faction, enemy) {
       let t2 = CBGangTemplate(sys, o.faction);
       if TDBID.IsValid(t2) {
         return t2;
       }
+    }
+  }
+  if IsEP1() {
+    let solo = CBHunterRecord(s.leader, n"");
+    if TDBID.IsValid(solo) {
+      return solo;
     }
   }
   return TDBID.None();

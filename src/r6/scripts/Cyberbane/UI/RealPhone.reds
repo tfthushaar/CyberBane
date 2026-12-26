@@ -801,6 +801,7 @@ public func CBRenderThread(animateLast: Bool) -> Void {
       this.m_choicesListController.SetSelectedIndex(0);
     }
   }
+  this.CBDrawOurRows(lines, answers);
   if animateLast && IsDefined(this.m_messagesListController) {
     let count = this.m_messagesListController.Size();
     if count > 0 {
@@ -812,6 +813,40 @@ public func CBRenderThread(animateLast: Bool) -> Void {
   }
   if IsDefined(this.m_scrollController) {
     this.m_scrollController.SetScrollPosition(1.0);
+  }
+}
+
+// Our rows, written by us. The rows are made the moment the data is pushed (refreshImmediately), and the game's row
+// classes fill themselves only from a journal entry, which ours have none of. Left to the wraps below, a row whose
+// update another mod's wrap of the same method stopped kept the bubble's design text, "This is long message, from
+// someone important", on every line. So each row is written here as well, through methods of our own.
+@addMethod(MessengerDialogViewController)
+public func CBDrawOurRows(lines: array<ref<IScriptable>>, answers: array<ref<IScriptable>>) -> Void {
+  if IsDefined(this.m_messagesListController) {
+    let n = Min(this.m_messagesListController.Size(), ArraySize(lines));
+    let i = 0;
+    while i < n {
+      let w = this.m_messagesListController.GetItemAt(i);
+      let row = IsDefined(w) ? w.GetController() as MessangerItemRenderer : null;
+      let item = lines[i] as JournalEntryListItemData;
+      if IsDefined(row) && IsDefined(item) {
+        row.CBShowLine(item.m_extraData as CBPhoneLine);
+      }
+      i += 1;
+    }
+  }
+  if IsDefined(this.m_choicesListController) {
+    let c = Min(this.m_choicesListController.Size(), ArraySize(answers));
+    let k = 0;
+    while k < c {
+      let w = this.m_choicesListController.GetItemAt(k);
+      let row = IsDefined(w) ? w.GetController() as MessangerReplyItemRenderer : null;
+      let item = answers[k] as JournalEntryListItemData;
+      if IsDefined(row) && IsDefined(item) {
+        row.CBShowAnswer(item.m_extraData as CBPhoneLine);
+      }
+      k += 1;
+    }
   }
 }
 
@@ -930,12 +965,20 @@ protected cb func OnPlayerReplyActivated(index: Int32, target: ref<ListItemContr
 protected func OnJournalEntryUpdated(entry: wref<JournalEntry>, extraData: ref<IScriptable>) -> Void {
   let line = extraData as CBPhoneLine;
   if IsDefined(line) {
-    let noName = "";
-    inkImageRef.SetVisible(this.m_image, false);
-    this.SetMessageView(line.text, line.mine ? MessageViewType.Sent : MessageViewType.Received, noName);
+    this.CBShowLine(line);
     return;
   }
   wrappedMethod(entry, extraData);
+}
+
+@addMethod(MessangerItemRenderer)
+public func CBShowLine(line: ref<CBPhoneLine>) -> Void {
+  if !IsDefined(line) {
+    return;
+  }
+  let noName = "";
+  inkImageRef.SetVisible(this.m_image, false);
+  this.SetMessageView(line.text, line.mine ? MessageViewType.Sent : MessageViewType.Received, noName);
 }
 
 // An answer of ours, in the game's reply row.
@@ -943,12 +986,20 @@ protected func OnJournalEntryUpdated(entry: wref<JournalEntry>, extraData: ref<I
 protected func OnJournalEntryUpdated(entry: wref<JournalEntry>, extraData: ref<IScriptable>) -> Void {
   let line = extraData as CBPhoneLine;
   if IsDefined(line) {
-    inkTextRef.SetText(this.m_labelPathRef, line.text);
-    this.m_isQuestImportant = false;
-    this.AnimateSelection();
+    this.CBShowAnswer(line);
     return;
   }
   wrappedMethod(entry, extraData);
+}
+
+@addMethod(MessangerReplyItemRenderer)
+public func CBShowAnswer(line: ref<CBPhoneLine>) -> Void {
+  if !IsDefined(line) {
+    return;
+  }
+  inkTextRef.SetText(this.m_labelPathRef, line.text);
+  this.m_isQuestImportant = false;
+  this.AnimateSelection();
 }
 
 // ---- Answers on a gang's thread and a Rival's ([U13]) ---------------------------------------------------------

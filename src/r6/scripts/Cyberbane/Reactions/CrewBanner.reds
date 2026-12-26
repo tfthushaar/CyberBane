@@ -553,7 +553,7 @@ public func CBCrewSetWork(sys: ref<CyberbaneSystem>, game: GameInstance, m: ref<
   if IsDefined(jb) {
     if next == CBCrewWorkRunner() {
       jb.AddRunner(m.id);
-      CBCrewText(sys, game, m, CBT(n"Cyberbane-CrewJobs-IllRunTheMoney"), false, false, n"Work");
+      CBCrewText(sys, game, m, CBT(n"Cyberbane-CrewJobs-IllBringYouTheMoney"), false, false, n"Work");
     } else {
       jb.RemoveRunner(m.id);
     }

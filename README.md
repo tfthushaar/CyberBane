@@ -4,7 +4,7 @@
 
 ### Reputation, Gangs, Rivals and Your Own Crew for Cyberpunk 2077
 
-[![Version](https://img.shields.io/badge/version-3.10.0-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.10.1-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Phantom Liberty](https://img.shields.io/badge/Phantom%20Liberty-supported-FF003C?style=for-the-badge&labelColor=0a0a0a)](#-gangs)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -57,7 +57,7 @@ Lose to a gang and it isn't always the end. The ones who hate you finish the job
 
 ## ◢ Rivals
 
-Someone who gets away from you can come back later, tougher and carrying scars from last time. When you beat a Rival you decide what happens to them: let them go, make them talk, run them out of the city or recruit them. Leave them be and they move up in their gang, take over strongholds, leave you calling cards and start feuds with each other.
+Someone who gets away from you can come back later, tougher and carrying scars from last time. When you beat a Rival you decide what happens to them: let them go, make them talk, call it even, run them out of the city or recruit them. A gang that likes you will tell one of its own to let it go, for a price. Leave them be and they move up in their gang, take over strongholds, leave you calling cards and start feuds with each other.
 
 ---
 
@@ -506,7 +506,8 @@ No daily limit. Each gang that hates you has its own clock:
 #### Talking and the living street
 
 - **Talk to anybody.** Walk up to someone with empty hands and press F. Ask questions, buy a Rival's
-  hiding place, pay for safe passage, or talk down a ganger who is about to draw. They answer in their own game voice
+  hiding place, pay for safe passage, pay a friendly gang to call off one of its Rivals, or talk down a ganger who is
+  about to draw. They answer in their own game voice
   whenever it has a line for the answer, and with AudioXL V says V's own recorded words wherever V has them (below).
 - **Make the street talk.** Grab a ganger, crouch over one you put down, or scan one, and they give
   something up, sometimes a Rival's fatal flaw.
@@ -577,7 +578,7 @@ No daily limit. Each gang that hates you has its own clock:
   strength rather than luck. A win pays: the crew fund gets their money, their war chest and the district's own hidden
   stashes go on your map, and your crew gains a hold on their streets. Hold enough and your crew takes the district,
   takes a daily street tax and is talked about everywhere. **Chippin' In**: in an apex fight, one of your crew may get
-  you back up from a killing blow. Call or send home one member at a time, rename them, and read each one's own thread
+  you back up from a killing blow. Call or send home one member at a time, rename them or change their look, and read each one's own thread
   beside the crew's group chat.
 - **Fenix Rebirth, and fairer fights.** With Fenix Rebirth, being brought back counts as dying: your killer
   becomes a Rival and the fight ends where you fell. Nobody appears out of thin air: enemies turn up at least 25 m away (more if
@@ -752,7 +753,7 @@ knockouts too. **Netrunner**: quickhacks. **Chromed**: fighting with a Sandevist
   Click a gang to pay them off or pay them to stay away, click a Rival to read their file, buy where they are hiding,
   call them out or forget them, and run your crew. The buttons on a page act on what you picked. **Streets** reads the
   map two ways: who holds each district, and where your name carries. The Crew page has five views: **Roster** (pick one of your crew: the first
-  button calls just them, **Orders for** them kits them out, trains, renames or retires them, and **Call your crew**
+  button calls just them, **Orders for** them kits them out, trains, renames, changes the look of or retires them, and **Call your crew**
   calls everybody), **Member** (their numbers, slots and story), **War** (your wars, the crew's orders, terms and anybody
   taken alive), **Squads**, and **Crew** (the cut, the crew fund and what it buys, who runs your streets,
   its name, colours, home and the fallen). **Show as a list** on a page turns its cards into a list.

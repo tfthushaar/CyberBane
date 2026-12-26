@@ -4880,7 +4880,7 @@ public class CBHud {
             line = CBT(n"Cyberbane-Hud-RUNSWITHYOU");
             tint = CBHudCyan();
           } else {
-            line = CBT(n"Cyberbane-Hud-LEFTNIGHTCITY");
+            line = how == CBEndingAtPeace() ? CBT(n"Cyberbane-Hud-SQUAREWITHYOU") : CBT(n"Cyberbane-Hud-LEFTNIGHTCITY");
           }
         } else {
           line = how == CBEndingNotByV() ? CBT(n"Cyberbane-Hud-KILLEDNOTBYYOU") : CBT(n"Cyberbane-Hud-DEADBYYOURHAND");
@@ -6237,7 +6237,7 @@ public class CBHud {
     this.SetRowHelp(6, CBT(n"Cyberbane-Hud-HelpJob"));
     // A veteran retires, anybody newer is let go: which of the two the button does.
     this.SetRowHelp(7, CBCrewRankOf(game, m) >= CBConfig.CrewRetireMinRank() ? CBT(n"Cyberbane-HubWar-HelpRetire") : CBT(n"Cyberbane-Hud-HelpLetGo"));
-    this.SetRowHelp(8, CBT(n"Cyberbane-Hud-HelpRename"));
+    this.SetRowHelp(8, CBT(n"Cyberbane-Hud-HelpRenameAndLook"));
     let text = CBT(n"Cyberbane-Hud-OrdersShort");
     if out {
       text = CBTf(n"Cyberbane-Hud-WithYouNowOrdersWaitUntil", [text]);
@@ -8259,6 +8259,9 @@ func CBRivalStateLine(sys: ref<CyberbaneSystem>, r: ref<CBRival>) -> String {
   if r.state == EnumInt(ECBRivalState.Retired) && CBWarHoldsRival(GetGameInstance(), r.id) {
     return CBT(n"Cyberbane-HubWar-HeldByYourCrew");
   }
+  if CBRivalAtPeace(GetGameInstance(), r) {
+    return CBT(n"Cyberbane-Hud-TheyAreSquareWithYou");
+  }
   if r.state == EnumInt(ECBRivalState.Retired) {
     return CBT(n"Cyberbane-Hud-TheyHaveLeftNightCity");
   }
@@ -8761,7 +8764,7 @@ func CBHudTalkLogLine(sys: ref<CyberbaneSystem>, e: ref<CBLogEntry>, gang: Strin
   }
   // the Rivals' moments.
   if Equals(e.kind, n"StaredDown") || Equals(e.kind, n"FacedownWalked") || Equals(e.kind, n"DuelWon")
-     || Equals(e.kind, n"CalledEven") || Equals(e.kind, n"Humiliated") || Equals(e.kind, n"Trophy")
+     || Equals(e.kind, n"CalledEven") || Equals(e.kind, n"RivalPeaceBought") || Equals(e.kind, n"Humiliated") || Equals(e.kind, n"Trophy")
      || Equals(e.kind, n"RivalReturned") || Equals(e.kind, n"BondVengeance") || Equals(e.kind, n"RivalEndedUp")
      || Equals(e.kind, n"UnderTheKnife") || Equals(e.kind, n"FeudSet") || Equals(e.kind, n"RivalFeud")
      || Equals(e.kind, n"LairMoved") || Equals(e.kind, n"RipperdocLead") {
@@ -8771,6 +8774,7 @@ func CBHudTalkLogLine(sys: ref<CyberbaneSystem>, e: ref<CBLogEntry>, gang: Strin
     if Equals(e.kind, n"FacedownWalked") { return CBTf(n"Cyberbane-Hud-LetYouWalkAwayOnce", [s"\(CBCapFirst(rn))"]); }
     if Equals(e.kind, n"DuelWon") { return CBTf(n"Cyberbane-Hud-YouBeatOneOnOneWhile", [s"\(rn)"]); }
     if Equals(e.kind, n"CalledEven") { return CBTf(n"Cyberbane-Hud-YouAndCalledItEven", [s"\(rn)"]); }
+    if Equals(e.kind, n"RivalPeaceBought") { return CBTf(n"Cyberbane-Hud-TheirGangTalkedOutOfIt", [CBCapFirst(rn)]); }
     if Equals(e.kind, n"Humiliated") { return CBTf(n"Cyberbane-Hud-YouHumiliatedWhereTheyLay", [s"\(rn)"]); }
     if Equals(e.kind, n"Trophy") { return CBTf(n"Cyberbane-Hud-YouTookATrophyOff", [s"\(rn)"]); }
     if Equals(e.kind, n"RivalReturned") { return CBTf(n"Cyberbane-Hud-CameBackFromTheDead", [s"\(CBCapFirst(rn))"]); }
