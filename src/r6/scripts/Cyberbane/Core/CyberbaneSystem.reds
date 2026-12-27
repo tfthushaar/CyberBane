@@ -147,6 +147,9 @@ public class CyberbaneSystem extends ScriptableSystem {
   private let m_activeRivalId: Int32;         // id of the Rival currently spawned as an encounter (0 = none)
   private let m_lastTickGameTime: Float;      // in-game seconds at the last processed tick (time-jump detector)
   private let m_streamSettleTicks: Int32;     // ticks to sit out after a transition / time jump (crash safety)
+  private let m_settleUntil: Int32;           // nobody arrives before this tick: a talk, menu, load or job just over
+  private let m_gameTalkUp: Bool;             // the game's own conversation, a vendor's or loot is open (this tick)
+  private let m_sidedUntil: Int32;            // V in a fight V took a side in, or was until this tick (CBSidedFightNow)
   private let m_attachCount: Int32;           // entities attached since the last tick (streaming-flood detector)
   private let m_heavyStreaming: Bool;         // this tick saw a flood of them (read by the hunt's search orders)
   // The car arrival in progress (spec §9.9). Session-only: a convoy half way through boarding
@@ -884,6 +887,9 @@ public class CyberbaneSystem extends ScriptableSystem {
       if this.m_streamSettleTicks < CBConfig.StreamSettleTicks() {
         this.m_streamSettleTicks = CBConfig.StreamSettleTicks();
       }
+      // A menu (a vendor's included), a scene or a workspot: once it is over, a moment before anybody arrives. The tick
+      // count stands still in here, so this keeps the moment for after.
+      this.SettleFor(CBConfig.MenuSettleTicks());
       // V is down: take Cyberbane's line and bars off the screen. The tick stands still until V is up or the load comes,
       // so whatever they showed froze there, and the HUD layer keeps it through the load.
       if CBVDown(game) || !CBGameHasVHere(game) {
@@ -1032,6 +1038,14 @@ public class CyberbaneSystem extends ScriptableSystem {
     CBPactTick(this, game);         // the districts V's crew shares with a friend (Model/Pacts.reds)
 
     this.m_tickCount += 1;
+    // The game's own conversation, a vendor's chat or loot: nobody arrives in the middle of it, and not straight after.
+    this.m_gameTalkUp = CBNativePromptKind(game) == CBPromptDialogue();
+    if this.m_gameTalkUp {
+      this.SettleFor(CBConfig.TalkSettleTicks());
+    }
+    if CBSidedFightNow(this, game) {
+      this.m_sidedUntil = this.m_tickCount + CBConfig.SidedFightAfterTicks();
+    }
     // Safe-area check every tick, not on the slow sample: you can walk into a bar or a
     // clinic in well under ten seconds, and the reaction systems read this.
     this.m_inSafeZone = CBPlayerInSafeZone(game);
@@ -1058,7 +1072,11 @@ public class CyberbaneSystem extends ScriptableSystem {
     if this.m_tickCount % 3 == 0 {
       CBRefreshQuestPins(this, game);
       this.m_inQuestArea = CBComputeQuestArea(game);
+      let wasOnJob = this.m_onJob;
       this.m_onJob = CBComputeOnJob(game);
+      if wasOnJob && !this.m_onJob {
+        this.SettleFor(CBConfig.JobSettleTicks());   // a job just finished: a moment before trouble finds V
+      }
     }
     CBSafeZoneArmsTick(this, game);     // keep the weapon lock lifted in safe areas when asked
     if this.m_tickCount % 2 == 0 {
@@ -2206,14 +2224,14 @@ public class CyberbaneSystem extends ScriptableSystem {
     ArrayPush(this.m_tollUntil, until);
   }
 
-  // A gang's people let V pass: safe passage bought from one of them, or the gang paid to stay away
-  // (Economy/Protection.reds).
+  // A gang's people let V pass: safe passage bought from one of them, or the gang leaves V be (paid to stay away,
+  // Economy/Protection.reds, or a truce, Spawn/Truce.reds).
   public func TollActive(faction: CName, now: Float) -> Bool {
     let i = ArrayFindFirst(this.m_tollFaction, faction);
     if i >= 0 && i < ArraySize(this.m_tollUntil) && now < this.m_tollUntil[i] {
       return true;
     }
-    return CBPaidToStayAway(this.GetGameInstance(), faction);
+    return CBLeavesVBe(this.GetGameInstance(), faction);
   }
 
   // Passage that is over before its time: V broke their word to the gang (Reactions/Mercy.reds).
@@ -3355,6 +3373,25 @@ public class CyberbaneSystem extends ScriptableSystem {
     return this.m_onJob;
   }
 
+  // V has only just come out of a conversation, a menu, a load or a job (CBArrivalsSettling). Only ever moved later.
+  public func SettleFor(ticks: Int32) -> Void {
+    this.m_settleUntil = Max(this.m_settleUntil, this.m_tickCount + ticks);
+  }
+
+  public func IsSettling() -> Bool {
+    return this.m_tickCount < this.m_settleUntil;
+  }
+
+  // The game's own conversation, a vendor's chat or a loot window is on screen (CBNativePromptKind), as of this tick.
+  public func IsGameTalkUp() -> Bool {
+    return this.m_gameTalkUp;
+  }
+
+  // In a fight V took a side in, or only just out of one (CBSidedFightNow, SidedFightAfterTicks): it is that fight's.
+  public func IsInSidedFight() -> Bool {
+    return this.m_tickCount < this.m_sidedUntil;
+  }
+
   public func GetTrackedPins() -> array<Vector4> {
     return this.m_trackedPins;
   }
@@ -4238,6 +4275,10 @@ public class CyberbaneSystem extends ScriptableSystem {
     // passage bought minutes ago was lost with it.
     ArrayClear(this.m_tollFaction);
     ArrayClear(this.m_tollUntil);
+    // A load is a fresh start for V, a death's included: a moment before anybody comes. Set, not moved later: a tick
+    // count from before the load means nothing now.
+    this.m_settleUntil = this.m_tickCount + CBConfig.LoadSettleTicks();
+    this.m_sidedUntil = 0;
     if IsDefined(this.m_talk) {
       this.m_talk.GetLife().NewSession();
     }

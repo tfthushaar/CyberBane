@@ -269,7 +269,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-RivalFeuds", "Rivals at war, and their bonds");
     this.Text("Cyberbane-Settings-RivalFeuds-Desc", "Rivals of gangs at war hunt each other between your fights, and one can kill the other off screen; you can set one on another when you spare them. Two Rivals of a gang can be bound as mentor and protégé, lovers or partners: kill one and the other answers it. Off, and Rivals only ever go after you, never each other.");
     this.Text("Cyberbane-Settings-Trophies", "Trophies");
-    this.Text("Cyberbane-Settings-Trophies-Desc", "Kill a named Rival of rank two or more and the weapon they carried goes into your inventory, once each. Off, and only the usual loot.");
+    this.Text("Cyberbane-Settings-Trophies-Desc", "Kill a named Rival of rank two or more and the weapon they carried goes into your inventory, once each. Chrome arms only gangers wear come as your own kind of them. Off, and only the usual loot.");
     this.Text("Cyberbane-Settings-Category-SafeAreas", "Safe areas and jobs");
     this.Text("Cyberbane-Settings-Preset-Desc", "Subtle, Default or Dramatic sets how loud and how often everything is, in one go, overwriting what is there. Blood feud puts your Rivals first, Turf war the gangs and their streets, and Quiet life keeps the street and talk with hardly anybody hunting you. Custom leaves your own numbers as they are.");
     this.Text("Cyberbane-Settings-RenownGain-Desc", "How fast your name spreads.");
@@ -740,6 +740,9 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-SafeAreas-YouAreInsideSomebodyElseS", "you are inside somebody else's turf");
     this.Text("Cyberbane-SafeAreas-TheStoryHasTheStage", "the story has the stage");
     this.Text("Cyberbane-SafeAreas-YouAreSomewhereSafe", "you are somewhere safe");
+    this.Text("Cyberbane-SafeAreas-YouAreTalkingToSomeone", "you are talking to someone");
+    this.Text("Cyberbane-SafeAreas-YouHaveAMomentToYourself", "you have a moment to yourself");
+    this.Text("Cyberbane-SafeAreas-YouAreInSomebodySFight", "you are in a fight you took a side in");
     this.Text("Cyberbane-SafeAreas-YouAreInAScene", "you are in a scene");
     this.Text("Cyberbane-SafeAreas-YouAreOnSomebodyElseS", "you are on somebody else's turf");
     this.Text("Cyberbane-SafeAreas-TheNCPDAreAfterYou", "the NCPD are after you");
@@ -3590,6 +3593,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-RivalMoments-TheirGun", "their gun");
     // {0} StrLen(what) > 0 ? what: "their gun", {1} CBRivalDisplayName(sys.GetContent, r)
     this.Text("Cyberbane-RivalMoments-YouTookOffSomethingToRemember", "you took {0} off {1}. Something to remember them by.");
+    // {0} CBRivalDisplayName(sys.GetContent, r)
+    this.Text("Cyberbane-RivalMoments-NothingWorthTaking", "{0} had nothing on them worth taking.");
     // {0} name, {1} deadName, {2} name
     this.Text("Cyberbane-RivalMoments-BuriedWhoeverDidItItWasn", "{0} buried {1}. Whoever did it, it wasn't you, and {2} knows it.");
     // {0} name, {1} deadName
@@ -4449,6 +4454,11 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-HubWeb-SAFEPASSAGE", "SAFE PASSAGE");
     this.Text("Cyberbane-HubWeb-PEACEPAID", "PEACE PAID");
     this.Text("Cyberbane-HubWeb-PAIDOFF", "YOU PAY THEM");
+    this.Text("Cyberbane-HubWeb-TRUCE", "TRUCE");
+    // {0} CBCapFirst(CBFactionLabel(gang))
+    this.Text("Cyberbane-Truce-Begins", "{0} won't come after you for a day. You stood with them.");
+    // {0} CBCapFirst(CBFactionLabel(gang))
+    this.Text("Cyberbane-Truce-Broken", "You killed one of theirs. {0} are done with the truce.");
     this.Text("Cyberbane-HubWeb-OFF", "OFF");
     // {0} name
     this.Text("Cyberbane-HubWeb-FoughtInTheStreetToday", "Fought {0} in the street today.");
@@ -7489,6 +7499,10 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} what holds them, in the words of the Cyberbane-SafeAreas- lines ("the NCPD are after you")
     this.Text("Cyberbane-Api-HeldHere", "Nobody will show up here yet: {0}.");
     this.Text("Cyberbane-Api-ConvoyEarly", "you're early. Keep out of sight, they'll be along in a moment.");
+    // Each finishes "Nobody will show up here yet: {0}." (Cyberbane-Api-HeldHere)
+    this.Text("Cyberbane-Api-ConvoyNoRoom", "there are too many people about already");
+    this.Text("Cyberbane-Api-ConvoyNoRoad", "there is no road near here their cars can use");
+    this.Text("Cyberbane-Api-ConvoyInSight", "they won't drive up where you can watch them come, so wait off the street");
     this.Text("Cyberbane-Api-TopicShrug", "...");
     this.Text("Cyberbane-Settings-EsteemCounts", "The street makes up its own mind");
     this.Text("Cyberbane-Settings-EsteemCounts-Desc", "Each district keeps its own opinion of you. Never hurt the people there, put down the ones who prey on them and leave the beaten alive, and they stop backing away from you and start greeting you. Hurt them and they remember. Off, the street only ever fears you.");

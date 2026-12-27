@@ -4,7 +4,7 @@
 
 ### Reputation, Gangs, Rivals and Your Own Crew for Cyberpunk 2077
 
-[![Version](https://img.shields.io/badge/version-3.1.0-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.1.1-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Phantom Liberty](https://img.shields.io/badge/Phantom%20Liberty-supported-FF003C?style=for-the-badge&labelColor=0a0a0a)](#-gangs)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -332,6 +332,7 @@ No daily limit. Each gang that hates you has its own clock:
 
 - **Gang events** (funerals, parties, initiations, recruiting, arms deals, rackets, executions, street fights, front lines): about every 25 minutes, 70%. Announced 30-90 game minutes ahead, and they wait for you (running late up to twice).
 - **Sit-downs** between two gangs: about every 30 minutes, 50%. 10 people*, 4 of them elite*. A friendly gang in one invites you; stand within 40 m when it's settled to speak for them.
+- **Taking a side** in a street fight: the gang you stood with leaves you be for a game day, until you kill one of theirs.
 - **Gang clashes:** only where two gangs are at war, at least 10 minutes apart.
 - More of all this at night (1.35 times), less in the rain (0.85 times, 0.55 in a downpour).
 - **Bagmen:** about every 20 minutes, 50%. They run if you come within 14 m with a gun out or at a sprint. 30% of bags hold goods worth 1.4 times as much: sell them to the owners' enemies for 1.5 times, or back to the owners for half. Goods go stale after 4 days.
@@ -731,7 +732,8 @@ No daily limit. Each gang that hates you has its own clock:
 - **The Hub in cards.** Every gang, district, Rival and crew member as a card in the game's own style, the gangs after
   you first. Click a gang and every other card shows how it stands with that one.
 - **The map remembers.** Pins for a day where a Rival fell, a gathering was crashed, a district changed hands or one
-  of your crew died, and, with TweakXL, a CYBERBANE box in the map's filters for all of Cyberbane's pins.
+  of your crew died. A district your crew took stays pinned for as long as you hold it. With TweakXL, a CYBERBANE box
+  in the map's filters for all of Cyberbane's pins.
 
 </details>
 
@@ -997,6 +999,15 @@ on an older Cyberbane instead of breaking every script mod on the install.
   - Names and records: `FactionName`, `FactionLabel` (a registered faction's `nameKey` and `labelKey`), `RivalIds`,
     `RivalFaction`, `RivalRank`, `RivalName`, `RivalAlive`, `FileHistory` (a History line that moves no standing; keys
     carry a dash), `StartEventFrom` (an event announced by your own contact).
+- **API level 9 (`Cyberbane.Api9`, 3.1.1):** fights V took a side in, and convoys that can't get through.
+  - `InSidedFight(game)`: true while V is in a fight V took a side in (a street fight, or a group of yours V stood with
+    while V fights), and for three minutes after. Cyberbane sends nobody else then and treats none of its kills as
+    provoking anybody. A response of yours to V's kills should wait for it too.
+  - `ConvoyHeldWhy(game, handle)`: why a convoy of yours couldn't put its cars down the last time it tried, in the
+    player's words, "" when nothing held it. V waiting at its start is told this once an hour for each reason. A convoy
+    V has waited for a long while takes a spot far off even where V could see it, and only appears once V looks away.
+  - Nobody arrives while the game's own conversation, a vendor's chat or a loot list is open, nor in the moment after a
+    talk, a menu, a load or a job. `RequestGroup` refuses then and `WhyNot` says why. Ask again on your tick.
 - **API level 8 (`Cyberbane.Api8`, 3.0.9):** people of yours for hire, and pages of yours in the guide.
   - `HireFromGroup(game, group, body, loyalty, wins)`: somebody of a group you asked for with `RequestGroup` joins V's crew
     as they stand there, with their own look and a name of their own, paid like a hired solo. Take the money first

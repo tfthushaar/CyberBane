@@ -107,9 +107,9 @@ func CBGangLastMove(fs: ref<CBFactionState>) -> Float {
   return last > 0.0 ? last : fs.lastIncidentAt;
 }
 
-// Game seconds until this gang moves: 0 now, -1 never (no grudge, or paid to stay away: Economy/Protection.reds).
+// Game seconds until this gang moves: 0 now, -1 never (no grudge, or it leaves V be: paid, or a truce, CBLeavesVBe).
 public func CBGangMovesIn(sys: ref<CyberbaneSystem>, game: GameInstance, fs: ref<CBFactionState>) -> Float {
-  if IsDefined(fs) && CBPaidToStayAway(game, fs.id) {
+  if IsDefined(fs) && CBLeavesVBe(game, fs.id) {
     return -1.0;
   }
   let hours = CBGangPatienceHours(sys, game, fs);
@@ -173,9 +173,9 @@ public func CBRivalPatienceHours(sys: ref<CyberbaneSystem>, game: GameInstance, 
   return MaxF(hours, CBConfig.GrudgeFloorHours());
 }
 
-// Game seconds until this Rival comes looking: 0 now, -1 not while their gang is paid to stay away.
+// Game seconds until this Rival comes looking: 0 now, -1 not while their gang leaves V be (paid, or a truce).
 public func CBRivalMovesIn(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>) -> Float {
-  if IsDefined(r) && CBPaidToStayAway(game, r.faction) {
+  if IsDefined(r) && CBLeavesVBe(game, r.faction) {
     return -1.0;
   }
   let hours = CBRivalPatienceHours(sys, game, r);

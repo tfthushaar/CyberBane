@@ -62,8 +62,20 @@ public func CBLootTierRival(r: ref<CBRival>, role: Int32) -> Int32 {
   return Clamp(t, 2, 5);
 }
 
+// Everything Cyberbane puts in V's bag or stash passes here: it has to be something V can own. Only a weapon is asked
+// about its tags, since money and mods are hidden from menus on purpose and are V's all the same.
 func CBLootValid(id: TweakDBID) -> Bool {
-  return TDBID.IsValid(id) && IsDefined(TweakDBInterface.GetItemRecord(id));
+  if !TDBID.IsValid(id) {
+    return false;
+  }
+  let rec = TweakDBInterface.GetItemRecord(id);
+  return IsDefined(rec) && (!IsDefined(TweakDBInterface.GetWeaponItemRecord(id)) || CBWeaponVCanOwn(rec));
+}
+
+// A weapon the game gives only to NPCs: their gorilla arms and mantis blades are NPCMeleeware, hidden from every menu
+// (strong_arms.tweak, NPC_Strong_Arms). Given to V, it lands in a bag V can never see, equip or sell.
+public func CBWeaponVCanOwn(rec: wref<Item_Record>) -> Bool {
+  return IsDefined(rec) && !rec.TagsContains(n"NPCMeleeware") && !rec.TagsContains(n"HideInUI");
 }
 
 func CBLootAdd(out ids: array<TweakDBID>, out counts: array<Int32>, id: TweakDBID, count: Int32) -> Void {
@@ -149,7 +161,7 @@ public func CBLootIconicRoll(sys: ref<CyberbaneSystem>, chance: Float) -> TweakD
   let i = 0;
   while i < ArraySize(pool) {
     let rec = TweakDBInterface.GetItemRecord(pool[i]);
-    if IsDefined(rec) && rec.TagsContains(n"IconicWeapon") && !rec.TagsContains(n"Quest")
+    if IsDefined(rec) && rec.TagsContains(n"IconicWeapon") && !rec.TagsContains(n"Quest") && CBLootValid(pool[i])
        && !sys.IconicGiven(pool[i]) {
       ArrayPush(usable, pool[i]);
     }

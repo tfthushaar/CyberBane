@@ -8,6 +8,41 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 3.1
 
+### 3.1.1 (28 December 2026)
+**New**
+- **A truce with the side you stood with (experimental):** Take a side in a street fight and that gang leaves you be
+  for a game day. It sends nobody, its Rivals hold off, and its people on the street let you pass. Kill one of theirs
+  and the truce is over. The Hub shows TRUCE on the gang.
+
+**Fixed**
+- **Trophies you can really use:** Taking a Rival's gorilla arms gave you an item you could never see or equip. Chrome
+  arms only gangers wear (gorilla arms, mantis blades, monowire, projectile launchers) now come as your own kind, in the
+  damage they dealt, at a quality fit for your level. When they carried nothing you could take, you're told so.
+- **Nobody walks up mid-conversation (experimental):** Rivals, crews, bounty hunters, wannabes and gang clashes wait
+  while you're talking, shopping or looting, and give you a moment after a conversation, a menu, a load or a job. The
+  Hub says when they're waiting on you.
+- **A fight you took a side in stays that fight (experimental):** While you fight beside the side you chose, and for
+  three minutes after, nobody else is sent at you, and those kills don't set their gang's crews on you. Corp response
+  teams wait for it too, with Corpo 1.0.13.
+- **Couriers that can't get to you say why (experimental):** Waiting at the start of a courier, freight run or convoy,
+  you're told what keeps its cars away: no road near, too many people about, or you're standing where they'd be seen
+  coming. Wait a couple of minutes more and it comes from further off instead.
+- **Takeover pins stay:** A district your crew took stays pinned on the map while you hold it, and goes when you lose
+  it.
+- **Join my crew with Night City Allies (experimental):** The choice is only offered in a running game, and a problem
+  with it now leaves the choice out instead of upsetting the menu.
+
+*Experimental: new, and not yet tested much in play. If it misbehaves, please report it.*
+
+**For translators:** new lines: `Cyberbane-Truce-Begins`, `Cyberbane-Truce-Broken`, `Cyberbane-HubWeb-TRUCE`,
+`Cyberbane-RivalMoments-NothingWorthTaking`, `Cyberbane-SafeAreas-YouAreTalkingToSomeone`,
+`Cyberbane-SafeAreas-YouHaveAMomentToYourself`, `Cyberbane-SafeAreas-YouAreInSomebodySFight`,
+`Cyberbane-Api-ConvoyNoRoom`, `Cyberbane-Api-ConvoyNoRoad` and `Cyberbane-Api-ConvoyInSight`. Changed in English, same
+key: `Cyberbane-Settings-Trophies-Desc`.
+
+**Updating:** extract over 3.1.0. Progress carries over. Corpo 1.0.13 goes with it (it works with older Cyberbane too).
+Nomad 1.0.9 is unchanged and works with it.
+
 ### 3.1.0 (26 December 2026)
 **New**
 - **Pay a gang to call off its Rival (experimental):** Talk to someone from a gang that's friendly with you or allied,

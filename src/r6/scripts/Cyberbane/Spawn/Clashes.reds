@@ -94,13 +94,15 @@ public func CBClashTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
     return;
   }
   let tick = sys.GetTickCount();
+  // A clash going on stops only for a moment the street must not fight in (CBArrivalsHeldFirm). A new one also waits
+  // while V talks, has only just come out of a menu, or is in a fight V took a side in (CBArrivalsHeld).
   let busy = !CBStreetClashesOn() || !CBWorldStable(game) || sys.IsInSafeZone() || sys.IsInSanctuary()
-          || CBArrivalsHeld(sys, game) || CBHomeKeepsOut(sys) || CBVDown(game);
+          || CBArrivalsHeldFirm(sys, game) || CBHomeKeepsOut(sys) || CBVDown(game);
   if ArraySize(book.fightA) > 0 {
     CBClashWatch(sys, game, book, player, busy, tick);
     return;
   }
-  if busy {
+  if busy || CBArrivalsHeld(sys, game) {
     ArrayClear(book.candA);
     ArrayClear(book.candB);
     return;

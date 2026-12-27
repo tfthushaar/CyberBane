@@ -9,7 +9,18 @@
 
 local told = false
 
+-- Only in a running game with V in it: never from the main menu, a load, or a menu drawn before the world is there.
+local function inGame()
+    local ok, ready = pcall(function()
+        return not Game.GetSystemRequestsHandler():IsPreGame() and Game.GetPlayer() ~= nil
+    end)
+    return ok and ready
+end
+
 local function crewDoor()
+    if not inGame() then
+        return nil
+    end
     local container = Game.GetScriptableSystemsContainer()
     if container == nil then
         return nil
@@ -73,7 +84,8 @@ end
 -- says why instead of the choice going missing.
 return function(npc)
     local door = crewDoor()
-    if not told then
+    -- Told once, in a running game: a menu built before it would only have said the door is missing.
+    if not told and inGame() then
         told = true
         print(door ~= nil and "[Cyberbane] Join my crew is on Night City Allies' companions."
                           or "[Cyberbane] Join my crew: Cyberbane's crew door is not there (Cyberbane missing, or older than 2.8.2).")
@@ -86,10 +98,15 @@ return function(npc)
         return {}
     end
     local record = ask(npc, "GetRecordID", nil)
-    local open = record ~= nil and door:CanJoin(record)
+    -- Cyberbane's answers, guarded like Night City Allies' own: a failing call leaves this choice out, nothing else.
+    local okOpen, open = pcall(function() return record ~= nil and door:CanJoin(record) end)
+    local okLabel, label = pcall(function() return door:JoinLabel() end)
+    if not okOpen or not okLabel or label == nil then
+        return {}
+    end
     return {
         {
-            label = door:JoinLabel(),
+            label = label,
             icon = TweakDBInterface.GetChoiceCaptionIconPartRecord("ChoiceCaptionParts.HandshakeIcon"),
             type = open and gameinteractionsChoiceType.Blueline or gameinteractionsChoiceType.AlreadyRead,
             callback = function(who)

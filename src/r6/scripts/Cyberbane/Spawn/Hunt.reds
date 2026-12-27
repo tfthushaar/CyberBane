@@ -854,8 +854,8 @@ public func CBHuntStatusLine(sys: ref<CyberbaneSystem>, game: GameInstance) -> S
 // Who is asking around about V right now: a crew or apex squad queued and not yet warned, or a
 // Rival on the clock who has not yet said they are coming. Empty when nobody is.
 func CBTrackedBy(sys: ref<CyberbaneSystem>) -> String {
-  if CBArrivalsHeld(sys, sys.GetGameInstance()) {
-    return "";   // nobody is counting down while V cannot be reached
+  if CBArrivalsHeldNow(sys, sys.GetGameInstance()) {
+    return "";   // nobody is counting down while V cannot be reached (the clocks stand still: CBLaneTick)
   }
   let near = CBConfig.TrackedShowTicks();
   let apex = sys.GetLaneTarget(CBLaneApex());
@@ -900,7 +900,12 @@ public func CBClip(s: String, n: Int32) -> String {
 public func CBProvoke(sys: ref<CyberbaneSystem>, game: GameInstance, faction: CName) -> Void {
   // Paid to stay away (Economy/Protection.reds): nothing V does short of killing one of theirs, which ends the deal first
   // (Model/Reputation.reds), sets them moving.
-  if !IsDefined(sys) || Equals(faction, n"") || !CBFactionFieldsSquads(faction) || CBPaidToStayAway(game, faction) {
+  if !IsDefined(sys) || Equals(faction, n"") || !CBFactionFieldsSquads(faction) || CBLeavesVBe(game, faction) {
+    return;
+  }
+  // A fight V took a side in is that fight's (CBSidedFightNow): its kills send nobody out of turn. They took every gang
+  // V shot at there as V's own war, so one side got wave after wave and V's side nobody.
+  if sys.IsInSidedFight() {
     return;
   }
   let score = sys.GetScore();

@@ -910,6 +910,10 @@ class CBGangLifeBook
   m_until: Float
   m_winner: Int32
 
+class CBTruceBook
+  m_gang: array<CName>
+  m_until: array<Float>
+
 class CBGuideBook
   m_opened: Bool
 

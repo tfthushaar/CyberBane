@@ -292,7 +292,7 @@ public func CBBountyRoll(sys: ref<CyberbaneSystem>, game: GameInstance, days: Fl
   for fs in sys.GetFactionStates() {
     if IsDefined(fs) && CBFactionFieldsSquads(fs.id) && !CBIsCorpFaction(fs.id)
        && Equals(score.GetPosture(fs.id), ECBPosture.Vendetta) && fs.kills >= CBConfig.BountyGangKills()
-       && fs.leaderRivalId > 0 && !CBGangBroken(sys, fs.id) && !CBPaidToStayAway(game, fs.id) {
+       && fs.leaderRivalId > 0 && !CBGangBroken(sys, fs.id) && !CBLeavesVBe(game, fs.id) {
       let war = CBWarBook.Get(game);
       let chest = IsDefined(war) && CBWarChestOn() ? war.Chest(fs.id) : CBConfig.BountyMinChest() * 4.0;
       let leader = sys.FindRivalById(fs.leaderRivalId);

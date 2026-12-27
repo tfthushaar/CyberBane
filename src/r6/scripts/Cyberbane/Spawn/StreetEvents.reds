@@ -1675,7 +1675,6 @@ public func CBEventTakeSide(sys: ref<CyberbaneSystem>, game: GameInstance, playe
     return;
   }
   ev.vSide = side + 1;
-  let pagent = player.GetAttitudeAgent();
   // V's side first, so the other side's turn counts them among V's companions.
   let i = 0;
   while i < ArraySize(ev.ids) {
@@ -1683,17 +1682,8 @@ public func CBEventTakeSide(sys: ref<CyberbaneSystem>, game: GameInstance, playe
     if IsDefined(p) {
       p.cbEventWalked = true;   // no walk-in order after this: the role is what they follow now
     }
-    if ev.SideOf(i) == side && CBNpcSafe(sys, p) && CBStillStanding(p) {
-      p.cbSidedWithV = true;
-      CBCancelMove(p);   // one order at a time: any walk in gives way to the role
-      let agent = p.GetAttitudeAgent();
-      if IsDefined(agent) && IsDefined(pagent) {
-        CBTrace("attitude: a gang's side takes V in");
-        agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Friendly);
-        pagent.SetAttitudeTowards(agent, EAIAttitude.AIA_Friendly);
-      }
-      CBCalmTowardCompanions(sys, p);
-      CBMakeFollower(p, player);
+    if ev.SideOf(i) == side {
+      CBEventJoinVsSide(sys, player, p);
     }
     i += 1;
   }
@@ -1710,6 +1700,7 @@ public func CBEventTakeSide(sys: ref<CyberbaneSystem>, game: GameInstance, playe
   CBStartFight(sys, game, player, ev);
   let mine = side == 0 ? ev.a : ev.b;
   let theirs = side == 0 ? ev.b : ev.a;
+  CBTruceBegin(sys, game, mine);   // and their gang leaves V be for a day (Spawn/Truce.reds)
   if byDeed && CBMessagesOn() {
     CBSystemNote(game, CBTf(n"Cyberbane-StreetEvents-SidedByDeed", [CBCapFirst(CBFactionLabel(mine))]), 6.0);
   }
@@ -1812,6 +1803,44 @@ func CBEventAnyDown(game: GameInstance, ev: ref<CBStreetEvent>) -> Bool {
     }
   }
   return false;
+}
+
+// One of the side V stands with, taken in: friendly to V and V's companions both ways, and following V. Behind the NPC
+// gate, standing only. Every way someone joins V's side of a street fight comes through here.
+public func CBEventJoinVsSide(sys: ref<CyberbaneSystem>, player: ref<PlayerPuppet>, p: ref<ScriptedPuppet>) -> Bool {
+  if !IsDefined(player) || !CBNpcSafe(sys, p) || !CBStillStanding(p) {
+    return false;
+  }
+  p.cbSidedWithV = true;
+  CBCancelMove(p);   // one order at a time: any walk in gives way to the role
+  let agent = p.GetAttitudeAgent();
+  let pagent = player.GetAttitudeAgent();
+  if IsDefined(agent) && IsDefined(pagent) {
+    CBTrace("attitude: a gang's side takes V in");
+    agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Friendly);
+    pagent.SetAttitudeTowards(agent, EAIAttitude.AIA_Friendly);
+  }
+  CBCalmTowardCompanions(sys, p);
+  CBMakeFollower(p, player);
+  return true;
+}
+
+// V is in a fight V took a side in: a street event's (CBEventTakeSide) within reach of it, or an add-on's group V stood
+// with (API level 3, GroupSideTaken) while V is fighting. Asked once a tick by CyberbaneSystem, which keeps the answer a
+// while after (IsInSidedFight): nobody else arrives on top of it, and its kills provoke nobody (CBProvoke).
+public func CBSidedFightNow(sys: ref<CyberbaneSystem>, game: GameInstance) -> Bool {
+  let player = GetPlayer(game);
+  if !IsDefined(sys) || !IsDefined(player) {
+    return false;
+  }
+  let life = CBStreetLifeFor(game);
+  let ev = IsDefined(life) ? life.Events().Live() : null;
+  if IsDefined(ev) && ev.placed && ev.started && ev.vSide > 0
+     && Vector4.Distance(player.GetWorldPosition(), ev.at) <= CBConfig.MeetSpawnDistance() {
+    return true;
+  }
+  let reg = CBApiRequests.Get(game);
+  return IsDefined(reg) && player.IsInCombat() && reg.StoodWithOut(game);
 }
 
 public func CBEventStandWith(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<CBTalkTarget>) -> ref<CBTalkAnswer> {

@@ -95,6 +95,18 @@ public class CBApiRequests extends ScriptableSystem {
     }
   }
 
+  // A group V stood with (GroupSideTaken) still has people in the world (CBSidedFightNow).
+  public func StoodWithOut(game: GameInstance) -> Bool {
+    let i = 0;
+    while i < this.Rows() {
+      if this.m_neutral[i] && this.m_taken[i] == 1 && CBLiveTaggedPresent(game, CBApiGroupTag(this.m_handles[i])) {
+        return true;
+      }
+      i += 1;
+    }
+    return false;
+  }
+
   // Neutral groups V has not picked a side over yet.
   public func UndecidedNeutral() -> array<Int32> {
     let out: array<Int32>;
@@ -322,6 +334,9 @@ public func CBApiRequestGroup(game: GameInstance, spec: ref<CBSpawnSpec>, opt am
   let held = !atPlace && (spec.onVsSide ? CBArrivalsHeldBase(sys, game) : CBArrivalsHeld(sys, game));
   if held {
     let why = CBArrivalsHeldWhy(sys, game);
+    if StrLen(why) == 0 {
+      why = CBArrivalsSettlingWhy(sys);
+    }
     reg.SetWhy(StrLen(why) > 0 ? why : "arrivals are held here");
     return 0;
   }

@@ -181,6 +181,9 @@ public func CBWebVWord(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CNam
   if CBPaidToStayAway(game, gang) {
     return CBT(n"Cyberbane-HubWeb-PAIDOFF");
   }
+  if CBTruceWith(game, gang) {
+    return CBT(n"Cyberbane-HubWeb-TRUCE");
+  }
   if sys.TollActive(gang, now) {
     return CBT(n"Cyberbane-HubWeb-SAFEPASSAGE");
   }

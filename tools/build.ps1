@@ -59,6 +59,8 @@ if ($offenders) {
 & (Join-Path $PSScriptRoot 'check_pins.ps1')
 # No Codeware reflection value is asked a question every object can answer (see check_reflection.ps1).
 & (Join-Path $PSScriptRoot 'check_reflection.ps1')
+# No trophy is a weapon only NPCs can hold (see check_trophy.ps1).
+& (Join-Path $PSScriptRoot 'check_trophy.ps1')
 # No class a save already holds has its saved fields changed (see check_saved_fields.ps1).
 & (Join-Path $PSScriptRoot 'check_saved_fields.ps1')
 # No function is declared twice (see check_duplicates.ps1).

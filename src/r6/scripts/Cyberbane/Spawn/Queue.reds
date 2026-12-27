@@ -380,8 +380,8 @@ func CBLaneTick(sys: ref<CyberbaneSystem>, game: GameInstance, lane: Int32) -> V
     sys.MarkLaneBusy(lane);
     return;
   }
-  // Nobody can arrive right now (a safe area, a job, a scene): the clock waits with them.
-  if CBArrivalsHeld(sys, game) {
+  // Nobody can arrive right now (a safe area, a job, a scene, a conversation): the clock waits with them.
+  if CBArrivalsHeldNow(sys, game) {
     if lane == CBLaneApex() {
       CBApexLaneNote(sys, game, CBArrivalsHeldWhy(sys, game));
     }
@@ -431,6 +431,11 @@ func CBLaneTick(sys: ref<CyberbaneSystem>, game: GameInstance, lane: Int32) -> V
     }
     if CBAnotherLaneJustFired(sys, lane) {
       return;   // still queued, at zero: it goes as soon as the road is clear
+    }
+    // V has only just come out of a talk, a menu, a load or a job: still queued, at zero, they come once V has had a
+    // moment (CBArrivalsSettling). The clock ran on through it; only the arrival waits.
+    if CBArrivalsSettling(sys) {
+      return;
     }
     CBLaneFire(sys, game, lane);
     return;
@@ -849,8 +854,9 @@ public func CBGangMaySend(sys: ref<CyberbaneSystem>, faction: CName) -> Bool {
   if !IsDefined(score) {
     return false;
   }
-  // Paid to stay away (Economy/Protection.reds): nobody of theirs is sent, whatever they think of V.
-  if CBPaidToStayAway(sys.GetGameInstance(), faction) {
+  // Paid to stay away (Economy/Protection.reds), or a truce after V stood with them (Spawn/Truce.reds): nobody of theirs
+  // is sent, whatever they think of V.
+  if CBLeavesVBe(sys.GetGameInstance(), faction) {
     return false;
   }
   let posture = score.GetPosture(faction);
@@ -1390,7 +1396,7 @@ public func CBApexBlocker(sys: ref<CyberbaneSystem>, game: GameInstance, fs: ref
   if CBLaneBusy(sys, game, CBLaneApex()) {
     return CBT(n"Cyberbane-Queue-OneSquadIsAlreadyOut");
   }
-  if CBArrivalsHeld(sys, game) {
+  if CBArrivalsHeldNow(sys, game) {   // what stops the lane's clock (CBLaneTick), not the moment after a menu
     return CBTf(n"Cyberbane-Queue-HeldWhile", [CBArrivalsHeldWhy(sys, game)]);
   }
   if CBLaneBudgetLeft(sys, game, CBLaneApex()) <= 0 {

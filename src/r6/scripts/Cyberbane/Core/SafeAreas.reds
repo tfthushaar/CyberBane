@@ -293,12 +293,32 @@ public func CBWordsHeld(sys: ref<CyberbaneSystem>, game: GameInstance) -> Bool {
 }
 
 public func CBArrivalsHeld(sys: ref<CyberbaneSystem>, game: GameInstance) -> Bool {
+  return CBArrivalsHeldNow(sys, game) || CBArrivalsSettling(sys);
+}
+
+// What holds the clocks themselves, not only an arrival. The holds that stop trouble already under way too
+// (CBArrivalsHeldFirm), and two that only keep new trouble off: the game's own conversation, a vendor's chat or loot
+// (a Rival walked up while V was buying a burrito), and a fight V took a side in, which is that fight's: nobody else
+// is put on top of it.
+public func CBArrivalsHeldNow(sys: ref<CyberbaneSystem>, game: GameInstance) -> Bool {
+  return CBArrivalsHeldFirm(sys, game) || sys.IsGameTalkUp() || sys.IsInSidedFight();
+}
+
+// The holds that stop a fight already going on (a clash between two gangs, Spawn/Clashes.reds), not only what has
+// yet to arrive. Home ground under Quiet, and the quiet a night at home bought (Spawn/HomeGround.reds): the lanes,
+// bounty hunters and street fights wait. V's own crew does not ask this (CBArrivalsHeldBase): a spar at home is V's
+// choice.
+public func CBArrivalsHeldFirm(sys: ref<CyberbaneSystem>, game: GameInstance) -> Bool {
   if !IsDefined(sys) {
     return true;
   }
-  // Home ground under Quiet, and the quiet a night at home bought (Spawn/HomeGround.reds): the lanes, bounty hunters
-  // and street fights wait. V's own crew does not ask this (CBArrivalsHeldBase): a spar at home is V's choice.
   return CBArrivalsHeldBase(sys, game) || CBHomeHoldsAll(sys) || CBSleepPeace(game);
+}
+
+// V has only just come out of a conversation, a menu, a load or a job (CyberbaneSystem.SettleFor). Nobody arrives yet,
+// but the clocks run on: this is a moment, not a hold, and a player in and out of menus would otherwise never be found.
+public func CBArrivalsSettling(sys: ref<CyberbaneSystem>) -> Bool {
+  return IsDefined(sys) && sys.IsSettling();
 }
 
 // The holds that keep any fight from starting, Cyberbane's people or V's own (a spar): the story, a scene, a job, somewhere
@@ -351,8 +371,9 @@ public func CBPoliceOnV(sys: ref<CyberbaneSystem>) -> Bool {
   return IsDefined(score) && score.GetHeatStage() > 0;
 }
 
-// Why, in a few words, or "" when nothing is held. The same questions as above, so the Hub can never
-// show a countdown standing still without saying what it is waiting for.
+// Why, in a few words, or "" when nothing is held. The same questions as CBArrivalsHeldNow, so the Hub can never
+// show a countdown standing still without saying what it is waiting for. Not the moment after a menu
+// (CBArrivalsSettlingWhy): the clocks run through it, and the Hub, a menu itself, would show it on every lane.
 public func CBArrivalsHeldWhy(sys: ref<CyberbaneSystem>, game: GameInstance) -> String {
   if !IsDefined(sys) {
     return "";
@@ -392,7 +413,18 @@ public func CBArrivalsHeldWhy(sys: ref<CyberbaneSystem>, game: GameInstance) -> 
     let left = IsDefined(book) ? MaxF(0.0, book.PeaceUntil() - CBGameSeconds(game)) / CBConfig.SecondsPerHour() : 0.0;
     return CBTf(n"Cyberbane-Held-SleepPeace", [CBHudRealFromGameHours(left)]);
   }
+  if sys.IsGameTalkUp() {
+    return CBT(n"Cyberbane-SafeAreas-YouAreTalkingToSomeone");
+  }
+  if sys.IsInSidedFight() {
+    return CBT(n"Cyberbane-SafeAreas-YouAreInSomebodySFight");
+  }
   return "";
+}
+
+// Why nobody arrives this moment though the clocks run (CBArrivalsSettling), or "".
+public func CBArrivalsSettlingWhy(sys: ref<CyberbaneSystem>) -> String {
+  return CBArrivalsSettling(sys) ? CBT(n"Cyberbane-SafeAreas-YouHaveAMomentToYourself") : "";
 }
 
 // Mid-scene: a cutscene, a locked conversation, a braindance.

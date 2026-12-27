@@ -135,6 +135,17 @@ public class CBMapBook extends ScriptableSystem {
   // Session only: the pin on each memory. Pins are not kept in a save; they are put back as the session starts.
   private let m_pinFor: array<Int32>;
   private let m_pinId: array<NewMappinID>;
+  // Session only: the takeovers V's crew still holds, set by CBMapMemoryTick. Kept like a gang's home while held.
+  private let m_heldIds: array<Int32>;
+
+  public func SetHeld(ids: array<Int32>) -> Void {
+    this.m_heldIds = ids;
+  }
+
+  // Kept until what it marks is done with: what always stays (CBMemoryStays), and a district V's crew still holds.
+  public func Stays(m: ref<CBMapMemory>) -> Bool {
+    return IsDefined(m) && (CBMemoryStays(m.kind) || ArrayContains(this.m_heldIds, m.id));
+  }
 
   public static func Get(game: GameInstance) -> ref<CBMapBook> {
     let container = GameInstance.GetScriptableSystemsContainer(game);
@@ -211,13 +222,13 @@ public class CBMapBook extends ScriptableSystem {
     if !CBMemoryStays(kind) {
       let fading = 0;
       for f in this.m_memories {
-        if IsDefined(f) && !CBMemoryStays(f.kind) {
+        if IsDefined(f) && !this.Stays(f) {
           fading += 1;
         }
       }
       while fading >= CBConfig.MapMemoryKept() {
         let oldest = 0;
-        while oldest < ArraySize(this.m_memories) && IsDefined(this.m_memories[oldest]) && CBMemoryStays(this.m_memories[oldest].kind) {
+        while oldest < ArraySize(this.m_memories) && IsDefined(this.m_memories[oldest]) && this.Stays(this.m_memories[oldest]) {
           oldest += 1;
         }
         if oldest >= ArraySize(this.m_memories) {
@@ -374,15 +385,28 @@ public func CBMapMemoryTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
   let remember = CBMapRemembersOn();
   let now = CBGameSeconds(game);
   let life = CBConfig.MapMemoryHours() * CBConfig.SecondsPerHour();
+  // A district V's crew took stays on the map for as long as the crew holds it, and goes the day it is lost: the pin
+  // went after a day while the Hub still showed the district as the crew's.
+  let held: array<Int32>;
   let i = book.Count() - 1;
   while i >= 0 {
     let m = book.At(i);
     i -= 1;
-    if IsDefined(m) && !CBMemoryStays(m.kind) && now - m.at > life {
-      book.Unpin(ms, m.id);
-      book.Forget(m);
+    if IsDefined(m) && m.kind == CBMemTakeover() && CBIsCrewTurf(m.a) {
+      if CBIsCrewTurf(CBTurfHolder(sys, game, m.district)) {
+        ArrayPush(held, m.id);
+      } else {
+        book.Unpin(ms, m.id);
+        book.Forget(m);
+      }
+    } else {
+      if IsDefined(m) && !CBMemoryStays(m.kind) && now - m.at > life {
+        book.Unpin(ms, m.id);
+        book.Forget(m);
+      }
     }
   }
+  book.SetHeld(held);
   book.DropStrays(ms);
   i = 0;
   while i < book.Count() {

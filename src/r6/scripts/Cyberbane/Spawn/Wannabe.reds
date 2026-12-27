@@ -49,7 +49,8 @@ public func CBWannabeTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void
           || sys.IsInSafeZone() || CBPlayerInScene(game);
   if book.wannabeStage == CBWannabeNone() {
     // Not on home ground, nor in the quiet a night at home bought (Spawn/HomeGround.reds).
-    if !busy && !CBHomeKeepsOut(sys) && !CBSleepPeace(game) && sys.GetTickCount() % 5 == 0 {
+    // And the holds every visit asks (CBArrivalsHeld): a wannabe came up to V in the middle of a vendor's chat.
+    if !busy && !CBHomeKeepsOut(sys) && !CBArrivalsHeld(sys, game) && sys.GetTickCount() % 5 == 0 {
       CBWannabeMaybe(sys, game, book, player);
     }
     return;

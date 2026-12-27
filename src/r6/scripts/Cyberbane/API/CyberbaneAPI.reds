@@ -1115,4 +1115,22 @@ public abstract class CyberbaneAPI {
     page.card = card;
     return IsDefined(book) && book.Add(page);
   }
+
+  // ======== API level 9: guard each call with @if(ModuleExists("Cyberbane.Api9")) ========
+
+  // ---- True while V is in a fight V took a side in (a street fight, or a group of yours V stood with while V fights),
+  // and for three minutes after. Cyberbane sends nobody else then and counts none of its kills as provoking anybody; a
+  // response of yours to V's kills should wait for it too.
+  public static func InSidedFight(game: GameInstance) -> Bool {
+    let sys = CyberbaneSystem.Get(game);
+    return IsDefined(sys) && sys.IsInSidedFight();
+  }
+
+  // ---- Why a convoy of yours could not put its cars on the road the last time it tried, in the player's words (V is told
+  // it at the marker); "" when nothing has held it.
+  public static func ConvoyHeldWhy(game: GameInstance, handle: Int32) -> String {
+    let reg = CBApiConvoys.Get(game);
+    let run = IsDefined(reg) ? reg.Find(handle) : null;
+    return IsDefined(run) ? run.whyNot : "";
+  }
 }

@@ -1711,6 +1711,16 @@ public abstract class CBConfig {
   public static func QueueRepeatPenalty() -> Float = 25.0
   // Nothing arrives sooner than this after being queued, whatever the frequency setting.
   public static func QueueMinTicks() -> Int32 = 60
+  // A moment to themselves before anybody arrives (CBArrivalsSettling), in ticks of about a second: after a menu, a
+  // scene or a workspot; after the game's own conversation, a vendor's or loot; after a job; after a load.
+  public static func MenuSettleTicks() -> Int32 = 30
+  public static func TalkSettleTicks() -> Int32 = 90
+  public static func JobSettleTicks() -> Int32 = 90
+  public static func LoadSettleTicks() -> Int32 = 120
+  // A fight V took a side in holds every other arrival, and for this long after it (ticks).
+  public static func SidedFightAfterTicks() -> Int32 = 180
+  // A truce with the side V stood with (Spawn/Truce.reds), game hours.
+  public static func TruceHours() -> Float = 24.0
   // How long a gang takes to put its apex squad together once they are owed one.
   public static func ApexQueueTicks() -> Int32 = 180
   // Minutes a lane rests after its encounter ends, before it looks for anybody new.
@@ -1907,6 +1917,8 @@ public abstract class CBConfig {
   public static func ConvoyWideReach() -> Float = 120.0         // this far down the street too
   public static func ConvoyLeanAfter() -> Float = 80.0          // and this long: it comes with as many cars as there is room for
   public static func ConvoyWidePoints() -> Int32 = 24           // points looked at for its cars once V has waited
+  public static func ConvoyFarAfter() -> Float = 140.0          // and this long: a spot far off will do, seen or not
+                                                                // (as far as SpawnInViewFarDistance)
   // V this near its start before its hour, for this long (real seconds): it sets off now.
   public static func ConvoyEarlyReach() -> Float = 60.0
   public static func ConvoyEarlyAfter() -> Float = 20.0

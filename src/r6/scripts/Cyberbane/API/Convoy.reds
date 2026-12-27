@@ -52,6 +52,8 @@ public class CBConvoyRun {
   public let heldSince: Float;
   public let earlySince: Float;
   public let settled: Bool;
+  // Why its cars could not be put down the last time it tried, in the player's words; "" when nothing has held them.
+  public let whyNot: String;
 
   // How long V has waited at its start since it was due.
   public func Waited(game: GameInstance) -> Float {
@@ -247,6 +249,7 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
     ArrayErase(records, ArraySize(records) - 1);
   }
   if room < seatsWanted {
+    run.whyNot = CBT(n"Cyberbane-Api-ConvoyNoRoom");
     return false;
   }
   let ppos = player.GetWorldPosition();
@@ -264,9 +267,14 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
   if !CBPursuitPointsAround(game, ppos, at, Max(points, ArraySize(records) * 3), 4.0,
                             waited ? CBConfig.ConvoyWideReach() + lift : 60.0 + lift, spots) {
     CBStreetWhyNot(game, "convoy", "no road near its start to put its cars on yet");
+    run.whyNot = CBT(n"Cyberbane-Api-ConvoyNoRoad");
     return false;
   }
   let openAir = !CBPointCovered(game, at);
+  // V has waited long enough that a spot far off will do even where V could see it: as far as the spawner's own
+  // allowance for something in front of V (SpawnInViewFarDistance). The car is made with spawnInView off, so the game
+  // itself holds it until V looks away: nothing appears in front of V.
+  let farWillDo = run.Waited(game) >= CBConfig.ConvoyFarAfter();
   let usable: array<Vector4>;
   let facings: array<Quaternion>;
   let taken: array<Bool>;
@@ -285,6 +293,7 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
     if best < 0 {
       if !lean || ArraySize(usable) == 0 {
         CBStreetWhyNot(game, "convoy", "nowhere near its start out of V's sight to put its cars yet");
+        run.whyNot = CBT(n"Cyberbane-Api-ConvoyInSight");
         return false;
       }
       looking = false;
@@ -296,7 +305,8 @@ func CBConvoyPlace(sys: ref<CyberbaneSystem>, game: GameInstance, run: ref<CBCon
       let rise = MinF(CBConfig.ConvoyRoadRise() + Vector4.Distance2D(spots[best], at) * CBConfig.ConvoyRoadSlope(),
                       CBConfig.ConvoyRoadRiseMost());
       if CBCarSpotOn(game, spots[best], at, rise, toward, openAir, ground, pos, ori)
-         && CBPointHiddenFrom(game, ppos, fwd, ground) && !CBSafeAreaBlocksSpawn(game, ground)
+         && (CBPointHiddenFrom(game, ppos, fwd, ground) || (farWillDo && Vector4.Distance(ground, ppos) >= CBConfig.SpawnInViewFarDistance()))
+         && !CBSafeAreaBlocksSpawn(game, ground)
          && !CBSpawnTooNear(game, ground, false) && CBConvoySpotClear(usable, pos) {
         ArrayPush(usable, pos);
         ArrayPush(facings, ori);
@@ -576,10 +586,17 @@ func CBConvoyStep(sys: ref<CyberbaneSystem>, game: GameInstance, reg: ref<CBApiC
     if now >= run.setOff && Vector4.Distance(ppos, pos) <= CBConfig.ConvoyReach() && CBWorldStable(game)
        && sys.GetTickCount() % 3 == 0 && StrLen(CBPlaceHeldWhy(sys, game, pos)) == 0 {
       if CBConvoyPlace(sys, game, run, pos, run.spec.route[Min(leg, ArraySize(run.spec.route) - 1)]) {
+        run.whyNot = "";
         run.state = CBConvoyBoarding();
         run.leg = leg;
         run.placedTick = sys.GetTickCount();
         CBLog.Info(n"Spawn", s"An add-on's convoy is on the road: \(ArraySize(run.cars)) cars, \(ArraySize(run.crewIds)) people (handle \(run.handle)).");
+      } else {
+        // V waiting at the marker is told what keeps its cars away, once an hour for each reason: V waited two hours for
+        // a courier whose cars could never be put down, and only the log said why.
+        if run.Waited(game) >= CBConfig.ConvoyWideAfter() {
+          CBApiTellHeld(sys, game, pos, run.whyNot);
+        }
       }
     }
     return;

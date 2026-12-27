@@ -1007,18 +1007,101 @@ func CBRivalTrophy(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBRi
   if !IsDefined(player) || !IsDefined(ts) {
     return;
   }
-  let gun = CBRecordWeaponOf(puppet, true);
+  let gun = CBTrophyRecordOf(game, puppet, r.rank);
   let rec = TDBID.IsValid(gun) ? TweakDBInterface.GetWeaponItemRecord(gun) : null;
+  book.SetFlag(r.id, CBRivalFlagTrophy());
   if !IsDefined(rec) {
+    if CBToastsOn() {
+      CBSystemNote(game, CBTf(n"Cyberbane-RivalMoments-NothingWorthTaking", [s"\(CBRivalDisplayName(sys.GetContent(), r))"]), 4.0);
+    }
     return;
   }
-  book.SetFlag(r.id, CBRivalFlagTrophy());
   ts.GiveItem(player, ItemID.FromTDBID(gun), 1);
   CBFileLog(sys, n"Trophy", CBGameSeconds(game), CBEventDistrict(sys, game), r.faction, Cast<Float>(r.id));
   if CBToastsOn() {
     let what = GetLocalizedTextByKey(rec.DisplayName());
     CBSystemNote(game, CBTf(n"Cyberbane-RivalMoments-YouTookOffSomethingToRemember", [StrLen(what) > 0 ? what : CBT(n"Cyberbane-RivalMoments-TheirGun"), s"\(CBRivalDisplayName(sys.GetContent(), r))"]), 5.0);
   }
+}
+
+// What a Rival leaves V: their first weapon V can own (CBWeaponVCanOwn), or, for chrome only NPCs wear, V's own version
+// of it. Their right hand first, then anything else they carry. Not valid when nothing fits.
+func CBTrophyRecordOf(game: GameInstance, puppet: ref<ScriptedPuppet>, rank: Int32) -> TweakDBID {
+  let none: TweakDBID;
+  if !IsDefined(puppet) {
+    return none;
+  }
+  let groups: array<CName> = [n"PrimaryEquipment", n"SecondaryEquipment"];
+  for group in groups {
+    let items: array<wref<NPCEquipmentItem_Record>>;
+    AIActionTransactionSystem.CalculateEquipmentItems(puppet, group, items, -1);
+    for it in items {
+      let rec = IsDefined(it) ? it.Item() : null;
+      if IsDefined(rec) && IsDefined(TweakDBInterface.GetWeaponItemRecord(rec.GetID())) {
+        if CBWeaponVCanOwn(rec) {
+          return rec.GetID();
+        }
+        let mine = CBPlayerChromeFor(game, puppet, rec, rank);
+        if TDBID.IsValid(mine) {
+          return mine;
+        }
+      }
+    }
+  }
+  return none;
+}
+
+// The arm V would get for the arm an NPC wears: the same kind (by item type), in the damage their record deals, at a
+// quality by the Rival's rank that never runs ahead of V's level (arms_cyberware_advanced.tweak). The plain one when
+// the game has no such element for it.
+func CBPlayerChromeFor(game: GameInstance, puppet: ref<ScriptedPuppet>, rec: wref<Item_Record>, rank: Int32) -> TweakDBID {
+  let none: TweakDBID;
+  let kind = IsDefined(rec) ? rec.ItemType() : null;
+  if !IsDefined(kind) {
+    return none;
+  }
+  let family = "";
+  switch kind.Type() {
+    case gamedataItemType.Cyb_StrongArms: family = "StrongArms"; break;
+    case gamedataItemType.Cyb_MantisBlades: family = "MantisBlades"; break;
+    case gamedataItemType.Cyb_NanoWires: family = "NanoWires"; break;
+    case gamedataItemType.Cyb_Launcher: family = "ProjectileLauncher"; break;
+    default: return none;
+  }
+  let q = Min(Clamp(rank, 1, 4), CBTrophyQualityCap(game));
+  let element = CBDamageElementOf(puppet as NPCPuppet);
+  if StrLen(element) > 0 {
+    let charged = CBArmouryChromeRecord(s"Advanced\(family)\(element)", q);
+    if TDBID.IsValid(charged) {
+      return charged;
+    }
+  }
+  return CBArmouryChromeRecord(s"Advanced\(family)", q);
+}
+
+// The elemental damage an NPC's own record gives them, "" for none (Ability.DealsElectricDamage on a Tyger Claw).
+func CBDamageElementOf(npc: ref<NPCPuppet>) -> String {
+  if CBRecordCarriesAbility(npc, TweakDBInterface.GetGameplayAbilityRecord(t"Ability.DealsElectricDamage")) {
+    return "Electric";
+  }
+  if CBRecordCarriesAbility(npc, TweakDBInterface.GetGameplayAbilityRecord(t"Ability.DealsThermalDamage")) {
+    return "Thermal";
+  }
+  if CBRecordCarriesAbility(npc, TweakDBInterface.GetGameplayAbilityRecord(t"Ability.DealsChemicalDamage")) {
+    return "Chemical";
+  }
+  return "";
+}
+
+// The best quality a trophy may be at V's level (CBQualityName's scale): rare before 15, epic before 30.
+func CBTrophyQualityCap(game: GameInstance) -> Int32 {
+  let player = GetPlayer(game);
+  let stats = GameInstance.GetStatsSystem(game);
+  let level = IsDefined(player) && IsDefined(stats) ? stats.GetStatValue(Cast<StatsObjectID>(player.GetEntityID()), gamedataStatType.Level) : 1.0;
+  if level < 15.0 {
+    return 2;
+  }
+  return level < 30.0 ? 3 : 4;
 }
 
 // One of a bond is dead: the other answers it, by what they were to them. `byV`: only a death V caused is avenged on V.

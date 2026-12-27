@@ -157,6 +157,10 @@ public func CBApplyKill(sys: ref<CyberbaneSystem>, info: ref<CBKillInfo>) -> Voi
     if info.lethal && CBPaidToStayAway(GetGameInstance(), info.faction) {
       CBProtectionBreak(sys, GetGameInstance(), info.faction, "V killed one of theirs", true);
     }
+    // And a truce after V stood with them (Spawn/Truce.reds).
+    if info.lethal {
+      CBTruceBreak(sys, GetGameInstance(), info.faction);
+    }
     // Killing a hostile gang's people where somebody sees it is what sends their next crew.
     // When only people off the street saw it, one of them has to carry it to the gang first (Reactions/Witnesses.reds).
     if info.lethal && info.witnessed && !CBWitnessCarries(sys, GetGameInstance(), info) {
