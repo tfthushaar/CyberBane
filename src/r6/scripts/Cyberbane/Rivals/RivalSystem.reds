@@ -928,6 +928,7 @@ public func CBRivalKilledV(rival: ref<CBRival>, content: ref<CyberbaneContent>, 
     return;
   }
   rival.killedV += 1;
+  CBApproachNoteMet(GetGameInstance(), rival.id);   // not again today (Rivals/Approach.reds)
   CBApiRivalEvent(rival, n"KilledV");
   CBRivalTakeTrait(rival, n"Shaken");
   CBRivalGiveTrait(rival, n"Confident");

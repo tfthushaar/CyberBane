@@ -535,11 +535,39 @@ public abstract class CBConfig {
   public static func RivalImplantsMax() -> Int32 = 4
   public static func FacedownRange() -> Float = 24.0
   public static func FacedownEscortRange() -> Float = 40.0
-  public static func FacedownTicks() -> Int32 = 15
+  public static func FacedownTicks() -> Int32 = 30
   // A Rival owed a facedown walks up calm for at most this long before it is a fight anyway.
-  public static func FacedownWaitTicks() -> Int32 = 75
+  public static func FacedownWaitTicks() -> Int32 = 120
   // In all, holding while V fights somebody else included.
   public static func FacedownWaitMaxTicks() -> Int32 = 240
+  // The approach (Rivals/Approach.reds). The Trail's length on the lane's clock (ticks, by the frequency setting).
+  public static func ApproachTrailTicks() -> Int32 = 225
+  // A moment of V's counts for this long once it happens (ticks): long enough to outlast the settle after a job or a
+  // talk (CBArrivalsSettling).
+  public static func ApproachBeatTicks() -> Int32 = 150
+  // No moment in this long in Close (game hours, nothing holding them): they come the next time V is out in the open.
+  public static func ApproachCloseFallbackHours() -> Float = 3.0
+  // Game seconds an approach's clock may move in one tick: a time skip is not theirs to use.
+  public static func ApproachMaxStepSeconds() -> Float = 30.0
+  public static func ApproachLedgerRows() -> Int32 = 8
+  // V lay low this long (game hours) while they came: one more of their people at the meeting, up to two.
+  public static func ApproachLieLowHours() -> Float = 1.0
+  // The call-out's chance for somebody with a name to defend (CallOutChance for everybody else).
+  public static func ApproachCallOutShowyChance() -> Float = 0.6
+  public static func ApproachPeopleFirstChance() -> Float = 0.5
+  // They know where V is: put this far off (the spawner looks 0.6 to 1.6 of it, outside the spawn floor), the Rival a
+  // little behind their people, further behind with their people first.
+  public static func ApproachMeetDistance() -> Float = 45.0
+  public static func ApproachPeopleFirstGap() -> Float = 25.0
+  // The entrance is made this near.
+  public static func ApproachEntranceRange() -> Float = 30.0
+  // The entrance's slow time: how slow, and for how long (real seconds).
+  public static func ApproachSlowMo() -> Float = 0.4
+  public static func ApproachSlowMoSeconds() -> Float = 1.0
+  // How a meeting ended, told once the fight is over: this many waiting at most, this many ticks after the ending and
+  // between two of them.
+  public static func ApproachAfterQueue() -> Int32 = 4
+  public static func ApproachAfterDelayTicks() -> Int32 = 6
   // A Rival at the end of their rope who breaks gives up where they stand this often, instead of running.
   public static func RivalYieldShare() -> Float = 0.5
 

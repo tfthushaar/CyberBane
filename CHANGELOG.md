@@ -4,7 +4,41 @@ The major changes in each version, newest first. Your progress always carries ov
 
 The expansions keep their own: [Nomad Expansion changelog](https://github.com/tfthushaar/CyberBane-MADMAX/blob/main/CHANGELOG.md) · [Corpo Expansion changelog](https://github.com/tfthushaar/CyberBane-CORPOCUNT/blob/main/CHANGELOG.md)
 
-**Jump to:** [3.1](#31) · [3.10](#310) · [3.0](#30) · [2.9](#29) · [2.8](#28) · [2.7](#27) · [2.6](#26) · [2.5](#25) · [2.4](#24) · [2.0 to 2.3](#20-to-23) · [1.x](#1x) · [0.1](#01)
+**Jump to:** [3.2](#32) · [3.1](#31) · [3.10](#310) · [3.0](#30) · [2.9](#29) · [2.8](#28) · [2.7](#27) · [2.6](#26) · [2.5](#25) · [2.4](#24) · [2.0 to 2.3](#20-to-23) · [1.x](#1x) · [0.1](#01)
+
+## 3.2
+
+### 3.2.0 (in progress, not released yet)
+**New**
+- **Rivals come in stages (experimental):** Word gets round that a Rival is asking about you. Then they tell you how
+  they mean to come, and close in to wait for their moment: you stepping out of a shop or a car, finishing a job,
+  walking onto their gang's streets, or night falling in their district. With no moment in three game hours, they
+  come anyway. The Hub and the top line show how far they've got.
+- **They have a plan (experimental):** A Rival with a name to defend is likelier to call you out to a place. A
+  Grudge-Bearer leaves a calling card near you, and whoever goes to look meets them. A shaken Rival, or one with
+  bodyguards, sends their people in first.
+- **They know where you are:** When they come, they walk straight at you from out of sight instead of searching the
+  district first, so the facedown is no longer lost to a long search.
+- **The entrance (experimental):** As they walk up you see their name, gang, rank and your history, with a moment of
+  slow time (setting: **Slow time as a Rival walks up**). Rivals who come unannounced skip the facedown and come in
+  shooting, with a battle cry.
+- **Slip them, or lie low:** Drive out of the district while they're on your trail and you lose them for a while,
+  once. Staying home holds them off, but each game hour adds one more of their people to the meeting, up to two.
+- **What's at stake:** A Rival's file in the Hub says what killing them pays and the rank they reach if they get
+  away or put you down.
+- **After the meeting:** Once the fight is over, one note says how it ended (they got away, you lost them, you let
+  them live, they put you down, they died) and what it changed for them.
+- **One meeting a day:** A Rival who met you or put you down doesn't come looking for you again that game day.
+
+**Changed**
+- **The facedown:** 30 seconds to answer instead of 15, the "talk to them or draw" hint every time, and longer for
+  them to walk up before it turns into a fight.
+
+*Experimental: new, and not yet tested much in play. If it misbehaves, please report it.*
+
+**For translators:** new lines: every `Cyberbane-Approach-` line, `Cyberbane-Hunt-HUNTEDONYOURTRAIL`,
+`Cyberbane-Hunt-HUNTEDCLOSE`, `Cyberbane-Settings-RivalEntranceSlow` and `Cyberbane-Settings-RivalEntranceSlow-Desc`.
+Changed in English: `Cyberbane-Settings-RivalSurprise-Desc`. `python tools/translate.py update` marks them all.
 
 ## 3.1
 

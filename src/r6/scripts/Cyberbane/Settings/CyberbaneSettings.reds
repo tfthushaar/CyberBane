@@ -361,6 +361,14 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.dependency", "rivalsWarnFirst")
   public let rivalSurpriseChance: Int32 = 0;
 
+  // A breath of slow time as a Rival walks up to V (Rivals/Approach.reds, CBApproachSlowTime).
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Rivals")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-RivalEntranceSlow")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-RivalEntranceSlow-Desc")
+  public let rivalEntranceSlow: Bool = true;
+
   // Hours before somebody spared or who got away comes back as a Rival (Rivals/Births.reds, CBRivalWaitBook).
   @runtimeProperty("ModSettings.mod", "Cyberbane")
   @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Rivals")

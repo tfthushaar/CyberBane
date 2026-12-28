@@ -57,7 +57,7 @@ Lose to a gang and it isn't always the end. The ones who hate you finish the job
 
 ## ◢ Rivals
 
-Someone who gets away from you can come back later, tougher and carrying scars from last time. When you beat a Rival you decide what happens to them: let them go, make them talk, call it even, run them out of the city or recruit them. A gang that likes you will tell one of its own to let it go, for a price. Leave them be and they move up in their gang, take over strongholds, leave you calling cards and start feuds with each other.
+Someone who gets away from you can come back later, tougher and carrying scars from last time. They don't just turn up: first you hear someone's been asking about you, then they text you how they mean to come and wait for their moment, and when they walk up you see their name and your history together. Drive out of the district and you lose them for a while; hide at home and they bring more people. When you beat a Rival you decide what happens to them: let them go, make them talk, call it even, run them out of the city or recruit them. A gang that likes you will tell one of its own to let it go, for a price. Leave them be and they move up in their gang, take over strongholds, leave you calling cards and start feuds with each other.
 
 ---
 
@@ -317,7 +317,10 @@ No daily limit. Each gang that hates you has its own clock:
 - **You make one when:** an enemy escapes (60%), you beat someone and let them live (60%), someone kills you (always), you kill a gang officer or boss (40%), you beat a bounty hunter (50%), you take a cyberpsycho alive (50%).
 - Up to 8 at once*.
 - A new Rival comes about every 16 hours; one who has faced you many times, every 3 hours. "How eager Rivals are"* changes this.
-- 30%: they bring another Rival. 25%: they call you out to a place instead of hunting you.
+- Before they come: asking around, then on your trail for a few minutes (longer from a far district), then close, waiting for you to step out of a shop or a car, finish a job, walk onto their streets, or for night in their district. No moment in 3 game hours and they come anyway. Once a day at most.
+- 30%: they bring another Rival. 25%: they call you out to a place instead (60% with a name to defend).
+- Lying low at home while one comes: one more of their people for each game hour, up to 2. Drive out of the district while they're on your trail and you lose them once.
+- A facedown gives you 30 seconds to talk or draw.
 - Bodyguards: 1 for a lieutenant, 2 for a leader. 40% of lieutenants and leaders have a weak spot.
 - At rank 3 they come back with their gang's signature chrome (mantis blades, gorilla arms, a heavy machine gun and more), get a boss bar and are 10% likelier to drop an iconic.
 - **Strongholds:** 25% a day that a hostile gang puts a rank 3+ Rival in a place you cleared on a gig or an NCPD job, on that gang's own streets. Up to 2 at once, a week each, 8 people inside. Kill the Rival for 5,000 eddies plus their stash.
@@ -862,6 +865,7 @@ at the top of the screen, and map markers. The pages after it go deeper, one sub
   turns up without a text or a count down. One health bar at the top of the screen follows the Rival, apex fighter or
   bounty hunter you're fighting: whoever you hit last, or whoever is hurting you. **Use the game's boss bar** (Messages
   and HUD) puts it on the game's own boss bar; off, Cyberbane draws its own. **Health bar in fights** turns it off.
+- **No slow time at a Rival's entrance:** turn off **Slow time as a Rival walks up** under **Rivals**.
 - **A house from another mod:** stand inside it and turn on **Make where I stand a home** under
   **Home**. It becomes home ground like your apartments. **Forget the home I stand in** undoes it. Turn the switch off
   again before you use it somewhere else.

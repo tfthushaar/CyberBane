@@ -751,6 +751,10 @@ class CBIntelBook
   m_kinRival: array<Int32>
   m_kinOf: array<Int32>
 
+class CBApproachBook
+  m_metRival: array<Int32>
+  m_metDay: array<Int32>
+
 class CBRivalWaitBook
   m_faction: array<CName>
   m_record: array<TweakDBID>

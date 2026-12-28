@@ -810,12 +810,21 @@ public func CBHuntStatusLine(sys: ref<CyberbaneSystem>, game: GameInstance) -> S
       who = CBBarFactionLabel(sys.GetPendingApexFaction());
     }
   }
-  if CBRivalsWarnFirst() && sys.GetRivalWarned() > 0 && sys.GetLaneRivalId(CBLaneRival()) == sys.GetRivalWarned()
-     && sys.GetLaneTicks(CBLaneRival()) > 0 {
-    if eta < 0 || sys.GetLaneTicks(CBLaneRival()) < eta {
+  // A Rival told V they are coming: their approach's clock (Rivals/Approach.reds). On their trail it counts to the
+  // moment they are close, not to a meeting, so it says so; close, there is no clock, only that they are near.
+  let warned = sys.GetRivalWarned();
+  let rivalStage = warned > 0 ? CBApproachStageOf(game, warned) : CBApproachNone();
+  let rivalClock = false;
+  let closeWho = "";
+  if CBRivalsWarnFirst() && warned > 0 && sys.GetLaneRivalId(CBLaneRival()) == warned {
+    let r = sys.FindRivalById(warned);
+    if sys.GetLaneTicks(CBLaneRival()) > 0 && (eta < 0 || sys.GetLaneTicks(CBLaneRival()) < eta) {
       eta = sys.GetLaneTicks(CBLaneRival());
-      let r = sys.FindRivalById(sys.GetRivalWarned());
       who = IsDefined(r) ? StrUpper(CBRivalDisplayName(sys.GetContent(), r)) : who;
+      rivalClock = true;
+    }
+    if rivalStage == CBApproachClose() && IsDefined(r) && !CBArrivalsHeldNow(sys, game) {
+      closeWho = CBClip(StrUpper(CBRivalDisplayName(sys.GetContent(), r)), CBConfig.HudNameMaxChars());
     }
   }
   who = CBClip(who, CBConfig.HudNameMaxChars());
@@ -825,7 +834,13 @@ public func CBHuntStatusLine(sys: ref<CyberbaneSystem>, game: GameInstance) -> S
       let grade = sys.GetHuntGrade();
       let named = StrLen(who) > 0 ? who : CBT(n"Cyberbane-Hunt-SOMEBODY");
       let what = StrLen(grade) > 0 ? named + " " + grade : named;
+      if rivalClock && rivalStage == CBApproachTrail() {
+        return CBTf(n"Cyberbane-Hunt-HUNTEDONYOURTRAIL", [what, StrUpper(CBTimeText(eta))]);
+      }
       return CBTf(n"Cyberbane-Hunt-HUNTEDONTHEIRWAY", [what, StrUpper(CBTimeText(eta))]);
+    }
+    if StrLen(closeWho) > 0 {
+      return CBTf(n"Cyberbane-Hunt-HUNTEDCLOSE", [closeWho]);
     }
     if huntsOnly {
       return "";   // only while somebody is on their way or out looking
@@ -994,14 +1009,20 @@ public func CBRivalWarning(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref
   let where = CBHuntWhereLine(sys, game);
   let line = CBLineOf([CBTf(n"Cyberbane-Hunt-HeardYouAreInIAm", [where]), CBTf(n"Cyberbane-Hunt-HeardYouAreIn2", [where]),
                         CBTf(n"Cyberbane-Hunt-HeardYouAreIn3", [CBCapFirst(where)])]);
-  if r.killedV > 0 {
-    line = CBTf(n"Cyberbane-Hunt-IPutYouDownOnceHeard", [s"\(where)"]);
+  // How they mean to come, when it is not only coming (Rivals/Approach.reds).
+  let planned = CBApproachPlanLine(game, r, where);
+  if StrLen(planned) > 0 {
+    line = planned;
   } else {
-    if r.sparedByV > 0 {
-      line = CBTf(n"Cyberbane-Hunt-YouLetMeLiveBadCall", [s"\(where)"]);
+    if r.killedV > 0 {
+      line = CBTf(n"Cyberbane-Hunt-IPutYouDownOnceHeard", [s"\(where)"]);
     } else {
-      if r.escapes > 0 {
-        line = CBTf(n"Cyberbane-Hunt-StillBreathingBothOfUsNot", [s"\(where)"]);
+      if r.sparedByV > 0 {
+        line = CBTf(n"Cyberbane-Hunt-YouLetMeLiveBadCall", [s"\(where)"]);
+      } else {
+        if r.escapes > 0 {
+          line = CBTf(n"Cyberbane-Hunt-StillBreathingBothOfUsNot", [s"\(where)"]);
+        }
       }
     }
   }
@@ -1032,6 +1053,17 @@ public func CBRivalsWarnFirst() -> Bool {
   let id = IsDefined(sys) ? sys.GetLaneRivalId(CBLaneRival()) : 0;
   let r = id > 0 ? sys.FindRivalById(id) : null;
   return !IsDefined(r) || !CBRivalComesUnannounced(r, chance);
+}
+
+// This arrival is one of the surprise chance's (the setting, with warnings on): no word first, and they come in
+// shooting, with a battle cry instead of a facedown (Rivals/Approach.reds, CBFacedownAwaitsFor).
+public func CBRivalSurprises(r: ref<CBRival>) -> Bool {
+  let rt = CyberbaneRuntime.Get();
+  if !IsDefined(r) || !IsDefined(rt) || !rt.HasSettings() || !rt.GetSettings().rivalsWarnFirst {
+    return false;
+  }
+  let chance = rt.GetSettings().rivalSurpriseChance;
+  return chance > 0 && CBRivalComesUnannounced(r, chance);
 }
 
 // Rolled once for each time they come, from who they are and how often they have come before (counted when it is

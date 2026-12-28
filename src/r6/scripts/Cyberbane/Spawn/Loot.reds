@@ -393,7 +393,23 @@ public class CBPayoutBook extends ScriptableSystem {
 // A bounty earned: on its way, not in V's hand yet.
 func CBPayBounty(sys: ref<CyberbaneSystem>, game: GameInstance, victimFaction: CName, baseAmount: Int32, kind: Int32,
                  rivalId: Int32) -> Void {
-  // The title V goes by: every bounty, then the kind it is on.
+  let amount = CBBountyAmount(sys, game, baseAmount, kind);
+  let book = CBPayoutBook.Get(game);
+  if amount <= 0 || !IsDefined(book) {
+    return;
+  }
+  let now = CBGameSeconds(game);
+  book.Add(amount, victimFaction, kind, rivalId,
+           now + RandRangeF(CBConfig.PayoutHoursMin(), CBConfig.PayoutHoursMax()) * CBConfig.SecondsPerHour());
+  CBLog.Info(n"Loot", s"Bounty earned: \(amount)eb for \(NameToString(victimFaction)), paid once word gets round.");
+}
+
+// What a bounty pays as things stand: the title V goes by (every bounty, then the kind it is on) and V's level on the
+// base amount. 0 with bounties off. The payout (CBPayBounty) and the Hub's stakes (Rivals/Approach.reds) both ask it.
+public func CBBountyAmount(sys: ref<CyberbaneSystem>, game: GameInstance, baseAmount: Int32, kind: Int32) -> Int32 {
+  if !IsDefined(sys) || !CBBountiesOn() {
+    return 0;
+  }
   let perk = sys.WornPerk();
   let titled = perk.bountyMult;
   if kind == CBPayoutRival() {
@@ -402,15 +418,7 @@ func CBPayBounty(sys: ref<CyberbaneSystem>, game: GameInstance, victimFaction: C
   if kind == CBPayoutApex() {
     titled *= perk.apexPayMult;
   }
-  let amount = CBReward(RoundF(Cast<Float>(baseAmount) * CBBountyLevelScale(game) * titled / 50.0) * 50);
-  let book = CBPayoutBook.Get(game);
-  if amount <= 0 || !CBBountiesOn() || !IsDefined(book) {
-    return;
-  }
-  let now = CBGameSeconds(game);
-  book.Add(amount, victimFaction, kind, rivalId,
-           now + RandRangeF(CBConfig.PayoutHoursMin(), CBConfig.PayoutHoursMax()) * CBConfig.SecondsPerHour());
-  CBLog.Info(n"Loot", s"Bounty earned: \(amount)eb for \(NameToString(victimFaction)), paid once word gets round.");
+  return CBReward(RoundF(Cast<Float>(baseAmount) * CBBountyLevelScale(game) * titled / 50.0) * 50);
 }
 
 public func CBBountiesOn() -> Bool {
@@ -477,6 +485,14 @@ public func CBPayRivalBounty(sys: ref<CyberbaneSystem>, game: GameInstance, r: r
   if !IsDefined(sys) || !IsDefined(r) {
     return;
   }
+  CBPayBounty(sys, game, r.faction, CBRivalBountyBase(r, role), CBPayoutRival(), r.id);
+}
+
+// What killing this Rival is worth before V's title and level (CBBountyAmount): by rank, and more for a chair.
+public func CBRivalBountyBase(r: ref<CBRival>, role: Int32) -> Int32 {
+  if !IsDefined(r) {
+    return 0;
+  }
   let amount = CBConfig.BountyRivalPerRank() * r.rank;
   if role == CBRoleLeader() {
     amount += CBConfig.BountyLeaderBonus();
@@ -485,7 +501,7 @@ public func CBPayRivalBounty(sys: ref<CyberbaneSystem>, game: GameInstance, r: r
       amount += CBConfig.BountyLeaderBonus() / 2;
     }
   }
-  CBPayBounty(sys, game, r.faction, amount, CBPayoutRival(), r.id);
+  return amount;
 }
 
 // The last of an apex squad is down.

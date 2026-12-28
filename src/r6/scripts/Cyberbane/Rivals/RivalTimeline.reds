@@ -131,6 +131,7 @@ public func CBRivalTimelineNote(game: GameInstance, rivalId: Int32, kind: Int32)
     return;
   }
   book.Note(rivalId, kind, CBGameSeconds(game), IsDefined(sys) ? sys.GetCurrentDistrict() : n"");
+  CBApproachAfterNote(game, rivalId, kind);   // an ending is told once V is out of the fight (Rivals/Approach.reds)
 }
 
 func CBTlWord(kind: Int32) -> String {
@@ -183,11 +184,12 @@ public func CBRivalTimelineLine(game: GameInstance, r: ref<CBRival>) -> String {
 // ---- Calling cards -------------------------------------------------------------------------------------------------
 
 // A Rival hurt one of V's crew, or got away from V: they leave V something at a place of theirs, and say where.
-public func CBRivalCallingCard(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>) -> Void {
+// `sure`: one on their way to V as bait (Rivals/Approach.reds), with no chance in it.
+public func CBRivalCallingCard(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>, opt sure: Bool) -> Void {
   let book = CBRivalTimelineBook.Get(game);
   let player = GetPlayer(game);
   if !IsDefined(book) || !IsDefined(r) || !IsDefined(player) || !CBRivalsOn() || book.CardRival() > 0
-     || r.state == EnumInt(ECBRivalState.Slain) || RandF() >= CBConfig.RivalCardChance() {
+     || r.state == EnumInt(ECBRivalState.Slain) || (!sure && RandF() >= CBConfig.RivalCardChance()) {
     return;
   }
   let at: Vector4;
@@ -247,6 +249,7 @@ public func CBRivalTimelineTick(sys: ref<CyberbaneSystem>, game: GameInstance) -
     CBPhoneSendTinted(game, CBRivalDisplayName(sys.GetContent(), r), CBRivalTaunt(r), CBHudRed());
   }
   CBLog.Info(n"Rivals", "V found a Rival's calling card.");
+  CBApproachCardFound(sys, game, r.id);   // left as bait by one on their way: whoever looks meets them
   CBRivalCardDone(game, book);
 }
 

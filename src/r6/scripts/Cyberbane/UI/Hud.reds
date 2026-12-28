@@ -7919,6 +7919,16 @@ func CBHudLaneLine(sys: ref<CyberbaneSystem>, game: GameInstance, lane: Int32, l
   if restQ > 0 {
     return CBTf(n"Cyberbane-Hud-WaitingOutTheBreather", [label, who, CBTimeText(restQ)]);
   }
+  // A Rival on their way comes in stages (Rivals/Approach.reds): say which, with the clock to the next one. Close has
+  // no clock, only V's moment.
+  let stageId = lane == CBLaneRival() ? CBApproachStageOf(game, sys.GetLaneRivalId(lane)) : CBApproachNone();
+  let stage = StrLen(who) > 0 ? CBApproachStageWords(game, sys.GetLaneRivalId(lane)) : "";
+  if StrLen(stage) > 0 {
+    let ticksA = stageId == CBApproachClose() ? 0 : sys.GetLaneTicks(lane);
+    let tailA = CBHudBudgetTail(sys, game, lane);
+    return ticksA > 0 ? CBTf(n"Cyberbane-Approach-LaneClock", [label, who, stage, CBTimeText(ticksA), tailA])
+                      : CBTf(n"Cyberbane-Approach-Lane", [label, who, stage, tailA]);
+  }
   let ticks = sys.GetLaneTicks(lane);
   if ticks <= 0 {
     let why = CBBlockLabel(CBLastSpawnBlock());
@@ -8300,6 +8310,10 @@ func CBHudRivals(sys: ref<CyberbaneSystem>, game: GameInstance, pickedId: Int32,
     // What is about to happen to them, or where they are: one line, near the top, so nothing that
     // matters is what the panel cuts when it runs out of room (CBHudFit).
     out += CBHudRivalWhere(sys, game, r, findArmed, forgetArmed) + "\n";
+    let coming = CBApproachComingLine(sys, game, r);   // on their way to V, and what rides on it (Rivals/Approach.reds)
+    if StrLen(coming) > 0 {
+      out += coming + "\n";
+    }
     let strong = CBRivalTraitList(content, r, false, 6);
     let weak = CBRivalTraitList(content, r, true, 6);
     if StrLen(strong) > 0 {

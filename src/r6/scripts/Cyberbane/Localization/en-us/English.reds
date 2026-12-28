@@ -305,7 +305,9 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Settings-MaxRivals-Desc", "How many Rivals you carry at once. At the limit nobody new takes against you, and the ones you have close in faster.");
     this.Text("Cyberbane-Settings-DeathsRemembered-Desc", "Whether whoever kills you can come back as a Rival.");
     this.Text("Cyberbane-Settings-RivalHideouts-Desc", "Gangs and the street sometimes text you where a Rival was last seen. Go there on foot and they may be waiting, not expecting you.");
-    this.Text("Cyberbane-Settings-RivalSurprise-Desc", "With Rivals warn you first on: the chance that a Rival comes without a word anyway, rolled each time one comes for you.");
+    this.Text("Cyberbane-Settings-RivalSurprise-Desc", "With Rivals warn you first on: the chance that a Rival comes without a word anyway, rolled each time one comes for you. They come in shooting, with no facedown.");
+    this.Text("Cyberbane-Settings-RivalEntranceSlow", "Slow time as a Rival walks up");
+    this.Text("Cyberbane-Settings-RivalEntranceSlow-Desc", "About a second of slow time when a Rival who came for you walks up. Never in a fight, a scene, a car or on top of your own slow time. Off, and time runs on.");
     this.Text("Cyberbane-Settings-RivalGrudgeHours-Desc", "Hours before somebody you spared, or who got away, comes back as a Rival. 0: soon after the fight. Each takes between half and one and a half times this. Rival frequency sets how often it happens at all.");
     this.Text("Cyberbane-Settings-BrokersWait-Desc", "On: the local brokers keep what they hear about you until you text them. The first time one has word, they only text to say so; answer \"Anything for me?\" in their thread. Needs texts in the phone.");
     this.Text("Cyberbane-Settings-RivalsWarnFirst-Desc", "On: a Rival texts you before they come for you, and the line at the top of the screen counts down to them. Off: they turn up without a word. A lookout you paid, or your crew's lookouts, can still see them coming.");
@@ -3520,6 +3522,52 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-RivalMoments-IStillHaveTheScarsYou", "I still have the scars you gave me.");
     // {0} name
     this.Text("Cyberbane-RivalMoments-WantsALookAtYouFirst", "{0} wants a look at you first. Talk to them to face them down, or draw.");
+    // The approach (Rivals/Approach.reds): how far a Rival on their way to V has come, for the Hub's line below.
+    this.Text("Cyberbane-Approach-AskingAround", "asking around about you");
+    this.Text("Cyberbane-Approach-OnYourTrail", "on your trail");
+    this.Text("Cyberbane-Approach-Close", "close, waiting for their moment");
+    // The Hub's Rival line. {0} the line's name ("RIVAL"), {1} the Rival's name, {2} how far they have come (one of the
+    // three above), {3} the time to the next stage (LaneClock only); the last slot is the day's tally, with its own
+    // spacing in front, often empty.
+    this.Text("Cyberbane-Approach-Lane", "{0}   {1}  {2}{3}");
+    this.Text("Cyberbane-Approach-LaneClock", "{0}   {1}  {2}  {3}{4}");
+    // The Rival's file in the Hub while they come, one for each stage.
+    this.Text("Cyberbane-Approach-ComingWord", "Coming for you: asking around about you.");
+    this.Text("Cyberbane-Approach-ComingTrail", "Coming for you: on your trail.");
+    this.Text("Cyberbane-Approach-ComingClose", "Coming for you: close, waiting for their moment.");
+    // What they text when they have a plan of their own. {0} where V is, as "Watson".
+    this.Text("Cyberbane-Approach-PlanPeopleFirst", "Heard you're in {0}. My people will find you first. Then me.");
+    // The note as they walk up. {0} their name, {1} their gang, {2} their rank (1 to 4), {3} one of the History lines
+    // below. TitleNoGang for a Rival of no gang: {0} name, {1} rank, {2} history.
+    this.Text("Cyberbane-Approach-Title", "{0}. {1}, rank {2}. {3}");
+    this.Text("Cyberbane-Approach-TitleNoGang", "{0}, rank {1}. {2}");
+    this.Text("Cyberbane-Approach-HistoryFirstTime", "First time you meet.");
+    // The other three: {0} a number, 1 or more.
+    this.Text("Cyberbane-Approach-HistoryMet", "Meetings before this one: {0}.");
+    this.Text("Cyberbane-Approach-HistoryGotAway", "Times they got away from you: {0}.");
+    this.Text("Cyberbane-Approach-HistoryPutYouDown", "Times they put you down: {0}.");
+    // V slipped them by car. {0} their name.
+    this.Text("Cyberbane-Approach-Slipped", "You lost {0}, for now. They're back on your trail.");
+    // Sentences after the Coming line on the Rival's file. LaidLowCost: {0} 1 or 2. StakeWin: {0} an amount of eddies.
+    // StakeLose: {0} the rank they would reach (2 to 4).
+    this.Text("Cyberbane-Approach-LaidLowCost", "You laid low on them: {0} more of their people come along.");
+    this.Text("Cyberbane-Approach-StakeWin", "Kill them: {0} eddies once word gets round.");
+    this.Text("Cyberbane-Approach-StakeLose", "If they get away or put you down, they climb to rank {0}.");
+    // What the meeting came to, once the fight is over: one of the first six, then the sentences below it that are
+    // true. {0} their name.
+    this.Text("Cyberbane-Approach-AfterRan", "{0} got away.");
+    this.Text("Cyberbane-Approach-AfterLost", "You lost {0}.");
+    this.Text("Cyberbane-Approach-AfterSpared", "You let {0} live.");
+    this.Text("Cyberbane-Approach-AfterKilledV", "{0} put you down.");
+    this.Text("Cyberbane-Approach-AfterSlain", "{0} is dead.");
+    this.Text("Cyberbane-Approach-AfterSlainByV", "{0} is dead, by your hand.");
+    // {0} their new rank.
+    this.Text("Cyberbane-Approach-AfterRank", "Rank {0} now.");
+    // {0} trait names (the Cyberbane-Traits- lines), joined by commas.
+    this.Text("Cyberbane-Approach-AfterTraits", "What it left them: {0}.");
+    this.Text("Cyberbane-Approach-AfterBack", "They'll be back.");
+    this.Text("Cyberbane-Approach-AfterNotToday", "They won't come looking for you again today.");
+    this.Text("Cyberbane-Approach-AfterOwes", "They owe you now.");
     this.Text("Cyberbane-RivalMoments-MyFamily", "my family");
     // {0} who
     this.Text("Cyberbane-RivalMoments-EverybodyStopIWantToLook", "Everybody stop. I want to look at the one who killed {0} before I do this.");
@@ -3885,6 +3933,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hunt-SOMEBODY", "SOMEBODY");
     // {0} what, {1} StrUpper(CBTimeText(eta))
     this.Text("Cyberbane-Hunt-HUNTEDONTHEIRWAY", "HUNTED: {0}   -   ON THEIR WAY {1}");
+    this.Text("Cyberbane-Hunt-HUNTEDONYOURTRAIL", "HUNTED: {0}   -   ON YOUR TRAIL {1}");
+    this.Text("Cyberbane-Hunt-HUNTEDCLOSE", "HUNTED: {0}   -   CLOSE");
     // {0} CBClip(tracker, CBConfig.HudNameMaxChars)
     this.Text("Cyberbane-Hunt-TRACKED", "TRACKED: {0}");
     // {0} head

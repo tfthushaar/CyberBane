@@ -202,13 +202,10 @@ public func CBSendWord(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBR
   return true;
 }
 
-// A Rival taking their turn calls V out instead, now and then: never the first time they come, and only
-// somebody with a name to defend.
-public func CBRivalMayCallOut(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>) -> Bool {
-  if !IsDefined(r) || !CBSendWordOn() || r.rank < 2 || r.encounters == 0 || RandF() >= CBConfig.CallOutChance() {
-    return false;
-  }
-  return CBSendWord(sys, game, r, true);
+// May a Rival on their way call V out instead (Rivals/Approach.reds, their plan)? Never the first time they come, and
+// only somebody with a name to defend.
+public func CBRivalCanCallOut(r: ref<CBRival>) -> Bool {
+  return IsDefined(r) && CBSendWordOn() && r.rank >= 2 && r.encounters > 0;
 }
 
 // The meeting is off without V finishing it there: their encounter ended some other way, the lead ran out, they were

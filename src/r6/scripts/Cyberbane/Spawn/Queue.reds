@@ -238,6 +238,7 @@ public func CBEncounterQueueTick(sys: ref<CyberbaneSystem>, game: GameInstance) 
   if sys.GetTickCount() % 5 == 0 {
     CBEnsureHuntingGangs(sys);
   }
+  CBApproachWatch(sys, game);   // a Rival on their way: their stages and V's moments (Rivals/Approach.reds)
   CBLaneTick(sys, game, CBLaneRival());
   CBLaneTick(sys, game, CBLaneSquad());
   CBLaneTick(sys, game, CBLaneApex());
@@ -290,6 +291,10 @@ public func CBLaneLetGoRival(sys: ref<CyberbaneSystem>, rivalId: Int32) -> Void 
   if sys.GetLaneRivalId(CBLaneRival()) == rivalId {
     sys.ClearLane(CBLaneRival());
   }
+  let book = CBApproachBook.Get(sys.GetGameInstance());
+  if IsDefined(book) && book.Rival() == rivalId {
+    book.End();   // and their approach with them (Rivals/Approach.reds)
+  }
 }
 
 // Can this Rival still be sent? The one test, used by the picker and by the lane's re-check,
@@ -312,6 +317,11 @@ public func CBRivalQueueable(sys: ref<CyberbaneSystem>, rivalId: Int32) -> Bool 
   }
   // Holding a stronghold (Rivals/Strongholds.reds): they wait there for V, and their place is on V's map.
   if CBRivalHoldsBase(sys.GetGameInstance(), r.id) {
+    return false;
+  }
+  // Already met V today, or put V down today (Rivals/Approach.reds): not again today. A place of theirs V goes to is
+  // V's choice and does not ask this.
+  if CBApproachMetToday(sys.GetGameInstance(), r.id) {
     return false;
   }
   return r.state == EnumInt(ECBRivalState.Active) || r.state == EnumInt(ECBRivalState.Hunting);
@@ -572,16 +582,22 @@ func CBLanePick(sys: ref<CyberbaneSystem>, game: GameInstance, lane: Int32, opt 
   if !provokedPick {
     CBTrackingNotice(sys, game, lane, bestFaction, bestRival);
   }
+  // A Rival comes in stages from here (Rivals/Approach.reds): the word that they are asking is the first.
+  if lane == CBLaneRival() {
+    CBApproachBegin(sys, game, sys.FindRivalById(bestRival));
+  }
   CBLog.Info(n"Spawn", s"Next \(CBLaneLabel(lane)): \(NameToString(bestFaction)) in \(sys.GetLaneTicks(lane)) ticks.");
+}
+
+// How eager everybody is to come (the frequency setting): a lane's clocks are divided by it.
+public func CBLaneFrequency() -> Float {
+  let rt = CyberbaneRuntime.Get();
+  return IsDefined(rt) && rt.HasSettings() ? rt.GetSettings().hitSquadFrequencyMult : 1.0;
 }
 
 // How long this one takes to reach you.
 func CBLaneTicksFor(sys: ref<CyberbaneSystem>, lane: Int32, faction: CName, rivalId: Int32) -> Int32 {
-  let freq = 1.0;
-  let rt = CyberbaneRuntime.Get();
-  if IsDefined(rt) && rt.HasSettings() {
-    freq = rt.GetSettings().hitSquadFrequencyMult;
-  }
+  let freq = CBLaneFrequency();
   let ticks = CBConfig.HostileSquadTicksMax();
   if lane == CBLaneRival() {
     let r = sys.FindRivalById(rivalId);
@@ -612,17 +628,9 @@ func CBLaneFire(sys: ref<CyberbaneSystem>, game: GameInstance, lane: Int32) -> V
 
   if lane == CBLaneRival() {
     let r = sys.FindRivalById(sys.GetLaneRivalId(lane));
-    // They tell you first, and you get a little time. The lane's clock runs again for the warning, and the arrival is
-    // the next time it reaches zero. Now and then they name a place instead of coming (Rivals/RivalLife.reds).
-    if IsDefined(r) && sys.GetRivalWarned() != r.id && CBRivalMayCallOut(sys, game, r) {
-      return;
-    }
-    if IsDefined(r) && sys.GetRivalWarned() != r.id {
-      sys.SetRivalWarned(r.id);
-      sys.SetLaneTicks(lane, CBRivalArrivalTicks(sys, game, r, CBConfig.RivalWarningTicks()));
-      sys.SetHuntGrade(CBT(n"Cyberbane-Whereabouts-RIVAL"));
-      CBHuntBegin(sys, game, r.faction);
-      CBRivalWarning(sys, game, r);
+    // They come in stages (Rivals/Approach.reds): word, their plan told, close and waiting for their moment. Each zero
+    // of the lane's clock moves a stage, and in Close the lane waits at zero for V's moment.
+    if IsDefined(r) && CBApproachFire(sys, game, r) {
       return;
     }
     // Due, and V is already in a fight: they wait it out and come when it is over, the way a crew's arrival always has
@@ -631,14 +639,29 @@ func CBLaneFire(sys: ref<CyberbaneSystem>, game: GameInstance, lane: Int32) -> V
     if IsDefined(r) && IsDefined(pr) && pr.IsInCombat() {
       return;
     }
+    // What the approach knew, before it is over: they know where V is, how they meant to come, and how long V lay low.
+    let meet = IsDefined(r) && CBApproachStageOf(game, r.id) == CBApproachClose();
+    let plan = meet ? CBApproachPlanOf(game, r.id) : CBPlanWait();
+    let extra = meet ? CBApproachExtraPeople(game, r.id) : 0;
     sys.SetRivalWarned(0);
-    if !IsDefined(r) || !CBSpawnRival(sys, game, r, now) {
-      // Could not be placed. Put this one on their own cooldown and let the lane go.
+    if meet {
+      CBHuntBegin(sys, game, r.faction);
+    }
+    if !IsDefined(r) || !CBSpawnRival(sys, game, r, now, meet, plan, extra) {
+      // Could not be placed. Put this one on their own cooldown and let the lane go, and their approach with it.
       if IsDefined(r) {
         r.huntTicks = CBConfig.RivalHuntRetryTicks();
+        CBLaneLetGoRival(sys, r.id);
       }
       sys.ClearLane(lane);
       return;
+    }
+    if meet {
+      // On foot they know where V is; a car finds V where it pulls up (CBHuntCrewPulledUp).
+      if sys.GetRivalCarPending() != r.id {
+        CBApproachKnowsWhere(sys, game);
+      }
+      CBApproachMet(sys, game, r);
     }
     sys.SetLaneLastRival(sys.GetLaneRivalId(lane));
     CBRivalBringPartners(sys, game, r, now);   // sometimes not alone (experimental)

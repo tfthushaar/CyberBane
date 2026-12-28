@@ -293,6 +293,10 @@ public func CBFacedownAwaitsFor(sys: ref<CyberbaneSystem>, game: GameInstance, r
   if !IsDefined(book) || book.fdState != 0 || NotEquals(sys.GetApexMusterFaction(), n"") {
     return false;
   }
+  // One the surprise chance sends comes in shooting, with no facedown (CBRivalSurprises).
+  if CBRivalSurprises(r) {
+    return false;
+  }
   return r.id * 64 + Min(r.encounters, 63) != book.fdDoneKey;
 }
 
@@ -445,7 +449,8 @@ func CBFacedownOpen(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBR
   let name = CBRivalDisplayName(sys.GetContent(), r);
   CBIntelSay(game, 3, name, CBFacedownOpener(sys, game, r), 4.0);
   CBVoice(sys, game, body, n"start_combat", n"RivalFacedown", 30.0);   // their own voice first
-  if CBToastsOn() && !book.fdHinted {
+  // Said every time: once a playthrough, the second facedown came without a word of how to answer it.
+  if CBToastsOn() {
     book.fdHinted = true;
     CBSystemNote(game, CBTf(n"Cyberbane-RivalMoments-WantsALookAtYouFirst", [s"\(name)"]), 5.0);
   }

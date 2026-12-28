@@ -222,6 +222,7 @@ public func CBRivalHuntTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
           }
           if CBRivalBodyPresent(game, r) {
             r.huntTicks = CBRivalHuntTicksFor(r.rank, atCap);   // they are really here
+            CBApproachNoteMet(game, r.id);   // their meeting for the day, leads and partners alike (Rivals/Approach.reds)
           } else {
             // A car that never delivered them: they walk in next time rather than waiting on
             // the same road again.
@@ -249,11 +250,14 @@ public func CBRivalHuntTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
   sys.SetHuntHoldReason(failedToPlace ? CBHoldNoRoom() : CBHoldNone());
 }
 
-func CBSpawnRival(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>, now: Float) -> Bool {
+// `meet`: the approach's meeting (Rivals/Approach.reds). They know where V is, so they are put nearer than a search
+// would start; with their people first, their people nearer still; `extra` more of them for every while V lay low.
+func CBSpawnRival(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>, now: Float, opt meet: Bool,
+                  opt plan: Int32, opt extra: Int32) -> Bool {
   CBRivalTakeSignature(sys, game, r);   // high enough, they come back chromed (Rivals/Signature.reds)
   // By car whenever a car can be sent, on foot only when it cannot. They get out when the car
   // reaches V, or keep chasing if V is driving.
-  if CBRivalByCar(sys, game, r) {
+  if CBRivalByCar(sys, game, r, extra) {
     let noBody: EntityID;   // the body is filled in when the city's spawn is adopted
     r.spawnedEntityId = noBody;
     r.arrivalCheckTicks = CBConfig.RivalCarArrivalCheckTicks();
@@ -264,7 +268,14 @@ func CBSpawnRival(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>
   // Closer than a crew, behind V and out of sight. They start from the tip their warning gave and
   // search; the fight starts when they find V (Spawn/Hunt.reds), not the moment they are placed.
   let body: EntityID;
-  let spawned = CBSpawnGroup(game, r.recordID, r.appearance, 1, n"CB_Rival", CBConfig.RivalSpawnDistance(), body);
+  let dist = CBConfig.RivalSpawnDistance();
+  let escortDist = CBConfig.RivalSpawnDistance() + 4.0;
+  if meet {
+    escortDist = CBConfig.ApproachMeetDistance();
+    dist = plan == CBPlanPeopleFirst() ? CBConfig.ApproachMeetDistance() + CBConfig.ApproachPeopleFirstGap()
+                                       : CBConfig.ApproachMeetDistance() + 4.0;
+  }
+  let spawned = CBSpawnGroup(game, r.recordID, r.appearance, 1, n"CB_Rival", dist, body);
   if spawned <= 0 {
     // Say why. This path was silent, so a Rival that could not be placed produced a Hub reading "any moment" for as
     // long as the player stood somewhere unsuitable and nothing anywhere said what was wrong.
@@ -278,13 +289,14 @@ func CBSpawnRival(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>
   // Remember which body is theirs.
   r.spawnedEntityId = body;
   r.arrivalCheckTicks = CBConfig.RivalArrivalCheckTicks();   // confirm they really showed up
-  CBRivalOnTheirWay(sys, game, r, now);
+  CBRivalOnTheirWay(sys, game, r, now, false, escortDist, extra);
   CBLog.Info(n"Spawn", s"Rival encounter spawned (id \(r.id)).");
   return true;
 }
 
 // Send this Rival by car, if a car can be sent.
-func CBRivalByCar(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>) -> Bool {
+// `extra`: more of their people for every while V lay low on them (Rivals/Approach.reds); whoever has no seat walks in.
+func CBRivalByCar(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>, opt extra: Int32) -> Bool {
   if !IsDefined(sys) || !IsDefined(r) {
     return false;
   }
@@ -307,7 +319,7 @@ func CBRivalByCar(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>
   sys.SetActiveRivalId(r.id);
   sys.SetRivalCarPending(r.id);
   // Their own people ride with them.
-  let escorts = CBRivalEscortCount(sys, r);
+  let escorts = CBRivalEscortCount(sys, r) + Max(extra, 0);
   let fs = sys.FindFaction(r.faction);
   let sent = false;
   if escorts > 0 && IsDefined(fs) && TDBID.IsValid(fs.sampleRecord) {
@@ -349,19 +361,19 @@ func CBRivalEscortCount(sys: ref<CyberbaneSystem>, r: ref<CBRival>) -> Int32 {
 
 // Everything that is true of a Rival the moment they set off, whichever way they are coming.
 func CBRivalOnTheirWay(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>, now: Float,
-                       opt byCar: Bool) -> Void {
+                       opt byCar: Bool, opt escortDist: Float, opt extra: Int32) -> Void {
   // Their people walk in as escorts, so they fight, chase and give up with the encounter and never hold up the crew
   // lane.
   let escorts = 0;
   if !byCar {
-    escorts = CBRivalEscortCount(sys, r) - CBCountLiveOrSpawning(game, n"CB_Escort");
+    escorts = CBRivalEscortCount(sys, r) + Max(extra, 0) - CBCountLiveOrSpawning(game, n"CB_Escort");
   }
   if escorts > 0 {
     let fs = sys.FindFaction(r.faction);
     if IsDefined(fs) && TDBID.IsValid(fs.sampleRecord) {
       let escort: EntityID;
       CBSpawnGroup(game, fs.sampleRecord, n"", escorts, n"CB_Escort",
-                   CBConfig.RivalSpawnDistance() + 4.0, escort);
+                   escortDist > 0.0 ? escortDist : CBConfig.RivalSpawnDistance() + 4.0, escort);
     }
   }
   r.state = EnumInt(ECBRivalState.Hunting);   // it is actively hunting you now

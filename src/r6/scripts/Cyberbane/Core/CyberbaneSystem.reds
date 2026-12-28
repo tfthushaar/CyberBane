@@ -3973,6 +3973,10 @@ public class CyberbaneSystem extends ScriptableSystem {
     if IsDefined(clearBook) {
       clearBook.Clear();  // and no street is cleared of anybody
     }
+    let approachBook = CBApproachBook.Get(game);
+    if IsDefined(approachBook) {
+      approachBook.Clear();   // and nobody is on their way, nor has met V today (Rivals/Approach.reds)
+    }
     let guardBook = CBGuardBook.Get(game);
     if IsDefined(guardBook) {
       guardBook.Clear();  // and nobody watches the house
