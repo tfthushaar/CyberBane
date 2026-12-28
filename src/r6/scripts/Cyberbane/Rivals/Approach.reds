@@ -626,7 +626,7 @@ public func CBApproachTitle(sys: ref<CyberbaneSystem>, game: GameInstance, r: re
 // of slow time already running (a Sandevistan, a Kerenzikov).
 func CBApproachSlowTime(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>) -> Void {
   let ts = GameInstance.GetTimeSystem(game);
-  if !CBEntranceSlowOn() || !IsDefined(ts) || player.IsInCombat() || !CBWorldStable(game) || CBPlayerInScene(game)
+  if !CBEntranceSlowOn() || !IsDefined(ts) || !IsDefined(player) || player.IsInCombat() || !CBWorldStable(game) || CBPlayerInScene(game)
      || IsDefined(player.GetMountedVehicle()) || ts.IsTimeDilationActive() {
     return;
   }

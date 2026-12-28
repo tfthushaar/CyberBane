@@ -8,94 +8,71 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 3.2
 
-### 3.2.0 (in progress, not released yet)
+### 3.2.0 (28 December 2026)
+Includes everything from 3.1.1.
+
 **New**
-- **Rivals come in stages (experimental):** Word gets round that a Rival is asking about you. Then they tell you how
-  they mean to come, and close in to wait for their moment: you stepping out of a shop or a car, finishing a job,
-  walking onto their gang's streets, or night falling in their district. With no moment in three game hours, they
-  come anyway. The Hub and the top line show how far they've got.
-- **They have a plan (experimental):** A Rival with a name to defend is likelier to call you out to a place. A
-  Grudge-Bearer leaves a calling card near you, and whoever goes to look meets them. A shaken Rival, or one with
-  bodyguards, sends their people in first.
-- **They know where you are:** When they come, they walk straight at you from out of sight instead of searching the
-  district first, so the facedown is no longer lost to a long search.
-- **The entrance (experimental):** As they walk up you see their name, gang, rank and your history, with a moment of
-  slow time (setting: **Slow time as a Rival walks up**). Rivals who come unannounced skip the facedown and come in
-  shooting, with a battle cry.
-- **Slip them, or lie low:** Drive out of the district while they're on your trail and you lose them for a while,
-  once. Staying home holds them off, but each game hour adds one more of their people to the meeting, up to two.
-- **What's at stake:** A Rival's file in the Hub says what killing them pays and the rank they reach if they get
-  away or put you down.
-- **After the meeting:** Once the fight is over, one note says how it ended (they got away, you lost them, you let
-  them live, they put you down, they died) and what it changed for them.
-- **One meeting a day:** A Rival who met you or put you down doesn't come looking for you again that game day.
-- **The street knows they're coming (experimental):** While a Rival is on your trail, their gang's people say so to
-  your face, a friendly gang warns you, and once they're close passers-by mention somebody asking about you.
-- **They remember (experimental):** A Rival opens a facedown with the scar you gave them, the friend of yours they put
-  down, or the district where you lost them.
-- **Hurt and talking:** Badly hurt mid-fight, a Rival shrugs it off out loud or loses their nerve, once a fight.
-- **Where and when they choose:** Rivals call you out more by day on their own streets and less at night, and send
-  their people first where their people are.
-- **Overconfident:** A Rival who has killed you twice running brings half the bodyguards.
-- **A turned Rival talks:** A Rival their gang threw out after you shamed them now texts you tips.
-- **Rival files:** Home ground, and when they last crossed paths with you.
-- **Street news:** Asking what's going on can turn up your stare-downs, one-on-one wins, trophies and the Rivals you
-  ran out of town.
-- **Ranks in your gang (experimental):** Join a gang and you start as a prospect. Duties, their enemies' Rivals put
-  down, their people saved and streets they take raise you to soldier, lieutenant and right hand, each by a text from
-  them, and a gathering in your honour for a new lieutenant. Their people greet you by rank.
-- **Their one rule (experimental):** Each gang keeps one rule from its code: their district's people, a surrender, or
-  no deals with their enemies. Break it and you're warned; again within a week and you're out. Dues are taken once a
-  week, less at each rank and nothing at right hand.
-- **Their enemies come first:** While you're one of them, their enemies' Rivals come for you before anybody else's.
-- **Turning on them (experimental):** Kill one of theirs in cold blood in front of people and you're warned. Twice, or
-  one of their Rivals, and you're a traitor: out, hated, and their Rivals come for you first for a week.
-- **The right hand's word:** As right hand, when two of theirs fight over the chair, tell any of their people who
-  leads, and it's settled without a shot.
-- **On the Hub:** Your rank on your gang's card and on its ladder, and the crew who came from that gang rise with you.
-- **The law (experimental):** NCPD keeps its own view of you on the Gangs screen. Every Rival you bring down and every
-  cyberpsycho you put down alive raises it. At Friendly or better, officers say they owe you, NCPD pays a bounty on
-  every Rival you bring down, and once a day an officer tells you where a Rival is lying low. Crimes are still crimes:
-  the police hunt you as before.
-- **Your crew on the map (experimental):** A district your crew takes now lists "Your crew" among its gangs on the
-  world map (needs TweakXL).
-- **Guide:** New pages on how a Rival comes for you, how to stay ahead of one, life in the gang, and the law.
+- **Rivals come for you in stages (experimental):** Word reaches you first. Then they say how they mean to come, close
+  in, and wait for their moment: you leaving a shop or a car, finishing a job, walking onto their streets, or
+  nightfall on their turf. The Hub shows how close they are.
+- **Every Rival has a plan (experimental):** Some call you out to a place, a Grudge-Bearer leaves a calling card to
+  find, and a shaken one sends their people first.
+- **Their entrance (experimental):** They walk straight up to you, and a moment of slow time shows their name, gang,
+  rank and your history (optional). Unannounced ones charge in shooting.
+- **Slip them or lie low:** Drive out of the district to lose them once. Hide at home and they wait, bringing one more
+  of theirs each hour, up to two.
+- **They remember (experimental):** A Rival opens with the scar you gave them, the friend they took from you or where
+  you lost them, and reacts out loud when badly hurt.
+- **The street talks (experimental):** Their gang taunts you, friendly gangs warn you, and passers-by mention someone
+  asking about you.
+- **After the fight:** One note says how it ended and what it changed. A Rival you met won't come again that day.
+- **Fuller Rival files:** What killing them pays, what they gain if they win, their home ground and when you last met.
+- **Ranks in your gang (experimental):** Rise from prospect to right hand by doing their work. Their people greet you
+  by rank, their enemies' Rivals come for you first, and your crew from that gang rises with you.
+- **Their code (experimental):** Each gang keeps one rule. Break it, or kill one of theirs in cold blood, and you're
+  warned; again within a week and you're out, hunted if you killed. Dues are weekly, less as you rise.
+- **The right hand's word:** As right hand, settle a fight for the chair with a word.
+- **The law (experimental):** Bring down Rivals and take cyberpsychos alive, and in time NCPD owes you: a bounty on
+  every Rival you drop, and once a day a tip on where one hides. Crimes are still crimes.
+- **Your crew on the map (experimental):** Districts your crew holds list "Your crew" on the world map (needs
+  TweakXL).
+- **Guide:** New pages on Rivals coming for you, staying ahead of them, gang life and the law.
 
 **Changed**
-- **The facedown:** 30 seconds to answer instead of 15, the "talk to them or draw" hint every time, and longer for
-  them to walk up before it turns into a fight.
-- **Whispers fit the moment:** What people say as you pass now fits who says it and what they can see. No night lines
-  in daylight or downpour lines in a drizzle, no "big name" talk while you're masked, no residents' lines from
-  gangers, no "call the cops" from the police, and district lines that hold anywhere in the district. Talk of a fight
-  just over no longer assumes guns.
-- **A lost boss isn't all they say:** A gang whose boss you killed still brings it up most, but says other things too,
-  and lets it go once it's at peace with you.
-- **Street fights end like fights:** A side down to its last one or two breaks and runs, and the other side takes the
-  street. The side you stand with never runs. Off with combat morale.
+- **The facedown:** 30 seconds to answer, the hint every time, and longer for them to walk up.
+- **Whispers fit the moment:** What people say as you pass fits who's talking, the hour, the weather, your mask and
+  the district.
+- **Street fights end like fights:** A side down to its last few breaks and runs. The side you stand with never does.
+- **Overconfident:** A Rival who killed you twice running brings half the bodyguards.
+- **Turned Rivals talk:** A Rival you shamed out of their gang texts you tips.
+- **Street news:** Ask what's going on to hear of your stare-downs, duels, trophies and Rivals you ran out of town.
+- **A boss they lost:** A gang talks of more than the boss you killed, and lets it go once at peace.
 
 **Fixed**
-- Street news began in lowercase ("Heard about you. you put down...") and lowered your crew's names.
-- A Rival from the gang you belong to could still be sent after you, and a Rival already lined up still came after
-  you paid their gang off or stood with them.
+- Street news began in lowercase and lowercased your crew's names.
+- Rivals from your own gang, or one already on the way after you paid their gang off or stood with them, still came
+  for you.
 - A district taken over twice still listed its first gang on the world map.
-
-**For mod authors:** API level 10 (`Cyberbane.Api10`): `OfferSkipTime` and `WithdrawSkipTime` (Skip Time for something
-of yours the player came early for), and `ConvoyStateLine` (a convoy of yours in the player's words, for your job line).
+- The Titles page showed "Automatic" and "Earned" in English in every language.
 
 *Experimental: new, and not yet tested much in play. If it misbehaves, please report it.*
 
-**For translators:** new lines: every `Cyberbane-Approach-` line, `Cyberbane-Hunt-HUNTEDONYOURTRAIL`,
-`Cyberbane-Hunt-HUNTEDCLOSE`, `Cyberbane-Settings-RivalEntranceSlow` and `Cyberbane-Settings-RivalEntranceSlow-Desc`,
-`Cyberbane-Whispers-Coming*`, `-WestbrookWrongSide`, `-CityCenterSuits`, `-BusyDayForThatOne`,
-`Cyberbane-RivalMoments-Open*` and `-Hurt*`, `Cyberbane-RivalTimeline-TurnTextTips`, `Cyberbane-Hud-RivalHomeGround`,
-`Cyberbane-Hud-RivalLastCrossed`, `Cyberbane-Guide-RivalComing*`, `Cyberbane-Guide-RivalAhead*` and
-`Cyberbane-Guide-Name-Tips`, `Cyberbane-StreetEvents-RoutWon`, every `Cyberbane-GangRank-` line and
-`Cyberbane-Guide-InTheGang*`, every `Cyberbane-Law-` line, `Cyberbane-Guide-TheLaw*` and `Cyberbane-Api-ConvoyLine*`.
-Changed in English: `Cyberbane-Guide-Events-Tips`, `Cyberbane-Settings-RivalSurprise-Desc`, `Cyberbane-TalkMore-Heard`
-(its `{0}` is now a whole sentence with a capital letter), and eleven whispers reworded to fit any time and place
-(rain, a fight just over, Kabuki, Westbrook, City Center, Santo Domingo, Dogtown, the netrunner line). Some keys keep
-their old names (`KeepItDownThisIsJapantown` now says Westbrook): go by the English, not the key. `python
-tools/translate.py update` marks them all.
+**For mod authors:** API level 10 (`Cyberbane.Api10`): `OfferSkipTime`, `WithdrawSkipTime` and `ConvoyStateLine`.
+
+**For translators:** new: every `Cyberbane-Approach-`, `Cyberbane-GangRank-` and `Cyberbane-Law-` line;
+`Cyberbane-Hunt-HUNTEDONYOURTRAIL`, `-HUNTEDCLOSE`; `Cyberbane-Settings-RivalEntranceSlow` and its `-Desc`;
+`Cyberbane-Whispers-Coming*`, `-WestbrookWrongSide`, `-CityCenterSuits`, `-BusyDayForThatOne`;
+`Cyberbane-RivalMoments-Open*`, `-Hurt*`; `Cyberbane-RivalTimeline-TurnTextTips`; `Cyberbane-Hud-RivalHomeGround`,
+`-RivalLastCrossed`; `Cyberbane-StreetEvents-RoutWon`; `Cyberbane-Api-ConvoyLine*`; `Cyberbane-Hud-TitleEarned`;
+`Cyberbane-Guide-RivalComing*`, `-RivalAhead*`, `-InTheGang*`, `-TheLaw*`, `-Name-Tips`. Changed in English:
+`Cyberbane-Guide-Events-Tips`, `Cyberbane-Guide-Territory-Do`, `Cyberbane-Settings-RivalSurprise-Desc`,
+`Cyberbane-TalkMore-Heard` (its `{0}` is now a
+whole sentence) and eleven whispers reworded to fit any time and place. Some keep old names
+(`KeepItDownThisIsJapantown`
+now says Westbrook): go by the English. `python tools/translate.py update` marks them all.
+
+**Updating:** extract over 3.1.1 or 3.1.0. Progress carries over. Corpo 1.0.14 goes with it (it works with older
+Cyberbane too). Nomad 1.0.9 is unchanged and works with it.
 
 ## 3.1
 

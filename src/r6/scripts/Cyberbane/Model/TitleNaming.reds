@@ -228,14 +228,15 @@ public func CBTitleDisplay(sys: ref<CyberbaneSystem>, def: ref<CBTitleDef>) -> S
   return CBDisplay(def.display);
 }
 
-// For the display sites that only hold the id.
+// For the display sites that only hold the id. "" for a title this version does not know (a save from one that had it,
+// or an add-on's that is gone), never its code name: every caller skips an empty one.
 public func CBTitleDisplayById(sys: ref<CyberbaneSystem>, content: ref<CyberbaneContent>, id: CName) -> String {
   if !IsDefined(content) {
-    return NameToString(id);
+    return "";
   }
   let def = content.GetTitle(id);
   if !IsDefined(def) {
-    return NameToString(id);
+    return "";
   }
   return CBTitleDisplay(sys, def);
 }

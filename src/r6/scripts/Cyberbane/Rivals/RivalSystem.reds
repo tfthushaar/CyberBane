@@ -800,6 +800,12 @@ public func CBCreateRival(sys: ref<CyberbaneSystem>, game: GameInstance, faction
     CBLog.Info(n"Rivals", s"No new Rival from \(NameToString(faction)): switched off in Mod Settings.");
     return null;
   }
+  // Nor the law (CBIsTheLaw), whatever the record: a cop a mod adds may not draw the police (CBRecordDrawsPolice), and
+  // NCPD pays V a bounty for every Rival V puts down (Model/Law.reds).
+  if CBIsTheLaw(faction) {
+    CBLog.Info(n"Rivals", s"No new Rival from \(NameToString(faction)): the law keeps no Rivals.");
+    return null;
+  }
   // Nor a gang whose people run rather than come back (the Scavengers, Data/GangCodes.reds).
   if CBCodeEverybodysEnemy(faction) {
     CBLog.Info(n"Rivals", s"No new Rival from \(NameToString(faction)): they run, and do not come back.");

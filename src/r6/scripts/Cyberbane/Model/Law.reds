@@ -8,6 +8,12 @@
 
 public func CBLawFaction() -> CName = n"NCPD"
 
+// The law itself: the police, by either name, and MaxTac. It fields no squads and keeps no Rivals, so nothing the law
+// pays for can be one of its own.
+public func CBIsTheLaw(faction: CName) -> Bool {
+  return Equals(faction, n"NCPD") || Equals(faction, n"Police") || Equals(faction, n"MaxTac");
+}
+
 // NCPD counts V a friend: Friendly or better, with NCPD on in Mod Settings.
 public func CBLawOwesV(sys: ref<CyberbaneSystem>) -> Bool {
   if !IsDefined(sys) || !CBFactionOn(CBLawFaction()) {
@@ -46,7 +52,8 @@ public func CBPsychoTakenAlive(sys: ref<CyberbaneSystem>, delta: Int32) -> Void 
 // V brought a Rival down (CBRivalSlain, the one place that is decided). A friend of NCPD's is paid its bounty a few
 // seconds later, once the world is settled: never inside the death that called this.
 public func CBLawOnRivalSlain(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>) -> Void {
-  if !IsDefined(r) {
+  // One of the law's own, from a save made before CBCreateRival refused them: nothing to pay for.
+  if !IsDefined(r) || CBIsTheLaw(r.faction) {
     return;
   }
   let owed = CBLawOwesV(sys);   // a friend already: the standing this Rival earns does not pay for itself

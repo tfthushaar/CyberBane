@@ -5123,12 +5123,14 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-TurnOnTipsOnWhereRivals", "Turn on Tips on where Rivals are (under Rivals in Mod Settings) to buy where they are hiding.");
     this.Text("Cyberbane-Hud-TheirFactionIsSwitchedOffUnder", "Switched off under Factions in Mod Settings: nobody of theirs is sent after you.");
     this.Text("Cyberbane-Hud-NobodySellsWhereTheyAreWhile", "Nobody sells where they are while they are out after you.");
-    // {0} out
+    // {0} the heading: Cyberbane-Hud-Automatic-2 in capitals, then a line break
     this.Text("Cyberbane-Hud-YouGoByTheBestTitle", "{0}You go by the best title you earn, and have not earned one yet. Click a title for what it takes.");
     // {0} CBTitleDisplayById(sys, content, worn)
     this.Text("Cyberbane-Hud-YouGoByTheBestTitle-2", "You go by the best title you have earned, which is {0}.\n");
     this.Text("Cyberbane-Hud-YouGoByThis", "You go by this.\n");
     this.Text("Cyberbane-Hud-NotEarnedYet", "Not earned yet.\n");
+    // A title V has earned but does not go by, under its name on the Titles page.
+    this.Text("Cyberbane-Hud-TitleEarned", "Earned.\n");
     // {0} need
     this.Text("Cyberbane-Hud-WHATITTAKES", "\nWHAT IT TAKES\n{0}\n");
     // {0} def.effect
@@ -9438,7 +9440,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Guide-Territory", "Streets you hold");
     this.Text("Cyberbane-Guide-Territory-Text", "Win fights in a district and your crew gets a foothold there. Get enough and the district is yours.");
     this.Text("Cyberbane-Guide-Territory-How", "Your people stand on its corners. Half of what it makes goes to the crew fund and the shops keep the other half for you.\nWhoever lost it wants it back. You get a few hours' warning and a place on your map, and staying away loses you ground.\nGangs take streets from each other too, with or without you.");
-    this.Text("Cyberbane-Guide-Territory-Do", "Walk up to a shopkeeper there to collect.\nPut a Lieutenant in charge of each district on the Crew view. A district with nobody in charge brings in half.\nSee who holds what on the Streets screen.");
+    this.Text("Cyberbane-Guide-Territory-Do", "Walk up to a shopkeeper there to collect.\nPut a Lieutenant in charge of each district on the Crew view. A district with nobody in charge brings in half.\nSee who holds what on the Streets screen. With TweakXL, the world map lists your crew among its gangs.");
     this.Text("Cyberbane-Guide-Territory-Settings", "\"Turf wars\" off keeps every gang on its own streets.");
     this.Text("Cyberbane-Guide-Share", "Sharing a district");
     this.Text("Cyberbane-Guide-Share-Text", "A gang that counts you as a friend may offer to run a district together with your crew.");

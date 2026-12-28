@@ -17,10 +17,7 @@ public func CBFactionFieldsSquads(faction: CName) -> Bool {
   if IsDefined(p) {
     return p.fieldsSquads && CBFactionOn(faction);
   }
-  return NotEquals(faction, n"NCPD")
-      && NotEquals(faction, n"Police")
-      && NotEquals(faction, n"MaxTac")
-      && CBFactionOn(faction);
+  return !CBIsTheLaw(faction) && CBFactionOn(faction);
 }
 
 // Does Cyberbane treat this faction as having an opinion of V at all?

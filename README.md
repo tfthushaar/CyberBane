@@ -4,7 +4,7 @@
 
 ### Reputation, Gangs, Rivals and Your Own Crew for Cyberpunk 2077
 
-[![Version](https://img.shields.io/badge/version-3.1.1-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.2.0-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Phantom Liberty](https://img.shields.io/badge/Phantom%20Liberty-supported-FF003C?style=for-the-badge&labelColor=0a0a0a)](#-gangs)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -233,7 +233,7 @@ Open the **Cyberbane** tab in the game menu and press **Guide** at the top right
 - **Recommended:** [Mod Settings](https://www.nexusmods.com/cyberpunk2077/mods/4885), to change settings.
 - **Game 2.51 and 2.5:** the latest of each.
 - **Game 2.31:** RED4ext 1.29.1 or 1.30.0, redscript 0.5.31, Codeware 1.20.6, Mod Settings 0.2.21.
-- **Optional:** [TweakXL](https://www.nexusmods.com/cyberpunk2077/mods/4197) for Cyberbane's own map filter, and [AudioXL](https://www.nexusmods.com/cyberpunk2077/mods/33442) for more of V's voice in conversations.
+- **Optional:** [TweakXL](https://www.nexusmods.com/cyberpunk2077/mods/4197) for Cyberbane's own map filter and your crew on the gang list of every district you hold, and [AudioXL](https://www.nexusmods.com/cyberpunk2077/mods/33442) for more of V's voice in conversations.
 - **Expansions:** Cyberbane 2.9.0. Each one's page on GitHub has its own notes: [Nomad Expansion](https://github.com/tfthushaar/CyberBane-MADMAX), [Corpo Expansion](https://github.com/tfthushaar/CyberBane-CORPOCUNT).
 
 Use the framework versions that match your game:
@@ -344,6 +344,7 @@ No daily limit. Each gang that hates you has its own clock:
 - **Wannabes:** about every 6 hours, 60%, likeliest where people are just starting to hear about you.
 - Crash a deal, a racket or a sit-down: 30% one of them becomes a Rival.
 - Pick a side by talking to either side before a shot is fired, or by shooting at one side.
+- A side down to its last third breaks and runs, and the other takes the street. The side you stand with never runs.
 
 ### Favours, surrender and tips
 
@@ -435,6 +436,14 @@ No daily limit. Each gang that hates you has its own clock:
 - With enough of a foothold the district is yours, and the gang that lost it will try to take it back.
 - A district you hold pays 125-250 eddies a day: half to the crew fund, half kept by its shops for you to collect (up to 6,000), up to 75% more the better known you are there.
 - Counterattacks come with 3 game hours' warning and last 3 hours. Be there and fight beside your crew; stay away and you lose ground.
+
+### In a gang, and the law
+
+- You become a soldier at 4 points, a lieutenant at 12 and their right hand at 24. A duty done is worth 3, one of their enemies' Rivals put down 3, their people saved or stood with in a fight 2, and a district they take 1.
+- Dues come once a week: about 300 eddies at prospect (scaled to your level), 60% of that as a soldier, 30% as a lieutenant and nothing as right hand.
+- Breaking their rule or killing one of theirs in cold blood gets you a warning. A second within 7 days puts you out. If the second was a killing, or you put down one of their own Rivals, you're a traitor: 40 standing gone, and their Rivals come for you first for 7 days.
+- Crew who came from that gang gain 5 loyalty at each promotion and lose 10 if you betray it.
+- Each Rival you bring down raises your NCPD standing by 3, and each cyberpsycho taken alive by 2. At Friendly or better NCPD pays 1,000 eddies plus 600 per rank for every Rival you drop (scaled by your reward setting), and one officer a day tips you off about a Rival.
 
 ### Sharing a district
 
@@ -742,7 +751,7 @@ No daily limit. Each gang that hates you has its own clock:
   you first. Click a gang and every other card shows how it stands with that one.
 - **The map remembers.** Pins for a day where a Rival fell, a gathering was crashed, a district changed hands or one
   of your crew died. A district your crew took stays pinned for as long as you hold it. With TweakXL, a CYBERBANE box
-  in the map's filters for all of Cyberbane's pins.
+  in the map's filters for all of Cyberbane's pins, and "Your crew" on the gang list of a district you hold.
 
 </details>
 

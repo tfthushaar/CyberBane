@@ -7628,8 +7628,10 @@ func CBHudActiveTitle(sys: ref<CyberbaneSystem>) -> String {
   if Equals(id, n"") {
     return CBT(n"Cyberbane-Hud-NoTitleYet");
   }
-  // Names the district or gang the title is actually about (Model/TitleNaming.reds).
-  return CBTitleDisplayById(sys, sys.GetContent(), id);
+  // Names the district or gang the title is actually about (Model/TitleNaming.reds); one this version no longer has
+  // reads as none.
+  let name = CBTitleDisplayById(sys, sys.GetContent(), id);
+  return StrLen(name) > 0 ? name : CBT(n"Cyberbane-Hud-NoTitleYet");
 }
 
 // inkText does not clip to its box: hand it more than fits and it renders straight over the footer, the button beside
@@ -8467,16 +8469,17 @@ func CBHudTitles(sys: ref<CyberbaneSystem>, id: CName) -> String {
   let worn = sys.GetActiveTitle();
   let shown = id;
   if Equals(id, n"") {
-    out += "AUTOMATIC\n";
-    if Equals(worn, n"") {
+    out += StrUpper(CBT(n"Cyberbane-Hud-Automatic-2")) + "\n";
+    let wornName = CBTitleDisplayById(sys, content, worn);
+    if StrLen(wornName) == 0 {
       return CBTf(n"Cyberbane-Hud-YouGoByTheBestTitle", [out]);
     }
-    out += CBTf(n"Cyberbane-Hud-YouGoByTheBestTitle-2", [CBTitleDisplayById(sys, content, worn)]);
+    out += CBTf(n"Cyberbane-Hud-YouGoByTheBestTitle-2", [wornName]);
     shown = worn;
   } else {
     out += StrUpper(CBTitleDisplayById(sys, content, id)) + "\n";
     if sys.HasTitle(id) {
-      out += Equals(id, worn) ? CBT(n"Cyberbane-Hud-YouGoByThis") : "Earned.\n";
+      out += Equals(id, worn) ? CBT(n"Cyberbane-Hud-YouGoByThis") : CBT(n"Cyberbane-Hud-TitleEarned");
     } else {
       out += CBT(n"Cyberbane-Hud-NotEarnedYet");
     }
