@@ -4433,6 +4433,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-StreetEvents-YouStoodWithAndTheyLost", "You stood with {0}, and they lost the street. {1} will remember whose side you were on.");
     // {0} CBCapFirst(CBFactionLabel(winner)), {1} CBFactionLabel(loser)
     this.Text("Cyberbane-StreetEvents-WonTheStreetFightAgainstThe", "{0} won the street fight against {1}. The ground is theirs.");
+    // A street fight one side lost by breaking and running. {0} the gang that ran, {1} the gang that won
+    this.Text("Cyberbane-StreetEvents-RoutWon", "{0} broke and ran, and {1} hold the street.");
     this.Text("Cyberbane-StreetEvents-IOweYouIOweYou", "I owe you. I owe you my life, merc.");
     this.Text("Cyberbane-StreetEvents-DonTKnowWhyYouDid", "Don't know why you did that. Thanks.");
     this.Text("Cyberbane-StreetEvents-IWonTForgetThisMy", "I won't forget this. My people won't either.");
@@ -9285,7 +9287,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Guide-Events", "Gang events near you");
     this.Text("Cyberbane-Guide-Events-Text", "Gangs hold funerals, parties, arms deals, shakedowns and sit-downs. You hear about them, and they go on your map with a time.");
     this.Text("Cyberbane-Guide-Events-Do", "Be there when it starts. If you're early, wait out of sight or skip to the hour from the Standing screen.\nWalk up to one side before the shooting starts and say you're with them, and they fight beside you.\nA gang that likes you may invite you to its sit-down. Stand close when it's settled and you speak for them.\nBreak one up with a gun and you take what was on the table, and maybe make a Rival.");
-    this.Text("Cyberbane-Guide-Events-Tips", "They wait a while if you're late, and if something holds them up a message tells you.");
+    this.Text("Cyberbane-Guide-Events-Tips", "They wait a while if you're late, and text you if held up.\nIn a street fight, a side down to its last one or two runs.");
     this.Text("Cyberbane-Guide-Events-Settings", "\"Skip time (key)\" skips to the hour without opening the Hub.\n\"How often gangs get together\" sets the pace.");
     this.Text("Cyberbane-Guide-Money", "Bagmen, favours and debts");
     this.Text("Cyberbane-Guide-Money-Text", "There's money moving on every street, and some of it can end up yours.");

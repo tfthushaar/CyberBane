@@ -561,6 +561,8 @@ public abstract class CBConfig {
   public static func ApproachNightCallOutMult() -> Float = 0.6
   public static func ApproachHomePeopleFirstMult() -> Float = 1.4
   public static func ApproachPlanChanceCap() -> Float = 0.9
+  // A street fight's side this big or bigger breaks and runs once a third of it is left (Spawn/StreetEvents.reds).
+  public static func EventRoutMinSide() -> Int32 = 3
   // They know where V is: put this far off (the spawner looks 0.6 to 1.6 of it, outside the spawn floor), the Rival a
   // little behind their people, further behind with their people first.
   public static func ApproachMeetDistance() -> Float = 45.0

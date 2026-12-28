@@ -131,6 +131,8 @@ public class CBStreetEvent {
   // When its fight started, and the last hit anybody of it took or landed since (sim seconds).
   public let fightFrom: Float;
   public let fightLastHit: Float;
+  // The side that broke and ran (CBEventRout): 1 the first gang, 2 the second, 0 none yet.
+  public let routed: Int32;
 
   public func Tag() -> CName {
     // Comes for V from the start: the ambush on a job's road.
@@ -2139,6 +2141,23 @@ public func CBFightOver(sys: ref<CyberbaneSystem>, game: GameInstance, ev: ref<C
     }
     return false;
   }
+  // A side down to a third of the people it came with breaks and runs (CBEventRout), so the fight has a winner before
+  // its last body falls, and one V took a side in lets go of V sooner (CBSidedFightNow ends with the event).
+  if ev.routed == 0 && aUp > 0 && bUp > 0 && CBEventRoutsOn() {
+    let routSide = -1;
+    if ev.vSide != 1 && CBEventSideBroken(ev, 0, aUp) {
+      routSide = 0;
+    } else {
+      if ev.vSide != 2 && CBEventSideBroken(ev, 1, bUp) {
+        routSide = 1;
+      }
+    }
+    if routSide >= 0 && CBEventRout(sys, game, ev, routSide) {
+      ev.routed = routSide + 1;
+      CBSideCount(game, ev, 0, aUp, aByV, aIdle);
+      CBSideCount(game, ev, 1, bUp, bByV, bIdle);
+    }
+  }
   // Nobody left in it on either side: neither gang takes the street. It named the second side the winner when both
   // went down together.
   if aUp == 0 && bUp == 0 {
@@ -2171,10 +2190,61 @@ public func CBFightOver(sys: ref<CyberbaneSystem>, game: GameInstance, ev: ref<C
       }
       return true;
     }
+    if ev.routed > 0 {
+      CBEventSay(game, CBTf(n"Cyberbane-StreetEvents-RoutWon", [CBCapFirst(CBFactionLabel(loser)), CBFactionLabel(winner)]));
+      return true;
+    }
     CBEventSay(game, CBTf(n"Cyberbane-StreetEvents-WonTheStreetFightAgainstThe", [s"\(CBCapFirst(CBFactionLabel(winner)))", s"\(CBFactionLabel(loser))"]));
     return true;
   }
   return false;
+}
+
+// Whether a fight's sides may break (CBEventRout): with combat morale on in Mod Settings, and not while another mod owns
+// morale (Core/Compat.reds), which would break the same people twice.
+func CBEventRoutsOn() -> Bool {
+  if CBExternalMoraleOwner() {
+    return false;
+  }
+  let rt = CyberbaneRuntime.Get();
+  return !IsDefined(rt) || !rt.HasSettings() || rt.GetSettings().morale;
+}
+
+// A side of three or more, down to a third of them still fighting.
+func CBEventSideBroken(ev: ref<CBStreetEvent>, side: Int32, up: Int32) -> Bool {
+  let size = 0;
+  let i = 0;
+  while i < ArraySize(ev.ids) {
+    if ev.SideOf(i) == side {
+      size += 1;
+    }
+    i += 1;
+  }
+  return size >= CBConfig.EventRoutMinSide() && up * 3 <= size;
+}
+
+// Everybody of a broken side still fighting runs, the way a broken ganger runs (CBOrderFlee), and stops counting as
+// standing (cbMoraleBroken, CBSideCount). Never the side V stands with (the caller keeps it out): they follow V, and
+// that role is the one order they have. Nobody becomes a Rival by it: they ran from the other gang, not from V. True
+// when anybody ran; one with nowhere to go fights on.
+func CBEventRout(sys: ref<CyberbaneSystem>, game: GameInstance, ev: ref<CBStreetEvent>, side: Int32) -> Bool {
+  let ran = false;
+  let i = 0;
+  while i < ArraySize(ev.ids) {
+    if ev.SideOf(i) == side {
+      let p = GameInstance.FindEntityByID(game, ev.ids[i]) as ScriptedPuppet;
+      if CBNpcSafe(sys, p) && CBMoraleEligible(p) && !p.cbMoraleBroken && !p.cbSurrendered && !p.cbSidedWithV
+         && CBOrderFlee(game, p) {
+        p.cbMoraleBroken = true;
+        ran = true;
+      }
+    }
+    i += 1;
+  }
+  if ran {
+    CBLog.Info(n"Street", s"A side of the \(NameToString(ev.kind)) broke and ran.");
+  }
+  return ran;
 }
 
 // The one V saved says so, in a subtitle.

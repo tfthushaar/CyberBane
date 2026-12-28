@@ -52,6 +52,8 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
   just over no longer assumes guns.
 - **A lost boss isn't all they say:** A gang whose boss you killed still brings it up most, but says other things too,
   and lets it go once it's at peace with you.
+- **Street fights end like fights:** A side down to its last one or two breaks and runs, and the other side takes the
+  street. The side you stand with never runs. Off with combat morale.
 
 **Fixed**
 - Street news began in lowercase ("Heard about you. you put down...") and lowered your crew's names.
@@ -63,7 +65,7 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 `Cyberbane-Whispers-Coming*`, `-WestbrookWrongSide`, `-CityCenterSuits`, `-BusyDayForThatOne`,
 `Cyberbane-RivalMoments-Open*` and `-Hurt*`, `Cyberbane-RivalTimeline-TurnTextTips`, `Cyberbane-Hud-RivalHomeGround`,
 `Cyberbane-Hud-RivalLastCrossed`, `Cyberbane-Guide-RivalComing*`, `Cyberbane-Guide-RivalAhead*` and
-`Cyberbane-Guide-Name-Tips`. Changed in English: `Cyberbane-Settings-RivalSurprise-Desc`, `Cyberbane-TalkMore-Heard`
+`Cyberbane-Guide-Name-Tips`, `Cyberbane-StreetEvents-RoutWon`. Changed in English: `Cyberbane-Guide-Events-Tips`, `Cyberbane-Settings-RivalSurprise-Desc`, `Cyberbane-TalkMore-Heard`
 (its `{0}` is now a whole sentence with a capital letter), and eleven whispers reworded to fit any time and place
 (rain, a fight just over, Kabuki, Westbrook, City Center, Santo Domingo, Dogtown, the netrunner line). Some keys keep
 their old names (`KeepItDownThisIsJapantown` now says Westbrook): go by the English, not the key. `python
