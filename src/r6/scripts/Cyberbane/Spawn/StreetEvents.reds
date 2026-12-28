@@ -2344,25 +2344,7 @@ public func CBPowerStruggleOnSlain(sys: ref<CyberbaneSystem>, game: GameInstance
       let winner = slain.id == book.Rival() ? book.Heir() : (slain.id == book.Heir() ? book.Rival() : 0);
       let w = winner > 0 ? sys.FindRivalById(winner) : null;
       if IsDefined(w) && CBRivalStillAround(w) {
-        // The one V backed takes the chair.
-        if fs.leaderRivalId != w.id {
-          if fs.lt1RivalId == w.id { fs.lt1RivalId = 0; }
-          if fs.lt2RivalId == w.id { fs.lt2RivalId = 0; }
-          if fs.lt3RivalId == w.id { fs.lt3RivalId = 0; }
-          fs.leaderRivalId = w.id;
-          w.rank = Max(w.rank, CBConfig.LeaderMinRank());
-          // Whoever the hierarchy had just put in the chair, and the lieutenant's place the winner left, are filled
-          // again: the one bumped from the chair was left holding no place at all.
-          CBHierarchyFill(sys, slain.faction);
-        }
-        if !CBReputationFrozen() {
-          fs.standing = ClampF(fs.standing + CBConfig.StruggleBackStanding(), -100.0, 100.0);
-        }
-        book.Won(w.id);
-        CBFileLog(sys, n"StruggleBacked", now, CBEventDistrict(sys, game), slain.faction, 0.0);
-        if CBMessagesOn() {
-          CBPhoneSendAside(game, CBRivalDisplayName(content, w), CBTf(n"Cyberbane-StreetEvents-TheChairSMineYouMade", [CBCapFirst(CBFactionLabel(slain.faction))]), CBHudCyan());
-        }
+        CBStruggleSeat(sys, game, fs, w);   // the one V backed takes the chair
       }
       return;
     }
@@ -2385,6 +2367,33 @@ public func CBPowerStruggleOnSlain(sys: ref<CyberbaneSystem>, game: GameInstance
     // Offers, not threats: nothing to answer by text; killing the other one is the answer.
     CBPhoneSendAside(game, heirName, CBTf(n"Cyberbane-StreetEvents-IRunNowDoesnTThink", [s"\(CBFactionLabel(slain.faction))", s"\(rivalName)"]), CBHudCyan());
     CBPhoneSendAside(game, rivalName, CBTf(n"Cyberbane-StreetEvents-TookAChairThatShouldBe", [s"\(heirName)", s"\(CBFactionLabel(slain.faction))"]), CBHudCyan());
+  }
+}
+
+// The one V backed takes the chair: by killing the other (CBPowerStruggleOnSlain), or by the word of their right hand
+// (Reactions/GangRank.reds, CBRankBackAnswer). The struggle is won, and the gang remembers who settled it.
+public func CBStruggleSeat(sys: ref<CyberbaneSystem>, game: GameInstance, fs: ref<CBFactionState>, w: ref<CBRival>) -> Void {
+  let book = CBGangLifeBook.Get(game);
+  if !IsDefined(sys) || !IsDefined(fs) || !IsDefined(w) || !IsDefined(book) {
+    return;
+  }
+  if fs.leaderRivalId != w.id {
+    if fs.lt1RivalId == w.id { fs.lt1RivalId = 0; }
+    if fs.lt2RivalId == w.id { fs.lt2RivalId = 0; }
+    if fs.lt3RivalId == w.id { fs.lt3RivalId = 0; }
+    fs.leaderRivalId = w.id;
+    w.rank = Max(w.rank, CBConfig.LeaderMinRank());
+    // Whoever the hierarchy had just put in the chair, and the lieutenant's place the winner left, are filled again:
+    // the one bumped from the chair was left holding no place at all.
+    CBHierarchyFill(sys, fs.id);
+  }
+  if !CBReputationFrozen() {
+    fs.standing = ClampF(fs.standing + CBConfig.StruggleBackStanding(), -100.0, 100.0);
+  }
+  book.Won(w.id);
+  CBFileLog(sys, n"StruggleBacked", CBGameSeconds(game), CBEventDistrict(sys, game), fs.id, 0.0);
+  if CBMessagesOn() {
+    CBPhoneSendAside(game, CBRivalDisplayName(CBContent(game), w), CBTf(n"Cyberbane-StreetEvents-TheChairSMineYouMade", [CBCapFirst(CBFactionLabel(fs.id))]), CBHudCyan());
   }
 }
 

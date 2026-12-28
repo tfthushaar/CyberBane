@@ -316,7 +316,9 @@ public func CBLegendTold(sys: ref<CyberbaneSystem>, game: GameInstance) -> Strin
   }
   let mine = CBOneOfTheirsGang(game);
   if NotEquals(mine, n"") {
-    out += CBTf(n"Cyberbane-Telling-CallYouOneOfTheirOwn", [s"\(CBCapFirst(CBFactionLabel(mine)))"]);
+    let rank = CBRankOf(game);
+    out += rank >= CBRankSoldier() ? CBTf(n"Cyberbane-GangRank-TellingRank", [CBCapFirst(CBFactionLabel(mine)), CBRankWord(rank)])
+                                   : CBTf(n"Cyberbane-Telling-CallYouOneOfTheirOwn", [s"\(CBCapFirst(CBFactionLabel(mine)))"]);
   }
   if stats.nonLethal > stats.rivalsSlain * 10 && stats.nonLethal >= 20 {
     out += CBT(n"Cyberbane-Telling-ForAllOfItYouLeave");

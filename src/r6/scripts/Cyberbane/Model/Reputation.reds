@@ -476,7 +476,7 @@ public func CBGuardiansHear(sys: ref<CyberbaneSystem>, game: GameInstance, info:
      || info.victimClass != EnumInt(ECBVictimClass.Civilian) || CBReputationFrozen() {
     return;
   }
-  let guards: array<CName> = [n"SixthStreet", n"Mox"];
+  let guards = CBGuardingGangs();   // the one list, which the gangs' own rule reads too (Reactions/GangRank.reds)
   for g in guards {
     if CBCodeGuards(g, info.district) && CBFactionFieldsSquads(g) {
       let fs = sys.EnsureFaction(g);

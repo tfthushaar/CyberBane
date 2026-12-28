@@ -819,6 +819,30 @@ public abstract class CBConfig {
   public static func DutyDays() -> Float = 7.0
   public static func DutyKills() -> Int32 = 5
   public static func DutyStanding() -> Float = 6.0
+  // In the gang (Reactions/GangRank.reds). Points to stand as soldier, lieutenant and right hand; what each deed is worth
+  // (a duty done, one of their enemies' Rivals put down, their people saved or stood with in a fight, a district they
+  // took). A strike within 7 days of a warning is the second one, unless it comes inside 60 game seconds of it: the
+  // same deed, through a second door. Dues once a week, 300 at prospect before the level
+  // scale, less at each rank and nothing at right hand. A betrayal costs 40 standing, and for 7 days their Rivals come
+  // first, 60 points ahead in the queue; their enemies' Rivals are 15 ahead for as long as V is one of them. Crew from
+  // that gang gain 5 loyalty at each promotion and lose 10 at a betrayal.
+  public static func RankSoldierPoints() -> Int32 = 4
+  public static func RankLieutenantPoints() -> Int32 = 12
+  public static func RankRightHandPoints() -> Int32 = 24
+  public static func RankDutyPoints() -> Int32 = 3
+  public static func RankRivalPoints() -> Int32 = 3
+  public static func RankSavedPoints() -> Int32 = 2
+  public static func RankTurfPoints() -> Int32 = 1
+  public static func GangWarnDays() -> Float = 7.0
+  public static func StrikeSameSeconds() -> Float = 60.0
+  public static func DuesDays() -> Float = 7.0
+  public static func DuesBase() -> Float = 300.0
+  public static func BetrayalStanding() -> Float = 40.0
+  public static func TraitorDays() -> Float = 7.0
+  public static func TraitorRivalBonus() -> Float = 60.0
+  public static func MemberFoeRivalBonus() -> Float = 15.0
+  public static func RankCrewLoyalty() -> Int32 = 5
+  public static func BetrayalCrewLoyalty() -> Int32 = 10
   public static func RansomBase() -> Float = 1500.0
   public static func RansomTicks() -> Int32 = 20
   public static func RansomPayChance() -> Float = 0.6

@@ -2239,6 +2239,57 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Allies-AnybodyBotheringYouRoundHereYou", "Anybody bothering you round here, you tell us.");
     // {0} you
     this.Text("Cyberbane-Allies-LookingSharp", "Looking sharp, {0}.");
+
+    // ---- In the gang (Reactions/GangRank.reds) ----
+    // The ranks, in lower case: used inside sentences, and in capitals on the Hub's cards.
+    this.Text("Cyberbane-GangRank-Prospect", "prospect");
+    this.Text("Cyberbane-GangRank-Soldier", "soldier");
+    this.Text("Cyberbane-GangRank-Lieutenant", "lieutenant");
+    this.Text("Cyberbane-GangRank-RightHand", "right hand");
+    // Each gang's one rule, as they say it: a whole sentence. {0} a district's name
+    this.Text("Cyberbane-GangRank-RuleGuards", "Nobody hurts the people of {0}.");
+    this.Text("Cyberbane-GangRank-RuleSurrender", "Nobody shoots someone with their hands up.");
+    this.Text("Cyberbane-GangRank-RuleDeals", "Nobody makes deals with our enemies.");
+    // A text just after V joins. {0} the rule, a whole sentence
+    this.Text("Cyberbane-GangRank-RuleTold", "You start as a prospect. Earn the rest. One rule: {0} Break it once and you get a warning. Twice and you're out.");
+    // {0} the rule, a whole sentence
+    this.Text("Cyberbane-GangRank-RuleWarn", "{0} You knew that. This is your one warning.");
+    this.Text("Cyberbane-GangRank-RuleOut", "We warned you once. You're not one of us anymore.");
+    this.Text("Cyberbane-GangRank-OwnKilledWarn", "You put down one of ours, and people saw it. Once is a mistake. Twice is a choice.");
+    this.Text("Cyberbane-GangRank-Betrayed", "You were one of us, and you turned on us. Every one of ours knows your face now.");
+    // {0} eddies
+    this.Text("Cyberbane-GangRank-DuesPaid", "Dues for the week: {0} eddies. Taken. Family pays its way.");
+    // {0} eddies
+    this.Text("Cyberbane-GangRank-DuesWarn", "Dues were {0} eddies, and you came up short. Don't let it happen twice.");
+    this.Text("Cyberbane-GangRank-DuesOut", "Short on dues again. We're done carrying you.");
+    // Promotions: texts from the gang.
+    this.Text("Cyberbane-GangRank-UpSoldier", "You've done right by us. You're a soldier now, not a prospect.");
+    this.Text("Cyberbane-GangRank-UpLieutenant", "Lieutenant. People answer to you now. Don't make us regret it.");
+    // The same, when a gathering is thrown for it (that comes as its own message, with the place)
+    this.Text("Cyberbane-GangRank-UpLieutenantParty", "Lieutenant. People answer to you now. The family will want to drink to that.");
+    this.Text("Cyberbane-GangRank-UpRightHand", "Right hand. Nobody stands closer to the top than you. If the chair is ever fought over, your word settles it.");
+    // Added after a promotion text when some of V's crew came from that gang
+    this.Text("Cyberbane-GangRank-UpCrew", "The ones of ours who ride with you move up too.");
+    // History rows. {0} the gang {1} a rank
+    this.Text("Cyberbane-GangRank-LogRankUp", "{0} made you their {1}.");
+    // {0} the gang
+    this.Text("Cyberbane-GangRank-LogWarned", "{0} warned you about their rule.");
+    // {0} the gang
+    this.Text("Cyberbane-GangRank-LogBetrayed", "You turned on {0}.");
+    // {0} eddies {1} the gang
+    this.Text("Cyberbane-GangRank-LogDues", "You paid {0} eddies in dues to {1}.");
+    // The Hub's gang cards. {0} a rank, in capitals
+    this.Text("Cyberbane-GangRank-WebMember", "ONE OF THEM: {0}");
+    this.Text("Cyberbane-GangRank-WebTraitor", "TRAITOR");
+    // A crew member's file: one of V's crew who came from V's gang. {0} the gang {1} a rank (prospect, soldier or lieutenant)
+    this.Text("Cyberbane-GangRank-CrewStands", "{0} count them a {1}, rising with you.\n");
+    // The Telling. Starts with a space. {0} the gang {1} a rank
+    this.Text("Cyberbane-GangRank-TellingRank", " {0} call you their {1}.");
+    // Street talk: V, their right hand, names who takes the gang's chair while two fight over it. {0} a Rival's name
+    this.Text("Cyberbane-GangRank-BackClaimant", "[Name who leads] {0}. Tell them it's settled.");
+    // {0} a Rival's name
+    this.Text("Cyberbane-GangRank-BackSaid", "{0} it is, then. Coming from you, nobody argues.");
+    this.Text("Cyberbane-GangRank-BackTooLate", "That's already settled. You're late.");
   }
 
   // ---- CombatFlee ------------------------------------------------------------------------------------------
@@ -9252,6 +9303,11 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Guide-Gangs-How", "Kill their people and you slide down. Do them favours, fight beside them or hurt their enemies and you climb.\nHostile gangs send crews after you, and in a vendetta their people shoot on sight.\nFriendly gangs help you and charge you less, and now and then they ask for something back.");
     this.Text("Cyberbane-Guide-Gangs-Do", "Pick a gang on the Gangs screen to see where you stand with them and why.\nPay an enemy off for real peace, or pay less every few days to be left alone, which makes them richer and you look weaker.");
     this.Text("Cyberbane-Guide-Gangs-Settings", "\"How gangs and corps see you\" puts any of them where you want them, and \"Factions\" switches one off.");
+    this.Text("Cyberbane-Guide-InTheGang", "In the gang");
+    this.Text("Cyberbane-Guide-InTheGang-Text", "Stay Allied with a gang and sooner or later they ask you to join.");
+    this.Text("Cyberbane-Guide-InTheGang-How", "You start as a prospect. Duties, enemy Rivals put down and their people saved raise you to soldier, lieutenant, right hand.\nBreak their one rule and you're warned; again within a week and you're out.\nDues are taken weekly, less at each rank.");
+    this.Text("Cyberbane-Guide-InTheGang-Do", "Their people greet you by rank, and their enemies' Rivals come for you first.\nAs right hand, you name who leads when two of theirs fight over the chair.");
+    this.Text("Cyberbane-Guide-InTheGang-Tips", "Kill one of theirs in cold blood in front of people and you're warned. Twice, or one of their Rivals, and you're a traitor.\n\"One of theirs\" in Mod Settings switches all of it off.");
     this.Text("Cyberbane-Guide-Hunted", "When they come for you");
     this.Text("Cyberbane-Guide-Hunted-Text", "A gang that hates you sends people after you in its own time. The Standing screen shows whose turn is next.");
     this.Text("Cyberbane-Guide-Hunted-How", "They come sooner if you've just hurt them, if you're on their streets, and at night.\nA scout often comes first. Stop the scout or pay them off and the crew never finds you.\nSometimes a crew waits for you on a road you're driving.\nWhen most of a crew is down the rest run, and they may come back with more.\nKill enough of one gang and it sends its apex squad, its best fighters, ready for your level and your chrome.");

@@ -728,8 +728,11 @@ No daily limit. Each gang that hates you has its own clock:
 - **A crew of your own.** Rivals who owe you, gangers you frightened, solos you pay and people a friendly gang lends
   you work for you. Call up to three when you are hunted, and keep them loyal, or one day they sell you out or turn
   on you and come back as a Rival.
-- **Friends on the street.** Borrow a friendly gang's people to watch your back, become one of a gang, ransom the
-  ones who give up, and feed the street lies.
+- **Friends on the street.** Borrow a friendly gang's people to watch your back, ransom the ones who give up, and
+  feed the street lies.
+- **In the gang.** Stay Allied and a gang asks you to join. Rise from prospect to soldier, lieutenant and right hand
+  through duties, their enemies' Rivals and their people saved. Keep their one rule and pay your dues; turn on them and
+  their Rivals come for you first.
 
 **The Hub and the map**
 - **The Hub in cards.** Every gang, district, Rival and crew member as a card in the game's own style, the gangs after

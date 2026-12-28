@@ -4967,7 +4967,9 @@ public class CBHud {
         this.m_webBoxName[0].SetText("V");
       }
       if IsDefined(this.m_webBoxLine[0]) {
-        this.m_webBoxLine[0].SetText(ArraySize(gangs) > 1 ? CBT(n"Cyberbane-Hud-NEXTGANG") : CBT(n"Cyberbane-Hud-YOU"));
+        // On the ladder of the gang V is one of, V's own rank in it (Reactions/GangRank.reds).
+        let vRank = NotEquals(gang, n"") && Equals(CBOneOfTheirsGang(game), gang) ? CBRankOf(game) : -1;
+        this.m_webBoxLine[0].SetText(vRank >= 0 ? StrUpper(CBRankWord(vRank)) : (ArraySize(gangs) > 1 ? CBT(n"Cyberbane-Hud-NEXTGANG") : CBT(n"Cyberbane-Hud-YOU")));
       }
     }
     // Drawn whether or not the gang has a record: this asked for one, and a gang V had never killed one of or paid off
@@ -8764,6 +8766,10 @@ func CBHudTalkLogLine(sys: ref<CyberbaneSystem>, e: ref<CBLogEntry>, gang: Strin
   if Equals(e.kind, n"CrewLent") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-SentPeopleToWatchYourBack", [s"\(CBCapFirst(gang))"]) : CBT(n"Cyberbane-Hud-AGangSentPeopleToWatch"); }
   if Equals(e.kind, n"OneOfTheirs") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-YouBecameOneOf", [s"\(gang)"]) : CBT(n"Cyberbane-Hud-YouJoinedAGang"); }
   if Equals(e.kind, n"LeftGang") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-YouStoppedBeingOneOf", [s"\(gang)"]) : CBT(n"Cyberbane-Hud-YouLeftAGang"); }
+  if Equals(e.kind, n"RankUp") { return CBTf(n"Cyberbane-GangRank-LogRankUp", [CBCapFirst(gang), CBRankWord(RoundF(e.value))]); }
+  if Equals(e.kind, n"GangWarned") { return CBTf(n"Cyberbane-GangRank-LogWarned", [CBCapFirst(gang)]); }
+  if Equals(e.kind, n"GangBetrayed") { return CBTf(n"Cyberbane-GangRank-LogBetrayed", [gang]); }
+  if Equals(e.kind, n"DuesPaid") { return CBTf(n"Cyberbane-GangRank-LogDues", [s"\(RoundF(e.value))", gang]); }
   if Equals(e.kind, n"DutyAsked") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-YourGangAskedYouToPut", [s"\(gang)"]) : CBT(n"Cyberbane-Hud-YourGangAskedAFavour"); }
   if Equals(e.kind, n"DutySettled") { return e.value > 0.5 ? CBT(n"Cyberbane-Hud-YouCameThroughForYourGang") : CBT(n"Cyberbane-Hud-YouLetYourGangDown"); }
   if Equals(e.kind, n"RansomPaid") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-PaidEbToGetOneOf", [s"\(CBCapFirst(gang))", s"\(RoundF(e.value))"]) : CBT(n"Cyberbane-Hud-AGangPaidARansom"); }

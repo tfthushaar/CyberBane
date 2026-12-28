@@ -624,6 +624,15 @@ class CBCrewWarBook
   m_phase: array<Int32>
   m_odds: array<Float>
 
+class CBRankBook
+  m_gang: CName
+  m_points: Int32
+  m_rank: Int32
+  m_warnedAt: Float
+  m_duesAt: Float
+  m_traitorOf: CName
+  m_traitorAt: Float
+
 class CBWarFront
   gang: CName
   since: Float

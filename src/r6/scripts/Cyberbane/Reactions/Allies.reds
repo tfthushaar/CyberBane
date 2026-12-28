@@ -36,7 +36,7 @@ public func CBTalkActFate() -> Int32 = 87
 
 public func CBTalkActIsAlly(act: Int32) -> Bool {
   return (act >= CBTalkActWatchBack() && act <= CBTalkActSpreadLie()) || act == CBTalkActBreachAccount()
-      || act == CBTalkActFate();
+      || act == CBTalkActFate() || act == CBTalkActBackHeir() || act == CBTalkActBackClaimant();
 }
 
 // The parley's answers, and those to the people standing over V (Reactions/Mercy.reds), which go through it.
@@ -277,6 +277,11 @@ public func CBAllyTalkLines(sys: ref<CyberbaneSystem>, game: GameInstance, t: re
   // [66] One of theirs: join when offered, leave when in.
   if gang && CBOneOfTheirsOn() {
     if Equals(war.OneOfTheirs(), t.faction) {
+      // Their chair fought over, and V their right hand: V's word settles it (Reactions/GangRank.reds).
+      let backs = CBRankStruggleLines(sys, game, t);
+      for b in backs {
+        ArrayPush(out, b);
+      }
       ArrayPush(out, CBTalkMakeLine(CBT(n"Cyberbane-Allies-QuitTheGangIMOut"), CBTalkActLeaveGang(), t"ChoiceCaptionParts.BackOutIcon"));
     } else {
       if Equals(posture, ECBPosture.Allied) && Equals(war.joinOffer, t.faction) && Equals(war.OneOfTheirs(), n"") {
@@ -338,7 +343,11 @@ public func CBAllyTalkAnswer(sys: ref<CyberbaneSystem>, game: GameInstance, play
     war.SetOneOfTheirs(t.faction);
     war.joinOffer = n"";
     CBFileLog(sys, n"OneOfTheirs", CBGameSeconds(game), CBEventDistrict(sys, game), t.faction, 0.0);
+    CBRankJoined(sys, game, t.faction);   // a prospect, and their one rule (Reactions/GangRank.reds)
     return CBTalkSay(CBPick2(CBT(n"Cyberbane-Allies-WelcomeToTheFamilyDonT"), CBT(n"Cyberbane-Allies-YouReOneOfUsNow")), n"");
+  }
+  if choice == CBTalkActBackHeir() || choice == CBTalkActBackClaimant() {
+    return CBRankBackAnswer(sys, game, t, choice);
   }
   if choice == CBTalkActLeaveGang() {
     war.SetOneOfTheirs(n"");
@@ -574,6 +583,7 @@ public func CBAlliesDaily(sys: ref<CyberbaneSystem>, game: GameInstance, days: F
       }
       return;
     }
+    CBRankDues(sys, game, mine, now);   // the week's dues (Reactions/GangRank.reds)
     CBGangDuty(sys, game, mine, now);
     return;
   }
@@ -1099,7 +1109,9 @@ public func CBOneOfTheirsGreet(sys: ref<CyberbaneSystem>, game: GameInstance, fa
   }
   war.greetTick = tick;
   let st = CBReadStreet(sys, game, faction);
-  let you = StrLen(st.title) > 0 ? st.title : CBT(n"Cyberbane-Allies-Family");
+  // Their soldier and up are called by their rank; a prospect by their name on the street, or "family".
+  let rank = CBRankOf(game);
+  let you = rank >= CBRankSoldier() ? CBRankWord(rank) : (StrLen(st.title) > 0 ? st.title : CBT(n"Cyberbane-Allies-Family"));
   CBOverheard(game, CBWhisperSpeaker(faction), CBLineOf([CBTf(n"Cyberbane-Allies-HeyGoodToSeeYou", [you]), CBT(n"Cyberbane-Allies-ThatSOneOfOursMake"),
                                                          CBT(n"Cyberbane-Allies-AnybodyBotheringYouRoundHereYou"), CBTf(n"Cyberbane-Allies-LookingSharp", [you])]));
 }

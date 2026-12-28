@@ -404,6 +404,10 @@ public func CBCrewMemberFile(sys: ref<CyberbaneSystem>, game: GameInstance, book
   if CBCrewIsSecond(game, m.id) {
     out += CBT(n"Cyberbane-Hud-MemberSecond");
   }
+  // From the gang V is one of: they rose in it with V, a step behind (Reactions/GangRank.reds).
+  if NotEquals(m.faction, n"") && Equals(CBOneOfTheirsGang(game), m.faction) {
+    out += CBTf(n"Cyberbane-GangRank-CrewStands", [CBCapFirst(CBFactionLabel(m.faction)), CBRankWord(Max(CBRankOf(game) - 1, 0))]);
+  }
   // How they feel about V, in a word (Reactions/CrewHeart.reds).
   let heart = CBHeartWord(game, m);
   if StrLen(heart) > 0 {

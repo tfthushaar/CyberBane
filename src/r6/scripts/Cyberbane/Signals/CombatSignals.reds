@@ -641,6 +641,7 @@ func CBOnPuppetDeath(puppet: ref<ScriptedPuppet>) -> Void {
   CBApplyKill(sys, info);
   if info.lethal {
     CBCrewWarNoteVKill(sys, game, info.faction);   // V in the crew's war on them (Reactions/CrewLife.reds)
+    CBRankOnVKill(sys, game, info);                // one of V's own gang, in cold blood (Reactions/GangRank.reds)
   }
   // Already counted in this fight as somebody down; now they are a body. Not a second person.
   CBEncounterRecordKill(sys, info, puppet.cbSparedLogged);

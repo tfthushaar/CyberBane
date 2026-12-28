@@ -3681,6 +3681,8 @@ public class CyberbaneSystem extends ScriptableSystem {
     while ArraySize(this.m_log) > CBConfig.CapLog() {
       ArrayErase(this.m_log, 0);
     }
+    // Every entry, whoever wrote it: what it means in the gang V is one of (Reactions/GangRank.reds).
+    CBRankHears(this, entry.kind, entry.faction, entry.value);
   }
 
   public func GetLog() -> array<ref<CBLogEntry>> {

@@ -56,10 +56,12 @@ public func CBTruceWith(game: GameInstance, gang: CName) -> Bool {
   return IsNameValid(gang) && IsDefined(book) && book.With(gang, CBGameSeconds(game));
 }
 
-// Does this gang leave V be right now: paid to stay away (Economy/Protection.reds), or a truce after V stood with them?
-// The one question every path asks before a gang sends anybody, moves on a grudge, is provoked or lets V pass.
+// Does this gang leave V be right now: paid to stay away (Economy/Protection.reds), a truce after V stood with them, or
+// V is one of them (Reactions/Allies.reds, [66])? The one question every path asks before a gang sends anybody, moves
+// on a grudge, is provoked or lets V pass. A Rival of V's own gang came for V like anybody's, and putting them down in
+// self-defence made V a traitor to the gang that sent them (Reactions/GangRank.reds).
 public func CBLeavesVBe(game: GameInstance, gang: CName) -> Bool {
-  return CBPaidToStayAway(game, gang) || CBTruceWith(game, gang);
+  return CBPaidToStayAway(game, gang) || CBTruceWith(game, gang) || (IsNameValid(gang) && Equals(CBOneOfTheirsGang(game), gang));
 }
 
 // V stood with this gang in a fight (CBEventTakeSide). Their people on the street let V pass for as long, since

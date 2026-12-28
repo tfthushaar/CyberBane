@@ -215,6 +215,8 @@ public func CBHierarchyOnSlain(sys: ref<CyberbaneSystem>, game: GameInstance, ri
     return;
   }
   let wasLeader = fs.leaderRivalId == rival.id;
+  // Read while their fight for the chair is still as it was: taking a side in it is no betrayal (Reactions/GangRank.reds).
+  CBRankOnRivalSlain(sys, game, rival);
   CBHierarchyPrune(sys, fs);
   CBHierarchyFill(sys, rival.faction);
   // A fight for the chair, or the end of one (Spawn/StreetEvents.reds, [31]).

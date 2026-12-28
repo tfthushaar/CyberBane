@@ -41,7 +41,19 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 - **Rival files:** Home ground, and when they last crossed paths with you.
 - **Street news:** Asking what's going on can turn up your stare-downs, one-on-one wins, trophies and the Rivals you
   ran out of town.
-- **Guide:** Two new pages on how a Rival comes for you and how to stay ahead of one.
+- **Ranks in your gang (experimental):** Join a gang and you start as a prospect. Duties, their enemies' Rivals put
+  down, their people saved and streets they take raise you to soldier, lieutenant and right hand, each by a text from
+  them, and a gathering in your honour for a new lieutenant. Their people greet you by rank.
+- **Their one rule (experimental):** Each gang keeps one rule from its code: their district's people, a surrender, or
+  no deals with their enemies. Break it and you're warned; again within a week and you're out. Dues are taken once a
+  week, less at each rank and nothing at right hand.
+- **Their enemies come first:** While you're one of them, their enemies' Rivals come for you before anybody else's.
+- **Turning on them (experimental):** Kill one of theirs in cold blood in front of people and you're warned. Twice, or
+  one of their Rivals, and you're a traitor: out, hated, and their Rivals come for you first for a week.
+- **The right hand's word:** As right hand, when two of theirs fight over the chair, tell any of their people who
+  leads, and it's settled without a shot.
+- **On the Hub:** Your rank on your gang's card and on its ladder, and the crew who came from that gang rise with you.
+- **Guide:** New pages on how a Rival comes for you, how to stay ahead of one, and life in the gang.
 
 **Changed**
 - **The facedown:** 30 seconds to answer instead of 15, the "talk to them or draw" hint every time, and longer for
@@ -57,6 +69,8 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 **Fixed**
 - Street news began in lowercase ("Heard about you. you put down...") and lowered your crew's names.
+- A Rival from the gang you belong to could still be sent after you, and a Rival already lined up still came after
+  you paid their gang off or stood with them.
 
 *Experimental: new, and not yet tested much in play. If it misbehaves, please report it.*
 
@@ -65,7 +79,8 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 `Cyberbane-Whispers-Coming*`, `-WestbrookWrongSide`, `-CityCenterSuits`, `-BusyDayForThatOne`,
 `Cyberbane-RivalMoments-Open*` and `-Hurt*`, `Cyberbane-RivalTimeline-TurnTextTips`, `Cyberbane-Hud-RivalHomeGround`,
 `Cyberbane-Hud-RivalLastCrossed`, `Cyberbane-Guide-RivalComing*`, `Cyberbane-Guide-RivalAhead*` and
-`Cyberbane-Guide-Name-Tips`, `Cyberbane-StreetEvents-RoutWon`. Changed in English: `Cyberbane-Guide-Events-Tips`, `Cyberbane-Settings-RivalSurprise-Desc`, `Cyberbane-TalkMore-Heard`
+`Cyberbane-Guide-Name-Tips`, `Cyberbane-StreetEvents-RoutWon`, every `Cyberbane-GangRank-` line and
+`Cyberbane-Guide-InTheGang*`. Changed in English: `Cyberbane-Guide-Events-Tips`, `Cyberbane-Settings-RivalSurprise-Desc`, `Cyberbane-TalkMore-Heard`
 (its `{0}` is now a whole sentence with a capital letter), and eleven whispers reworded to fit any time and place
 (rain, a fight just over, Kabuki, Westbrook, City Center, Santo Domingo, Dogtown, the netrunner line). Some keys keep
 their old names (`KeepItDownThisIsJapantown` now says Westbrook): go by the English, not the key. `python

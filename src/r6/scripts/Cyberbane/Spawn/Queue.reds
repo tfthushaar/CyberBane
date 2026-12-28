@@ -309,6 +309,12 @@ public func CBRivalQueueable(sys: ref<CyberbaneSystem>, rivalId: Int32) -> Bool 
   if !CBFactionOn(r.faction) {
     return false;
   }
+  // Their gang leaves V be (CBLeavesVBe: paid, a truce, or V is one of them). The picker asked it through CBRivalReady
+  // and the lane's re-check never did, so somebody lined up before a pay-off, a truce or V joining their gang still
+  // came: the two disagreed about who is eligible, which this test exists to stop.
+  if CBLeavesVBe(sys.GetGameInstance(), r.faction) {
+    return false;
+  }
   // Waiting for V at a place they named (Rivals/RivalLife.reds, send word): they go to nobody. Sending
   // word took them off the lane once, and the next pick put them straight back on it.
   let book = CBIntelBook.Get(sys.GetGameInstance());
@@ -467,6 +473,14 @@ func CBLanePick(sys: ref<CyberbaneSystem>, game: GameInstance, lane: Int32, opt 
   let turf = CBTurfGangsHere(sys);
 
   if lane == CBLaneRival() {
+    // In a gang, its enemies' Rivals come for V first; after turning on one, that gang's own come first of all
+    // (Reactions/GangRank.reds). Only the order: who may come at all is CBRivalQueueable's and CBRivalReady's.
+    let mineFoes: array<CName>;
+    let mine = CBOneOfTheirsGang(game);
+    if NotEquals(mine, n"") && IsDefined(sys.GetContent()) {
+      mineFoes = CBGangRivalsOf(sys.GetContent(), mine);
+    }
+    let hunters = CBTraitorHunters(game);
     // No Rival is picked while V is on home ground, under either Quiet setting (Spawn/HomeGround.reds).
     if !CBRivalsOn() || CBHomeKeepsOut(sys) {
       return;
@@ -490,6 +504,12 @@ func CBLanePick(sys: ref<CyberbaneSystem>, game: GameInstance, lane: Int32, opt 
         }
         if NotEquals(r.origin, n"") && Equals(r.origin, sys.GetCurrentDistrict()) {
           s += CBConfig.RivalHomeBonus();
+        }
+        if ArrayContains(mineFoes, r.faction) {
+          s += CBConfig.MemberFoeRivalBonus();
+        }
+        if NotEquals(hunters, n"") && Equals(r.faction, hunters) {
+          s += CBConfig.TraitorRivalBonus();
         }
         // Not the same person twice in a row while somebody else is owed a turn.
         if r.id == sys.GetLaneLastRival() {

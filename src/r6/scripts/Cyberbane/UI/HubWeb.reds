@@ -170,6 +170,13 @@ public func CBWebVWord(sys: ref<CyberbaneSystem>, game: GameInstance, gang: CNam
   if IsDefined(book) && CBBountyUp(game) > 0 && Equals(CBBountyGang(sys, book.BountyBy()), gang) {
     return CBWebWordPrice();
   }
+  // The gang V is one of, at V's rank, and the one V turned on, for as long as they hunt V for it (Reactions/GangRank.reds).
+  if Equals(CBTraitorHunters(game), gang) {
+    return CBT(n"Cyberbane-GangRank-WebTraitor");
+  }
+  if Equals(CBOneOfTheirsGang(game), gang) {
+    return CBTf(n"Cyberbane-GangRank-WebMember", [StrUpper(CBRankWord(Max(CBRankOf(game), 0)))]);
+  }
   let war = CBWarBook.Get(game);
   let now = CBGameSeconds(game);
   if IsDefined(war) && Equals(gang, n"TygerClaws") && war.ProtectDue() > now {
@@ -361,7 +368,7 @@ public func CBCardRank(score: ref<CBScoreEngine>, gang: CName) -> Float {
 // trouble or help.
 public func CBWebVWordTint(word: String) -> HDRColor {
   if Equals(word, CBWebWordOpenSeason()) || Equals(word, CBWebWordTracker()) || Equals(word, CBWebWordPrice())
-     || Equals(word, CBWebWordPayUp()) {
+     || Equals(word, CBWebWordPayUp()) || Equals(word, CBT(n"Cyberbane-GangRank-WebTraitor")) {
     return CBHudRed();
   }
   return CBHudGreen();
