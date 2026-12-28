@@ -469,17 +469,78 @@ func CBFacedownOpener(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRi
   if r.killedV > 0 {
     return CBTf(n"Cyberbane-RivalMoments-AgainYouRememberHowThisEnded", [s"\(you)"]);
   }
+  // One of V's crew they put down, still with V (Reactions/CrewLife.reds keeps who gave the scar).
+  let downed = CBRivalDownedCrew(sys, game, r.id);
+  if IsDefined(downed) && RandF() < 0.5 {
+    return CBTf(n"Cyberbane-RivalMoments-OpenCrewDowned", [CBCrewFirst(sys, downed)]);
+  }
   if r.sparedByV > 0 {
     return CBT(n"Cyberbane-RivalMoments-YouLetMeWalkOnceHold");
   }
+  // What V did to them the last time they got away, carried on them since (Reactions/CombatFlee.reds).
+  let scar = CBRivalScarOpener(r);
   if r.escapes > 0 {
-    return CBTf(n"Cyberbane-RivalMoments-NobodyMoveLastTimeIRan", [s"\(you)"]);
+    return StrLen(scar) > 0 && RandF() < 0.6 ? scar : CBTf(n"Cyberbane-RivalMoments-NobodyMoveLastTimeIRan", [s"\(you)"]);
+  }
+  if StrLen(scar) > 0 {
+    return scar;
+  }
+  // Where V got away from them (Rivals/RivalTimeline.reds).
+  let lost = CBDistrictLabel(CBRivalLostThemPlace(game, r.id));
+  if StrLen(lost) > 0 {
+    return CBTf(n"Cyberbane-RivalMoments-OpenLostThem", [lost]);
   }
   if r.encounters == 0 {
     return CBTf(n"Cyberbane-RivalMoments-SoYouReDonTReach", [s"\(you)"]);
   }
   return CBRivalPhrase(r, CBTf(n"Cyberbane-RivalMoments-YouAndMeHandsWhereI", [s"\(CBCapFirst(CBHere(sys)))"]), CBT(n"Cyberbane-RivalMoments-DonTReachForItYet"),
                        CBT(n"Cyberbane-RivalMoments-EverybodyStopIWantToSee"));
+}
+
+// The newest of V's crew this Rival put down who is still in the crew, null for none.
+func CBRivalDownedCrew(sys: ref<CyberbaneSystem>, game: GameInstance, rivalId: Int32) -> ref<CBCrewMember> {
+  let lb = CBCrewLifeBook.Get(game);
+  let crew = CBCrewBook.Get(game);
+  if !IsDefined(lb) || !IsDefined(crew) || rivalId <= 0 {
+    return null;
+  }
+  let i = lb.HistCount() - 1;
+  while i >= 0 {
+    if lb.HistKind(i) == CBLifeScar() && lb.HistValue(i) == rivalId {
+      let m = crew.Find(lb.HistId(i));
+      if IsDefined(m) {
+        return m;
+      }
+    }
+    i -= 1;
+  }
+  return null;
+}
+
+// The district where V last got away from this Rival, n"" for never.
+func CBRivalLostThemPlace(game: GameInstance, rivalId: Int32) -> CName {
+  let book = CBRivalTimelineBook.Get(game);
+  if !IsDefined(book) {
+    return n"";
+  }
+  let i = book.Count() - 1;
+  while i >= 0 {
+    if book.RivalAt(i) == rivalId && book.KindAt(i) == CBTlLostThem() {
+      return book.PlaceAt(i);
+    }
+    i -= 1;
+  }
+  return n"";
+}
+
+// A scar V gave them, in their words; "" for none. One of them when there are several.
+func CBRivalScarOpener(r: ref<CBRival>) -> String {
+  let lines: array<String>;
+  if CBMaskHas(r.scarMask, CBScarShot()) { ArrayPush(lines, CBT(n"Cyberbane-RivalMoments-OpenScarShot")); }
+  if CBMaskHas(r.scarMask, CBScarCut()) { ArrayPush(lines, CBT(n"Cyberbane-RivalMoments-OpenScarCut")); }
+  if CBMaskHas(r.scarMask, CBScarBurned()) { ArrayPush(lines, CBT(n"Cyberbane-RivalMoments-OpenScarBurned")); }
+  if CBMaskHas(r.scarMask, CBScarFried()) { ArrayPush(lines, CBT(n"Cyberbane-RivalMoments-OpenScarFried")); }
+  return ArraySize(lines) > 0 ? lines[RandRange(0, ArraySize(lines))] : "";
 }
 
 // Somebody stops where they are and holds off V for a moment: their attitude to V alone, and one hold order. Walking up
@@ -880,16 +941,36 @@ public func CBAimFor(game: GameInstance, puppet: ref<ScriptedPuppet>, mult: Floa
 
 func CBRivalTauntTick(sys: ref<CyberbaneSystem>, game: GameInstance, book: ref<CBRivalBook>, player: ref<PlayerPuppet>) -> Void {
   let tick = sys.GetTickCount();
-  if !CBMessagesOn() || !player.IsInCombat() || tick - book.tauntTick < CBConfig.TauntTicks() || tick % 5 != 0 {
+  if !CBMessagesOn() || !player.IsInCombat() || tick % 5 != 0 {
     return;
   }
   let r = sys.FindRivalById(sys.GetActiveRivalId());
   if !IsDefined(r) || !EntityID.IsDefined(r.spawnedEntityId) {
     return;
   }
+  // Once a meeting, the first time V has them badly hurt, whatever the taunts' own pace.
+  let hurtDue = book.hurtTauntRival != r.id || book.hurtTauntMeeting != r.encounters;
+  if !hurtDue && tick - book.tauntTick < CBConfig.TauntTicks() {
+    return;
+  }
   let body = GameInstance.FindEntityByID(game, r.spawnedEntityId) as ScriptedPuppet;
   if !CBNpcSafe(sys, body) || !CBStillStanding(body) || !CBNpcInCombat(body)
      || Vector4.Distance(body.GetWorldPosition(), player.GetWorldPosition()) > CBConfig.TauntRange() {
+    return;
+  }
+  if hurtDue && CBHealthPercent(game, body) <= CBConfig.TauntHurtPercent() {
+    book.hurtTauntRival = r.id;
+    book.hurtTauntMeeting = r.encounters;
+    book.tauntTick = tick;
+    // The shaken lose their nerve out loud; the rest bleed and say it is nothing.
+    let shaken = CBRivalHasTrait(r, n"Shaken") || CBRivalWasHumiliated(r);
+    CBIntelSay(game, 3, CBRivalDisplayName(sys.GetContent(), r), shaken
+      ? CBPick3(CBT(n"Cyberbane-RivalMoments-HurtShaken1"), CBT(n"Cyberbane-RivalMoments-HurtShaken2"), CBT(n"Cyberbane-RivalMoments-HurtShaken3"))
+      : CBPick3(CBT(n"Cyberbane-RivalMoments-HurtDefiant1"), CBT(n"Cyberbane-RivalMoments-HurtDefiant2"), CBT(n"Cyberbane-RivalMoments-HurtDefiant3")), 3.0);
+    CBVoice(sys, game, body, shaken ? n"fear_beg" : n"battlecry_curse", n"RivalTaunt", 25.0);
+    return;
+  }
+  if tick - book.tauntTick < CBConfig.TauntTicks() {
     return;
   }
   book.tauntTick = tick;

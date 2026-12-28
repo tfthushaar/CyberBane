@@ -29,16 +29,45 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 - **After the meeting:** Once the fight is over, one note says how it ended (they got away, you lost them, you let
   them live, they put you down, they died) and what it changed for them.
 - **One meeting a day:** A Rival who met you or put you down doesn't come looking for you again that game day.
+- **The street knows they're coming (experimental):** While a Rival is on your trail, their gang's people say so to
+  your face, a friendly gang warns you, and once they're close passers-by mention somebody asking about you.
+- **They remember (experimental):** A Rival opens a facedown with the scar you gave them, the friend of yours they put
+  down, or the district where you lost them.
+- **Hurt and talking:** Badly hurt mid-fight, a Rival shrugs it off out loud or loses their nerve, once a fight.
+- **Where and when they choose:** Rivals call you out more by day on their own streets and less at night, and send
+  their people first where their people are.
+- **Overconfident:** A Rival who has killed you twice running brings half the bodyguards.
+- **A turned Rival talks:** A Rival their gang threw out after you shamed them now texts you tips.
+- **Rival files:** Home ground, and when they last crossed paths with you.
+- **Street news:** Asking what's going on can turn up your stare-downs, one-on-one wins, trophies and the Rivals you
+  ran out of town.
+- **Guide:** Two new pages on how a Rival comes for you and how to stay ahead of one.
 
 **Changed**
 - **The facedown:** 30 seconds to answer instead of 15, the "talk to them or draw" hint every time, and longer for
   them to walk up before it turns into a fight.
+- **Whispers fit the moment:** What people say as you pass now fits who says it and what they can see. No night lines
+  in daylight or downpour lines in a drizzle, no "big name" talk while you're masked, no residents' lines from
+  gangers, no "call the cops" from the police, and district lines that hold anywhere in the district. Talk of a fight
+  just over no longer assumes guns.
+- **A lost boss isn't all they say:** A gang whose boss you killed still brings it up most, but says other things too,
+  and lets it go once it's at peace with you.
+
+**Fixed**
+- Street news began in lowercase ("Heard about you. you put down...") and lowered your crew's names.
 
 *Experimental: new, and not yet tested much in play. If it misbehaves, please report it.*
 
 **For translators:** new lines: every `Cyberbane-Approach-` line, `Cyberbane-Hunt-HUNTEDONYOURTRAIL`,
-`Cyberbane-Hunt-HUNTEDCLOSE`, `Cyberbane-Settings-RivalEntranceSlow` and `Cyberbane-Settings-RivalEntranceSlow-Desc`.
-Changed in English: `Cyberbane-Settings-RivalSurprise-Desc`. `python tools/translate.py update` marks them all.
+`Cyberbane-Hunt-HUNTEDCLOSE`, `Cyberbane-Settings-RivalEntranceSlow` and `Cyberbane-Settings-RivalEntranceSlow-Desc`,
+`Cyberbane-Whispers-Coming*`, `-WestbrookWrongSide`, `-CityCenterSuits`, `-BusyDayForThatOne`,
+`Cyberbane-RivalMoments-Open*` and `-Hurt*`, `Cyberbane-RivalTimeline-TurnTextTips`, `Cyberbane-Hud-RivalHomeGround`,
+`Cyberbane-Hud-RivalLastCrossed`, `Cyberbane-Guide-RivalComing*`, `Cyberbane-Guide-RivalAhead*` and
+`Cyberbane-Guide-Name-Tips`. Changed in English: `Cyberbane-Settings-RivalSurprise-Desc`, `Cyberbane-TalkMore-Heard`
+(its `{0}` is now a whole sentence with a capital letter), and eleven whispers reworded to fit any time and place
+(rain, a fight just over, Kabuki, Westbrook, City Center, Santo Domingo, Dogtown, the netrunner line). Some keys keep
+their old names (`KeepItDownThisIsJapantown` now says Westbrook): go by the English, not the key. `python
+tools/translate.py update` marks them all.
 
 ## 3.1
 

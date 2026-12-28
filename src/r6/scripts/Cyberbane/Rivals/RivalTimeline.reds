@@ -289,8 +289,10 @@ func CBRivalTurnDaily(sys: ref<CyberbaneSystem>, game: GameInstance) -> Void {
       r.state = EnumInt(ECBRivalState.Debtor);
       CBHierarchyFill(sys, r.faction);
       CBRivalTimelineNote(game, r.id, CBTlTurned());
+      CBIntelDebtor(sys, game, r, true);   // and what they know of their old gang comes to V (Reactions/StreetIntel.reds)
       if CBMessagesOn() {
-        CBPhoneSendTinted(game, CBRivalDisplayName(sys.GetContent(), r), CBTf(n"Cyberbane-RivalTimeline-TurnText", [CBFactionLabel(r.faction)]), CBHudCyan());
+        CBPhoneSendTinted(game, CBRivalDisplayName(sys.GetContent(), r),
+                          CBTf(CBInformantsOn() ? n"Cyberbane-RivalTimeline-TurnTextTips" : n"Cyberbane-RivalTimeline-TurnText", [CBFactionLabel(r.faction)]), CBHudCyan());
       }
       CBLog.Info(n"Rivals", s"Rival \(r.id), thrown away by their gang, turned to V.");
       return;

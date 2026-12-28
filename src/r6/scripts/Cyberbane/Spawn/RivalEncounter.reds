@@ -356,7 +356,35 @@ func CBRivalEscortCount(sys: ref<CyberbaneSystem>, r: ref<CBRival>) -> Int32 {
       escorts = Max(escorts, CBConfig.LieutenantEscort());
     }
   }
+  // Two meetings running that ended with V dead: they stop bringing help, sure they do not need it.
+  if escorts > 0 && CBRivalKilledVRunning(GetGameInstance(), r.id) >= 2 {
+    escorts /= 2;
+  }
   return escorts;
+}
+
+// How many of this Rival's meetings with V, newest back, ended with V dead before one ended any other way.
+func CBRivalKilledVRunning(game: GameInstance, rivalId: Int32) -> Int32 {
+  let book = CBRivalTimelineBook.Get(game);
+  if !IsDefined(book) || rivalId <= 0 {
+    return 0;
+  }
+  let run = 0;
+  let i = book.Count() - 1;
+  while i >= 0 {
+    if book.RivalAt(i) == rivalId {
+      let kind = book.KindAt(i);
+      if kind == CBTlKilledV() {
+        run += 1;
+      } else {
+        if kind == CBTlEscaped() || kind == CBTlLostThem() || kind == CBTlSpared() || kind == CBTlTurned() {
+          return run;
+        }
+      }
+    }
+    i -= 1;
+  }
+  return run;
 }
 
 // Everything that is true of a Rival the moment they set off, whichever way they are coming.

@@ -1086,8 +1086,9 @@ func CBTalkBubbleIcon() -> TweakDBID {
 }
 
 // A Rival spared twice (Reactions/CombatFlee.reds, the Debtor) owes V: two or three tips over the next
-// days, and now and then the last is a set-up.
-public func CBIntelDebtor(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>) -> Void {
+// days, and now and then the last is a set-up. `turned`: one their gang threw out (Rivals/RivalTimeline.reds,
+// CBRivalTurnDaily), who has already said why in their own text and has nobody left to set V up for.
+public func CBIntelDebtor(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>, opt turned: Bool) -> Void {
   let book = CBIntelBook.Get(game);
   if !IsDefined(book) || !IsDefined(r) || !CBInformantsOn() {
     return;
@@ -1095,7 +1096,11 @@ public func CBIntelDebtor(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<
   let name = CBRivalDisplayName(sys.GetContent(), r);
   let now = CBGameSeconds(game);
   book.AddInformant(r.id, r.faction, RandRange(2, 4), now + RandRangeF(4.0, 8.0) * 3600.0,
-                    RandF() < CBConfig.InformantSetupChance());
+                    !turned && RandF() < CBConfig.InformantSetupChance());
+  if turned {
+    CBLog.Info(n"Intel", s"Rival \(r.id), thrown out by their gang, will text tips on them.");
+    return;
+  }
   if CBToastsOn() {
     CBPhoneSendTinted(game, name, CBT(n"Cyberbane-StreetIntel-YouLetMeWalkTwiceI"), CBHudCyan());
   }

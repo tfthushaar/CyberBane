@@ -35,6 +35,23 @@ public func CBFactionMemberWord(faction: CName) -> String {
   return "";
 }
 
+// Who is talking, for lines only some people would say: somebody off the street, one of a gang, the law (who do not
+// tell each other to call the law), corporate security (who keep no corners).
+public func CBSpeakStreet() -> Int32 = 0
+public func CBSpeakGang() -> Int32 = 1
+public func CBSpeakLaw() -> Int32 = 2
+public func CBSpeakCorp() -> Int32 = 3
+
+public func CBSpeakerKind(faction: CName) -> Int32 {
+  if Equals(faction, n"") || !CBFactionOn(faction) {
+    return CBSpeakStreet();
+  }
+  if Equals(faction, n"NCPD") || Equals(faction, n"MaxTac") {
+    return CBSpeakLaw();
+  }
+  return CBIsCorpFaction(faction) ? CBSpeakCorp() : CBSpeakGang();
+}
+
 // The strongest story that has actually travelled to where V is standing.
 public func CBWhisperRumor(sys: ref<CyberbaneSystem>, game: GameInstance) -> ref<CBRumor> {
   if !IsDefined(sys) {
@@ -123,28 +140,8 @@ public func CBWhisperLine(sys: ref<CyberbaneSystem>, game: GameInstance,
   let st = CBReadStreet(sys, game, faction);
   let gang = StrLen(st.factionLabel) > 0 ? st.factionLabel : CBT(n"Cyberbane-Whispers-ThatCrew");
 
-  // Topic-specific lines take priority (spec §9.10 topic weighting).
-  if Equals(topic, n"bossloss") {
-    if StrLen(st.leader) > 0 {
-      return CBPick4(
-        CBTf(n"Cyberbane-Whispers-YouPutDownOneOfOur", [st.leader]),
-        CBTf(n"Cyberbane-Whispers-WeKnowWhatYouDidTo", [st.leader]),
-        CBTf(n"Cyberbane-Whispers-ThatWasABossOfYou", [gang]),
-        CBT(n"Cyberbane-Whispers-EveryOneOfUsKnowsYour"));
-    }
-    return CBPick4(
-      CBT(n"Cyberbane-Whispers-YouPutDownOneOfOur-2"),
-      CBT(n"Cyberbane-Whispers-WeKnowWhatYouDidTo-2"),
-      CBTf(n"Cyberbane-Whispers-ThatWasABossOfYou", [gang]),
-      CBT(n"Cyberbane-Whispers-EveryOneOfUsKnowsYour"));
-  }
-  if Equals(topic, n"maxtac") {
-    return CBPick4(
-      CBT(n"Cyberbane-Whispers-ThatSTheMercWhoWent"),
-      CBT(n"Cyberbane-Whispers-MaxTacCameForThatOneMaxTac"),
-      CBT(n"Cyberbane-Whispers-IVeSeenTheFootageThey"),
-      CBT(n"Cyberbane-Whispers-YouDonTSurviveMaxTacThat"));
-  }
+  // The warning is said alone (spec §9.10 topic weighting); a lost boss and MaxTac weigh heaviest in the draw below, so
+  // they are what a gang or the law says most, not all it ever says again.
   if Equals(topic, n"warning") {
     // In their own voice, most of the time (Narrative/GangVoice.reds). Their own words for a stranger
     // (Narrative/GangVoice.reds): a gang V has bled does not call V "civilian".
@@ -166,6 +163,28 @@ public func CBWhisperLine(sys: ref<CyberbaneSystem>, game: GameInstance,
   }
 
   let bag = new CBLineBag();
+  if Equals(topic, n"bossloss") {
+    if StrLen(st.leader) > 0 {
+      bag.Add(n"bossloss", 4.0, CBPick4(
+        CBTf(n"Cyberbane-Whispers-YouPutDownOneOfOur", [st.leader]),
+        CBTf(n"Cyberbane-Whispers-WeKnowWhatYouDidTo", [st.leader]),
+        CBTf(n"Cyberbane-Whispers-ThatWasABossOfYou", [gang]),
+        CBT(n"Cyberbane-Whispers-EveryOneOfUsKnowsYour")));
+    } else {
+      bag.Add(n"bossloss", 4.0, CBPick4(
+        CBT(n"Cyberbane-Whispers-YouPutDownOneOfOur-2"),
+        CBT(n"Cyberbane-Whispers-WeKnowWhatYouDidTo-2"),
+        CBTf(n"Cyberbane-Whispers-ThatWasABossOfYou", [gang]),
+        CBT(n"Cyberbane-Whispers-EveryOneOfUsKnowsYour")));
+    }
+  }
+  if Equals(topic, n"maxtac") {
+    bag.Add(n"maxtac", 4.0, CBPick4(
+      CBT(n"Cyberbane-Whispers-ThatSTheMercWhoWent"),
+      CBT(n"Cyberbane-Whispers-MaxTacCameForThatOneMaxTac"),
+      CBT(n"Cyberbane-Whispers-IVeSeenTheFootageThey"),
+      CBT(n"Cyberbane-Whispers-YouDonTSurviveMaxTacThat")));
+  }
   // A gang V has broken is afraid, whatever its vendetta says.
   if Equals(mood, n"broken") {
     CBWhisperBroken(bag, st, gang);
@@ -188,8 +207,8 @@ public func CBWhisperLine(sys: ref<CyberbaneSystem>, game: GameInstance,
                                       CBT(n"Cyberbane-Whispers-HeardTheyRunACrew")]));
     }
   }
-  // A street that thinks well of V says so (Model/Esteem.reds).
-  if !st.masked && CBEsteemHere(sys, game) >= CBConfig.EsteemGreet() {
+  // A street that thinks well of V says so (Model/Esteem.reds): the people who live on it, not the gangs V cleared off it.
+  if !st.masked && st.voice == CBSpeakStreet() && CBEsteemHere(sys, game) >= CBConfig.EsteemGreet() {
     bag.Add(n"esteem", 3.0, CBLineOf([CBT(n"Cyberbane-Esteem-Whisper1"), CBT(n"Cyberbane-Esteem-Whisper2"), CBT(n"Cyberbane-Esteem-Whisper3"),
                                       CBT(n"Cyberbane-Esteem-Whisper4"), CBT(n"Cyberbane-Esteem-Whisper5"), CBT(n"Cyberbane-Esteem-Whisper6")]));
   }
@@ -226,6 +245,7 @@ public func CBWhisperLine(sys: ref<CyberbaneSystem>, game: GameInstance,
     CBWhisperMoment(bag, st, mood);
   } else {
     CBWhisperGivenAway(bag, st);
+    CBWhisperComing(bag, st);
     CBWhisperNow(bag, st, mood);
     CBWhisperMoment(bag, st, mood);
     CBWhisperRemembered(bag, st, mood, gang);
@@ -254,7 +274,7 @@ func CBWhisperNow(bag: ref<CBLineBag>, st: ref<CBStreetRead>, mood: CName) -> Vo
   if st.recentKills >= 3 || st.aura >= 25.0 {
     if Equals(mood, n"respect") {
       bag.Add(n"now", 3.0, CBPick3(
-        CBT(n"Cyberbane-Whispers-BusyNightForThatOneBetter"),
+        st.night ? CBT(n"Cyberbane-Whispers-BusyNightForThatOneBetter") : CBT(n"Cyberbane-Whispers-BusyDayForThatOne"),
         CBT(n"Cyberbane-Whispers-StillGotTheFightOnThem"),
         CBT(n"Cyberbane-Whispers-WhateverJustHappenedIMGlad")));
     } else {
@@ -265,7 +285,8 @@ func CBWhisperNow(bag: ref<CBLineBag>, st: ref<CBStreetRead>, mood: CName) -> Vo
         CBT(n"Cyberbane-Whispers-SomebodySNotGoingHomeTonight")));
     }
   }
-  if st.heat >= 2 {
+  // The street's talk about the police, not the police's own.
+  if st.heat >= 2 && st.voice != CBSpeakLaw() {
     bag.Add(n"heat", 1.5, CBPick3(
       CBT(n"Cyberbane-Whispers-NCPDSAllOverTheNet"),
       CBT(n"Cyberbane-Whispers-CopsWantThatFaceIM"),
@@ -359,11 +380,12 @@ func CBWhisperIdentity(bag: ref<CBLineBag>, st: ref<CBStreetRead>, mood: CName) 
 // How V treats people: the mercy, or the lack of it.
 func CBWhisperConduct(bag: ref<CBLineBag>, st: ref<CBStreetRead>, mood: CName) -> Void {
   if st.code <= -40.0 {
-    bag.Add(n"conduct", 2.5, CBPick4(
-      CBT(n"Cyberbane-Whispers-ThatOneSABadDay"),
-      CBT(n"Cyberbane-Whispers-HeardTheyShootWhoeverSIn"),
-      CBT(n"Cyberbane-Whispers-SomebodyShouldCallMaxTacBeforeIt"),
-      CBT(n"Cyberbane-Whispers-LookAtTheEyesNobodyS")));
+    let psycho = [CBT(n"Cyberbane-Whispers-ThatOneSABadDay"), CBT(n"Cyberbane-Whispers-HeardTheyShootWhoeverSIn"),
+                  CBT(n"Cyberbane-Whispers-LookAtTheEyesNobodyS")];
+    if st.voice != CBSpeakLaw() {
+      ArrayPush(psycho, CBT(n"Cyberbane-Whispers-SomebodyShouldCallMaxTacBeforeIt"));
+    }
+    bag.Add(n"conduct", 2.5, CBLineOf(psycho));
     return;
   }
   if st.code >= 40.0 || (st.mercies >= 10 && st.code > 0.0) {
@@ -460,9 +482,10 @@ func CBWhisperGang(bag: ref<CBLineBag>, st: ref<CBStreetRead>, mood: CName, gang
             CBT(n"Cyberbane-Whispers-EveryFuneralThisMonthThatOne"),
             CBT(n"Cyberbane-Whispers-YouKnowHowManyOfOurs")));
         } else {
-          bag.Add(n"blood", 2.0, CBPick2(
-            CBT(n"Cyberbane-Whispers-WeKnowYourFaceAllOf"),
-            CBTf(n"Cyberbane-Whispers-KeepWalkingYouReOnStreets", [CBPossessive(gang)])));
+          // Streets are a gang's to claim; the law and the corporations only know V's face.
+          bag.Add(n"blood", 2.0, st.voice == CBSpeakGang()
+            ? CBPick2(CBT(n"Cyberbane-Whispers-WeKnowYourFaceAllOf"), CBTf(n"Cyberbane-Whispers-KeepWalkingYouReOnStreets", [CBPossessive(gang)]))
+            : CBT(n"Cyberbane-Whispers-WeKnowYourFaceAllOf"));
         }
         if StrLen(st.leader) > 0 {
           bag.Add(n"leader", 1.5, CBPick2(
@@ -471,10 +494,11 @@ func CBWhisperGang(bag: ref<CBLineBag>, st: ref<CBStreetRead>, mood: CName, gang
         }
       } else {
         if st.fear >= 60.0 {
-          bag.Add(n"fear", 2.0, CBPick3(
-            CBT(n"Cyberbane-Whispers-DonTLookAtThemJust"),
-            CBT(n"Cyberbane-Whispers-NobodyStartsAnythingNotWithThat"),
-            CBT(n"Cyberbane-Whispers-IfTheyWantTheCornerThey")));
+          let afraid = [CBT(n"Cyberbane-Whispers-DonTLookAtThemJust"), CBT(n"Cyberbane-Whispers-NobodyStartsAnythingNotWithThat")];
+          if st.voice == CBSpeakGang() {
+            ArrayPush(afraid, CBT(n"Cyberbane-Whispers-IfTheyWantTheCornerThey"));
+          }
+          bag.Add(n"fear", 2.0, CBLineOf(afraid));
         }
       }
     }
@@ -526,12 +550,13 @@ func CBWhisperMoment(bag: ref<CBLineBag>, st: ref<CBStreetRead>, mood: CName) ->
           CBT(n"Cyberbane-Whispers-StillStandingWithAllThatBlood"),
           CBT(n"Cyberbane-Whispers-WhoeverDidThatToThemIs")]));
       } else {
-        bag.Add(n"moment", 3.0, CBLineOf([
-          CBT(n"Cyberbane-Whispers-TheyReBleedingSomebodySGoing"),
-          CBT(n"Cyberbane-Whispers-LookAtThatEvenLegendsLeak"),
-          CBT(n"Cyberbane-Whispers-HurtAndStillWalkingAroundBrave"),
-          CBT(n"Cyberbane-Whispers-DonTHelpDonTLook"),
-          CBT(n"Cyberbane-Whispers-ThatSALotOfBlood")]));
+        let hurt = [CBT(n"Cyberbane-Whispers-TheyReBleedingSomebodySGoing"), CBT(n"Cyberbane-Whispers-HurtAndStillWalkingAroundBrave"),
+                    CBT(n"Cyberbane-Whispers-DonTHelpDonTLook"), CBT(n"Cyberbane-Whispers-ThatSALotOfBlood")];
+        // A big name only to somebody who can see whose blood it is.
+        if !st.masked && st.tier >= EnumInt(ECBRenownTier.KnownMerc) {
+          ArrayPush(hurt, CBT(n"Cyberbane-Whispers-LookAtThatEvenLegendsLeak"));
+        }
+        bag.Add(n"moment", 3.0, CBLineOf(hurt));
       }
     }
   }
@@ -549,12 +574,16 @@ func CBWhisperMoment(bag: ref<CBLineBag>, st: ref<CBStreetRead>, mood: CName) ->
       CBT(n"Cyberbane-Whispers-NobodyGoodIsOutThisLate"),
       CBT(n"Cyberbane-Whispers-LockTheDoorWhenYouGet")]));
   }
+  // The rain there is: a downpour only when it pours, a night line only at night.
   if st.rain > 0 {
-    bag.Add(n"moment", st.rain == 2 ? 1.5 : 0.8, CBLineOf([
-      CBT(n"Cyberbane-Whispers-PouringDownAndThatOneDoesn"),
-      CBT(n"Cyberbane-Whispers-WetNightAndTheyReStill"),
-      CBT(n"Cyberbane-Whispers-RainWashesTheBloodOffThe"),
-      CBT(n"Cyberbane-Whispers-CanTSeeAFaceIn")]));
+    let wet = [CBT(n"Cyberbane-Whispers-WetNightAndTheyReStill"), CBT(n"Cyberbane-Whispers-CanTSeeAFaceIn")];
+    if st.rain == 2 {
+      ArrayPush(wet, CBT(n"Cyberbane-Whispers-PouringDownAndThatOneDoesn"));
+    }
+    if st.night {
+      ArrayPush(wet, CBT(n"Cyberbane-Whispers-RainWashesTheBloodOffThe"));
+    }
+    bag.Add(n"moment", st.rain == 2 ? 1.5 : 0.8, CBLineOf(wet));
   }
 }
 
@@ -620,57 +649,97 @@ func CBWhisperGivenAway(bag: ref<CBLineBag>, st: ref<CBStreetRead>) -> Void {
   }
 }
 
-// How this district talks, whoever is talking (Data/Districts.reds, [6]).
+// How this district talks (Data/Districts.reds, [6]): the people who live there, not the gangs or the law working it.
+// Lines about "this" are for after trouble (a fight just over, fresh bodies, V bleeding); the rest are said any time.
+// Every line holds for the whole district, since V can be anywhere in it.
 func CBWhisperDistrict(bag: ref<CBLineBag>, st: ref<CBStreetRead>) -> Void {
-  if !CBTempersOn() {
+  if !CBTempersOn() || st.voice != CBSpeakStreet() {
     return;
   }
-  let lines: array<String>;
+  let calm: array<String>;
+  let trouble: array<String>;
   switch CBDistrictIndex(st.district) {
     case 0:
-      lines = [CBT(n"Cyberbane-Whispers-KabukiSGoingToBeBuzzing"), CBT(n"Cyberbane-Whispers-InWatsonYouReOldNews"),
-               CBT(n"Cyberbane-Whispers-SomebodyLlBeSellingTheStory"),
-               CBT(n"Cyberbane-Whispers-WatsonSeenWorse")];
+      calm = [CBT(n"Cyberbane-Whispers-InWatsonYouReOldNews"), CBT(n"Cyberbane-Whispers-WatsonSeenWorse")];
+      trouble = [CBT(n"Cyberbane-Whispers-KabukiSGoingToBeBuzzing"), CBT(n"Cyberbane-Whispers-SomebodyLlBeSellingTheStory")];
       break;
     case 1:
-      lines = [CBT(n"Cyberbane-Whispers-KeepItDownThisIsJapantown"), CBT(n"Cyberbane-Whispers-FolksRoundHerePayGoodMoney"),
-               CBT(n"Cyberbane-Whispers-CharterHillDoesnTNeedThis"),
-               CBT(n"Cyberbane-Whispers-WestbrookNicerClothes")];
+      calm = [CBT(n"Cyberbane-Whispers-WestbrookNicerClothes"), CBT(n"Cyberbane-Whispers-WestbrookWrongSide")];
+      trouble = [CBT(n"Cyberbane-Whispers-KeepItDownThisIsJapantown"), CBT(n"Cyberbane-Whispers-FolksRoundHerePayGoodMoney"),
+                 CBT(n"Cyberbane-Whispers-CharterHillDoesnTNeedThis")];
       break;
     case 2:
-      lines = [CBT(n"Cyberbane-Whispers-DonTLookCorpoRuleNumber"), CBT(n"Cyberbane-Whispers-SomebodyCallBuildingSecurityActuallyDon"),
-               CBT(n"Cyberbane-Whispers-NotInFrontOfTheArasaka"),
-               CBT(n"Cyberbane-Whispers-CorpoPlazaCorpoRules")];
+      calm = [CBT(n"Cyberbane-Whispers-CorpoPlazaCorpoRules"), CBT(n"Cyberbane-Whispers-CityCenterSuits")];
+      trouble = [CBT(n"Cyberbane-Whispers-DonTLookCorpoRuleNumber"), CBT(n"Cyberbane-Whispers-SomebodyCallBuildingSecurityActuallyDon"),
+                 CBT(n"Cyberbane-Whispers-NotInFrontOfTheArasaka")];
       break;
     case 3:
-      lines = [CBT(n"Cyberbane-Whispers-MyAbuelaWarnedMeAboutPeople"), CBT(n"Cyberbane-Whispers-InHeywoodWeRememberFacesThat"),
-               CBT(n"Cyberbane-Whispers-TheValentinosHearEverythingThatHappens"),
-               CBT(n"Cyberbane-Whispers-HeywoodLooksAfterItsOwn")];
+      calm = [CBT(n"Cyberbane-Whispers-MyAbuelaWarnedMeAboutPeople"), CBT(n"Cyberbane-Whispers-InHeywoodWeRememberFacesThat"),
+              CBT(n"Cyberbane-Whispers-TheValentinosHearEverythingThatHappens"), CBT(n"Cyberbane-Whispers-HeywoodLooksAfterItsOwn")];
       break;
     case 4:
-      lines = [CBT(n"Cyberbane-Whispers-WorkingFolksDonTNeedThis"), CBT(n"Cyberbane-Whispers-ArroyoSSeenWorseNotMuch"),
-               CBT(n"Cyberbane-Whispers-KeepWalkingWeVeGotShifts"),
-               CBT(n"Cyberbane-Whispers-SantoDomingoDoubleShifts")];
+      calm = [CBT(n"Cyberbane-Whispers-KeepWalkingWeVeGotShifts"), CBT(n"Cyberbane-Whispers-SantoDomingoDoubleShifts")];
+      trouble = [CBT(n"Cyberbane-Whispers-WorkingFolksDonTNeedThis"), CBT(n"Cyberbane-Whispers-ArroyoSSeenWorseNotMuch")];
       break;
     case 5:
-      lines = [CBT(n"Cyberbane-Whispers-PacificaSSeenItAllStill"), CBT(n"Cyberbane-Whispers-NobodyCallsTheCopsInPacifica"),
-               CBT(n"Cyberbane-Whispers-VoodooBoysLlKnowAboutThis"),
-               CBT(n"Cyberbane-Whispers-PacificaDisappear")];
+      calm = [CBT(n"Cyberbane-Whispers-PacificaSSeenItAllStill"), CBT(n"Cyberbane-Whispers-NobodyCallsTheCopsInPacifica"),
+              CBT(n"Cyberbane-Whispers-PacificaDisappear")];
+      trouble = [CBT(n"Cyberbane-Whispers-VoodooBoysLlKnowAboutThis")];
       break;
     case 6:
-      lines = [CBT(n"Cyberbane-Whispers-BarghestWillKnowAboutThisBefore"), CBT(n"Cyberbane-Whispers-InDogtownYouDonTStare"),
-               CBT(n"Cyberbane-Whispers-HansenSPeopleAreAlwaysWatching"), CBT(n"Cyberbane-Whispers-ScrappersLlHaveThatStrippedAnd"),
-               CBT(n"Cyberbane-Whispers-DogtownWhoOwnsYou")];
+      calm = [CBT(n"Cyberbane-Whispers-InDogtownYouDonTStare"), CBT(n"Cyberbane-Whispers-HansenSPeopleAreAlwaysWatching"),
+              CBT(n"Cyberbane-Whispers-DogtownWhoOwnsYou")];
+      trouble = [CBT(n"Cyberbane-Whispers-BarghestWillKnowAboutThisBefore"), CBT(n"Cyberbane-Whispers-ScrappersLlHaveThatStrippedAnd")];
       break;
     case 7:
-      lines = [CBT(n"Cyberbane-Whispers-LongWayFromTheCityTo"), CBT(n"Cyberbane-Whispers-OutHereYouHearAName"),
-               CBT(n"Cyberbane-Whispers-ClansLlBeTalkingAboutThis"),
-               CBT(n"Cyberbane-Whispers-BadlandsSunCooks")];
+      calm = [CBT(n"Cyberbane-Whispers-LongWayFromTheCityTo"), CBT(n"Cyberbane-Whispers-OutHereYouHearAName"),
+              CBT(n"Cyberbane-Whispers-BadlandsSunCooks")];
+      trouble = [CBT(n"Cyberbane-Whispers-ClansLlBeTalkingAboutThis")];
       break;
     default:
       return;
   }
-  bag.Add(n"district", 0.8, CBLineOf(lines));
+  if st.fresh || st.recentKills > 0 || st.wounded {
+    for line in trouble {
+      ArrayPush(calm, line);
+    }
+  }
+  bag.Add(n"district", 0.8, CBLineOf(calm));
+}
+
+// A Rival on V's trail (Rivals/Approach.reds). Their own people say it to V's face, the closer the Rival the surer; a gang
+// at peace with V passes it on as a warning; near the end the street has seen somebody asking. Nobody names a Rival
+// who is still only asking around (the Word stage): that is the broker's news to give.
+func CBWhisperComing(bag: ref<CBLineBag>, st: ref<CBStreetRead>) -> Void {
+  if StrLen(st.comingName) == 0 {
+    return;
+  }
+  let close = st.comingStage >= CBApproachClose();
+  let friendly = Equals(st.posture, ECBPosture.Allied) || Equals(st.posture, ECBPosture.Friendly);
+  if st.voice == CBSpeakGang() && friendly {
+    if close || st.comingTheirs {
+      bag.Add(n"trail", 2.5, CBLineOf([CBTf(n"Cyberbane-Whispers-ComingFriendly1", [st.comingName]),
+                                       CBTf(n"Cyberbane-Whispers-ComingFriendly2", [st.comingName])]));
+    }
+    return;
+  }
+  // A gang V has broken has no threats left in it, its Rival's included (CBWhisperBroken speaks for it).
+  if st.comingTheirs && !st.broken {
+    if close {
+      bag.Add(n"trail", 3.5, CBLineOf([CBTf(n"Cyberbane-Whispers-ComingCloseTheirs1", [st.comingName]),
+                                       CBTf(n"Cyberbane-Whispers-ComingCloseTheirs2", [st.comingName]),
+                                       CBTf(n"Cyberbane-Whispers-ComingCloseTheirs3", [st.comingName])]));
+    } else {
+      bag.Add(n"trail", 2.5, CBLineOf([CBTf(n"Cyberbane-Whispers-ComingTrailTheirs1", [st.comingName]),
+                                       CBTf(n"Cyberbane-Whispers-ComingTrailTheirs2", [st.comingName]),
+                                       CBTf(n"Cyberbane-Whispers-ComingTrailTheirs3", [st.comingName])]));
+    }
+    return;
+  }
+  if close && st.voice == CBSpeakStreet() {
+    bag.Add(n"trail", 2.0, CBLineOf([CBT(n"Cyberbane-Whispers-ComingStreet1"), CBT(n"Cyberbane-Whispers-ComingStreet2"),
+                                     CBT(n"Cyberbane-Whispers-ComingStreet3")]));
+  }
 }
 
 // What anybody might say, the floor under everything else.

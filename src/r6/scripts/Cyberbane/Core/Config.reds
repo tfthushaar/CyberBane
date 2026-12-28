@@ -555,6 +555,12 @@ public abstract class CBConfig {
   // The call-out's chance for somebody with a name to defend (CallOutChance for everybody else).
   public static func ApproachCallOutShowyChance() -> Float = 0.6
   public static func ApproachPeopleFirstChance() -> Float = 0.5
+  // Where and when they choose: a call-out is a show for their own streets by day, and less of one at night; their
+  // people go first where their people are.
+  public static func ApproachHomeDayCallOutMult() -> Float = 1.5
+  public static func ApproachNightCallOutMult() -> Float = 0.6
+  public static func ApproachHomePeopleFirstMult() -> Float = 1.4
+  public static func ApproachPlanChanceCap() -> Float = 0.9
   // They know where V is: put this far off (the spawner looks 0.6 to 1.6 of it, outside the spawn floor), the Rival a
   // little behind their people, further behind with their people first.
   public static func ApproachMeetDistance() -> Float = 45.0
@@ -790,6 +796,8 @@ public abstract class CBConfig {
   public static func TauntTicks() -> Int32 = 25
   public static func TauntRange() -> Float = 40.0
   public static func TauntChance() -> Float = 0.5
+  // Health left, in percent, when a Rival says how badly V has hurt them: once a meeting.
+  public static func TauntHurtPercent() -> Float = 35.0
   public static func MeaningMaxDistance() -> Float = 600.0
   // Guards at a Rival's place walk somewhere 4 to 10 m round them every 20 seconds or so ([U10]).
   public static func GuardBeatTicks() -> Int32 = 20

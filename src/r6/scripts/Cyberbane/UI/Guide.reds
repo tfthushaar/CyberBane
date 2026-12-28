@@ -87,6 +87,8 @@ public func CBGuidePages(game: GameInstance) -> array<ref<CBGuidePage>> {
   CBGuidePut(p, gangs, n"Cyberbane-Guide-Price", n"Cyberbane-Guide-Price-Text", CBHudStandingTab());
   CBGuidePut(p, gangs, n"Cyberbane-Guide-Losing", n"Cyberbane-Guide-Losing-Text", 0);
   CBGuidePut(p, gangs, n"Cyberbane-Guide-Rivals", n"Cyberbane-Guide-Rivals-Text", CBHudRivalsTab());
+  CBGuidePut(p, gangs, n"Cyberbane-Guide-RivalComing", n"Cyberbane-Guide-RivalComing-Text", CBHudRivalsTab());
+  CBGuidePut(p, gangs, n"Cyberbane-Guide-RivalAhead", n"Cyberbane-Guide-RivalAhead-Text", CBHudRivalsTab());
   CBGuidePut(p, gangs, n"Cyberbane-Guide-RivalDeal", n"Cyberbane-Guide-RivalDeal-Text", CBHudRivalsTab());
 
   let streets = n"Cyberbane-Guide-ChapterStreets";

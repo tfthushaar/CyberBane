@@ -8369,6 +8369,16 @@ func CBHudRivals(sys: ref<CyberbaneSystem>, game: GameInstance, pickedId: Int32,
     if IsDefined(bonded) {
       out += CBCapFirst(CBBondWord(rivalBook.BondKind(r.id))) + " " + CBRivalDisplayName(content, bonded) + ".\n";
     }
+    // Last, so a full panel cuts these first (CBHudFit). Where they come from (their nights there are a moment they wait for, Rivals/Approach.reds), and when they last
+    // crossed V: came for V, got away, or put V down.
+    let home = CBDistrictLabel(r.origin);
+    if StrLen(home) > 0 {
+      out += CBTf(n"Cyberbane-Hud-RivalHomeGround", [home]);
+    }
+    let crossed = r.encounters > 0 ? CBHudSince(CBGameSeconds(game), r.lastSeenAt) : "";
+    if StrLen(crossed) > 0 {
+      out += CBTf(n"Cyberbane-Hud-RivalLastCrossed", [crossed]);
+    }
     out += "\n";
   }
   // A held arrival used to keep resetting its clock to a few seconds and never come, which read as

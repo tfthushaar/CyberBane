@@ -399,14 +399,26 @@ public func CBApproachExtraPeople(game: GameInstance, rivalId: Int32) -> Int32 {
 // surprise roll included) does. Somebody Shaken, or who runs people, sends their people first.
 public func CBApproachChoosePlan(sys: ref<CyberbaneSystem>, game: GameInstance, r: ref<CBRival>) -> Int32 {
   let showy = CBRivalHasTrait(r, n"Confident") || CBRivalHasTrait(r, n"Humiliated") || r.sparedByV > 0;
-  if CBRivalCanCallOut(r) && RandF() < (showy ? CBConfig.ApproachCallOutShowyChance() : CBConfig.CallOutChance()) {
+  // Where V is when word of them first reaches V, and the hour.
+  let night = CBMomentNight(game);
+  let district = sys.GetCurrentDistrict();
+  let theirStreets = NotEquals(district, n"") && NotEquals(r.faction, n"") && Equals(CBTurfHolder(sys, game, district), r.faction);
+  let callOut = showy ? CBConfig.ApproachCallOutShowyChance() : CBConfig.CallOutChance();
+  if theirStreets && !night {
+    callOut *= CBConfig.ApproachHomeDayCallOutMult();
+  }
+  if night {
+    callOut *= CBConfig.ApproachNightCallOutMult();
+  }
+  if CBRivalCanCallOut(r) && RandF() < MinF(callOut, CBConfig.ApproachPlanChanceCap()) {
     return CBPlanCallOut();
   }
   let book = CBRivalTimelineBook.Get(game);
   if CBRivalHasTrait(r, n"GrudgeBearer") && IsDefined(book) && book.CardRival() <= 0 && CBMessagesOn() && CBRivalsWarnFirst() {
     return CBPlanBait();
   }
-  if (CBRivalHasTrait(r, n"Shaken") || CBRivalEscortCount(sys, r) > 0) && RandF() < CBConfig.ApproachPeopleFirstChance() {
+  let peopleFirst = CBConfig.ApproachPeopleFirstChance() * (theirStreets ? CBConfig.ApproachHomePeopleFirstMult() : 1.0);
+  if (CBRivalHasTrait(r, n"Shaken") || CBRivalEscortCount(sys, r) > 0) && RandF() < MinF(peopleFirst, CBConfig.ApproachPlanChanceCap()) {
     return CBPlanPeopleFirst();
   }
   return CBPlanWait();

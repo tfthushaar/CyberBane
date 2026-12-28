@@ -729,10 +729,12 @@ public class CBReactionDirector {
     }
 
     // Topic: the city remembers notable kills. If this NPC's gang has lost a boss
-    // to V, or V has MaxTac kills and this is NCPD, the whisper calls it out.
+    // to V, or V has MaxTac kills and this is NCPD, the whisper calls it out. A gang that has made its peace with V
+    // since keeps the grudge to itself.
     let topic = n"";
     let fs = sys.FindFaction(faction);
-    if IsDefined(fs) && fs.bossesKilled > 0 {
+    if IsDefined(fs) && fs.bossesKilled > 0 && !Equals(score.GetPosture(faction), ECBPosture.Allied)
+       && !Equals(score.GetPosture(faction), ECBPosture.Friendly) {
       topic = n"bossloss";
       mood = n"hate";
     } else {

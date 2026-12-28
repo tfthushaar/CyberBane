@@ -46,13 +46,17 @@ public func CBTalkRecentNews(sys: ref<CyberbaneSystem>, game: GameInstance) -> S
   if !IsDefined(best) {
     return "";
   }
+  // A whole sentence after the frame's own: lowered, it read "Heard about you. you put down..." and lost a name's capital.
   let line = CBHudLogLine(sys, best, now, true);
-  return StrLen(line) > 0 ? CBTf(n"Cyberbane-TalkMore-Heard", [CBLowFirst(line)]) : "";
+  return StrLen(line) > 0 ? CBTf(n"Cyberbane-TalkMore-Heard", [line]) : "";
 }
 
+// What the street passes on: the wars, the turf, the crew, the bodies, and what V did to a Rival in front of people.
 func CBTalkNewsKind(kind: CName) -> Bool {
   return Equals(kind, n"WarEnded") || Equals(kind, n"CrewWarWon") || Equals(kind, n"CrewWarLost") || Equals(kind, n"TurfTaken") || Equals(kind, n"RivalSlain")
-      || Equals(kind, n"CrewFell") || Equals(kind, n"CrewJoined") || Equals(kind, n"Massacre") || Equals(kind, n"BossKill");
+      || Equals(kind, n"CrewFell") || Equals(kind, n"CrewJoined") || Equals(kind, n"Massacre") || Equals(kind, n"BossKill")
+      || Equals(kind, n"StaredDown") || Equals(kind, n"DuelWon") || Equals(kind, n"Humiliated") || Equals(kind, n"Trophy")
+      || Equals(kind, n"RivalExiled") || Equals(kind, n"CalledEven");
 }
 
 // ---- One of the crew on another ------------------------------------------------------------------------------------

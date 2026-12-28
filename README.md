@@ -57,7 +57,7 @@ Lose to a gang and it isn't always the end. The ones who hate you finish the job
 
 ## ◢ Rivals
 
-Someone who gets away from you can come back later, tougher and carrying scars from last time. They don't just turn up: first you hear someone's been asking about you, then they text you how they mean to come and wait for their moment, and when they walk up you see their name and your history together. Drive out of the district and you lose them for a while; hide at home and they bring more people. When you beat a Rival you decide what happens to them: let them go, make them talk, call it even, run them out of the city or recruit them. A gang that likes you will tell one of its own to let it go, for a price. Leave them be and they move up in their gang, take over strongholds, leave you calling cards and start feuds with each other.
+Someone who gets away from you can come back later, tougher and carrying scars from last time. They don't just turn up: first you hear someone's been asking about you, then they text you how they mean to come and wait for their moment, their gang's people let you know when they're close, and when they walk up you see their name and your history together and they open with the scar you gave them or the friend of yours they put down. Drive out of the district and you lose them for a while; hide at home and they bring more people. When you beat a Rival you decide what happens to them: let them go, make them talk, call it even, run them out of the city or recruit them. A gang that likes you will tell one of its own to let it go, for a price. Leave them be and they move up in their gang, take over strongholds, leave you calling cards and start feuds with each other.
 
 ---
 

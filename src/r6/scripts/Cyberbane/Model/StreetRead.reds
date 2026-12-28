@@ -50,6 +50,14 @@ public class CBStreetRead {
   public let placeKind: CName;         // what happened where V is standing, n"" for nothing remembered
   public let placeGang: CName;         // whose people it happened to
   public let givenAway: Int32;         // 0 no, 1 by V's car, 2 by V's gun
+
+  // Who is talking (CBSpeakerKind): somebody off the street, a ganger, the law, corporate security.
+  public let voice: Int32;
+  // A Rival on V's trail now (Rivals/Approach.reds): "" for none, how close (CBApproachTrail or CBApproachClose), and
+  // whether the Rival is one of the speaker's own.
+  public let comingName: String;
+  public let comingStage: Int32;
+  public let comingTheirs: Bool;
 }
 
 public func CBReadStreet(sys: ref<CyberbaneSystem>, game: GameInstance, faction: CName) -> ref<CBStreetRead> {
@@ -111,12 +119,23 @@ public func CBReadStreet(sys: ref<CyberbaneSystem>, game: GameInstance, faction:
   if NotEquals(r.district, n"") {
     r.turfHolder = CBTurfHolder(sys, game, r.district);
   }
+  // A Rival past the asking-around (Rivals/Approach.reds): their own people know it, and near the end so does the street.
+  let ap = CBApproachBook.Get(game);
+  if IsDefined(ap) && ap.Stage() >= CBApproachTrail() {
+    let coming = sys.FindRivalById(ap.Rival());
+    if IsDefined(coming) && coming.state != EnumInt(ECBRivalState.Slain) && coming.state != EnumInt(ECBRivalState.Retired) {
+      r.comingName = CBRivalDisplayName(sys.GetContent(), coming);
+      r.comingStage = ap.Stage();
+      r.comingTheirs = NotEquals(faction, n"") && CBFactionOn(faction) && Equals(coming.faction, faction);
+    }
+  }
 
   // A faction switched off in Mod Settings speaks like anybody else on the street.
   if Equals(faction, n"") || !CBFactionOn(faction) {
     return r;
   }
   r.faction = faction;
+  r.voice = CBSpeakerKind(faction);
   r.factionLabel = CBFactionLabel(faction);
   r.posture = score.GetPosture(faction);
   r.fear = score.GetFactionFear(faction);

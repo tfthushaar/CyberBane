@@ -1862,7 +1862,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Whispers-HowMuchOfThemIsEven", "How much of 'em is even left under all that? That's how psychos start, y'know.");
     this.Text("Cyberbane-Whispers-RipperdocsMustLoveThatOne", "Some ripper in Kabuki retired off that merc's chrome bills.");
     this.Text("Cyberbane-Whispers-NetrunnerFriesYouFromAcrossThe", "Netrunner. Fry you from across the street. Keep your ICE up, I'm serious.");
-    this.Text("Cyberbane-Whispers-ThatOneCooksBrainsForA", "Cooks brains for a living. Watched a Tyger's optics pop like cheap fireworks.");
+    this.Text("Cyberbane-Whispers-ThatOneCooksBrainsForA", "Cooks brains for a living. Watched a guy's optics pop like cheap fireworks.");
     this.Text("Cyberbane-Whispers-DonTJackInNearThat", "Don't jack in anywhere near them. Last runner who tried is still drooling in a hospital bed.");
     this.Text("Cyberbane-Whispers-SawThatOnePutAGuy", "Saw 'em drop a guy with one punch. Guy had a chrome jaw. Had.");
     this.Text("Cyberbane-Whispers-DoesnTEvenNeedAGun", "Doesn't even bother with a gun. Just hands. Scarier, honestly.");
@@ -1957,9 +1957,9 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Whispers-HurtAndStillWalkingAroundBrave", "Hurt and still out walking. Brave or dumb, can't tell.");
     this.Text("Cyberbane-Whispers-DonTHelpDonTLook", "Don't help. Don't look. Walk.");
     this.Text("Cyberbane-Whispers-ThatSALotOfBlood", "That's a lot of blood for someone still standing.");
-    this.Text("Cyberbane-Whispers-SmellThatCorditeSomethingJustWent", "Smell that? Gunpowder. Something just happened.");
+    this.Text("Cyberbane-Whispers-SmellThatCorditeSomethingJustWent", "Hear how quiet it got? Something just happened.");
     this.Text("Cyberbane-Whispers-StillShakingOffAFightThat", "Still coming down off a fight. Don't be next.");
-    this.Text("Cyberbane-Whispers-HeardTheShotsAMinuteAgo", "Heard shots a minute ago. And now look who's walking by.");
+    this.Text("Cyberbane-Whispers-HeardTheShotsAMinuteAgo", "Heard the screaming a minute ago. And now look who's walking by.");
     this.Text("Cyberbane-Whispers-WhateverThatWasItJustHappened", "Whatever it was, it just happened. Keep moving.");
     this.Text("Cyberbane-Whispers-OutWalkingAtThisHourCourse", "Out at this hour. 'Course they are.");
     this.Text("Cyberbane-Whispers-NightBelongsToPeopleLikeThat", "Nights are for people like that. Rest of us should be inside.");
@@ -1968,7 +1968,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Whispers-PouringDownAndThatOneDoesn", "Pouring down and they don't even notice.");
     this.Text("Cyberbane-Whispers-WetNightAndTheyReStill", "Acid rain and they're still out working. Jeez.");
     this.Text("Cyberbane-Whispers-RainWashesTheBloodOffThe", "Good night for rain. Washes the blood off.");
-    this.Text("Cyberbane-Whispers-CanTSeeAFaceIn", "Can't see a face in this rain. Don't need to.");
+    this.Text("Cyberbane-Whispers-CanTSeeAFaceIn", "Can't see a face in this rain. Wouldn't want to.");
     this.Text("Cyberbane-Whispers-ThisIsWhereYouDidIt", "This is where you did it. To our people. And you come back?");
     this.Text("Cyberbane-Whispers-YouVeGotSomeNerveStanding", "This corner. Of all the corners. You've got nerve.");
     this.Text("Cyberbane-Whispers-WeStillHavenTWashedThis", "Street's not even clean yet. And here you are.");
@@ -1996,27 +1996,27 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Whispers-KnowThatPieceAnywhereOnlyOne", "I'd know that piece anywhere.");
     this.Text("Cyberbane-Whispers-TheMaskSNewTheGun", "New mask. Same gun.");
     this.Text("Cyberbane-Whispers-EverybodyOnTheBlockHasSeen", "That gun's been all over the feeds. Everybody's seen it.");
-    this.Text("Cyberbane-Whispers-KabukiSGoingToBeBuzzing", "Kabuki's gonna be buzzing about this by tonight.");
+    this.Text("Cyberbane-Whispers-KabukiSGoingToBeBuzzing", "Kabuki's gonna be buzzing about this for a week.");
     this.Text("Cyberbane-Whispers-InWatsonYouReOldNews", "Watson forgets everybody by morning. Not that one.");
     this.Text("Cyberbane-Whispers-SomebodyLlBeSellingTheStory", "Give it an hour, somebody at the market'll be selling the story.");
-    this.Text("Cyberbane-Whispers-KeepItDownThisIsJapantown", "Keep it down. This is Japantown, not Watson.");
+    this.Text("Cyberbane-Whispers-KeepItDownThisIsJapantown", "Keep it down. This is Westbrook, not Watson.");
     this.Text("Cyberbane-Whispers-FolksRoundHerePayGoodMoney", "People pay good money to live where they don't see this.");
-    this.Text("Cyberbane-Whispers-CharterHillDoesnTNeedThis", "Charter Hill doesn't need this.");
+    this.Text("Cyberbane-Whispers-CharterHillDoesnTNeedThis", "Westbrook doesn't need this. Take it somewhere else.");
     this.Text("Cyberbane-Whispers-DonTLookCorpoRuleNumber", "Don't look. You didn't see anything. That's how it works up here.");
     this.Text("Cyberbane-Whispers-SomebodyCallBuildingSecurityActuallyDon", "Somebody call security. Actually... don't.");
-    this.Text("Cyberbane-Whispers-NotInFrontOfTheArasaka", "Not in front of the tower, please. People are watching.");
+    this.Text("Cyberbane-Whispers-NotInFrontOfTheArasaka", "Not in front of the towers, please. People are watching.");
     this.Text("Cyberbane-Whispers-MyAbuelaWarnedMeAboutPeople", "My abuela warned me about people like that.");
     this.Text("Cyberbane-Whispers-InHeywoodWeRememberFacesThat", "Heywood remembers faces. Hard to forget that one.");
     this.Text("Cyberbane-Whispers-TheValentinosHearEverythingThatHappens", "Valentinos hear everything on this street. Everything.");
     this.Text("Cyberbane-Whispers-WorkingFolksDonTNeedThis", "We work for a living round here. We don't need this.");
-    this.Text("Cyberbane-Whispers-ArroyoSSeenWorseNotMuch", "Arroyo's seen worse. Not a lot worse.");
+    this.Text("Cyberbane-Whispers-ArroyoSSeenWorseNotMuch", "Santo Domingo's seen worse. Not a lot worse.");
     this.Text("Cyberbane-Whispers-KeepWalkingWeVeGotShifts", "Keep it moving. Some of us got shifts.");
     this.Text("Cyberbane-Whispers-PacificaSSeenItAllStill", "Pacifica's seen everything. Never seen that one before.");
     this.Text("Cyberbane-Whispers-NobodyCallsTheCopsInPacifica", "No point calling the cops in Pacifica. They don't come.");
     this.Text("Cyberbane-Whispers-VoodooBoysLlKnowAboutThis", "Voodoo Boys'll know about this before it's even over.");
     this.Text("Cyberbane-Whispers-BarghestWillKnowAboutThisBefore", "Barghest'll hear about this before you can blink.");
     this.Text("Cyberbane-Whispers-InDogtownYouDonTStare", "Dogtown rule: don't stare.");
-    this.Text("Cyberbane-Whispers-HansenSPeopleAreAlwaysWatching", "Hansen's got eyes everywhere. Everywhere.");
+    this.Text("Cyberbane-Whispers-HansenSPeopleAreAlwaysWatching", "Somebody in Dogtown is always watching. Always.");
     this.Text("Cyberbane-Whispers-ScrappersLlHaveThatStrippedAnd", "Scrappers'll have that stripped and sold by morning.");
     this.Text("Cyberbane-Whispers-LongWayFromTheCityTo", "Long way out to run into somebody like that.");
     this.Text("Cyberbane-Whispers-OutHereYouHearAName", "Out here you hear a name once, you don't forget it.");
@@ -3582,6 +3582,22 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-RivalMoments-YouAndMeHandsWhereI", "{0}, you and me. Hands where I can see them.");
     this.Text("Cyberbane-RivalMoments-DonTReachForItYet", "Don't reach for it yet. Look at me first.");
     this.Text("Cyberbane-RivalMoments-EverybodyStopIWantToSee", "Everybody stop. I want to see this one's face.");
+    // A Rival opening a facedown with what they did to one of V's crew. {0} the crew member's first name
+    this.Text("Cyberbane-RivalMoments-OpenCrewDowned", "How's {0}? Still feel where I put them down? Tell them I asked.");
+    // A Rival opening a facedown with a scar V gave them last time: a bullet, a blade, fire, a fried head.
+    this.Text("Cyberbane-RivalMoments-OpenScarShot", "I still carry your bullet. Came to give it back. Nobody move yet.");
+    this.Text("Cyberbane-RivalMoments-OpenScarCut", "See this scar? Your blade. I look at it every morning. Look at it with me.");
+    this.Text("Cyberbane-RivalMoments-OpenScarBurned", "You set me on fire. I still smell it when I sleep. Hold still, I want you to see it.");
+    this.Text("Cyberbane-RivalMoments-OpenScarFried", "You cooked my head last time. Ripper says I'm lucky. I don't feel lucky.");
+    // A Rival opening a facedown with where V got away from them. {0} the district
+    // A Rival badly hurt mid-fight, shouted at V: defiant, or losing their nerve.
+    this.Text("Cyberbane-RivalMoments-HurtDefiant1", "That all you've got? I've bled worse in a bar fight.");
+    this.Text("Cyberbane-RivalMoments-HurtDefiant2", "Look at me. Still standing. Remember that.");
+    this.Text("Cyberbane-RivalMoments-HurtDefiant3", "First blood's yours. Last one's mine.");
+    this.Text("Cyberbane-RivalMoments-HurtShaken1", "Okay. Okay, this was a mistake.");
+    this.Text("Cyberbane-RivalMoments-HurtShaken2", "Somebody get me out of here! Anybody!");
+    this.Text("Cyberbane-RivalMoments-HurtShaken3", "Not like this. Not by you.");
+    this.Text("Cyberbane-RivalMoments-OpenLostThem", "You lost me in {0}. Took me a while to find you again. Worth it.");
     this.Text("Cyberbane-RivalMoments-BossIsGoingDownForgetThe", "Boss is going down! Forget the deal, take them!");
     // {0} name
     this.Text("Cyberbane-RivalMoments-NobodyPutsInTheGroundLight", "Nobody puts {0} in the ground. Light them up!");
@@ -4999,6 +5015,10 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Hud-TheirPeopleMayKnowAFatal", "Their people may know a fatal flaw. Squeeze one, scan one, or ask around.\n");
     // {0} CBRivalStreetStatus(sys, game, r)
     this.Text("Cyberbane-Hud-OnTheStreet", "On the street: {0}\n");
+    // A Rival's file in the Hub. {0} the district they come from
+    this.Text("Cyberbane-Hud-RivalHomeGround", "Home ground: {0}.\n");
+    // {0} how long ago, short as the Hub writes it elsewhere ("2d", "5h", "40m": Cyberbane-Hud-D, -H, -M)
+    this.Text("Cyberbane-Hud-RivalLastCrossed", "Last crossed paths with you {0} ago.\n");
     // {0} CBRivalCatchphrase(r)
     this.Text("Cyberbane-Hud-Says", "Says: \"{0}\"\n");
     // {0} CBRivalStory(sys, game, r)
@@ -7317,12 +7337,35 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // One more for each district
     this.Text("Cyberbane-Whispers-WatsonSeenWorse", "Watson's seen worse. Not much worse, but worse.");
     this.Text("Cyberbane-Whispers-WestbrookNicerClothes", "Trouble dresses nicer up here. Still trouble.");
-    this.Text("Cyberbane-Whispers-CorpoPlazaCorpoRules", "Corpo Plaza. Cameras on every corner. Smile.");
+    this.Text("Cyberbane-Whispers-CorpoPlazaCorpoRules", "City Center. Cameras on every corner. Smile.");
     this.Text("Cyberbane-Whispers-HeywoodLooksAfterItsOwn", "Heywood looks after its own. You're not ours.");
     this.Text("Cyberbane-Whispers-SantoDomingoDoubleShifts", "People down here pull double shifts. We don't need your trouble on top.");
     this.Text("Cyberbane-Whispers-PacificaDisappear", "People come to Pacifica to disappear. Some get help.");
     this.Text("Cyberbane-Whispers-DogtownWhoOwnsYou", "Everybody in Dogtown belongs to somebody. Who do you belong to?");
     this.Text("Cyberbane-Whispers-BadlandsSunCooks", "Nobody out here cares who you are. Sun cooks everybody the same.");
+    this.Text("Cyberbane-Whispers-WestbrookWrongSide", "Folks up here don't look twice at anybody. They're looking twice at that one.");
+    this.Text("Cyberbane-Whispers-CityCenterSuits", "Suits cross the street when that one walks by. Never seen 'em do that.");
+    this.Text("Cyberbane-Whispers-BusyDayForThatOne", "Busy day for that one. Glad it wasn't us.");
+    // A Rival on V's trail, said to V by one of the Rival's own gang. {0} the Rival's name
+    this.Text("Cyberbane-Whispers-ComingTrailTheirs1", "{0}'s been asking where you sleep. Thought you should know.");
+    // {0} the Rival's name
+    this.Text("Cyberbane-Whispers-ComingTrailTheirs2", "We've all got your picture. {0}'s orders.");
+    // {0} the Rival's name
+    this.Text("Cyberbane-Whispers-ComingTrailTheirs3", "{0} wants you for themselves. The rest of us just watch.");
+    // The Rival is close now, said by one of their gang. {0} the Rival's name
+    this.Text("Cyberbane-Whispers-ComingCloseTheirs1", "{0}'s close. Real close. I wouldn't stop walking.");
+    // {0} the Rival's name
+    this.Text("Cyberbane-Whispers-ComingCloseTheirs2", "Word just came down. {0} knows where you are.");
+    // {0} the Rival's name
+    this.Text("Cyberbane-Whispers-ComingCloseTheirs3", "Go on, look over your shoulder. {0}'s already back there.");
+    // A gang at peace with V warns them. {0} the Rival's name
+    this.Text("Cyberbane-Whispers-ComingFriendly1", "Heads up. {0}'s out looking for you, and not to talk.");
+    // {0} the Rival's name
+    this.Text("Cyberbane-Whispers-ComingFriendly2", "Watch yourself. {0}'s people were asking about you.");
+    // A passer-by who saw the Rival's people asking about V, the Rival close now.
+    this.Text("Cyberbane-Whispers-ComingStreet1", "Somebody was asking which way that one went. Wasn't a friend.");
+    this.Text("Cyberbane-Whispers-ComingStreet2", "Gangers were showing that face around earlier. Somebody's getting found.");
+    this.Text("Cyberbane-Whispers-ComingStreet3", "Same car's been round this block three times. Looking for somebody.");
     // Whispers on streets V's crew holds. {0} the crew
     this.Text("Cyberbane-Whispers-CrewRunsTheseCorners", "{0} run these corners now. That's the boss right there.");
     this.Text("Cyberbane-Whispers-PayTheirPeopleOnTime", "Pay their people on time, nobody gets hurt. That's how it is now.");
@@ -7792,6 +7835,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-RivalTimeline-CardFound", "{0} left their mark here, and {1} eddies with a note: \"for the flowers\".");
     // {0} a gang
     this.Text("Cyberbane-RivalTimeline-TurnText", "{0} threw me out after what you did to me. I owe them nothing now. Maybe I owe you.");
+    // The same, when they will text V tips on their old gang. {0} a gang
+    this.Text("Cyberbane-RivalTimeline-TurnTextTips", "{0} threw me out after what you did to me. I owe them nothing now. I still hear things. Now you will too.");
     // {0} a Rival
     this.Text("Cyberbane-RivalTimeline-HuntsCrew", "{0} was waiting for me on the job. Same one who put me down last time. They're after me.");
     this.Text("Cyberbane-TalkMore-AskWhatAmIWorth", "[The price on my head] So how bad we talkin'?");
@@ -7803,8 +7848,8 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-TalkMore-Worth1", "{0} eddies, last I heard. {1} put it up.");
     // {0} who pays, {1} eddies
     this.Text("Cyberbane-TalkMore-Worth2", "{0} want you gone. {1} eddies to whoever does it.");
-    // {0} a History line, small first letter
-    this.Text("Cyberbane-TalkMore-Heard", "Heard about you. {0}");
+    // {0} a History line, a whole sentence of its own (capital first letter, full stop)
+    this.Text("Cyberbane-TalkMore-Heard", "I heard about you. {0}");
     // {0} a first name
     this.Text("Cyberbane-TalkMore-AskAbout", "[Ask] What do you make of {0}?");
     this.Text("Cyberbane-TalkMore-OtherSame", "{0}? Same as me. We get each other.");
@@ -9185,6 +9230,7 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Guide-Name-Text", "Four scores on the Standing screen say what the city thinks of you. Every district keeps its own opinion as well.");
     this.Text("Cyberbane-Guide-Name-How", "Renown is how far your name has travelled. Your Street Cred gives you a start.\nDread is how frightening you are. It makes people step back, run or give up.\nVisible chrome is what people see when you walk past.\nConduct goes up when you spare people and down when you kill bystanders or somebody who gave up.");
     this.Text("Cyberbane-Guide-Name-Do", "Win a district over by putting gangers down where people can see it, sparing people and bringing cyberpsychos in alive.\nKill a civilian and that district turns its back on you for a week.\nWear a mask and people can't be sure it's you.");
+    this.Text("Cyberbane-Guide-Name-Tips", "People talk about you as you pass. Masked, they can only guess.");
     this.Text("Cyberbane-Guide-Talk", "Talking to people");
     this.Text("Cyberbane-Guide-Talk-Text", "You can talk to almost anybody on the street. People answer in their own voice, and V talks back.");
     this.Text("Cyberbane-Guide-Talk-Do", "Put your gun away, walk up and look at them, then press F, or A on a controller.\nAsk what's going on, or who runs these streets.\nBuy a Rival's hiding place or safe passage from a ganger, or pay them to call off a crew.\nGreet them, lean on them, or talk one down before anybody draws.\nTo make somebody talk, grab a ganger from behind, crouch over one you've put down, or scan one.");
@@ -9223,6 +9269,14 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Guide-Rivals-How", "You make one when somebody escapes a fight, when you let somebody live, or when somebody kills you.\nThey climb in their gang while you're busy. At the top they carry chrome worth taking, bring bodyguards and fight like a boss.\nSome have a weak spot, and somebody on the street knows it.\nKilling one usually ends it, though family may take their place and some people don't stay dead.");
     this.Text("Cyberbane-Guide-Rivals-Do", "Put one down alive and talk. Let them go, make them name another Rival, run them out of town, shame them or hire them.\nCall it even, or pay their gang in [Deal] if it likes you, to end it.");
     this.Text("Cyberbane-Guide-Rivals-Settings", "\"Max active Rivals\" and \"Rival strength\" set how many and how hard.");
+    this.Text("Cyberbane-Guide-RivalComing", "When a Rival comes for you");
+    this.Text("Cyberbane-Guide-RivalComing-Text", "A Rival doesn't just turn up. Word reaches you first, then they pick up your trail, then they wait for their moment.");
+    this.Text("Cyberbane-Guide-RivalComing-How", "First a broker texts that somebody is asking about you.\nThen the Rival says how they mean to come: a call-out, a calling card, their people first, or a wait.\nOnce close they wait for a moment: you leaving a car or a shop, a job done, you on their streets, or night where they come from.\nTheir gang's people know when they're close, and so does anybody who saw them asking.\nThey open with what you did to them last time.\nOnce the fight is over you hear what it changed for them.");
+    this.Text("Cyberbane-Guide-RivalAhead", "Staying ahead of a Rival");
+    this.Text("Cyberbane-Guide-RivalAhead-Text", "You can't stop a Rival coming, but you can choose how it goes.");
+    this.Text("Cyberbane-Guide-RivalAhead-Do", "Drive out of the district while they're close and you lose them once.\nLie low at home or sleep it off and they wait, but bring more people.\nThe Rivals screen shows how close they are and what's riding on it.");
+    this.Text("Cyberbane-Guide-RivalAhead-Tips", "A Rival meets you once a day at most.\nOne who has killed you twice running stops bringing help.");
+    this.Text("Cyberbane-Guide-RivalAhead-Settings", "\"Slow time as a Rival walks up\" turns off the slow moment when they arrive.\n\"Chance a Rival comes unannounced\" sets how often one skips all of this.");
     this.Text("Cyberbane-Guide-RivalDeal", "Dealing with a Rival");
     this.Text("Cyberbane-Guide-RivalDeal-Text", "You don't have to wait for a Rival to find you.");
     this.Text("Cyberbane-Guide-RivalDeal-How", "A strong Rival may move into a place you cleared on an old gig. It goes on your map, with their crew and everything they own inside.\nWhen one gets close and nobody has fired yet, you can talk. Stare them down, draw first, walk away, or make it just the two of you.");

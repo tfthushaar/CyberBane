@@ -82,6 +82,9 @@ public class CBRivalBook extends ScriptableSystem {
   public let fdDoneKey: Int32;      // rival id * 64 + encounters, so once an encounter
   public let fdEscorts: array<EntityID>;
   public let tauntTick: Int32;
+  // Session: the meeting a Rival has already said how badly they are hurt in (CBRivalTauntTick), as Rival and count.
+  public let hurtTauntRival: Int32;
+  public let hurtTauntMeeting: Int32;
   public let fdHinted: Bool;        // the hint about talking to them has been shown this session
   // A lookout at a Rival's place who has seen V (Rivals/Whereabouts.reds, [U10]): how long V has been in view, and the
   // one who ran to warn them, since when.
