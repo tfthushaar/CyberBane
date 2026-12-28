@@ -626,10 +626,7 @@ func CBOnPuppetDeath(puppet: ref<ScriptedPuppet>) -> Void {
   // A cyberpsycho counted as pacified, then killed: not pacified after all.
   if puppet.cbPsychoCounted && !CBDiedOfLingering(puppet) {
     puppet.cbPsychoCounted = false;
-    let ps = sys.GetStats();
-    if IsDefined(ps) && ps.psychosPacified > 0 {
-      ps.psychosPacified -= 1;
-    }
+    CBPsychoTakenAlive(sys, -1);
   }
   if puppet.cbSparedLogged && puppet.cbMercyScored && !CBDiedOfLingering(puppet) {
     CBRevokeMercy(sys, info.faction, puppet.cbMercyInfo, puppet.cbMercyPsycho);
@@ -845,8 +842,8 @@ public func CBRevokeMercy(sys: ref<CyberbaneSystem>, faction: CName, opt mercy: 
   if IsDefined(stats) && stats.nonLethal > 0 {
     stats.nonLethal -= 1;
   }
-  if IsDefined(stats) && psycho && stats.psychosPacified > 0 {
-    stats.psychosPacified -= 1;
+  if psycho {
+    CBPsychoTakenAlive(sys, -1);
   }
   if IsDefined(mercy) && mercy.stealth && NotEquals(mercy.district, n"") {
     let ds = sys.EnsureDistrict(mercy.district);

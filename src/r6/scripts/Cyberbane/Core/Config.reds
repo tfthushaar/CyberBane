@@ -843,6 +843,15 @@ public abstract class CBConfig {
   public static func MemberFoeRivalBonus() -> Float = 15.0
   public static func RankCrewLoyalty() -> Int32 = 5
   public static func BetrayalCrewLoyalty() -> Int32 = 10
+  // The law (Model/Law.reds): NCPD's view of V, a Rival brought down and a cyberpsycho taken alive; at Friendly or better
+  // a bounty on each Rival (before Cyberbane's reward scale: about what a ganger asks for a Rival's whereabouts, less a
+  // third), paid a few seconds after, and one officer's tip a day.
+  public static func LawRivalStanding() -> Float = 3.0
+  public static func LawPsychoStanding() -> Float = 2.0
+  public static func LawBountyBase() -> Int32 = 1000
+  public static func LawBountyPerRank() -> Int32 = 600
+  public static func LawBountyDelay() -> Float = 4.0
+  public static func LawTipsPerDay() -> Int32 = 1
   public static func RansomBase() -> Float = 1500.0
   public static func RansomTicks() -> Int32 = 20
   public static func RansomPayChance() -> Float = 0.6

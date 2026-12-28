@@ -2290,6 +2290,23 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     // {0} a Rival's name
     this.Text("Cyberbane-GangRank-BackSaid", "{0} it is, then. Coming from you, nobody argues.");
     this.Text("Cyberbane-GangRank-BackTooLate", "That's already settled. You're late.");
+    // The law (Model/Law.reds): NCPD officers, once NCPD counts V Friendly or better.
+    // An officer's hello.
+    this.Text("Cyberbane-Law-GreetOweYou", "Merc. The precinct owes you one. Don't make me regret saying it.");
+    this.Text("Cyberbane-Law-GreetHeardAboutYou", "Heard what you did out there. Saved us a lot of paperwork.");
+    this.Text("Cyberbane-Law-GreetKeepItUp", "Keep doing our job for us, nobody at the precinct's going to complain.");
+    // V asks an officer about a Rival. {0} a Rival's name (twice)
+    this.Text("Cyberbane-Law-AskRival", "[Ask about {0}] You hear anything on {0}? Off the record.");
+    // Said before where the Rival is lying low (Cyberbane-TalkTopics-SHoledUp and the like).
+    this.Text("Cyberbane-Law-TipOffTheRecord", "Off the record, since you've done us a few favours.");
+    this.Text("Cyberbane-Law-TipNothing", "Nothing worth passing on today. Ask me another time.");
+    // On screen, a few seconds after V brings a Rival down. {0} eddies {1} the Rival's name
+    this.Text("Cyberbane-Law-BountyPaid", "NCPD paid the bounty on {1}: {0} eddies.");
+    // History. {0} eddies
+    this.Text("Cyberbane-Law-LogBounty", "NCPD paid you a {0}-eddie bounty on a Rival you brought down.");
+    // {0} a Rival's name; LogTipNoName when that Rival is long gone
+    this.Text("Cyberbane-Law-LogTip", "An officer who owes you said where {0} was lying low.");
+    this.Text("Cyberbane-Law-LogTipNoName", "An officer who owes you said where a Rival was lying low.");
   }
 
   // ---- CombatFlee ------------------------------------------------------------------------------------------
@@ -7649,6 +7666,14 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Api-ConvoyNoRoom", "there are too many people about already");
     this.Text("Cyberbane-Api-ConvoyNoRoad", "there is no road near here their cars can use");
     this.Text("Cyberbane-Api-ConvoyInSight", "they won't drive up where you can watch them come, so wait off the street");
+    // An add-on's convoy on the Hub, after the add-on's own line for the job (a courier, a haul).
+    // {0} one of the three reasons above
+    this.Text("Cyberbane-Api-ConvoyLineHeld", "Held up at its start: {0}.");
+    this.Text("Cyberbane-Api-ConvoyLineSettingOff", "About to set off.");
+    this.Text("Cyberbane-Api-ConvoyLineOnItsWay", "On its way along its route.");
+    this.Text("Cyberbane-Api-ConvoyLineBoarding", "Its people are getting in.");
+    this.Text("Cyberbane-Api-ConvoyLineDriving", "On the road now.");
+    this.Text("Cyberbane-Api-ConvoyLineFight", "In a fight.");
     this.Text("Cyberbane-Api-TopicShrug", "...");
     this.Text("Cyberbane-Settings-EsteemCounts", "The street makes up its own mind");
     this.Text("Cyberbane-Settings-EsteemCounts-Desc", "Each district keeps its own opinion of you. Never hurt the people there, put down the ones who prey on them and leave the beaten alive, and they stop backing away from you and start greeting you. Hurt them and they remember. Off, the street only ever fears you.");
@@ -9308,6 +9333,11 @@ public class CBLocalizationEnUs extends ModLocalizationPackage {
     this.Text("Cyberbane-Guide-InTheGang-How", "You start as a prospect. Duties, enemy Rivals put down and their people saved raise you to soldier, lieutenant, right hand.\nBreak their one rule and you're warned; again within a week and you're out.\nDues are taken weekly, less at each rank.");
     this.Text("Cyberbane-Guide-InTheGang-Do", "Their people greet you by rank, and their enemies' Rivals come for you first.\nAs right hand, you name who leads when two of theirs fight over the chair.");
     this.Text("Cyberbane-Guide-InTheGang-Tips", "Kill one of theirs in cold blood in front of people and you're warned. Twice, or one of their Rivals, and you're a traitor.\n\"One of theirs\" in Mod Settings switches all of it off.");
+    this.Text("Cyberbane-Guide-TheLaw", "The law");
+    this.Text("Cyberbane-Guide-TheLaw-Text", "NCPD keeps its own view of you, on the Gangs screen like any gang's.");
+    this.Text("Cyberbane-Guide-TheLaw-How", "Every Rival you bring down and every cyberpsycho you put down alive raises it. Hurting officers drops it.");
+    this.Text("Cyberbane-Guide-TheLaw-Do", "At Friendly or better, officers say they owe you. NCPD pays a bounty on every Rival you bring down, and once a day an officer tells you where a Rival is lying low, free.");
+    this.Text("Cyberbane-Guide-TheLaw-Tips", "None of it changes how the police hunt you: a crime is still a crime.\n\"NCPD and MaxTac\" under \"Factions\" in Mod Settings switches it off.");
     this.Text("Cyberbane-Guide-Hunted", "When they come for you");
     this.Text("Cyberbane-Guide-Hunted-Text", "A gang that hates you sends people after you in its own time. The Standing screen shows whose turn is next.");
     this.Text("Cyberbane-Guide-Hunted-How", "They come sooner if you've just hurt them, if you're on their streets, and at night.\nA scout often comes first. Stop the scout or pay them off and the crew never finds you.\nSometimes a crew waits for you on a road you're driving.\nWhen most of a crew is down the rest run, and they may come back with more.\nKill enough of one gang and it sends its apex squad, its best fighters, ready for your level and your chrome.");

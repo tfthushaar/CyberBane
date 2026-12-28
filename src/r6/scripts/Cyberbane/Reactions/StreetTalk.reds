@@ -1659,6 +1659,9 @@ public class CBStreetTalk {
       return CBCrewTalkAnswer(sys, game, t, choice, again);
     }
     if choice == CBTalkActAskRival() {
+      if t.cop {
+        return CBLawTipAnswer(sys, game, player, t);
+      }
       return this.Offer(CBTalkAskRival(sys, game, player, t, again), CBTalkDealLead());
     }
     if choice == CBTalkActBusiness() {
@@ -3335,9 +3338,11 @@ public func CBTalkChoices(sys: ref<CyberbaneSystem>, game: GameInstance, t: ref<
   ArrayPush(out, ask);
   // A Rival's hiding place for a price, right there on the first list when they have it: it was a question under [Ask],
   // and played, nobody found it.
-  let tipRival = t.cop ? null : CBTalkRivalFor(sys, game, t);
+  // An officer who owes V asks no price (Model/Law.reds).
+  let tipRival = t.cop ? CBLawTipRival(sys, game, t) : CBTalkRivalFor(sys, game, t);
   if IsDefined(tipRival) {
-    let tl = CBTalkMakeLine(CBTf(n"Cyberbane-StreetTalk-AmbushTipWhereSLyingLow", [CBRivalDisplayName(sys.GetContent(), tipRival)]),
+    let tipKey = t.cop ? n"Cyberbane-Law-AskRival" : n"Cyberbane-StreetTalk-AmbushTipWhereSLyingLow";
+    let tl = CBTalkMakeLine(CBTf(tipKey, [CBRivalDisplayName(sys.GetContent(), tipRival)]),
                             CBTalkActAskRival(), t"ChoiceCaptionParts.BountyHuntIcon");
     tl.said = CBMaskHas(done, CBTalkActAskRival());
     tl.important = !tl.said;
@@ -3701,6 +3706,9 @@ func CBTalkOnGreet(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<Pl
   // Credit for saying hello once to each person; saying it again is just being friendly.
   let first = t.first;
   if t.cop {
+    if CBLawOwesV(sys) {
+      return CBTalkSay(CBLawGreet(), n"greeting");
+    }
     return CBTalkSay(CBPick3(CBT(n"Cyberbane-StreetTalk-MoveAlongCitizen"), CBT(n"Cyberbane-StreetTalk-KeepItCleanTonight"), CBT(n"Cyberbane-StreetTalk-MhmDonTMakeMeRun")), n"rep_ask_to_leave");
   }
   if !gang {

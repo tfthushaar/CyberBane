@@ -45,6 +45,15 @@ MinimapMappinUIProfile.CBPlace:
   $base: MinimapMappinUIProfile.Default
   priority: 3
 
+# V's crew on the world map's list of a district's gangs (UI/TurfMap.reds): the row of the gang the crew pushed out shows
+# this instead. Nothing of the game's points at it. The gang logos atlas (base\gameplay\gui\common\icons\gang_logos.inkatlas)
+# has no part for a crew of V's, so the row has no icon: it names a part the atlas does not have, which draws nothing. An
+# empty part is not used: the game hides its image after setting one (singleplayerMenu.script:238), so it may draw.
+Factions.CyberbaneCrew:
+  $type: gamedataAffiliation_Record
+  localizedName: Cyberbane-CrewTurf-YourCrewName
+  iconPath: cb_crew_no_icon
+
 WorldMap.CBFilterGroup:
   $type: MappinUIFilterGroup_Record
   filterName: Cyberbane-MapFilter

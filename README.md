@@ -733,6 +733,9 @@ No daily limit. Each gang that hates you has its own clock:
 - **In the gang.** Stay Allied and a gang asks you to join. Rise from prospect to soldier, lieutenant and right hand
   through duties, their enemies' Rivals and their people saved. Keep their one rule and pay your dues; turn on them and
   their Rivals come for you first.
+- **The law.** NCPD keeps its own view of you. Bring Rivals down and put cyberpsychos down alive, and officers say they
+  owe you, NCPD pays a bounty on each Rival, and an officer tells you where one is lying low. The police still answer to
+  your crimes alone.
 
 **The Hub and the map**
 - **The Hub in cards.** Every gang, district, Rival and crew member as a card in the game's own style, the gangs after
@@ -1006,6 +1009,15 @@ on an older Cyberbane instead of breaking every script mod on the install.
   - Names and records: `FactionName`, `FactionLabel` (a registered faction's `nameKey` and `labelKey`), `RivalIds`,
     `RivalFaction`, `RivalRank`, `RivalName`, `RivalAlive`, `FileHistory` (a History line that moves no standing; keys
     carry a dash), `StartEventFrom` (an event announced by your own contact).
+- **API level 10 (`Cyberbane.Api10`, 3.2.0):** Skip Time for something of yours, and a convoy in the player's words.
+  - `OfferSkipTime(game, source, at, why, where, reach)`: something of yours happens at `at` (game seconds) at `where`
+    (reach 0: wherever V is), and V is there early. Cyberbane says so once ("{why} at 21:00. Press F7 to skip to it.")
+    and offers its Skip Time on the Hub and the key while V stays near. It goes when the hour comes or V walks off. One
+    offer stands at a time, the latest. Give `source` your prefix ("Corpo/Contract") and take it down with
+    `WithdrawSkipTime(game, source)` when your thing ends early.
+  - `ConvoyStateLine(game, handle)`: a convoy of yours for your job's line on the Hub: "About to set off.", "On its way
+    along its route.", "On the road now.", "In a fight.", or "Held up at its start: ..." with the reason
+    `ConvoyHeldWhy` gives. "" before its hour with V away, and for a handle Cyberbane doesn't know.
 - **API level 9 (`Cyberbane.Api9`, 3.1.1):** fights V took a side in, and convoys that can't get through.
   - `InSidedFight(game)`: true while V is in a fight V took a side in (a street fight, or a group of yours V stood with
     while V fights), and for three minutes after. Cyberbane sends nobody else then and treats none of its kills as

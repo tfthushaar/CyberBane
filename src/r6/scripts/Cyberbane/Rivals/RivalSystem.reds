@@ -1290,6 +1290,9 @@ public func CBRivalSlain(sys: ref<CyberbaneSystem>, game: GameInstance, rival: r
   }
 
   CBLogRival(sys, byV ? n"RivalSlain" : n"RivalDied", at, district, rival.faction, Cast<Float>(rival.rank), rival.id);
+  if byV {
+    CBLawOnRivalSlain(sys, game, rival);   // NCPD's view, and its bounty for a friend (Model/Law.reds)
+  }
   // A name of theirs in the ground costs a gang more than a body does (Model/Territory.reds).
   CBWeakenGang(sys, game, rival.faction,
                CBConfig.GangLossRival() + CBConfig.GangLossRivalPerRank() * Cast<Float>(rival.rank), district, byV);

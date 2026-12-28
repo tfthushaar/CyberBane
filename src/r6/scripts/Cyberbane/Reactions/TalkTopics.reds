@@ -702,7 +702,8 @@ public func CBTalkGiveLead(sys: ref<CyberbaneSystem>, game: GameInstance, player
     tally.leaks += 1;
   }
   let now = CBGameSeconds(game);
-  if CBTalkTemper(t.npc) == CBTalkTemperLiar() {
+  // An officer passing it on as a favour does not lie (Model/Law.reds).
+  if !t.cop && CBTalkTemper(t.npc) == CBTalkTemperLiar() {
     let fake = CBDistrictAt(RandRange(0, CBDistrictCount()));
     // The street lets V know, a while later.
     let ds = GameInstance.GetDelaySystem(game);
@@ -720,7 +721,7 @@ public func CBTalkGiveLead(sys: ref<CyberbaneSystem>, game: GameInstance, player
     return CBT(n"Cyberbane-TalkTopics-TheyMoveAroundCanTPin");
   }
   CBMarkLeadTold(sys, s, t.faction, now);
-  CBFileLog(sys, n"Informant", now, CBEventDistrict(sys, game), t.faction, Cast<Float>(r.id));
+  CBFileLog(sys, t.cop ? n"LawTip" : n"Informant", now, CBEventDistrict(sys, game), t.faction, Cast<Float>(r.id));
   CBLog.Info(n"Talk", s"Rival \(r.id) given up in the street (paid: \(paid)).");
   let place = CBPlacePhrase(s.district, CBSightingPos(s));
   let pin = CBMapMarkersOn() ? CBT(n"Cyberbane-StreetIntel-ItSOnYourMap") : "";

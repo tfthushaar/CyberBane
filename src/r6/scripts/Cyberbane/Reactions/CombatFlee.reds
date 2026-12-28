@@ -57,10 +57,7 @@ public func CBSparedCheck(sys: ref<CyberbaneSystem>, game: GameInstance, puppet:
        && CBIsCyberpsycho(puppet) {
       puppet.cbSparedLogged = true;
       puppet.cbPsychoCounted = true;
-      let st = sys.GetStats();
-      if IsDefined(st) {
-        st.psychosPacified += 1;
-      }
+      CBPsychoTakenAlive(sys, 1);
       CBLog.Info(n"Rep", "V put a cyberpsycho down alive.");
     }
     return;
@@ -118,10 +115,7 @@ public func CBSettleMercy(sys: ref<CyberbaneSystem>, e: ref<CBEscapee>, alive: B
   CBApplyKill(sys, info);
   // Talking one down rather than putting them in the ground is its own kind of reputation.
   if e.psycho {
-    let st = sys.GetStats();
-    if IsDefined(st) {
-      st.psychosPacified += 1;
-    }
+    CBPsychoTakenAlive(sys, 1);
   }
   if IsDefined(e.puppet) {
     e.puppet.cbMercyScored = true;

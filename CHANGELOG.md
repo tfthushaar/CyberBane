@@ -53,7 +53,13 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 - **The right hand's word:** As right hand, when two of theirs fight over the chair, tell any of their people who
   leads, and it's settled without a shot.
 - **On the Hub:** Your rank on your gang's card and on its ladder, and the crew who came from that gang rise with you.
-- **Guide:** New pages on how a Rival comes for you, how to stay ahead of one, and life in the gang.
+- **The law (experimental):** NCPD keeps its own view of you on the Gangs screen. Every Rival you bring down and every
+  cyberpsycho you put down alive raises it. At Friendly or better, officers say they owe you, NCPD pays a bounty on
+  every Rival you bring down, and once a day an officer tells you where a Rival is lying low. Crimes are still crimes:
+  the police hunt you as before.
+- **Your crew on the map (experimental):** A district your crew takes now lists "Your crew" among its gangs on the
+  world map (needs TweakXL).
+- **Guide:** New pages on how a Rival comes for you, how to stay ahead of one, life in the gang, and the law.
 
 **Changed**
 - **The facedown:** 30 seconds to answer instead of 15, the "talk to them or draw" hint every time, and longer for
@@ -71,6 +77,10 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 - Street news began in lowercase ("Heard about you. you put down...") and lowered your crew's names.
 - A Rival from the gang you belong to could still be sent after you, and a Rival already lined up still came after
   you paid their gang off or stood with them.
+- A district taken over twice still listed its first gang on the world map.
+
+**For mod authors:** API level 10 (`Cyberbane.Api10`): `OfferSkipTime` and `WithdrawSkipTime` (Skip Time for something
+of yours the player came early for), and `ConvoyStateLine` (a convoy of yours in the player's words, for your job line).
 
 *Experimental: new, and not yet tested much in play. If it misbehaves, please report it.*
 
@@ -80,7 +90,8 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 `Cyberbane-RivalMoments-Open*` and `-Hurt*`, `Cyberbane-RivalTimeline-TurnTextTips`, `Cyberbane-Hud-RivalHomeGround`,
 `Cyberbane-Hud-RivalLastCrossed`, `Cyberbane-Guide-RivalComing*`, `Cyberbane-Guide-RivalAhead*` and
 `Cyberbane-Guide-Name-Tips`, `Cyberbane-StreetEvents-RoutWon`, every `Cyberbane-GangRank-` line and
-`Cyberbane-Guide-InTheGang*`. Changed in English: `Cyberbane-Guide-Events-Tips`, `Cyberbane-Settings-RivalSurprise-Desc`, `Cyberbane-TalkMore-Heard`
+`Cyberbane-Guide-InTheGang*`, every `Cyberbane-Law-` line, `Cyberbane-Guide-TheLaw*` and `Cyberbane-Api-ConvoyLine*`.
+Changed in English: `Cyberbane-Guide-Events-Tips`, `Cyberbane-Settings-RivalSurprise-Desc`, `Cyberbane-TalkMore-Heard`
 (its `{0}` is now a whole sentence with a capital letter), and eleven whispers reworded to fit any time and place
 (rain, a fight just over, Kabuki, Westbrook, City Center, Santo Domingo, Dogtown, the netrunner line). Some keys keep
 their old names (`KeepItDownThisIsJapantown` now says Westbrook): go by the English, not the key. `python

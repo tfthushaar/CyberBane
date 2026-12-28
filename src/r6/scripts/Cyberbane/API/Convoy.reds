@@ -527,6 +527,30 @@ public func CBApiConvoyTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
   }
 }
 
+// Where a convoy is, in the player's words (CyberbaneAPI.ConvoyStateLine): what keeps its cars away when something has,
+// otherwise about to set off with V at its start, on its way, boarding, on the road or in a fight; "" before its hour
+// (with V away from its start) and once it is over.
+public func CBConvoyStateLine(game: GameInstance, run: ref<CBConvoyRun>) -> String {
+  if run.releasing || run.state == CBConvoyDone() {
+    return "";
+  }
+  if run.state == CBConvoyPaper() {
+    if StrLen(run.whyNot) > 0 {
+      return CBTf(n"Cyberbane-Api-ConvoyLineHeld", [run.whyNot]);
+    }
+    let player = GetPlayer(game);
+    if IsDefined(player) && ArraySize(run.spec.route) > 0
+       && Vector4.Distance(player.GetWorldPosition(), run.spec.route[0]) <= CBConfig.ConvoyStartWaitReach() {
+      return CBT(n"Cyberbane-Api-ConvoyLineSettingOff");
+    }
+    return CBGameSeconds(game) < run.setOff ? "" : CBT(n"Cyberbane-Api-ConvoyLineOnItsWay");
+  }
+  if run.state == CBConvoyBoarding() {
+    return CBT(n"Cyberbane-Api-ConvoyLineBoarding");
+  }
+  return CBT(run.state == CBConvoyContact() ? n"Cyberbane-Api-ConvoyLineFight" : n"Cyberbane-Api-ConvoyLineDriving");
+}
+
 func CBConvoyStep(sys: ref<CyberbaneSystem>, game: GameInstance, reg: ref<CBApiConvoys>, run: ref<CBConvoyRun>,
                   player: ref<PlayerPuppet>, now: Float) -> Void {
   let ppos = player.GetWorldPosition();

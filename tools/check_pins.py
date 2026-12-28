@@ -11,6 +11,9 @@ Exits 1 on any break.
     all: the world map makes its pins in parallel jobs while the game adds and takes pins away. Anywhere else a read
     comes only after CBOurPinVariant(mappinVariant).
   - No other method of WorldMapMenuGameController that is handed a pin reads it.
+  - The world map's gang rows (UI/TurfMap.reds): the wrapped OnGangListItemSpawned hands the row's widget on to
+    wrappedMethod and touches it no other way, and what goes in the row is decided by data only (CBMapGangInstead and
+    its helpers read the hovered district's record, the row's record and Cyberbane's books: no pin, no widget).
 """
 import pathlib
 import re
@@ -19,6 +22,7 @@ import sys
 SRC = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else \
       pathlib.Path(__file__).resolve().parent.parent / "src" / "r6" / "scripts" / "Cyberbane"
 NO_READ = {"WorldMapMenuGameController", "WorldMappinsContainerController"}
+ROW_DECIDERS = {"CBMapGangInstead", "CBMapRowOfLoser", "CBMapListsGang"}
 
 
 def code_of(text: str) -> str:
@@ -59,6 +63,15 @@ def main() -> int:
             pinny = re.search(r"IMappin|GetMappin\(|\bmappin\b", params + body)
             if pinny and "GetDisplayName(" in body and name != "CBPinCaption":
                 breaks.append(f"{rel}: {name} reads a pin's name; only CBPinCaption may")
+            # MappinUtils.GetDistrictRecord is the district's record by its enum, the one thing it may ask the map's side.
+            if name in ROW_DECIDERS and re.search(r"Mappin|ink[A-Z]\w*|GetController|GetWidget|\bthis\.",
+                                                  body.replace("MappinUtils.GetDistrictRecord(", "")):
+                breaks.append(f"{rel}: {name} decides a map gang row from more than data")
+            if cls == "WorldMapMenuGameController" and name == "OnGangListItemSpawned":
+                widget = re.search(r"(\w+)\s*:\s*ref<inkWidget>", params)
+                uses = re.findall(r"[^\n]*\b" + widget.group(1) + r"\b[^\n]*", body) if widget else []
+                if not widget or any("wrappedMethod(" + widget.group(1) not in u for u in uses):
+                    breaks.append(f"{rel}: {cls}.{name} touches the row's widget other than handing it to wrappedMethod")
             if not cls or not re.search(r"\w+\s*:\s*wref<IMappin>", params):
                 continue
             pin = re.search(r"(\w+)\s*:\s*wref<IMappin>", params).group(1)

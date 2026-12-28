@@ -8770,6 +8770,11 @@ func CBHudTalkLogLine(sys: ref<CyberbaneSystem>, e: ref<CBLogEntry>, gang: Strin
   if Equals(e.kind, n"GangWarned") { return CBTf(n"Cyberbane-GangRank-LogWarned", [CBCapFirst(gang)]); }
   if Equals(e.kind, n"GangBetrayed") { return CBTf(n"Cyberbane-GangRank-LogBetrayed", [gang]); }
   if Equals(e.kind, n"DuesPaid") { return CBTf(n"Cyberbane-GangRank-LogDues", [s"\(RoundF(e.value))", gang]); }
+  if Equals(e.kind, n"LawBounty") { return CBTf(n"Cyberbane-Law-LogBounty", [s"\(RoundF(e.value))"]); }
+  if Equals(e.kind, n"LawTip") {
+    let tipped = sys.FindRivalById(RoundF(e.value));
+    return IsDefined(tipped) ? CBTf(n"Cyberbane-Law-LogTip", [CBRivalDisplayName(sys.GetContent(), tipped)]) : CBT(n"Cyberbane-Law-LogTipNoName");
+  }
   if Equals(e.kind, n"DutyAsked") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-YourGangAskedYouToPut", [s"\(gang)"]) : CBT(n"Cyberbane-Hud-YourGangAskedAFavour"); }
   if Equals(e.kind, n"DutySettled") { return e.value > 0.5 ? CBT(n"Cyberbane-Hud-YouCameThroughForYourGang") : CBT(n"Cyberbane-Hud-YouLetYourGangDown"); }
   if Equals(e.kind, n"RansomPaid") { return StrLen(gang) > 0 ? CBTf(n"Cyberbane-Hud-PaidEbToGetOneOf", [s"\(CBCapFirst(gang))", s"\(RoundF(e.value))"]) : CBT(n"Cyberbane-Hud-AGangPaidARansom"); }

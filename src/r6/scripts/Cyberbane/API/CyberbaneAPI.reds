@@ -1133,4 +1133,26 @@ public abstract class CyberbaneAPI {
     let run = IsDefined(reg) ? reg.Find(handle) : null;
     return IsDefined(run) ? run.whyNot : "";
   }
+
+  // ======== API level 10: guard each call with @if(ModuleExists("Cyberbane.Api10")) ========
+
+  // ---- Skip Time for something of yours V came early for, the way Cyberbane's own meetings have it: at `at` (game
+  // seconds), at `where` (reach 0: wherever V is). `why` finishes "{why} at 21:00." ("Your target arrives"). Said once and
+  // offered on the Hub and the Skip Time key while V stays near; it goes when the hour comes or V walks off. One offer
+  // stands at a time, the latest. `source` carries your prefix ("Corpo/Contract"), and takes it down with WithdrawSkipTime.
+  public static func OfferSkipTime(game: GameInstance, source: CName, at: Float, why: String, where: Vector4, reach: Float) -> Void {
+    CBSkipTimeOffer(game, source, at, why, where, reach);
+  }
+
+  public static func WithdrawSkipTime(game: GameInstance, source: CName) -> Void {
+    CBSkipTimeWithdraw(game, source);
+  }
+
+  // ---- A convoy of yours in a line for the player, for your job's line on the Hub: "On the road.", "Held up at its
+  // start: there is no road near here their cars can use." "" before its hour, or for a handle Cyberbane doesn't know.
+  public static func ConvoyStateLine(game: GameInstance, handle: Int32) -> String {
+    let reg = CBApiConvoys.Get(game);
+    let run = IsDefined(reg) ? reg.Find(handle) : null;
+    return IsDefined(run) ? CBConvoyStateLine(game, run) : "";
+  }
 }
