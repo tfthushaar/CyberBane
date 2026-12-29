@@ -92,8 +92,8 @@ func CBWorthMarking(game: GameInstance, puppet: ref<ScriptedPuppet>) -> Bool {
   if puppet.cbFavourMark {
     return true;
   }
-  // A Rival waiting at their place is a Rival (Rivals/Whereabouts.reds).
-  return des.IsTagged(id, n"CB_Rival") || des.IsTagged(id, n"CB_Apex") || des.IsTagged(id, n"CB_Lair")
+  // A Rival waiting at their place is a Rival (Rivals/Whereabouts.reds). CB_ApiBoss: who an add-on's job is about.
+  return des.IsTagged(id, n"CB_ApiBoss") || des.IsTagged(id, n"CB_Rival") || des.IsTagged(id, n"CB_Apex") || des.IsTagged(id, n"CB_Lair")
       || des.IsTagged(id, n"CB_Bagman") || des.IsTagged(id, n"CB_Favour");
 }
 
@@ -115,7 +115,7 @@ func CBMarkerQuality(game: GameInstance, puppet: ref<ScriptedPuppet>) -> gamedat
     if des.IsTagged(id, n"CB_Rival") || des.IsTagged(id, n"CB_Lair") {
       return gamedataQuality.Legendary;
     }
-    if des.IsTagged(id, n"CB_Apex") {
+    if des.IsTagged(id, n"CB_Apex") || des.IsTagged(id, n"CB_ApiBoss") {
       return gamedataQuality.Epic;
     }
   }
@@ -273,6 +273,9 @@ func CBMarkerNote(game: GameInstance, puppet: ref<ScriptedPuppet>) -> String {
   }
   if des.IsTagged(id, n"CB_Patrol") {
     return CBT(n"Cyberbane-Tracking-WalkingTheirTurf");
+  }
+  if des.IsTagged(id, n"CB_ApiBoss") {
+    return CBT(n"Cyberbane-Tracking-TheOneYouAreAfter");
   }
   if des.IsTagged(id, n"CB_Hangout") {
     return CBT(n"Cyberbane-Tracking-HangingOutOnTheirOwnStreets");

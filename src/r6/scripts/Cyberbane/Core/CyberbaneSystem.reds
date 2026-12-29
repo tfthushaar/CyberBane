@@ -149,6 +149,9 @@ public class CyberbaneSystem extends ScriptableSystem {
   private let m_streamSettleTicks: Int32;     // ticks to sit out after a transition / time jump (crash safety)
   private let m_settleUntil: Int32;           // nobody arrives before this tick: a talk, menu, load or job just over
   private let m_gameTalkUp: Bool;             // the game's own conversation, a vendor's or loot is open (this tick)
+  private let m_gameTalkTicks: Int32;         // how long the conversation has been open
+  private let m_gameTalkMark: Int32;          // which lists of lines are open (CBGameDialogueMark), 0 for none
+  private let m_gameTalkAt: Vector4;          // where V stood when they came up
   private let m_sidedUntil: Int32;            // V in a fight V took a side in, or was until this tick (CBSidedFightNow)
   private let m_attachCount: Int32;           // entities attached since the last tick (streaming-flood detector)
   private let m_heavyStreaming: Bool;         // this tick saw a flood of them (read by the hunt's search orders)
@@ -1039,10 +1042,7 @@ public class CyberbaneSystem extends ScriptableSystem {
 
     this.m_tickCount += 1;
     // The game's own conversation, a vendor's chat or loot: nobody arrives in the middle of it, and not straight after.
-    this.m_gameTalkUp = CBNativePromptKind(game) == CBPromptDialogue();
-    if this.m_gameTalkUp {
-      this.SettleFor(CBConfig.TalkSettleTicks());
-    }
+    this.WatchGameTalk(game);
     if CBSidedFightNow(this, game) {
       this.m_sidedUntil = this.m_tickCount + CBConfig.SidedFightAfterTicks();
     }
@@ -1316,6 +1316,9 @@ public class CyberbaneSystem extends ScriptableSystem {
         CBLog.Info(n"Spawn", "The story has let go; arrivals can be arranged again.");
       } else {
         CBLog.Info(n"Spawn", s"The story has the stage: \(CBStoryLabel(this.m_storyHold)). Nobody is sent until it lets go.");
+        if this.m_storyHold == CBStoryRestricted() {
+          CBLog.Info(n"Spawn", s"What holds V:\(CBStoryRestrictionNote(game)).");
+        }
         if this.m_storyHold == CBStoryNotV() {
           let who = GetPlayer(game);
           if IsDefined(who) {
@@ -3376,6 +3379,32 @@ public class CyberbaneSystem extends ScriptableSystem {
   // V has only just come out of a conversation, a menu, a load or a job (CBArrivalsSettling). Only ever moved later.
   public func SettleFor(ticks: Int32) -> Void {
     this.m_settleUntil = Max(this.m_settleUntil, this.m_tickCount + ticks);
+  }
+
+  // Once a tick. A loot list holds arrivals only while it is up: every body V walks past shows one, and with the moment
+  // after a talk added to each, a walk down a busy street was one long hold. A list of lines left on the screen's books by
+  // a mod is no conversation once V has walked away from it, unless the game says V is in one (a call, a talk in a car).
+  private func WatchGameTalk(game: GameInstance) -> Void {
+    this.m_gameTalkUp = false;
+    if !CBStoryWaitsOn() {
+      this.m_gameTalkMark = 0;
+      this.m_gameTalkTicks = 0;
+      return;
+    }
+    let player = GetPlayer(game);
+    let mark = CBGameDialogueMark(game);
+    if mark != this.m_gameTalkMark && IsDefined(player) {
+      this.m_gameTalkAt = player.GetWorldPosition();
+    }
+    this.m_gameTalkMark = mark;
+    let talking = mark != 0 && IsDefined(player)
+               && (Vector4.Distance(player.GetWorldPosition(), this.m_gameTalkAt) <= CBConfig.TalkLeftoverDistance()
+                   || CBStoryTalking(game, null));
+    this.m_gameTalkTicks = talking ? Min(this.m_gameTalkTicks + 1, 1000) : 0;
+    if this.m_gameTalkTicks >= CBConfig.TalkRealTicks() {
+      this.SettleFor(CBConfig.TalkSettleTicks());
+    }
+    this.m_gameTalkUp = talking || CBGameLootUp(game);
   }
 
   public func IsSettling() -> Bool {

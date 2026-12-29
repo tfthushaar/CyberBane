@@ -212,7 +212,10 @@ public func CBEndFollower(npc: ref<ScriptedPuppet>) -> Void {
   let agent = npc.GetAttitudeAgent();
   let pagent = IsDefined(player) ? player.GetAttitudeAgent() : null;
   if IsDefined(agent) && IsDefined(pagent) {
-    agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Neutral);
+    // Somebody put on V's side stays V's friend all the way home: that is what keeps V's shots, blasts and quickhacks off
+    // them (the game's own rule for a friend). Neutral, they could be shot and hacked the moment they stopped following.
+    let friend = npc.cbSidedWithV || CBOnVsSide(GameInstance.GetDynamicEntitySystem(), npc);
+    agent.SetAttitudeTowards(pagent, friend ? EAIAttitude.AIA_Friendly : EAIAttitude.AIA_Neutral);
   }
 }
 

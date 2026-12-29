@@ -1782,11 +1782,11 @@ func CBEventReleaseSide(game: GameInstance, ev: ref<CBStreetEvent>) -> Void {
   while i < ArraySize(ev.ids) {
     let p = GameInstance.FindEntityByID(game, ev.ids[i]) as ScriptedPuppet;
     if IsDefined(p) && p.cbSidedWithV {
-      p.cbSidedWithV = false;
       // Standing or knocked down, off the role (CBOffVsSide): one knocked down in the fight kept it, stood back up as
       // V's companion and followed V for good. Only those standing walk off and are let go of.
       let standing = CBNpcSafe(sys, p) && CBStillStanding(p);
       CBOffVsSide(sys, game, p, true, true);
+      p.cbSidedWithV = false;   // after it: they leave as V's friends (CBEndFollower)
       if standing && IsDefined(des) {
         des.UnassignTag(ev.ids[i], tag);
         des.AssignTag(ev.ids[i], n"CB_Orphan");

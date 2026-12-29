@@ -270,7 +270,8 @@ func CBCarCanSitAt(game: GameInstance, anchor: Vector4, ppos: Vector4, openAir: 
   return CBCarFitsAt(game, anchor, ppos, pos, ori);
 }
 
-// Is there room for a car here? Fills `pos` and `ori` when there is.
+// Is there room for a car here, and to drive off in it? Fills `pos` and `ori` when there is. A clearing between the
+// trees and benches of a park (Reconciliation Park) had the first and not the second.
 func CBCarFitsAt(game: GameInstance, anchor: Vector4, ppos: Vector4, out pos: Vector4,
                  out ori: Quaternion) -> Bool {
   let toPlayer = new Vector4(ppos.X - anchor.X, ppos.Y - anchor.Y, 0.0, 0.0);
@@ -285,7 +286,7 @@ func CBCarFitsAt(game: GameInstance, anchor: Vector4, ppos: Vector4, out pos: Ve
   let at = new Vector4(anchor.X, anchor.Y, anchor.Z + CBConfig.CarFitClearance() + CBConfig.CarFitHeight(), 1.0);
   let ahead = Vector4.Normalize(toPlayer);
   let k = 0;
-  while k < 3 {
+  while k < 4 {
     let facing = ahead;
     if k == 1 {
       facing = new Vector4(-ahead.Y, ahead.X, 0.0, 0.0);
@@ -293,12 +294,18 @@ func CBCarFitsAt(game: GameInstance, anchor: Vector4, ppos: Vector4, out pos: Ve
     if k == 2 {
       facing = new Vector4(ahead.Y, -ahead.X, 0.0, 0.0);
     }
+    if k == 3 {
+      facing = new Vector4(-ahead.X, -ahead.Y, 0.0, 0.0);
+    }
     k += 1;
     let quat = Quaternion.BuildFromDirectionVector(facing);
     let angles = Quaternion.ToEulerAngles(quat);
     let hit: TraceResult;
-    // Nothing solid there, and nobody's parked car.
-    if !sqs.Overlap(dims, at, angles, n"Static", hit) && !sqs.Overlap(dims, at, angles, n"Vehicle", hit) {
+    let reach = CBConfig.CarFitLength() + CBConfig.CarRunOutLength();
+    let front = new Vector4(anchor.X + facing.X * reach, anchor.Y + facing.Y * reach, anchor.Z + CBConfig.CarRunOutLift(), 1.0);
+    // Nothing solid there, nobody's parked car, and nothing solid in front of it.
+    if !sqs.Overlap(dims, at, angles, n"Static", hit) && !sqs.Overlap(dims, at, angles, n"Vehicle", hit)
+       && !sqs.Overlap(new Vector4(CBConfig.CarFitWidth(), CBConfig.CarRunOutLength(), CBConfig.CarRunOutHeight(), 0.0), front, angles, n"Static", hit) {
       pos = new Vector4(anchor.X, anchor.Y, anchor.Z + CBConfig.GroundSpawnLift(), 1.0);
       ori = quat;
       return true;

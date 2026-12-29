@@ -541,6 +541,9 @@ public func CBWarChestTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Voi
           ArrayPush(tiers, CBLootTierApex() + 1);
         }
         let laid = CBLootBagAt(sys, game, player, at, tiers);
+        if laid == 0 {
+          return;   // nothing given: the chest stays, for the next look
+        }
         let label = CBCapFirst(CBPossessive(CBFactionLabel(m.a)));
         book.Unpin(GameInstance.GetMappinSystem(game), m.id);
         book.Forget(m);

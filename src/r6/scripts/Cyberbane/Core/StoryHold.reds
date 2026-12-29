@@ -140,11 +140,42 @@ public func CBInPreGame() -> Bool {
   return IsDefined(handler) && handler.IsPreGame();
 }
 
+// "Wait for conversations and the story". Off, only what is certain still holds: a cutscene, and V not being V.
+public func CBStoryWaitsOn() -> Bool {
+  let rt = CyberbaneRuntime.Get();
+  return !IsDefined(rt) || !rt.HasSettings() || rt.GetSettings().storyWaits;
+}
+
+// The effects that read as the story holding V, by name, for the log: another mod's effect can carry the same tags.
+public func CBStoryRestrictionNote(game: GameInstance) -> String {
+  let player = GetPlayer(game);
+  let ses = GameInstance.GetStatusEffectSystem(game);
+  if !IsDefined(player) || !IsDefined(ses) {
+    return "";
+  }
+  let tags = CBStoryRestrictionTags();
+  let weapon = CBStoryWeaponTags();
+  for w in weapon {
+    ArrayPush(tags, w);
+  }
+  let note = "";
+  for tag in tags {
+    let effects: array<ref<StatusEffect>>;
+    ses.GetAppliedEffectsWithTag(player.GetEntityID(), tag, effects);
+    for e in effects {
+      if IsDefined(e) && IsDefined(e.GetRecord()) && !CBEffectIsVsOwn(e.GetRecord()) {
+        note += s" \(TDBID.ToStringDEBUG(e.GetRecord().GetID())) (\(NameToString(tag)))";
+      }
+    }
+  }
+  return note;
+}
+
 // Has the story taken control of what V can do? As of this instant; see CBStoryRestrictionTags
 // for why the system only acts on this once it has held for a few ticks.
 public func CBPlayerStoryRestricted(game: GameInstance) -> Bool {
   let player = GetPlayer(game);
-  if !IsDefined(player) {
+  if !IsDefined(player) || !CBStoryWaitsOn() {
     return false;
   }
   // V's own home puts weapons away and keeps fights out, as the game does in every one of V's apartments: the home's
@@ -170,7 +201,7 @@ public func CBPlayerStoryRestricted(game: GameInstance) -> Bool {
 
 // Somebody the story placed is walking with V.
 public func CBStoryCompanionWithV(sys: ref<CyberbaneSystem>, game: GameInstance) -> Bool {
-  if !IsDefined(sys) {
+  if !IsDefined(sys) || !CBStoryWaitsOn() {
     return false;
   }
   let player = GetPlayer(game);

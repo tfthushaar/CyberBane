@@ -3857,6 +3857,9 @@ public class CBHud {
     if renown >= earned + 1.0 {
       renownCaption = CBTf(n"Cyberbane-Hud-HeldHereByYourStreetCred", [s"\(RoundF(earned))"]);
     }
+    if renown <= earned - 1.0 {
+      renownCaption = CBTf(n"Cyberbane-Hud-HeldDownByYourStreetCred", [s"\(RoundF(earned))"]);
+    }
     this.SetBar(0, CBT(n"Cyberbane-TitleEngine-Renown"), s"\(RoundF(renown))   \(CBTierName(EnumInt(score.GetTier())))",
       renown / 1000.0, CBHudCyan(), renownCaption);
 

@@ -383,7 +383,8 @@ public func CBApiDropLoot(game: GameInstance, pos: Vector4, tier: Int32) -> Bool
     return false;
   }
   let tiers: array<Int32> = [Clamp(tier, CBLootTierCrew(), CBLootTierApex() + 1)];
-  return CBLootBagAt(sys, game, player, pos, tiers) > 0;
+  // True once V has it, bag or no bag: an add-on that asks again after a false must never give it twice.
+  return CBLootBagAt(sys, game, player, pos, tiers) != 0;
 }
 
 // ---- A pin that moves (MovePin) ----------------------------------------------------------------------------------------

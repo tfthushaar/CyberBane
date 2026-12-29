@@ -8,6 +8,46 @@ The expansions keep their own: [Nomad Expansion changelog](https://github.com/tf
 
 ## 3.2
 
+### 3.2.1 (29 December 2026)
+
+**New**
+- **"Wait for conversations and the story" (Safe areas and jobs):** Turn it off if the Hub keeps saying you're talking or
+  in a story when you aren't. Cutscenes stay protected, but people can then walk in on a conversation or a job.
+- **"Low Street Cred holds your name back" (Reputation and money, off by default):** Your Renown can't rise above what your Street
+  Cred allows. Nothing is lost: it comes back as your Street Cred does.
+
+**Changed**
+- **(Experimental)** **You can't hurt your own side.** Your shots, blasts and quickhacks already did nothing to the people
+  following you. Now that holds for everyone on your side, squads on their way home included. Chain lightning, spreading
+  burns, shockwaves and spreading hacks also pass over a friendly gang's people on the street. Aim at those yourself and
+  they still fight back.
+- **(Experimental)** **Cars need room to drive off.** A spot boxed in by trees or benches is passed over, so cars should
+  turn up stuck in Reconciliation Park and places like it less often.
+- After the Heist, a message says Arasaka blames you for Konpeki Plaza, instead of them turning hostile without a word.
+
+**Fixed**
+- Looting, or walking past somebody who had something to say, kept everybody away for a minute and a half each time. So
+  did a conversation another mod left open.
+- A crew war could stop between waves: when the last one standing got stuck out of reach, or while a Rival was waiting
+  nearby for the fight to end.
+- A bodyguard sent by an expansion was dismissed the moment they arrived.
+- A cleared stronghold's stash could be lost if it couldn't be laid down at that moment. It now stays owed until you have it.
+
+*Experimental: new, and not yet tested much in play. If it misbehaves, please report it.*
+
+**For mod authors:** API level 11 (`Cyberbane.Api11`): `BodyState` and `LetBodyGo`. `TrackOnBar` also marks the person over
+their head and on the map, and answers false in their first moments in the world, so ask until it answers true.
+`RequestEscort`'s people now stay. `DropLoot` answers true once V has the loot, even when the game lays no bag, so asking
+again after a false never gives it twice.
+
+**For translators:** new: `Cyberbane-Settings-StoryWaits`, `Cyberbane-Settings-StreetCredCap` and their `-Desc`,
+`Cyberbane-Hud-HeldDownByYourStreetCred`, `Cyberbane-DeedEngine-ArasakaBlamesYou`, `Cyberbane-Tracking-TheOneYouAreAfter`.
+`python tools/translate.py update` marks them. The notes above each line now say in plain words what goes into `{0}` and
+`{1}`.
+
+**Updating:** extract over 3.2.0. Progress carries over. Corpo 1.0.15 goes with it (it works with older Cyberbane too), and
+so does Nomad 1.0.10, which has one fix of its own.
+
 ### 3.2.0 (28 December 2026)
 Includes everything from 3.1.1.
 

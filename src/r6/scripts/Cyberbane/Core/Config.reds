@@ -74,6 +74,9 @@ public abstract class CBConfig {
   public static func RenownCurveScale() -> Float = 2500.0
   public static func RenownMax() -> Float = 1000.0
   public static func StreetCredFloorFactor() -> Float = 14.0
+  // The most Renown a Street Cred allows, with "Low Street Cred holds your name back" on: all of it at 50.
+  public static func StreetCredCapBase() -> Float = 100.0
+  public static func StreetCredCapFactor() -> Float = 18.0
   public static func UnwitnessedRenownMult() -> Float = 0.25
 
   // Renown tier lower bounds.
@@ -1537,6 +1540,10 @@ public abstract class CBConfig {
   public static func CarFitHeight() -> Float = 0.7
   // How far off the floor the bottom of that box sits: over a kerb or a camber, under a car.
   public static func CarFitClearance() -> Float = 0.5
+  // Room to drive off, ahead of the car: half its length, half its height, and how high over the ground (a slope is no wall).
+  public static func CarRunOutLength() -> Float = 3.0
+  public static func CarRunOutHeight() -> Float = 0.4
+  public static func CarRunOutLift() -> Float = 1.5
   public static func CarMaxSeats() -> Int32 = 4
   // One beat for the mounts to settle before the driver is given orders.
   public static func CarStartDelay() -> Float = 0.3
@@ -1786,6 +1793,10 @@ public abstract class CBConfig {
   // scene or a workspot; after the game's own conversation, a vendor's or loot; after a job; after a load.
   public static func MenuSettleTicks() -> Int32 = 30
   public static func TalkSettleTicks() -> Int32 = 90
+  // A conversation open this many ticks was one, and gets the moment after it. A line that came up as V walked by did not.
+  public static func TalkRealTicks() -> Int32 = 6
+  // V this far from where a list of lines came up, and in no dialogue by the game's own word: the list was left behind.
+  public static func TalkLeftoverDistance() -> Float = 12.0
   public static func JobSettleTicks() -> Int32 = 90
   public static func LoadSettleTicks() -> Int32 = 120
   // A fight V took a side in holds every other arrival, and for this long after it (ticks).

@@ -4,7 +4,7 @@
 
 ### Reputation, Gangs, Rivals and Your Own Crew for Cyberpunk 2077
 
-[![Version](https://img.shields.io/badge/version-3.2.0-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.2.1-FCEE09?style=for-the-badge&labelColor=0a0a0a)](CHANGELOG.md)
 [![Game](https://img.shields.io/badge/game-2.51%20%7C%202.5%20%7C%202.31-00F0FF?style=for-the-badge&labelColor=0a0a0a)](#-requirements)
 [![Phantom Liberty](https://img.shields.io/badge/Phantom%20Liberty-supported-FF003C?style=for-the-badge&labelColor=0a0a0a)](#-gangs)
 [![Nexus Mods](https://img.shields.io/badge/download-Nexus%20Mods-FCEE09?style=for-the-badge&labelColor=0a0a0a)](https://www.nexusmods.com/cyberpunk2077/mods/35847)
@@ -863,8 +863,11 @@ at the top of the screen, and map markers. The pages after it go deeper, one sub
   **Everybody rests after a fight** on, that breather holds back Rivals, crews and apex squads alike. **Quiet after a
   night at home** keeps them away for a few game hours after you sleep in your own bed, and **Home ground** keeps the
   building around your apartments quiet. **Before you're known**, on the same page, keeps the early game gentler until
-  your Street Cred reaches 20; switch it off to be known from day one. **Nearest an enemy appears** sets how close
+  your Street Cred reaches 20; switch it off to be known from day one. **Low Street Cred holds your name back**, under
+  **Reputation and money** and off by default, keeps your Renown within what your Street Cred allows. **Nearest an enemy appears** sets how close
   anybody sent after you may turn up, from 25 to 100 m.
+- **Nobody comes and the Hub says you're talking or in a story:** if you aren't, turn off **Wait for conversations and the
+  story** under **Safe areas and jobs**. Cutscenes stay protected, but people can then walk in on a conversation or a job.
 - **Hiding from a crew:** a mask makes every gang slower to find you, and their colours make their people slower to pick
   you out. With **Lie low** on (under **Being hunted**), changing how you look, masking up, leaving the district, riding
   the metro or going home after a gang has sent people can make them lose you before they arrive.
@@ -1012,12 +1015,19 @@ on an older Cyberbane instead of breaking every script mod on the install.
   - Sides: `SetGroupsHostile`, `SetGroupsNeutral`, `SetGroupConvoyHostile`, `SetGroupConvoyNeutral`, body to body, kept as
     people arrive and taken back when either side is released. Groups asked for on V's side fight V's enemies.
   - Things in the world: `RequestVehicle` (empty, out of V's sight, optionally wrecked) + `VehicleWhyNot` +
-    `ReleaseVehicle`; `DropLoot` (the game's drop bag near V, tier 1 to 5); `MovePin`.
+    `ReleaseVehicle`; `DropLoot` (the game's drop bag near V, tier 1 to 5; true once V has the loot); `MovePin`.
   - Convoys: `ConvoyOutcome` (arrived, broken, got away, released, unknown), `ConvoyAlive`, `ConvoyBodies`;
     `ConvoyState` answers -1 for a handle it does not know.
   - Names and records: `FactionName`, `FactionLabel` (a registered faction's `nameKey` and `labelKey`), `RivalIds`,
     `RivalFaction`, `RivalRank`, `RivalName`, `RivalAlive`, `FileHistory` (a History line that moves no standing; keys
     carry a dash), `StartEventFrom` (an event announced by your own contact).
+- **API level 11 (`Cyberbane.Api11`, 3.2.1):** one of your people by their body, for a job that needs them alive.
+  - `BodyState(game, body, out at)`: 0 gone, 1 standing, 2 on the ground and breathing (carried by V or lying), 3 dead, 4
+    out of the world for now with V far off. `at` is where they are, filled for 1 to 3.
+  - `LetBodyGo(game, body)`: that person off the street, never in V's sight, and one on the ground only once V has left
+    them behind. True once they are gone; ask again on false.
+  - From 3.2.1 `TrackOnBar` also marks the person over their head and on the map as the one V is after. It answers false in
+    their first moments in the world: ask until it answers true.
 - **API level 10 (`Cyberbane.Api10`, 3.2.0):** Skip Time for something of yours, and a convoy in the player's words.
   - `OfferSkipTime(game, source, at, why, where, reach)`: something of yours happens at `at` (game seconds) at `where`
     (reach 0: wherever V is), and V is there early. Cyberbane says so once ("{why} at 21:00. Press F7 to skip to it.")

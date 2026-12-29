@@ -290,10 +290,42 @@ public let cbInvulnCut: Bool;           // the record's own invulnerability has 
 @wrapMethod(DamageSystem)
 private func PreProcess(hitEvent: ref<gameHitEvent>, cache: ref<CacheData>) -> Bool {
   if IsDefined(hitEvent) {
+    CBSpareFromSplash(hitEvent);
     CBKeepHittable(hitEvent);
     CBNoteExchange(hitEvent);   // V in a fight that is still going (Spawn/Hunt.reds)
   }
   return wrappedMethod(hitEvent, cache);
+}
+
+// V's own side needs nothing here: they are friendly to V for as long as they are V's side (CBEndFollower), and the game
+// itself lets no hit and no quickhack of V's land on a friend (damageSystem.script, CheckForQuickExit;
+// scriptedPuppetPS.script, IsQuickHacksExposed). A friendly gang's people on the street are only neutral, V's to shoot if
+// V means it. V's lightning jumping from somebody else (the Tech tree's Chain Lightning), a blast's wave or a burn
+// spreading is not that, nor is anything V's companions do, and it turned them on V with all of theirs. It passes over
+// them, by the mark the game puts on a hit on a friend, until V has hurt them or they are hostile. On the hit threads, so
+// it reads their own flags and attitude only, as the game does there.
+public func CBSpareFromSplash(hitEvent: ref<gameHitEvent>) -> Void {
+  let p = hitEvent.target as ScriptedPuppet;
+  let attack = hitEvent.attackData;
+  if !IsDefined(p) || !IsDefined(attack) || !p.cbSidesWithV || p.cbDamagedByPlayer || p.IsPlayer() || !p.IsAttached() {
+    return;
+  }
+  let by = attack.GetInstigator();
+  if !IsDefined(by) || Equals(GameObject.GetAttitudeTowards(p, by), EAIAttitude.AIA_Hostile) {
+    return;
+  }
+  let spared = false;
+  if by.IsPlayer() {
+    let kind = attack.GetAttackType();
+    spared = attack.HasFlag(hitFlag.ChainLightning) || AttackData.IsEffect(kind) || AttackData.IsPressureWave(kind);
+  } else {
+    spared = ScriptedPuppet.IsPlayerCompanion(by);
+  }
+  if spared {
+    attack.AddFlag(hitFlag.DealNoDamage, n"FriendlyFireIgnored");
+    attack.AddFlag(hitFlag.DontShowDamageFloater, n"FriendlyFireIgnored");
+    attack.AddFlag(hitFlag.FriendlyFireIgnored, n"FriendlyFireIgnored");
+  }
 }
 
 public func CBKeepHittable(hitEvent: ref<gameHitEvent>) -> Void {

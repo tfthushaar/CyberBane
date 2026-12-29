@@ -2166,7 +2166,7 @@ func CBCrewSparEnd(sys: ref<CyberbaneSystem>, game: GameInstance, kb: ref<CBCrew
     let pagent = player.GetAttitudeAgent();
     if IsDefined(agent) && IsDefined(pagent) {
       CBTrace("attitude: a spar ends");
-      agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Neutral);
+      agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Friendly);   // V's crew again (CBEndFollower)
     }
     CBOrderFlee(game, p, true);
   }

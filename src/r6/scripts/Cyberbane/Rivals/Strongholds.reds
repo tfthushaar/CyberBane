@@ -822,13 +822,13 @@ func CBHoldStashTick(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<
      || Vector4.Distance(player.GetWorldPosition(), book.At()) > CBConfig.StrongholdStashReach() {
     return;
   }
-  let at = book.At();
-  let hash = book.Hash();
-  book.Clear();
-  CBHoldStashDrop(sys, game, player, at, hash);
+  // Owed until V has it: a look at which nothing could be given is tried again on the next.
+  if CBHoldStashDrop(sys, game, player, book.At(), book.Hash()) {
+    book.Clear();
+  }
 }
 
-// The stash: two tiers of loot in the game's drop bag (CBLootBagAt), and a line saying where. True when the bag was laid.
+// The stash: two tiers of loot in the game's drop bag (CBLootBagAt), and a line saying where. True when V has it, in a bag or on them.
 func CBHoldStashDrop(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>, at: Vector4, hash: Int32) -> Bool {
   let tiers: array<Int32> = [CBLootTierApex(), CBLootTierApex() + 1];
   let laid = CBLootBagAt(sys, game, player, at, tiers);
@@ -847,11 +847,13 @@ func CBHoldStashDrop(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<
       CBSystemNote(game, CBTf(n"Cyberbane-Strongholds-StashKept", [place]), 7.0);
     }
   }
-  return laid > 0;
+  return true;
 }
 
 // The game's bag takes items from its owner (LootManager.SpawnItemDropOfManyItems with V as owner, the way V's own
-// dropped items go), so each is given to V first, and only general items and consumables go in the bag.
+// dropped items go), so each is given to V first, and only general items and consumables go in the bag. How many kinds
+// were laid; -1 when V has the things but there is no bag; 0 only when nothing was given, the one answer worth asking
+// again after.
 func CBLootBagAt(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<PlayerPuppet>, at: Vector4, tiers: array<Int32>) -> Int32 {
   let ts = GameInstance.GetTransactionSystem(game);
   let lm = GameInstance.GetLootManager(game);
@@ -865,11 +867,13 @@ func CBLootBagAt(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<Play
   }
   let scale = CBLootLevelScale(game) * sys.WornPerk().lootMult;
   let bag: array<DropInstruction>;
+  let given = false;
   let i = 0;
   while i < Min(ArraySize(ids), ArraySize(counts)) {
     let item = ItemID.FromTDBID(ids[i]);
     let n = Max(1, RoundF(Cast<Float>(counts[i]) * scale));
     if ts.GiveItem(player, item, n) {
+      given = true;
       let cat = RPGManager.GetItemCategory(item);
       if Equals(cat, gamedataItemCategory.General) || Equals(cat, gamedataItemCategory.Consumable) {
         ArrayPush(bag, DropInstruction.Create(item, n));
@@ -878,7 +882,7 @@ func CBLootBagAt(sys: ref<CyberbaneSystem>, game: GameInstance, player: ref<Play
     i += 1;
   }
   if ArraySize(bag) == 0 {
-    return 0;
+    return given ? -1 : 0;
   }
   let ground: Vector4;
   let snapped: Vector4;

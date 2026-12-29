@@ -1548,6 +1548,12 @@ func CBCutOffTag(sys: ref<CyberbaneSystem>, game: GameInstance, des: ref<Dynamic
   return left;
 }
 
+// One of the crew a gang has out after V now, or of the apex squad that came with it. A bounty hunter wears the crew's tag too.
+func CBOfSentCrew(sys: ref<CyberbaneSystem>, des: ref<DynamicEntitySystem>, id: EntityID) -> Bool {
+  return (des.IsTagged(id, n"CB_Squad") && !des.IsTagged(id, n"CB_Bounty"))
+      || (des.IsTagged(id, n"CB_Apex") && sys.ActiveSquadHasApex());
+}
+
 func CBCutOffOne(sys: ref<CyberbaneSystem>, game: GameInstance, des: ref<DynamicEntitySystem>,
                  player: ref<PlayerPuppet>, p: ref<ScriptedPuppet>, tag: CName, budget: Int32) -> Int32 {
   let id = p.GetEntityID();
@@ -1592,7 +1598,13 @@ func CBCutOffOne(sys: ref<CyberbaneSystem>, game: GameInstance, des: ref<Dynamic
         CBCloseRivalEncounter(sys, game, r, p);
       }
     }
-    CBRemoveOne(game, des, id, false, true);
+    // Asked before the removal, which takes their tags off. The last of a crew gone this way ends the crew as the last one
+    // dead does, once V's side has put any of them down: nothing else said so, and the crew (a war fight's wave with it)
+    // stayed on the books with nobody in it.
+    let ofCrew = CBOfSentCrew(sys, des, id) && CBWarAnyLying(game);
+    if CBRemoveOne(game, des, id, false, true) && ofCrew {
+      CBCrewBeatenIfLast(sys, game, id);
+    }
   }
   return left;
 }

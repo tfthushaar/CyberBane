@@ -2309,7 +2309,7 @@ func CBVsSideStaysWithV(sys: ref<CyberbaneSystem>, game: GameInstance, player: r
         if crew {
           p.cbDamagedByPlayer = false;   // a shot that landed while they were turned is not V turning on them
         }
-        agent.SetAttitudeTowards(pagent, crew ? EAIAttitude.AIA_Friendly : EAIAttitude.AIA_Neutral);
+        agent.SetAttitudeTowards(pagent, EAIAttitude.AIA_Friendly);   // V's friend, as when they left V (CBEndFollower)
         CBForgetV(p, player);
         CBForgetDetection(p, player);
         if !p.cbVsSideLogged {

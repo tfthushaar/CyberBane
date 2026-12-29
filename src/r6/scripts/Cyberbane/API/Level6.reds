@@ -559,10 +559,18 @@ public func CBApiTrackOnBar(game: GameInstance, body: EntityID, labelKey: CName)
   let sys = CyberbaneSystem.Get(game);
   let des = GameInstance.GetDynamicEntitySystem();
   let p = GameInstance.FindEntityByID(game, body) as ScriptedPuppet;
-  if !IsDefined(sys) || !IsDefined(des) || !CBNpcSafe(sys, p) || !CBStillStanding(p) || !CBThreatBarOn() {
+  if !IsDefined(sys) || !IsDefined(des) || !CBNpcSafe(sys, p) || !CBStillStanding(p) {
     return false;
   }
-  des.AssignTag(body, n"CB_ApiBoss");
+  if !des.IsTagged(body, n"CB_ApiBoss") {
+    des.AssignTag(body, n"CB_ApiBoss");
+    // And marked over the head and on the map as the one V is after, not as one more of their crew.
+    CBUntrackOnMap(game, p);
+    CBTrackOnMap(game, p);
+  }
+  if !CBThreatBarOn() {
+    return true;
+  }
   let name = IsNameValid(labelKey) ? CBT(labelKey) : p.GetDisplayName();
   sys.GetThreatBar().Track(p, name, name);
   return true;

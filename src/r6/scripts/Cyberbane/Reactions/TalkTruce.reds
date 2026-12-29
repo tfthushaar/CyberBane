@@ -480,7 +480,7 @@ public func Process(ctx: EffectScriptContext, applierCtx: EffectExecutionScriptC
 // 8 m of V, friend or foe, with no look at who they are), the spread above (an AIQuickHackAction V carries out) and the
 // perk that spreads a hack to the target's squad (ScriptedPuppet; the copies have spread turned off, as the Rippler's
 // do). Only the Process above was guarded, so the Rippler hit the gang V had sided with. None of them lands on V's side.
-// A hack V aims at somebody is V's own choice, and still goes.
+// A hack V aims at one of them is greyed out before it starts by the game, V's side being friendly to V.
 @wrapMethod(BaseScriptableAction)
 public func ProcessRPGAction(gameInstance: GameInstance, opt gameplayRoleComponent: ref<GameplayRoleComponent>) -> Void {
   if CBVsHackCarriedToVsSide(gameInstance, this) {
@@ -545,7 +545,8 @@ public func CBSparedByVsHacks(game: GameInstance, p: wref<ScriptedPuppet>) -> Bo
   if IsDefined(player) && Equals(GameObject.GetAttitudeTowards(p, player), EAIAttitude.AIA_Friendly) {
     return true;
   }
-  if p.cbSidedWithV || CBOnVsSide(game, p) {
+  // A friendly gang's people on the street, until V has hurt them, as V's splash passes over them (CBSpareFromSplash).
+  if p.cbSidedWithV || CBOnVsSide(game, p) || (p.cbSidesWithV && !p.cbDamagedByPlayer) {
     return true;
   }
   let des = GameInstance.GetDynamicEntitySystem();

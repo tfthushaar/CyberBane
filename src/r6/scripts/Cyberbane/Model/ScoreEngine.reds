@@ -25,6 +25,8 @@ public class CBScoreEngine {
   private let m_dreadCiv: Float;
   private let m_tier: ECBRenownTier;
   private let m_dirty: Bool;
+  private let m_floorUsed: Bool;
+  private let m_capUsed: Bool;
 
   public func Bind(system: ref<CyberbaneSystem>) -> Void {
     this.m_system = system;
@@ -92,14 +94,19 @@ public class CBScoreEngine {
 
   // ---- Derivation -------------------------------------------------------
   private func Recompute() -> Void {
-    if !this.m_dirty {
+    // The two Street Cred settings change what the same points are worth: flipped, they show at once.
+    let useFloor = this.UseStreetCredFloor();
+    let useCap = this.UseStreetCredCap();
+    if !this.m_dirty && Equals(useFloor, this.m_floorUsed) && Equals(useCap, this.m_capUsed) {
       return;
     }
     let sys = this.m_system;
     if !IsDefined(sys) {
       return;
     }
-    this.m_renown = CBComputeRenown(sys.GetRenownPoints(), this.m_streetCred, this.UseStreetCredFloor());
+    this.m_floorUsed = useFloor;
+    this.m_capUsed = useCap;
+    this.m_renown = CBComputeRenown(sys.GetRenownPoints(), this.m_streetCred, useFloor, useCap);
     this.m_renownEarned = CBComputeRenown(sys.GetRenownPoints(), 0.0, false);
     this.m_tier = CBRenownTier(this.m_renown);
 
@@ -126,6 +133,12 @@ public class CBScoreEngine {
       return rt.GetSettings().streetCredFloor;
     }
     return true;
+  }
+
+  // Not before Street Cred has been read this session: 0 is "not read yet", and V's name would drop for a moment.
+  private func UseStreetCredCap() -> Bool {
+    let rt = CyberbaneRuntime.Get();
+    return this.m_streetCred > 0.0 && IsDefined(rt) && rt.HasSettings() && rt.GetSettings().streetCredCap;
   }
 
   // ---- Headline getters -------------------------------------------------

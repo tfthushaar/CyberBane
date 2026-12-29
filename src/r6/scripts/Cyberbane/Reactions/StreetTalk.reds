@@ -2942,22 +2942,40 @@ public func CBStoryTalking(game: GameInstance, npc: wref<ScriptedPuppet>) -> Boo
 
 // Is one of the game's dialogues on screen (a hub that is not street talk's)? Texts wait for it.
 public func CBGameDialogueUp(game: GameInstance) -> Bool {
+  return CBGameDialogueMark(game) != 0;
+}
+
+// A loot list on screen.
+public func CBGameLootUp(game: GameInstance) -> Bool {
+  let bbs = GameInstance.GetBlackboardSystem(game);
+  let defs = GetAllBlackboardDefs().UIInteractions;
+  let bb = IsDefined(bbs) ? bbs.Get(defs) : null;
+  if !IsDefined(bb) {
+    return false;
+  }
+  let loot = FromVariant<LootData>(bb.GetVariant(defs.LootData));
+  return loot.isActive;
+}
+
+// Which of the game's dialogues are on screen, as one number that changes when they do; 0 for none.
+public func CBGameDialogueMark(game: GameInstance) -> Int32 {
   let bbs = GameInstance.GetBlackboardSystem(game);
   if !IsDefined(bbs) {
-    return false;
+    return 0;
   }
   let defs = GetAllBlackboardDefs().UIInteractions;
   let bb = bbs.Get(defs);
   if !IsDefined(bb) {
-    return false;
+    return 0;
   }
+  let mark = 0;
   let dialogs = FromVariant<DialogChoiceHubs>(bb.GetVariant(defs.DialogChoiceHubs));
   for hub in dialogs.choiceHubs {
     if hub.id != CBConfig.TalkHubId() && ArraySize(hub.choices) > 0 {
-      return true;
+      mark = (mark % 10000) * 31 + Abs(hub.id % 100000) * 7 + ArraySize(hub.choices);
     }
   }
-  return false;
+  return mark;
 }
 
 public func CBTalkPushHub(game: GameInstance, title: String, lines: array<ref<CBTalkLine>>, index: Int32) -> Void {

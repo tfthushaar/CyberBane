@@ -324,6 +324,12 @@ func CBWarAnyLying(game: GameInstance) -> Bool {
   return false;
 }
 
+// Is any of this fight's wave still on the way: a car, its convoy, their apex squad walking in. Never anybody else's coming
+// (CBHuntPending): a Rival close by waits for the fight to be over, so the fight waiting for the Rival never ended.
+func CBWarWaveComing(sys: ref<CyberbaneSystem>, gang: CName) -> Bool {
+  return sys.HasPendingArrival() || sys.HasConvoyLegs() || Equals(sys.GetApexMusterFaction(), gang);
+}
+
 // How a wave of a war fight stands: 0 still on, 1 beaten, 2 lost (V down, or gone after somebody of theirs came),
 // 3 let go (nobody of theirs ever came before V left), 4 nobody of theirs ever came while V held the place.
 func CBWarWaveState(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWarFightBook>) -> Int32 {
@@ -351,7 +357,7 @@ func CBWarWaveState(sys: ref<CyberbaneSystem>, game: GameInstance, wf: ref<CBWar
   }
   // Nobody of theirs in the world or on the way for a while: a car and the walk-in after it both came to nothing, or the
   // story took them out of the world. Their hit squad can stay on the books then, and the fight with it.
-  let anyone = CBLiveTaggedPresent(game, n"CB_Squad") || CBLiveTaggedPresent(game, n"CB_Apex") || CBHuntPending(sys)
+  let anyone = CBLiveTaggedPresent(game, n"CB_Squad") || CBLiveTaggedPresent(game, n"CB_Apex") || CBWarWaveComing(sys, wf.gang)
             || sys.GetTopUpWanted() > 0;
   wf.emptyLooks = anyone ? 0 : wf.emptyLooks + 1;
   // Nobody left standing and some of them lying here: beaten. The last one knocked out, not killed, tells nobody.

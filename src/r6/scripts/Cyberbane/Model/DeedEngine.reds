@@ -122,7 +122,12 @@ public func CBApplyDeed(sys: ref<CyberbaneSystem>, game: GameInstance, def: ref<
   sys.AddLogEntry(entry);
 
   if toasts {
-    CBHearsayFromStreet(game, CBT(n"Cyberbane-DeedEngine-YourNameCameUpAgainToday"), n"NameAgain");
+    // The Heist takes Arasaka to Hostile in one go, long after it when Cyberbane is added mid-playthrough: say why.
+    if Equals(def.id, n"DEED_HEIST") {
+      CBHearsayFromStreet(game, CBT(n"Cyberbane-DeedEngine-ArasakaBlamesYou"), n"");
+    } else {
+      CBHearsayFromStreet(game, CBT(n"Cyberbane-DeedEngine-YourNameCameUpAgainToday"), n"NameAgain");
+    }
   }
   CBEvaluateTitles(sys, game);
 }

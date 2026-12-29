@@ -1571,6 +1571,13 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.mod", "Cyberbane")
   @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Reputation")
   @runtimeProperty("ModSettings.category.order", "14")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-StreetCredCap")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-StreetCredCap-Desc")
+  public let streetCredCap: Bool = false;
+
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-Reputation")
+  @runtimeProperty("ModSettings.category.order", "14")
   @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-TitlePerks")
   @runtimeProperty("ModSettings.description", "Cyberbane-Settings-TitlePerks-Desc")
   public let titlePerks: Bool = true;
@@ -1803,6 +1810,13 @@ public class CyberbaneSettings {
   @runtimeProperty("ModSettings.max", "150")
   @runtimeProperty("ModSettings.step", "10")
   public let questAreaRadius: Int32 = 80;
+
+  @runtimeProperty("ModSettings.mod", "Cyberbane")
+  @runtimeProperty("ModSettings.category", "Cyberbane-Settings-Category-SafeAreas")
+  @runtimeProperty("ModSettings.category.order", "16")
+  @runtimeProperty("ModSettings.displayName", "Cyberbane-Settings-StoryWaits")
+  @runtimeProperty("ModSettings.description", "Cyberbane-Settings-StoryWaits-Desc")
+  public let storyWaits: Bool = true;
 
   // Off by default, and they should stay that way for most players. A Rival arriving inside an apartment is a fight you
   // cannot have: the game forces your hands empty in there, so you get attacked and cannot draw.

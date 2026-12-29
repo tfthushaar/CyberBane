@@ -8,10 +8,14 @@
 // ---- Renown (spec §8.1) --------------------------------------------------
 
 // R_raw = 1000 * (1 - e^(-points / scale)); floored by street cred when enabled.
-public func CBComputeRenown(renownPoints: Float, streetCred: Float, useFloor: Bool) -> Float {
+// With `useCap`, never more than Street Cred allows: the points stay as they are, so it comes back with the Street Cred.
+public func CBComputeRenown(renownPoints: Float, streetCred: Float, useFloor: Bool, opt useCap: Bool) -> Float {
   let raw = CBConfig.RenownMax() * (1.0 - ExpF(-renownPoints / CBConfig.RenownCurveScale()));
   if useFloor {
     raw = MaxF(raw, CBConfig.StreetCredFloorFactor() * streetCred);
+  }
+  if useCap {
+    raw = MinF(raw, CBConfig.StreetCredCapBase() + CBConfig.StreetCredCapFactor() * streetCred);
   }
   return ClampF(raw, 0.0, CBConfig.RenownMax());
 }

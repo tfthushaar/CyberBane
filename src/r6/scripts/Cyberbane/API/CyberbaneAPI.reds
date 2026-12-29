@@ -1155,4 +1155,19 @@ public abstract class CyberbaneAPI {
     let run = IsDefined(reg) ? reg.Find(handle) : null;
     return IsDefined(run) ? CBConvoyStateLine(game, run) : "";
   }
+
+  // ======== API level 11: guard each call with @if(ModuleExists("Cyberbane.Api11")) ========
+
+  // ---- One of your people by their body (GroupBodies), for a job that needs them alive: 0 gone, 1 standing, 2 on the
+  // ground and breathing (carried by V or lying), 3 dead, 4 out of the world for now with V far off. `at` is where they
+  // are, filled for 1 to 3.
+  public static func BodyState(game: GameInstance, body: EntityID, out at: Vector4) -> Int32 {
+    return CBApiBodyState(game, body, at);
+  }
+
+  // ---- One of your people off the street, never in V's sight, and one on the ground only once V has left them behind.
+  // True once they are gone; ask again on false.
+  public static func LetBodyGo(game: GameInstance, body: EntityID) -> Bool {
+    return CBApiLetBodyGo(game, body);
+  }
 }

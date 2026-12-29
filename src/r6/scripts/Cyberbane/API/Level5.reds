@@ -312,11 +312,12 @@ public func CBApiEscortTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
   let reg = CBApiRequests.Get(game);
   let player = GetPlayer(game);
   let des = GameInstance.GetDynamicEntitySystem();
-  if !IsDefined(book) || !IsDefined(reg) || !IsDefined(player) || !IsDefined(des) || !CBWorldStable(game) {
+  if !IsDefined(sys) || !IsDefined(book) || !IsDefined(reg) || !IsDefined(player) || !IsDefined(des) || !CBWorldStable(game) {
     return;
   }
   let ppos = player.GetWorldPosition();
   let fighting = player.IsInCombat();
+  let dead = sys.GetDeadOurs();
   let i = book.EscortCount() - 1;
   while i >= 0 {
     let handle = book.EscortAt(i);
@@ -333,12 +334,18 @@ public func CBApiEscortTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
       let near = false;
       let shot = false;
       let coming = false;
+      let away = false;   // out of the world for now, V a street off
       let ids = des.GetTaggedIDs(tag);
       for id in ids {
         let p = GameInstance.FindEntityByID(game, id) as ScriptedPuppet;
-        if des.IsSpawning(id) {
+        // Just in the world counts as coming: nobody is read for their first ticks (CBNpcSafe), and they were taken for
+        // gone in them, so every bodyguard was let go of the moment they arrived.
+        if des.IsSpawning(id) || (IsDefined(p) && !CBNpcSafe(sys, p) && CBStillStanding(p) && !CBPoliceChaseUnit(p)) {
           coming = true;
         } else {
+          if !CBEntityReadable(p) && CBApiBodyAlive(game, des, id, dead) {
+            away = true;
+          }
           if CBNpcSafe(sys, p) && CBStillStanding(p) {
             up += 1;
             if p.cbDamagedByPlayer {
@@ -359,7 +366,7 @@ public func CBApiEscortTick(sys: ref<CyberbaneSystem>, game: GameInstance) -> Vo
       book.SetEscortFar(i, near || coming ? 0 : book.EscortFar(i) + 1);
       let leave = shot || CBCrewHeldReason(sys, game) > 0 || book.EscortFar(i) >= CBConfig.ApiEscortLostTicks()
                   || (book.EscortUntilFight(i) && book.EscortFought(i) && book.EscortQuiet(i) >= CBConfig.ApiEscortQuietTicks());
-      if up == 0 && !coming {
+      if up == 0 && !coming && !away {
         // Nobody of theirs standing: down or never placed; the group goes the way any of ours does.
         reg.Drop(handle);
         book.DropEscortAt(i);
