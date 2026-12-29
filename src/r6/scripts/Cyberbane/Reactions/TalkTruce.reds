@@ -545,8 +545,8 @@ public func CBSparedByVsHacks(game: GameInstance, p: wref<ScriptedPuppet>) -> Bo
   if IsDefined(player) && Equals(GameObject.GetAttitudeTowards(p, player), EAIAttitude.AIA_Friendly) {
     return true;
   }
-  // A friendly gang's people on the street, until V has hurt them, as V's splash passes over them (CBSpareFromSplash).
-  if p.cbSidedWithV || CBOnVsSide(game, p) || (p.cbSidesWithV && !p.cbDamagedByPlayer) {
+  // A friendly gang's people on the street, by the rule V's splash goes by (Spawn/Killable.reds).
+  if p.cbSidedWithV || CBOnVsSide(game, p) || CBSidingAndUnhurt(p, player) {
     return true;
   }
   let des = GameInstance.GetDynamicEntitySystem();

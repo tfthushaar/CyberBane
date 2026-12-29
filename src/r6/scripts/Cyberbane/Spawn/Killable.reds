@@ -297,6 +297,13 @@ private func PreProcess(hitEvent: ref<gameHitEvent>, cache: ref<CacheData>) -> B
   return wrappedMethod(hitEvent, cache);
 }
 
+// One of a friendly gang's people on the street, not V's to hurt by accident: until V has hurt them, or they are hostile to
+// `toward`. Splash and spreading hacks (CBSparedByVsHacks) both ask it.
+public func CBSidingAndUnhurt(p: ref<ScriptedPuppet>, toward: wref<GameObject>) -> Bool {
+  return IsDefined(p) && p.cbSidesWithV && !p.cbDamagedByPlayer && IsDefined(toward)
+      && NotEquals(GameObject.GetAttitudeTowards(p, toward), EAIAttitude.AIA_Hostile);
+}
+
 // V's own side needs nothing here: they are friendly to V for as long as they are V's side (CBEndFollower), and the game
 // itself lets no hit and no quickhack of V's land on a friend (damageSystem.script, CheckForQuickExit;
 // scriptedPuppetPS.script, IsQuickHacksExposed). A friendly gang's people on the street are only neutral, V's to shoot if
@@ -307,11 +314,11 @@ private func PreProcess(hitEvent: ref<gameHitEvent>, cache: ref<CacheData>) -> B
 public func CBSpareFromSplash(hitEvent: ref<gameHitEvent>) -> Void {
   let p = hitEvent.target as ScriptedPuppet;
   let attack = hitEvent.attackData;
-  if !IsDefined(p) || !IsDefined(attack) || !p.cbSidesWithV || p.cbDamagedByPlayer || p.IsPlayer() || !p.IsAttached() {
+  if !IsDefined(p) || !IsDefined(attack) || !p.cbSidesWithV || p.IsPlayer() || !p.IsAttached() {
     return;
   }
   let by = attack.GetInstigator();
-  if !IsDefined(by) || Equals(GameObject.GetAttitudeTowards(p, by), EAIAttitude.AIA_Hostile) {
+  if !CBSidingAndUnhurt(p, by) {
     return;
   }
   let spared = false;
